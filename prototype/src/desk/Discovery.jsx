@@ -1,5 +1,8 @@
+import { useSubmit } from './useSubmit.mjs'
+import { useQuery } from './useQuery.mjs'
+import { download } from './download.mjs'
 import { Idea } from './Inbox.jsx'
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import {
   ArrowUpRight,
   Check,
@@ -9,7 +12,7 @@ import {
   ThumbsUp,
   ThumbsDown,
 } from 'lucide-react'
-import { auto, gql, mutate } from '../client.mjs'
+import { auto, mutate } from '../client.mjs'
 import plans from '../../service/discovery-plan.json'
 import { Segments, ResultFrame } from './Widgets.jsx'
 import { SeriesCurve } from './Curve.jsx'
@@ -81,25 +84,20 @@ function Method({ rules: r }) {
   )
 }
 export function Discover({ ctx, label, selectThread }) {
-  const [kind, set] = useState('eerie'),
-    [busy, lock] = useState(false)
+  const [kind, set] = useState('eerie')
+  const [busy, submit] = useSubmit(ctx.act)
   const r = plans[kind]
-  async function start() {
-    lock(true)
-    try {
-      await ctx.act(
-        () =>
-          auto(
-            null,
-            kind === 'eerie'
-              ? 'Discover EERIE temperature anomalies'
-              : 'Test ICON hot area',
-          ),
-        (job) => selectThread(job.threadId),
-      )
-    } finally {
-      lock(false)
-    }
+  function start() {
+    return submit(
+      () =>
+        auto(
+          null,
+          kind === 'eerie'
+            ? 'Discover EERIE temperature anomalies'
+            : 'Test ICON hot area',
+        ),
+      (job) => selectThread(job.threadId),
+    )
   }
   return (
     <section className="dk-doc dk-study">
@@ -216,15 +214,7 @@ function Results({ a }) {
   )
 }
 function Review({ ctx, s, task }) {
-  const [busy, lock] = useState(false)
-  async function submit(fn) {
-    lock(true)
-    try {
-      await ctx.act(fn)
-    } finally {
-      lock(false)
-    }
-  }
+  const [busy, submit] = useSubmit(ctx.act)
   return (
     <>
       {s.assessment?.reason === 'incomplete' ? (
@@ -339,33 +329,15 @@ function Review({ ctx, s, task }) {
     </>
   )
 }
-function download(record) {
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(
-    new Blob([JSON.stringify(record, null, 2)], { type: 'application/json' }),
-  )
-  link.download = 'indra-' + record.study.id + '.json'
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
-}
 export function StudyPage({ ctx, s, label, selectThread }) {
-  const [view, set] = useState('results'),
-    [record, save] = useState(null),
-    [error, fail] = useState('')
+  const [view, set] = useState('results')
   const task = ctx.data.discussions.find((d) => d.id === s.task)
-  useEffect(() => {
-    let active = true
-    gql('query($id:ID!){study(id:$id)}', { id: s.id })
-      .then((r) => {
-        if (active) save(r.study)
-      })
-      .catch((e) => {
-        if (active) fail(e.message)
-      })
-    return () => {
-      active = false
-    }
-  }, [s.id, s.state, s.digest, s.ideaDecision?.at, task?.resolved])
+  const { data, error } = useQuery(
+    'query($id:ID!){study(id:$id)}',
+    { id: s.id },
+    { revision: [s.state, s.digest, s.ideaDecision?.at, task?.resolved] },
+  )
+  const record = data?.study
   const a = record?.artifact
   return (
     <section className="dk-doc dk-study">
@@ -438,7 +410,16 @@ export function StudyPage({ ctx, s, label, selectThread }) {
                   </p>
                 </div>
               ))}
-              <button className="dk-link" onClick={() => download(record)}>
+              <button
+                className="dk-link"
+                onClick={() =>
+                  download(
+                    'indra-' + record.study.id + '.json',
+                    JSON.stringify(record, null, 2),
+                    'application/json',
+                  )
+                }
+              >
                 <Download />
                 Download study with all {a.rows.length} rows
               </button>

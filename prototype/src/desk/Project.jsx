@@ -1,3 +1,4 @@
+import { useSubmit } from './useSubmit.mjs'
 import { chatTitle } from './tasks.mjs'
 import { Discover, SourceChat, StudyList, StudyPage } from './Discovery.jsx'
 import React, { useState, useRef, useEffect } from 'react'
@@ -150,13 +151,7 @@ export function ReplyTools({ ctx, thread, turn, through, selectThread }) {
       (d) => d.turnId === turn.id && d.task && !d.resolved,
     )
   const saved = ctx.data.journal?.find((n) => n.turnId === turn?.id)
-  const [busy, lock] = useState(false)
-  async function submit(fn, next) {
-    if (busy) return
-    lock(true)
-    await ctx.act(fn, next)
-    lock(false)
-  }
+  const [busy, submit] = useSubmit(ctx.act)
   return (
     <>
       {turn && (
@@ -243,8 +238,8 @@ export function ProjectNotebook({
 }) {
   const { data, preview, navigate, act } = ctx
   const [text, write] = useState(''),
-    [picked, pick] = useState([]),
-    [busy, lock] = useState(false)
+    [picked, pick] = useState([])
+  const [busy, submit] = useSubmit(act)
   const [filter, set] = useState('')
   const journal = data.journal || []
   const target = ctx.page.split('/')[2]
@@ -262,12 +257,6 @@ export function ProjectNotebook({
       )
     }
   }, [target])
-  async function submit(fn, next) {
-    if (busy) return
-    lock(true)
-    await act(fn, next)
-    lock(false)
-  }
   if (preview) return <Notebook {...{ ctx, selected, choose, complete, ask }} />
   if (target === 'discover')
     return <Discover {...{ ctx, label, selectThread }} />

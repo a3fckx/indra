@@ -1,3 +1,4 @@
+import { searchableChats } from './search.mjs'
 import {
   Plus,
   BookOpen,
@@ -212,14 +213,8 @@ export function AddMenu({ text, type, field, control, data, tid }) {
   const mention = !!match && hide !== text
   const choices = [
     ...(data.studies || []).map((s) => [s.id, s.title, FlaskConical]),
-    ...data.threads
-      .filter(
-        (t) =>
-          t.id !== tid &&
-          t.id !== 'I1' &&
-          !data.archivedChats.includes(t.id) &&
-          data.myProfile.recall !== false,
-      )
+    ...searchableChats(data)
+      .filter((t) => t.id !== tid && t.id !== 'I1')
       .map((t) => [t.id, t.question, MessageCircle]),
   ]
     .filter(

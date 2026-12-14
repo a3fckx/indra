@@ -1,3 +1,4 @@
+import { useQuery } from './useQuery.mjs'
 import { Plugins } from './Plugins.jsx'
 import { Device } from './Device.jsx'
 import { CloseButton } from './Widgets.jsx'
@@ -15,41 +16,26 @@ import {
 } from 'lucide-react'
 import { Usage } from './Usage.jsx'
 import { scoped } from '../scope.mjs'
-import { command, auto, gql, mutate } from '../client.mjs'
+import { command, auto, mutate } from '../client.mjs'
 import { repo } from './Evidence.jsx'
 
 export function SpacePanel({ ctx, tab, actions, show }) {
   const { data, preview } = ctx
   const { runtime, federation, commons, sourceLibrary } = data
   const [filter, type] = useState('')
-  const [matches, setMatches] = useState(null)
-  const [error, fail] = useState('')
+  const { data: catalog, error } = useQuery(
+    tab === 'datasets' && !preview
+      ? 'query($q:String!){datasets(question:$q)}'
+      : null,
+    { q: filter },
+    { delay: 200 },
+  )
+  const matches = catalog?.datasets
   const cloud = sourceLibrary?.cloud
   const connection = data.bundle?.versions?.find(
     (v) => v.digest === data.bundle.active,
   )?.connection
   const providers = federation.peers
-  useEffect(() => {
-    if (tab !== 'datasets' || preview) return
-    let live = true
-    const timer = setTimeout(async () => {
-      try {
-        const response = await gql('query($q:String!){datasets(question:$q)}', {
-          q: filter,
-        })
-        if (live) {
-          setMatches(response.datasets)
-          fail('')
-        }
-      } catch (e) {
-        if (live) fail(e.message)
-      }
-    }, 200)
-    return () => {
-      live = false
-      clearTimeout(timer)
-    }
-  }, [filter, tab, preview])
   if (tab === 'environment')
     return (
       <section className="dk-doc">

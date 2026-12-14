@@ -1,3 +1,8 @@
+import {
+  opencode,
+  profileEnv,
+  profile as baseProfile,
+} from './opencode-profile.mjs'
 import { route, local } from './inference.mjs'
 import { answer } from './retrieval.mjs'
 import { actionAgent } from './actions.mjs'
@@ -16,9 +21,9 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs'
-import { createInterface } from 'node:readline'
+import { promptAgent } from './acp.mjs'
 import { createServer } from 'node:net'
-import { homedir, tmpdir } from 'node:os'
+import { tmpdir } from 'node:os'
 import { resolve, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { setTimeout as wait } from 'node:timers/promises'
@@ -31,9 +36,6 @@ export const chatAgent = readFileSync(
 const model = join(root, '.indra/models/qwen.gguf')
 const weights =
   '6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e'
-const opencode =
-  process.env.INDRA_OPENCODE ||
-  join(homedir(), '.local/share/opencode-clean/bin/opencode')
 const docker = process.env.INDRA_DOCKER === '1'
 const llama = process.env.INDRA_LLAMA || '/opt/homebrew/bin/llama-server'
 const grounding = readFileSync(
@@ -41,24 +43,14 @@ const grounding = readFileSync(
   'utf8',
 )
 const { model: engine, hosted } = route
-const deny = [{ action: '*', resource: '*', effect: 'deny' }]
 function config(port) {
-  if (hosted)
-    return {
-      share: 'disabled',
-      model: engine,
-      permissions: deny,
-      providers: {},
-    }
-  return localConfig(port)
+  return hosted ? baseProfile(engine) : localConfig(port)
 }
 // Keep the original offline profile stable for already approved bundle digests.
 // The selected inference model is recorded independently on each turn.
 function localConfig(port) {
   return {
-    share: 'disabled',
-    model: local,
-    permissions: deny,
+    ...baseProfile(local),
     providers: {
       indra: {
         name: 'Indra local',
@@ -144,139 +136,10 @@ async function portNumber() {
   await new Promise((yes) => server.close(yes))
   return port
 }
-function client(child, signal, progress) {
-  let sent = 0
-  const lines = createInterface({ input: child.stdout })
-  let seq = 0,
-    pending,
-    collect = false,
-    answer = ''
-  function fail(error) {
-    pending?.reject(error)
-    pending = null
-  }
-  child.once('error', () => fail(Error('Could not start OpenCode')))
-  child.once('exit', () => fail(Error('OpenCode stopped before finishing')))
-  child.stdin.on('error', () => fail(Error('OpenCode input closed')))
-  signal.addEventListener(
-    'abort',
-    () => fail(Error('Turn interrupted or timed out')),
-    { once: true },
-  )
-  function send(data) {
-    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', ...data }) + '\n')
-  }
-  lines.on('line', (line) => {
-    let m
-    try {
-      m = JSON.parse(line)
-    } catch {
-      return fail(Error('Invalid OpenCode response'))
-    }
-    if (m.method && m.id != null) {
-      if (m.method === 'session/request_permission')
-        send({ id: m.id, result: { outcome: { outcome: 'cancelled' } } })
-      else
-        send({
-          id: m.id,
-          error: { code: -32601, message: 'Unsupported client operation' },
-        })
-      return
-    }
-    if (m.method === 'session/update') {
-      const u = m.params?.update
-      if (
-        collect &&
-        u?.sessionUpdate === 'agent_message_chunk' &&
-        u.content?.type === 'text'
-      ) {
-        answer += u.content.text
-        if (progress && Date.now() - sent >= 90 && answer.length <= 12000) {
-          sent = Date.now()
-          progress({ stage: 'Writing', text: answer })
-        }
-      }
-      return
-    }
-    if (!pending || pending.id !== m.id) return
-    if (m.error?.data?.status === 429)
-      return fail(
-        Error(
-          'OpenCode usage limit reached. Check the account or try again later.',
-        ),
-      )
-    if (m.error)
-      return fail(
-        Error(
-          'OpenCode rejected ' +
-            pending.method +
-            ' (' +
-            m.error.code +
-            '). Check the local profile or start a fresh session.',
-        ),
-      )
-    pending.resolve(m.result)
-    pending = null
-  })
-  function call(method, params) {
-    if (signal.aborted || child.exitCode !== null)
-      throw Error('OpenCode interrupted')
-    return new Promise((resolve, reject) => {
-      const id = ++seq
-      pending = { id, method, resolve, reject }
-      send({ id, method, params })
-    })
-  }
-  return async (job, cwd, verify) => {
-    const info = await call('initialize', {
-      protocolVersion: 1,
-      clientCapabilities: {},
-    })
-    const base = { cwd, mcpServers: [] }
-    const session = job.session
-      ? await call('session/load', { ...base, sessionId: job.session })
-      : await call('session/new', base)
-    const sessionId = job.session || session.sessionId
-    const role = 'indra-' + job.role
-    const opts = session.configOptions || []
-    if (
-      !opts.find((o) => o.id === 'mode')?.options.some((o) => o.value === role)
-    )
-      throw Error('Research role missing from OpenCode')
-    await call('session/set_mode', { sessionId, modeId: role })
-    const selected = await call('session/set_config_option', {
-      sessionId,
-      configId: 'model',
-      value: engine,
-    })
-    if (
-      selected.configOptions?.find((o) => o.id === 'model')?.currentValue !==
-      engine
-    )
-      throw Error('OpenCode could not select ' + engine)
-    const link = verify()
-    collect = true
-    const done = await call('session/prompt', {
-      sessionId,
-      prompt: [{ type: 'text', text: job.prompt }],
-    })
-    if (done.stopReason !== 'end_turn' || !answer.trim())
-      throw Error(
-        'Incomplete model response. Try a shorter question or a fresh session.',
-      )
-    return {
-      link,
-      session: sessionId,
-      model: engine,
-      text: answer.trim(),
-      version: info.agentInfo?.version,
-      usage: done.usage,
-    }
-  }
-}
-function stage(home, port, roles, extra) {
+function stage(home, port, roles, extra, useLogin = false) {
+  const env = profileEnv(home, { hosted: useLogin })
   const cwd = join(home, 'project'),
-    configDir = join(home, 'config/opencode')
+    configDir = env.OPENCODE_CONFIG_DIR
   const nonce = randomBytes(16).toString('hex')
   for (const dir of [
     cwd,
@@ -302,16 +165,7 @@ function stage(home, port, roles, extra) {
   writeFileSync(join(configDir, 'opencode.json'), JSON.stringify(settings), {
     mode: 0o600,
   })
-  const env = {
-    HOME: home,
-    PATH: '/opt/homebrew/bin:/usr/bin:/bin',
-    XDG_DATA_HOME: join(home, 'data'),
-    XDG_CONFIG_HOME: join(home, 'config'),
-    XDG_CACHE_HOME: join(home, 'cache'),
-    XDG_STATE_HOME: join(home, 'state'),
-    OPENCODE_CONFIG_DIR: configDir,
-    INDRA_LINK_NONCE: nonce,
-  }
+  env.INDRA_LINK_NONCE = nonce
   function verify() {
     const f = join(configDir, 'indra-link.json')
     if (!existsSync(f)) throw Error('OpenCode did not load indra.link')
@@ -437,11 +291,8 @@ export async function runAgent(job, store, signal, roles, progress) {
     port,
     roles,
     extra,
+    hosted,
   )
-  // Only actual hosted inference uses the Mac login. Profile verification
-  // stays in the temporary home, including in the read-only Docker app.
-  if (hosted)
-    env.XDG_DATA_HOME = join(homedir(), '.local/share/opencode-clean/data')
   const key = hosted
     ? undefined
     : docker
@@ -566,7 +417,14 @@ export async function runAgent(job, store, signal, roles, progress) {
       stdio: ['pipe', 'pipe', 'ignore'],
     })
     return {
-      ...(await client(child, signal, progress)(job, cwd, verify)),
+      ...(await promptAgent(child, {
+        job,
+        cwd,
+        verify,
+        signal,
+        progress,
+        model: engine,
+      })),
       delegation,
     }
   } finally {

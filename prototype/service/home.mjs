@@ -1,4 +1,4 @@
-import { hash } from './science.mjs'
+import { recallThreads, replyIndex } from './recall.mjs'
 
 // An agent contributes text, never a route, resource ID, command or permission.
 // A partial directive must not flash in the streaming reply.
@@ -68,12 +68,9 @@ export function excerpt(text) {
 // Resolve edges on read so an archive or changed preference takes effect
 // immediately. Never copy a transcript into a second feed.
 export function homeCards(db, user) {
-  if (!user || db.personal?.[hash(user)]?.recall === false) return []
-  const hidden = new Set(db.archives?.[hash(user)])
-  const threads = new Map(
-    db.threads.filter((t) => !hidden.has(t.id)).map((t) => [t.id, t]),
-  )
-  const turns = new Map(db.turns.map((j) => [j.id, j]))
+  const threads = new Map(recallThreads(db, user).map((t) => [t.id, t]))
+  if (!threads.size) return []
+  const reply = replyIndex(db, user)
   const tasks = new Map()
   for (const d of db.discussions) {
     if (!d.task || d.resolved) continue
@@ -91,15 +88,8 @@ export function homeCards(db, user) {
     let latest = true
     for (let i = t.messages.length - 1; i >= 0; i--) {
       const m = t.messages[i]
-      const j = turns.get(m.turn)
-      if (
-        m.actor !== 'Indra' ||
-        j?.threadId !== t.id ||
-        j.state !== 'COMPLETE' ||
-        j.discussionId
-      )
-        continue
-      if (j.goalId && j.requestedBy !== user) continue
+      const j = reply(t, m)
+      if (!j || j.discussionId) continue
       const study = j.study
       const note = notes.get(j.id)
       const pending =

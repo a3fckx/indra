@@ -1,5 +1,5 @@
-import { CloseButton } from './Widgets.jsx'
-import React, { useEffect, useRef, useState } from 'react'
+import { PanelDialog } from './Widgets.jsx'
+import React, { useRef, useState } from 'react'
 import { ArrowUpRight, Check } from 'lucide-react'
 import { mutate } from '../client.mjs'
 
@@ -13,9 +13,6 @@ export function Feedback({ ctx, target, close, openReply }) {
   const notes = ctx.data.productFeedback.filter(
     (n) => !turnId || n.turnId === turnId,
   )
-  useEffect(() => {
-    modal.current.showModal()
-  }, [])
   async function submit(e) {
     e.preventDefault()
     if (!text.trim() || busy) return
@@ -39,19 +36,14 @@ export function Feedback({ ctx, target, close, openReply }) {
     }
   }
   return (
-    <dialog
-      ref={modal}
-      className="dk-directory dk-feedback"
-      aria-label="Product feedback"
+    <PanelDialog
+      dialog={modal}
+      title={turnId ? 'Reply feedback' : 'Product feedback'}
+      label="Product feedback"
+      className="dk-feedback"
       onClose={close}
+      closeLabel="Close feedback"
     >
-      <div className="dk-line">
-        <h2>{turnId ? 'Reply feedback' : 'Product feedback'}</h2>
-        <CloseButton
-          aria-label="Close feedback"
-          onClick={() => modal.current.close()}
-        />
-      </div>
       {quote && (
         <blockquote>
           {quote.slice(0, 180)}
@@ -112,6 +104,6 @@ export function Feedback({ ctx, target, close, openReply }) {
           )}
         </section>
       ))}
-    </dialog>
+    </PanelDialog>
   )
 }

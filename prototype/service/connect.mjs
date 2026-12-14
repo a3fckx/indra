@@ -1,6 +1,7 @@
+import { opencode, profileEnv, researchServer } from './opencode-profile.mjs'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
-import { homedir, tmpdir } from 'node:os'
+import { tmpdir } from 'node:os'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
@@ -15,16 +16,7 @@ export async function connectClient(mode) {
   const config = {
     mcp: {
       servers: {
-        research: {
-          type: 'local',
-          command: [
-            process.execPath,
-            fileURLToPath(new URL('./research-tools.mjs', import.meta.url)),
-          ],
-          environment: {
-            INDRA_DOCKER: process.env.INDRA_DOCKER === '1' ? '1' : '',
-          },
-        },
+        research: researchServer(process.env.INDRA_DOCKER === '1'),
         indra: {
           type: 'local',
           command: [
@@ -47,24 +39,13 @@ export async function connectClient(mode) {
   try {
     const cwd = join(home, 'project')
     mkdirSync(cwd)
-    const env = {
-      HOME: home,
-      PATH: '/opt/homebrew/bin:/usr/bin:/bin',
-      XDG_DATA_HOME: join(home, 'data'),
-      XDG_CONFIG_HOME: join(home, 'config'),
-      XDG_CACHE_HOME: join(home, 'cache'),
-      XDG_STATE_HOME: join(home, 'state'),
-      OPENCODE_CONFIG_DIR: join(home, 'config', 'opencode'),
-    }
+    const env = profileEnv(home)
     mkdirSync(env.OPENCODE_CONFIG_DIR, { recursive: true })
     writeFileSync(
       join(env.OPENCODE_CONFIG_DIR, 'opencode.json'),
       JSON.stringify(config),
       { mode: 0o600 },
     )
-    const open =
-      process.env.INDRA_OPENCODE ||
-      join(homedir(), '.local/share/opencode-clean/bin/opencode')
     // A standalone list may exit before asynchronous MCP discovery completes.
     // Keep a private loopback service alive until OpenCode reports a connection.
     const profile = {
@@ -74,11 +55,15 @@ export async function connectClient(mode) {
     }
     let base,
       failed = false
-    client = spawn(open, ['serve', '--hostname', '127.0.0.1', '--port', '0'], {
-      cwd,
-      env: profile,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    })
+    client = spawn(
+      opencode,
+      ['serve', '--hostname', '127.0.0.1', '--port', '0'],
+      {
+        cwd,
+        env: profile,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      },
+    )
     let buffer = ''
     const parse = (chunk) => {
       buffer = (buffer + String(chunk)).slice(-2048)
@@ -96,7 +81,7 @@ export async function connectClient(mode) {
         throw Error('OpenCode could not start')
       if (base) {
         const response = spawnSync(
-          open,
+          opencode,
           ['api', 'GET', '/api/mcp', '--server', base],
           { cwd, env: profile, timeout: 3000, encoding: 'utf8' },
         )

@@ -3,11 +3,12 @@ const endpoint =
   typeof window === 'undefined'
     ? 'http://127.0.0.1:' + (process.env.PORT || 4317) + '/graphql'
     : '/graphql'
-export async function gql(query, variables = {}) {
+export async function gql(query, variables = {}, signal) {
   const res = await fetch(scoped(endpoint), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query, variables }),
+    signal,
   })
   const { data, errors, error } = await res.json()
   if (!res.ok || errors)

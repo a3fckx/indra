@@ -1,6 +1,12 @@
 const words = (s) => [
   ...new Set(s.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []),
 ]
+export function searchableChats({ threads, archivedChats, myProfile }) {
+  if (myProfile?.recall === false) return []
+  const archived = new Set(archivedChats)
+  return threads.filter((t) => !archived.has(t.id))
+}
+
 // Only index the active project's already-visible chat history, in memory.
 export function chatIndex(threads) {
   const index = new Map(),

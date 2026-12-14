@@ -1,4 +1,4 @@
-import { timeline } from './memory.mjs'
+import { recallThreads, replyIndex } from './recall.mjs'
 import { hash } from './science.mjs'
 import { model, vectors } from './encoder.mjs'
 import { documents, rank } from './retrieval.mjs'
@@ -16,29 +16,37 @@ function corpus(db, runs, network, user, question, exclude) {
     const digest = hash([id, title, quote])
     docs.push({ id, title, quote, agent: 'librarian', digest, ...link })
   }
-  if (db.personal?.[hash(user)]?.recall !== false) {
-    for (const item of timeline(db, user)) {
-      if (item.thread === exclude || item.kind !== 'Summary') continue
-      add(
-        'memory:' + item.id,
-        item.theme + ' · ' + item.title,
-        'Conversation summary · ' + item.at.slice(0, 10) + ' · ' + item.detail,
-        { thread: item.thread, target: item.id },
-      )
-    }
-    for (const t of db.threads) {
-      if (t.id === exclude || archived.has(t.id)) continue
-      for (const [i, m] of t.messages.entries()) {
-        if ((t.id === 'I1' && i < 4) || !m.text) continue
-        const target = m.turn || 'm' + i
-        for (let n = 0; n < m.text.length; n += 600)
-          add(
-            'chat:' + t.id + ':' + target + ':' + n,
-            'Chat ' + t.id + ' · ' + t.question.slice(0, 72),
-            m.text.slice(n, n + 680),
-            { thread: t.id, target },
-          )
+  // Build summary and full-text records together. Searching does not need
+  // to construct, hash and sort every entry in the history view.
+  const reply = replyIndex(db, user)
+  for (const t of recallThreads(db, user)) {
+    if (t.id === exclude) continue
+    for (const [i, m] of t.messages.entries()) {
+      if ((t.id === 'I1' && i < 4) || !m.text) continue
+      const turn = reply(t, m)
+      const summary = turn?.memory || turn?.card
+      if (summary && !turn.study?.artifact) {
+        const theme =
+          summary.theme ||
+          (t.id === db.homeThread ? 'Home' : t.question.slice(0, 60))
+        add(
+          'memory:' + turn.id,
+          theme + ' · ' + summary.title,
+          'Conversation summary · ' +
+            m.at.slice(0, 10) +
+            ' · ' +
+            summary.detail,
+          { thread: t.id, target: turn.id },
+        )
       }
+      const target = m.turn || 'm' + i
+      for (let n = 0; n < m.text.length; n += 600)
+        add(
+          'chat:' + t.id + ':' + target + ':' + n,
+          'Chat ' + t.id + ' · ' + t.question.slice(0, 72),
+          m.text.slice(n, n + 680),
+          { thread: t.id, target },
+        )
     }
   }
   for (const t of db.threads) {

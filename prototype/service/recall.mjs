@@ -1,5 +1,28 @@
 import { hash } from './science.mjs'
 
+// All project memory views apply the same personal visibility rules before
+// ranking or linking. Explicit navigation to a shared chat is independent.
+export function recallThreads(db, user) {
+  if (!user) return []
+  const id = hash(user)
+  if (db.personal?.[id]?.recall === false) return []
+  const archived = new Set(db.archives?.[id])
+  return db.threads.filter((t) => !archived.has(t.id))
+}
+
+export function replyIndex(db, user) {
+  const turns = new Map()
+  for (const turn of db.turns) {
+    if (turn.state !== 'COMPLETE' || (turn.goalId && turn.requestedBy !== user))
+      continue
+    turns.set(turn.id, turn)
+  }
+  return (thread, message) => {
+    const turn = turns.get(message.turn)
+    if (message.actor === 'Indra' && turn?.threadId === thread.id) return turn
+  }
+}
+
 const skip = new Set(
   'this that what when where which with about have from into chat chats project space earlier previous before remember other last were tell again please give answer summarize discuss discussed find said asked what did can how the and for our your you was'.split(
     ' ',
@@ -24,9 +47,7 @@ function tokensFor(message) {
 // private prompts, skill drafts, or hidden model state as research material.
 export function recall(db, job) {
   const user = job.requestedBy
-  if (!user || !job.conversation || db.personal?.[hash(user)]?.recall === false)
-    return []
-  const archived = new Set(db.archives?.[hash(user)])
+  if (!job.conversation) return []
   const query = [...terms(job.request)]
   const explicit =
     /\b(previous|earlier|other|last|recent|past|remember|discussed|chats|conversations)\b/i.test(
@@ -34,8 +55,8 @@ export function recall(db, job) {
     )
   const ids = new Set(job.request.toUpperCase().match(/\bI\d+\b/g))
   const hits = []
-  for (const t of db.threads) {
-    if (t.id === job.threadId || archived.has(t.id)) continue
+  for (const t of recallThreads(db, user)) {
+    if (t.id === job.threadId) continue
     let best
     for (let i = t.messages.length - 1; i >= 0; i--) {
       if (t.id === 'I1' && i < 4) break

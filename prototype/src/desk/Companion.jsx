@@ -1,8 +1,9 @@
+import { useQuery } from './useQuery.mjs'
 import { Timeline } from './Timeline.jsx'
-import { CloseButton } from './Widgets.jsx'
+import { PanelDialog } from './Widgets.jsx'
 import { Tasks, Brief, Settings } from './Inbox.jsx'
 import { locationOf } from './Project.jsx'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
 import {
   ArrowUpRight,
   BookOpen,
@@ -16,8 +17,8 @@ import {
   ScanSearch,
   Sparkles,
 } from 'lucide-react'
-import { gql, mutate } from '../client.mjs'
-import { chatIndex } from './search.mjs'
+import { mutate } from '../client.mjs'
+import { chatIndex, searchableChats } from './search.mjs'
 
 const titles = {
   timeline: 'Timeline',
@@ -38,10 +39,6 @@ export function Companion({ panel, show, ctx, selectThread, review }) {
     close()
     selectThread(id)
   }
-  useEffect(() => {
-    dialog.current.showModal()
-    dialog.current.querySelector('[data-first]')?.focus()
-  }, [])
   async function save(request, next) {
     if (busy) return
     lock(true)
@@ -78,23 +75,20 @@ export function Companion({ panel, show, ctx, selectThread, review }) {
     learn: Learn,
   }[panel.kind]
   return (
-    <dialog
-      ref={dialog}
-      className="dk-directory dk-feedback dk-companion"
-      aria-label={titles[panel.kind]}
+    <PanelDialog
+      dialog={dialog}
+      title={titles[panel.kind]}
+      className="dk-feedback dk-companion"
       onClose={close}
+      closeLabel="Close panel"
     >
-      <div className="dk-line">
-        <h2>{titles[panel.kind]}</h2>
-        <CloseButton aria-label="Close panel" onClick={close} />
-      </div>
       <View {...props} />
       {error && (
         <p className="dk-error" role="alert">
           {error}
         </p>
       )}
-    </dialog>
+    </PanelDialog>
   )
 }
 function Learn({ panel, busy, save, show }) {
@@ -404,52 +398,26 @@ function Goals({ ctx, review, close, data, busy, save, open, panel }) {
 }
 function Find({ ctx, close, data, open, save, busy, panel }) {
   const [q, type] = useState(panel.query || ''),
-    [results, set] = useState(null),
     [selected, select] = useState(0)
-  const [semantic, update] = useState(null)
-  useEffect(() => {
-    if (!q.trim()) return
-    let stale = false
-    const query = q.trim()
-    const timer = setTimeout(async () => {
-      try {
-        const { researchMap } = await gql(
-          'query($q:String!){researchMap(question:$q)}',
-          { q: query },
-        )
-        if (!stale) update({ ...researchMap, question: query })
-      } catch {
-        if (!stale) update({ question: query, hits: [] })
-      }
-    }, 340)
-    return () => {
-      stale = true
-      clearTimeout(timer)
-    }
-  }, [q])
-  const find = useMemo(() => chatIndex(data.threads), [data.threads])
+  const find = useMemo(
+    () => chatIndex(searchableChats(data)),
+    [data.threads, data.archivedChats, data.myProfile?.recall],
+  )
   const question = q.trim()
   const matches = useMemo(() => find(question), [find, question])
-  useEffect(() => {
-    if (!question) return
-    let stale = false
-    const timer = setTimeout(async () => {
-      try {
-        const r = await gql(
-          'query($q:String!){searchSources(question:$q) datasets(question:$q)}',
-          { q: question },
-        )
-        if (!stale) set({ ...r, question })
-      } catch {
-        if (!stale) set({ question, error: true })
-      }
-    }, 180)
-    return () => {
-      stale = true
-      clearTimeout(timer)
-    }
-  }, [question])
-  const result = results?.question === question ? results : null
+  const { data: result, error } = useQuery(
+    question &&
+      'query($q:String!){searchSources(question:$q) datasets(question:$q)}',
+    { q: question },
+    { delay: 180 },
+  )
+  const { data: semantic, error: mapError } = useQuery(
+    question && 'query($q:String!){researchMap(question:$q)}',
+    { q: question },
+    { delay: 340 },
+  )
+  const mapped = semantic?.researchMap
+  const searching = (!result && !error) || (!mapped && !mapError)
   const catalog = result?.datasets
   const rows = matches.map((m) => ({
     Icon: MessageCircle,
@@ -457,7 +425,6 @@ function Find({ ctx, close, data, open, save, busy, panel }) {
     body: m.excerpt,
     go: () => open(m.thread + (m.target ? '/' + m.target : '')),
   }))
-  const mapped = semantic?.question === question ? semantic : null
   const shown = new Set(matches.map((m) => m.thread))
   for (const h of [
     ...(mapped?.hits || []),
@@ -539,11 +506,11 @@ function Find({ ctx, close, data, open, save, busy, panel }) {
                 : 'Keyword search'}
             </small>
           )}
-          {!result && <p>Searching project sources…</p>}
-          {result?.error ? (
+          {searching && <p>Searching project sources…</p>}
+          {error ? (
             <p>Source search is unavailable.</p>
           ) : (
-            result && !rows.length && <p>No matches in this project.</p>
+            !searching && !rows.length && <p>No matches in this project.</p>
           )}
           {rows.map(({ Icon, label, body, url, go }, i) => {
             const content = (

@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react'
+import { useQuery } from './useQuery.mjs'
+import { download } from './download.mjs'
+import React, { useState } from 'react'
 import { Download, ArrowUpRight } from 'lucide-react'
-import { gql } from '../client.mjs'
 import { Segments } from './Widgets.jsx'
-import { downloadText } from './Timeline.jsx'
 
 function Row({ title, status, children }) {
   return (
@@ -21,7 +21,7 @@ function File({ file, source, revision }) {
     <Row title={name} status={revision?.slice(0, 8)}>
       <code>{file}</code>
       <pre>{source}</pre>
-      <button className="dk-link" onClick={() => downloadText(name, source)}>
+      <button className="dk-link" onClick={() => download(name, source)}>
         <Download />
         Save file
       </button>
@@ -31,24 +31,10 @@ function File({ file, source, revision }) {
 export function Plugins({ ctx, show, connection }) {
   const { data, preview } = ctx
   const { runtime, federation, myProfile, sourceLibrary } = data
-  const [tab, choose] = useState('connections'),
-    [setup, load] = useState(null),
-    [error, fail] = useState('')
-  useEffect(() => {
-    if (preview || tab === 'connections' || setup) return
-    let active = true
-    gql('{setupFiles workflowExample}').then(
-      (result) => {
-        if (active) load(result)
-      },
-      (e) => {
-        if (active) fail(e.message)
-      },
-    )
-    return () => {
-      active = false
-    }
-  }, [tab, preview])
+  const [tab, choose] = useState('connections')
+  const { data: setup, error } = useQuery(
+    !preview && tab !== 'connections' ? '{setupFiles workflowExample}' : null,
+  )
   const files = setup?.setupFiles || []
   const connected = (data.connectors || []).filter(
     (c) => c.status === 'CONNECTED',
@@ -246,7 +232,7 @@ export function Plugins({ ctx, show, connection }) {
           <button
             className="dk-link"
             disabled={!setup}
-            onClick={() => downloadText('workflow.md', setup.workflowExample)}
+            onClick={() => download('workflow.md', setup.workflowExample)}
           >
             <Download />
             Download workflow.md

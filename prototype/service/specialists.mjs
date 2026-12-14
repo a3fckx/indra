@@ -1,6 +1,5 @@
-import { homedir } from 'node:os'
+import { profileEnv, researchServer } from './opencode-profile.mjs'
 import { route } from './inference.mjs'
-import { fileURLToPath } from 'node:url'
 // OpenCode owns child sessions. A one-turn, loopback OpenAI-compatible
 // dispatcher schedules a fixed plan. Only the child models perform inference.
 import { randomBytes } from 'node:crypto'
@@ -140,7 +139,8 @@ export async function delegate(
   const toolsRun = new Map()
   let sent = false
   const home = mkdtempSync(join(tmpdir(), 'indra-specialists-'))
-  const dir = join(home, 'config/opencode')
+  const env = profileEnv(home, route)
+  const dir = env.OPENCODE_CONFIG_DIR
   const nonce = randomBytes(32).toString('hex')
   const reports = new Map(),
     sessions = new Map()
@@ -217,18 +217,7 @@ export async function delegate(
     }
     if (checks.length)
       config.mcp = {
-        servers: {
-          indra: {
-            type: 'local',
-            environment: {
-              INDRA_DOCKER: process.env.INDRA_DOCKER === '1' ? '1' : '',
-            },
-            command: [
-              process.execPath,
-              fileURLToPath(new URL('./research-tools.mjs', import.meta.url)),
-            ],
-          },
-        },
+        servers: { indra: researchServer(process.env.INDRA_DOCKER === '1') },
       }
     config.model = 'dispatch/auto'
     config.agents = {
@@ -272,18 +261,7 @@ export async function delegate(
         cwd: home,
         signal,
         env: {
-          HOME: home,
-          ...(route.hosted
-            ? {
-                XDG_DATA_HOME: join(
-                  homedir(),
-                  '.local/share/opencode-clean/data',
-                ),
-              }
-            : {}),
-          PATH: '/opt/homebrew/bin:/usr/bin:/bin',
-          XDG_CONFIG_HOME: join(home, 'config'),
-          OPENCODE_CONFIG_DIR: dir,
+          ...env,
           INDRA_DISPATCH: nonce,
           ...(key ? { INDRA_LOCAL: key } : {}),
         },

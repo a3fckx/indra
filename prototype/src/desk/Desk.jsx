@@ -1,3 +1,4 @@
+import { useSubmit } from './useSubmit.mjs'
 import {
   History as TimelineIcon,
   House,
@@ -108,8 +109,8 @@ export function Desk({ ctx, dark, toggleTheme }) {
     showRail(false)
   }, [tab])
   const [selected, choose] = useState('R2'),
-    [drafts, setDrafts] = useState({}),
-    [busy, lock] = useState(false)
+    [drafts, setDrafts] = useState({})
+  const [busy, submit] = useSubmit(act)
   const storageKey = 'indra.chat.' + data.scope?.active + '.' + data.scope?.user
   const [last, setLast] = useState(() => {
     const id = localStorage.getItem(storageKey)
@@ -282,10 +283,9 @@ export function Desk({ ctx, dark, toggleTheme }) {
     requested.current = actions.digest
     act(() => mutate('prepareActions', { threadId: 'ID!' }, { threadId: t.id }))
   }, [canSuggest, actions?.digest, actions?.status, t.id])
-  async function take(index) {
+  function take(index) {
     if (!canSuggest || busy) return
-    lock(true)
-    await act(
+    return submit(
       () =>
         mutate(
           'takeAction',
@@ -295,7 +295,6 @@ export function Desk({ ctx, dark, toggleTheme }) {
         ),
       () => open('chat'),
     )
-    lock(false)
   }
   const suggestions =
     canSuggest && actions && !['EMPTY', 'FAILED'].includes(actions.status) ? (
@@ -374,7 +373,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
       if ((!args || name === 'search') && openControl(name, args))
         return type('')
       if (name === 'note' && args)
-        return act(
+        return submit(
           () =>
             mutate(
               'saveEntry',
@@ -392,7 +391,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
         return
       }
       if (name === 'new' && args)
-        return act(
+        return submit(
           () => auto(null, args),
           (job) => {
             type('')
@@ -409,7 +408,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
       else if (name === 'learn' && lastReply)
         show({ kind: 'learn', id: lastReply.turn, text: lastReply.text })
       else if (name === 'branch' && t.messages.length)
-        return act(
+        return submit(
           () => branchChat(t.id, t.messages.length - 1),
           (r) => {
             type('')
@@ -417,7 +416,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
           },
         )
       else if (name === 'archive' && t.id)
-        return act(
+        return submit(
           () =>
             mutate(
               'archiveChat',
@@ -430,7 +429,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
           },
         )
       else if (name === 'save' && lastReply)
-        return act(
+        return submit(
           () =>
             mutate(
               'saveEntry',
@@ -440,18 +439,18 @@ export function Desk({ ctx, dark, toggleTheme }) {
           () => type(''),
         )
       else if (name === 'track' && lastReply)
-        return act(
+        return submit(
           () =>
             mutate('trackReply', { turnId: 'ID!' }, { turnId: lastReply.turn }),
           () => type(''),
         )
       else if (name === 'stop' && active)
-        return act(
+        return submit(
           () => mutate('stopAgent', { id: 'ID!' }, { id: active.id }, 'id'),
           () => type(''),
         )
       else if (!q.startsWith('/')) {
-        return act(async () => {
+        return submit(async () => {
           throw Error('Open a chat with an answer first.')
         })
       } else {
@@ -472,8 +471,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
         q,
       ) &&
       /\b(panel|plot|table|chart|visuali[sz]e|graph)\b/i.test(q)
-    lock(true)
-    await act(
+    return submit(
       () =>
         panel
           ? mutate(
@@ -500,7 +498,6 @@ export function Desk({ ctx, dark, toggleTheme }) {
         setPlan(null)
       },
     )
-    lock(false)
   }
   const wait = data.paused
     ? 'Queue paused'
@@ -1151,15 +1148,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
                         r={focus}
                         paused={data.paused}
                         busy={busy}
-                        save={async (fn) => {
-                          if (busy) return
-                          lock(true)
-                          try {
-                            await act(fn)
-                          } finally {
-                            lock(false)
-                          }
-                        }}
+                        save={submit}
                       />
                       <button
                         className="dk-link"

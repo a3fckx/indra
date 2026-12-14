@@ -1,45 +1,28 @@
-import React, { useState, useEffect } from 'react'
+import { useQuery } from './useQuery.mjs'
+import { download } from './download.mjs'
+import React, { useState } from 'react'
 import { Download, ArrowUpRight, BookOpen } from 'lucide-react'
 import { gql } from '../client.mjs'
 import './timeline.css'
 
-export function downloadText(name, text) {
-  const anchor = document.createElement('a')
-  anchor.href = URL.createObjectURL(
-    new Blob([text], { type: 'text/plain;charset=utf-8' }),
-  )
-  anchor.download = name
-  anchor.click()
-  setTimeout(() => URL.revokeObjectURL(anchor.href), 1000)
-}
-
 export function Timeline({ ctx, open, close, show }) {
-  const [items, set] = useState(null),
-    [error, fail] = useState(''),
+  const [exportError, fail] = useState(''),
     [filter, search] = useState(''),
     [theme, pick] = useState(''),
     [limit, more] = useState(12)
   const data = ctx.data
-  useEffect(() => {
-    let active = true
-    gql('{timeline}').then(
-      (result) => {
-        if (active) set(result.timeline)
-      },
-      (e) => {
-        if (active) fail(e.message)
-      },
-    )
-    return () => {
-      active = false
-    }
-  }, [
-    data.scope?.active,
-    data.turns.length,
-    data.turns.at(-1)?.state,
-    data.myProfile?.recall,
-    data.archivedChats?.join(),
-  ])
+  const { data: history, error } = useQuery(
+    data.myProfile?.recall === false ? null : '{timeline}',
+    {},
+    {
+      revision: [
+        data.turns.length,
+        data.turns.at(-1)?.state,
+        data.archivedChats,
+      ],
+    },
+  )
+  const items = history?.timeline
   if (data.myProfile?.recall === false)
     return (
       <div className="dk-inbox">
@@ -69,12 +52,13 @@ export function Timeline({ ctx, open, close, show }) {
     dates.get(day).push(item)
   }
   async function save() {
+    fail('')
     try {
       const { exportNotes } = await gql(
         'query($ids:[ID!]!){exportNotes(ids:$ids)}',
         { ids: filtered.map((i) => i.id) },
       )
-      downloadText('timeline.md', exportNotes)
+      download('timeline.md', exportNotes)
     } catch (e) {
       fail(e.message)
     }
@@ -113,7 +97,7 @@ export function Timeline({ ctx, open, close, show }) {
           Markdown · {filtered.length}
         </button>
       </div>
-      {error && <p role="alert">{error}</p>}
+      {exportError && <p role="alert">{exportError}</p>}
       {filtered.some((i) => i.study) && (
         <small>
           The export includes a workflow for the simulation studies in this

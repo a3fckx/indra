@@ -1,4 +1,4 @@
-import { CloseButton } from './Widgets.jsx'
+import { PanelDialog } from './Widgets.jsx'
 import React, { useState } from 'react'
 import {
   Archive,
@@ -153,156 +153,141 @@ export function Projects({ ctx, dialog }) {
     )
   }
   return (
-    <>
-      <dialog
-        className="dk-directory"
-        ref={dialog}
-        aria-label="Workspaces and projects"
-      >
-        <div className="dk-line">
-          <h2>Workspaces</h2>
-          <CloseButton
-            aria-label="Close workspaces"
-            onClick={() => dialog.current.close()}
-          />
-        </div>
-        <p className="dk-identity">
-          {user} · {owner ? 'Host' : 'Member'}
-        </p>
-        <p>
-          People in a workspace share its projects. Each project has separate
-          chats, notes and tasks. Archiving only changes your list.
-        </p>
-        {[
-          current,
-          ...workspaces.filter(
-            (w) => w !== current && w.projects.some((p) => !p.archived),
-          ),
-        ].map((space) => (
-          <details
-            key={space.id}
-            className="dk-workspace"
-            open={space.id === current.id}
-          >
-            <summary>
-              {space.name}
-              <span>
-                <Users /> {space.members.length}
-              </span>
-            </summary>
-            {space.projects
-              .filter((p) => !p.archived)
-              .map((p) => projectRow(space, p))}
-            {owner && (
-              <details>
-                <summary>New project</summary>
-                {entry('project', 'Project name', space.id)}
-              </details>
-            )}
+    <PanelDialog
+      dialog={dialog}
+      title="Workspaces"
+      label="Workspaces and projects"
+      closeLabel="Close workspaces"
+    >
+      <p className="dk-identity">
+        {user} · {owner ? 'Host' : 'Member'}
+      </p>
+      <p>
+        People in a workspace share its projects. Each project has separate
+        chats, notes and tasks. Archiving only changes your list.
+      </p>
+      {[
+        current,
+        ...workspaces.filter(
+          (w) => w !== current && w.projects.some((p) => !p.archived),
+        ),
+      ].map((space) => (
+        <details
+          key={space.id}
+          className="dk-workspace"
+          open={space.id === current.id}
+        >
+          <summary>
+            {space.name}
+            <span>
+              <Users /> {space.members.length}
+            </span>
+          </summary>
+          {space.projects
+            .filter((p) => !p.archived)
+            .map((p) => projectRow(space, p))}
+          {owner && (
             <details>
-              <summary>
-                Members{(owner || space.memberInvites) && ' and invites'}
-              </summary>
-              {space.members.map((name, i) => (
-                <div key={name} className="dk-line">
-                  <div className="dk-member">
-                    {name}
-                    {space.invitations
-                      ?.filter((invite) => invite.login === name)
-                      .map((invite) => (
-                        <small key={invite.login}>Invited by {invite.by}</small>
-                      ))}
-                  </div>
-                  {!i ? (
-                    <small>Host</small>
-                  ) : (
-                    owner && (
-                      <button
-                        className="dk-link"
-                        disabled={busy}
-                        onClick={() => change('remove', space.id, name)}
-                      >
-                        Remove
-                      </button>
-                    )
-                  )}
-                </div>
-              ))}
-              {owner && (
-                <label className="dk-invite-toggle">
-                  <input
-                    type="checkbox"
-                    checked={!!space.memberInvites}
-                    disabled={busy}
-                    onChange={(e) =>
-                      change(
-                        'invites',
-                        space.id,
-                        e.target.checked ? 'on' : 'off',
-                      )
-                    }
-                  />
-                  Allow members to invite others
-                </label>
-              )}
-              {(owner || space.memberInvites) && (
-                <>
-                  <p>
-                    {space.browserOrigin
-                      ? 'Add the email they’ll use to sign in, then share the link. Each person needs their own invitation.'
-                      : 'Invite by exact Tailscale login. They also need private network access to Indra.'}{' '}
-                    Members can read, edit and approve work in all projects in{' '}
-                    {space.name}.
-                  </p>
-                  {entry(
-                    'add',
-                    space.browserOrigin ? 'Sign-in email' : 'Tailscale login',
-                    space.id,
-                  )}
-                  {(space.browserOrigin || scope.shareOrigin) && (
-                    <button
-                      type="button"
-                      className="dk-link"
-                      onClick={() => copyLink(space)}
-                    >
-                      <Link2 /> Copy private link
-                    </button>
-                  )}
-                  {notice?.id === space.id && (
-                    <p role="status">{notice.text}</p>
-                  )}
-                </>
-              )}
+              <summary>New project</summary>
+              {entry('project', 'Project name', space.id)}
             </details>
-          </details>
-        ))}
-        {archived.length > 0 && (
-          <details className="dk-workspace">
-            <summary>Archived projects · {archived.length}</summary>
-            {archived.map(([w, p]) => (
-              <div key={p.id}>
-                <small>{w.name}</small>
-                {projectRow(w, p)}
+          )}
+          <details>
+            <summary>
+              Members{(owner || space.memberInvites) && ' and invites'}
+            </summary>
+            {space.members.map((name, i) => (
+              <div key={name} className="dk-line">
+                <div className="dk-member">
+                  {name}
+                  {space.invitations
+                    ?.filter((invite) => invite.login === name)
+                    .map((invite) => (
+                      <small key={invite.login}>Invited by {invite.by}</small>
+                    ))}
+                </div>
+                {!i ? (
+                  <small>Host</small>
+                ) : (
+                  owner && (
+                    <button
+                      className="dk-link"
+                      disabled={busy}
+                      onClick={() => change('remove', space.id, name)}
+                    >
+                      Remove
+                    </button>
+                  )
+                )}
               </div>
             ))}
+            {owner && (
+              <label className="dk-invite-toggle">
+                <input
+                  type="checkbox"
+                  checked={!!space.memberInvites}
+                  disabled={busy}
+                  onChange={(e) =>
+                    change('invites', space.id, e.target.checked ? 'on' : 'off')
+                  }
+                />
+                Allow members to invite others
+              </label>
+            )}
+            {(owner || space.memberInvites) && (
+              <>
+                <p>
+                  {space.browserOrigin
+                    ? 'Add the email they’ll use to sign in, then share the link. Each person needs their own invitation.'
+                    : 'Invite by exact Tailscale login. They also need private network access to Indra.'}{' '}
+                  Members can read, edit and approve work in all projects in{' '}
+                  {space.name}.
+                </p>
+                {entry(
+                  'add',
+                  space.browserOrigin ? 'Sign-in email' : 'Tailscale login',
+                  space.id,
+                )}
+                {(space.browserOrigin || scope.shareOrigin) && (
+                  <button
+                    type="button"
+                    className="dk-link"
+                    onClick={() => copyLink(space)}
+                  >
+                    <Link2 /> Copy private link
+                  </button>
+                )}
+                {notice?.id === space.id && <p role="status">{notice.text}</p>}
+              </>
+            )}
           </details>
-        )}
-        {owner && (
-          <details className="dk-workspace">
-            <summary>New workspace</summary>
-            <p>
-              Start with one project called General. You can invite members
-              later.
-            </p>
-            {entry('workspace', 'Workspace name')}
-          </details>
-        )}
-        {error && (
-          <p className="dk-error" role="alert">
-            {error}
+        </details>
+      ))}
+      {archived.length > 0 && (
+        <details className="dk-workspace">
+          <summary>Archived projects · {archived.length}</summary>
+          {archived.map(([w, p]) => (
+            <div key={p.id}>
+              <small>{w.name}</small>
+              {projectRow(w, p)}
+            </div>
+          ))}
+        </details>
+      )}
+      {owner && (
+        <details className="dk-workspace">
+          <summary>New workspace</summary>
+          <p>
+            Start with one project called General. You can invite members later.
           </p>
-        )}
-      </dialog>
-    </>
+          {entry('workspace', 'Workspace name')}
+        </details>
+      )}
+      {error && (
+        <p className="dk-error" role="alert">
+          {error}
+        </p>
+      )}
+    </PanelDialog>
   )
 }

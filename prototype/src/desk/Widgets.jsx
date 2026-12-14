@@ -44,6 +44,42 @@ export function CloseButton({ className = '', ...props }) {
   )
 }
 
+// Persistent pickers use the native dialog ref. Transient panels unmount
+// immediately on dismissal so a deferred close event cannot hide the next panel.
+export function PanelDialog({
+  dialog,
+  title,
+  label = title,
+  closeLabel,
+  className = '',
+  onClose,
+  children,
+}) {
+  const transient = !!onClose
+  useLayoutEffect(() => {
+    if (!transient) return
+    dialog.current.showModal()
+    dialog.current.querySelector('[data-first]')?.focus()
+  }, [dialog, transient])
+  return (
+    <dialog
+      ref={dialog}
+      className={'dk-directory ' + className}
+      aria-label={label}
+      onCancel={onClose}
+    >
+      <div className="dk-line">
+        <h2>{title}</h2>
+        <CloseButton
+          aria-label={closeLabel}
+          onClick={onClose || (() => dialog.current.close())}
+        />
+      </div>
+      {children}
+    </dialog>
+  )
+}
+
 export function ResultFrame({ title, label, children }) {
   const inline = useRef(null)
   const modal = useRef(null)

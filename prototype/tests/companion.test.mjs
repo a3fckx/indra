@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { workspace } from '../service/workspace.mjs'
-import { chatIndex } from '../src/desk/search.mjs'
+import { chatIndex, searchableChats } from '../src/desk/search.mjs'
 
 const context = { user: 'Rae' }
 const apply = (db, name, args, user = context) =>
@@ -151,4 +151,21 @@ test('a chat can propose a schedule but only explicit approval creates a goal', 
   })
   assert.equal(db.root.threads()[0].messages.at(-1).text, 'Please review.')
   assert.equal(db.root.goals().length, 0)
+})
+
+test('Quick search and chat mentions honor the same recall and archive options', () => {
+  const data = {
+    threads: [
+      { id: 'I2', question: 'Rainfall', messages: [] },
+      { id: 'I3', question: 'Winds', messages: [] },
+    ],
+    archivedChats: ['I2'],
+  }
+  const search = chatIndex(searchableChats(data))
+  assert.equal(search('Winds')[0].thread, 'I3')
+  assert.deepEqual(search('Rainfall'), [])
+  assert.deepEqual(
+    searchableChats({ ...data, myProfile: { recall: false } }),
+    [],
+  )
 })

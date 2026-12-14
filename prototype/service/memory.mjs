@@ -1,28 +1,21 @@
+import { recallThreads, replyIndex } from './recall.mjs'
 import { workflow } from './workflow.mjs'
 import { hash } from './science.mjs'
 import { excerpt, topicKey } from './home.mjs'
 
 // Every leaf resolves to a shared, completed answer in this project. Resolve
 // personal visibility before connecting edges, summarizing or ranking.
-export function timeline(db, user) {
-  if (!user || db.personal?.[hash(user)]?.recall === false) return []
-  const hidden = new Set(db.archives?.[hash(user)])
-  const turns = new Map(db.turns.map((j) => [j.id, j]))
+export function timeline(db, user, threadId) {
+  const threads = new Map(recallThreads(db, user).map((t) => [t.id, t]))
+  if (!threads.size) return []
+  const reply = replyIndex(db, user)
   const entries = new Map()
-  const threads = new Map(db.threads.map((t) => [t.id, t]))
-  for (const t of db.threads) {
-    if (hidden.has(t.id)) continue
+  for (const t of threads.values()) {
+    if (threadId && t.id !== threadId) continue
     const previous = new Map()
     for (const m of t.messages) {
-      const j = turns.get(m.turn)
-      if (
-        !j ||
-        j.threadId !== t.id ||
-        j.state !== 'COMPLETE' ||
-        m.actor !== 'Indra' ||
-        (j.goalId && j.requestedBy !== user)
-      )
-        continue
+      const j = reply(t, m)
+      if (!j) continue
       const study = j.study?.artifact
       const summary = j.memory || j.card
       const title =
@@ -94,8 +87,8 @@ export function olderContext(db, job) {
   )
     return []
   const recent = new Set(t.messages.slice(-7).map((m) => m.turn))
-  const rows = timeline(db, job.requestedBy).filter(
-    (e) => e.thread === t.id && !recent.has(e.id),
+  const rows = timeline(db, job.requestedBy, t.id).filter(
+    (e) => !recent.has(e.id),
   )
   const terms = words(job.request)
   const candidates = rows

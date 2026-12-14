@@ -1,6 +1,6 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { resolve, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { profile, researchServer } from './opencode-profile.mjs'
 import { example } from './workflow.mjs'
 import { flash } from './inference.mjs'
 import { hash } from './science.mjs'
@@ -29,7 +29,7 @@ export function setup(folder) {
   if (!folder)
     throw Error('Choose a new directory for your local Indra profile')
   const dir = resolve(folder)
-  const profile = join(dir, 'profile')
+  const configDir = join(dir, 'profile')
   mkdirSync(dir, { mode: 0o700 })
   const put = (file, body) =>
     writeFileSync(
@@ -37,30 +37,18 @@ export function setup(folder) {
       typeof body === 'string' ? body : JSON.stringify(body, null, 2) + '\n',
       { flag: 'wx', mode: 0o600 },
     )
-  mkdirSync(join(profile, 'agents'), { recursive: true })
+  mkdirSync(join(configDir, 'agents'), { recursive: true })
   put('profile/agents/indra.md', read('agents/standalone/indra.md'))
   put('profile/opencode.json', {
-    model: flash,
-    share: 'disabled',
-    permissions: [{ action: '*', resource: '*', effect: 'deny' }],
-    mcp: {
-      servers: {
-        indra: {
-          type: 'local',
-          command: [
-            process.execPath,
-            fileURLToPath(new URL('./research-tools.mjs', import.meta.url)),
-          ],
-        },
-      },
-    },
+    ...profile(flash),
+    mcp: { servers: { indra: researchServer() } },
   })
   const client = {
     agent_servers: {
       Indra: {
         command: process.env.INDRA_OPENCODE || 'opencode',
         args: ['acp'],
-        env: { OPENCODE_CONFIG_DIR: profile },
+        env: { OPENCODE_CONFIG_DIR: configDir },
       },
     },
   }
