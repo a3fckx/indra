@@ -1,3 +1,4 @@
+import { CloseButton } from './Widgets.jsx'
 import { tasksFor } from './tasks.mjs'
 import { locationOf } from './Project.jsx'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
@@ -13,7 +14,6 @@ import {
   Play,
   ScanSearch,
   Sparkles,
-  X,
 } from 'lucide-react'
 import { gql, mutate } from '../client.mjs'
 import { chatIndex } from './search.mjs'
@@ -74,9 +74,7 @@ export function Companion({ panel, show, ctx, selectThread, review }) {
     >
       <div className="dk-line">
         <h2>{titles[panel.kind]}</h2>
-        <button className="dk-icon" aria-label="Close panel" onClick={close}>
-          <X />
-        </button>
+        <CloseButton aria-label="Close panel" onClick={close} />
       </div>
       <View {...props} />
       {error && (
@@ -520,7 +518,7 @@ function Find({ data, open, save, busy }) {
                 <ArrowUpRight />
               </a>
             ) : (
-              <details key={i}>
+              <details key={i + label}>
                 <summary {...props}>{content}</summary>
                 <p>{body}</p>
               </details>

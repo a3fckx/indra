@@ -1,3 +1,4 @@
+import { CloseButton, Segments } from './Widgets.jsx'
 import { History, ProjectNotebook, ReplyTools, locationOf } from './Project.jsx'
 import { tasksFor } from './tasks.mjs'
 import { ListChecks } from 'lucide-react'
@@ -14,15 +15,12 @@ import {
   ArrowUp,
   ArrowUpRight,
   ArrowRight,
-  Database,
-  MessageCircle,
   MessageSquarePlus,
   NotebookText,
   PanelLeft,
   Sun,
   Moon,
   Terminal,
-  X,
   ChevronRight,
   Clock3,
   GitBranch,
@@ -42,6 +40,7 @@ import { Projects } from './Projects.jsx'
 import './desk.css'
 import './companion.css'
 import './project.css'
+import './widgets.css'
 
 function Emblem() {
   return (
@@ -58,11 +57,7 @@ function Emblem() {
     </svg>
   )
 }
-const tabs = [
-  ['Chat', MessageCircle],
-  ['Notebook', NotebookText],
-  ['Datasets', Database],
-]
+const tabs = { chat: 'Chat', notebook: 'Notebook', datasets: 'Datasets' }
 const running = (j) => ['RUNNING', 'QUEUED'].includes(j.state)
 export function Desk({ ctx, dark, toggleTheme }) {
   const { data, preview, navigate, act } = ctx
@@ -217,6 +212,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
   ])
   useEffect(() => {
     const escape = (e) => {
+      if (e.target.closest?.('dialog')) return
       if ((e.ctrlKey || e.metaKey) && e.key === '`') {
         e.preventDefault()
         showTerm((v) => !v)
@@ -374,13 +370,11 @@ export function Desk({ ctx, dark, toggleTheme }) {
             <Emblem />
             Indra
           </button>
-          <button
-            className="dk-icon dk-mobile"
+          <CloseButton
+            className="dk-mobile"
             aria-label="Close sidebar"
             onClick={() => showRail(false)}
-          >
-            <X />
-          </button>
+          />
         </div>
         {!preview && <Projects ctx={ctx} />}
         {!preview && (
@@ -540,18 +534,13 @@ export function Desk({ ctx, dark, toggleTheme }) {
               </span>
             )}
           </div>
-          <nav aria-label="Research views">
-            {tabs.map(([name, Icon]) => (
-              <button
-                key={name}
-                aria-current={tab === name.toLowerCase() ? 'page' : undefined}
-                onClick={() => open(name.toLowerCase())}
-              >
-                <Icon aria-hidden="true" />
-                {name}
-              </button>
-            ))}
-          </nav>
+          <Segments
+            navigation
+            label="Research views"
+            value={tab}
+            options={tabs}
+            choose={open}
+          />
           <div className="dk-tools">
             {!preview && (
               <button
@@ -664,7 +653,9 @@ export function Desk({ ctx, dark, toggleTheme }) {
                     'ICON example · ' + t.question
                   ) : (
                     <details key={t.id}>
-                      <summary>{t.question}</summary>
+                      <summary>
+                        <span>{t.question}</span>
+                      </summary>
                       <span>
                         Chat {t.id} · {space?.name} · {data.runtime.model}
                       </span>
@@ -972,12 +963,10 @@ export function Desk({ ctx, dark, toggleTheme }) {
                 <div className="dk-box">
                   <div className="dk-line">
                     <strong>{focus.id} · Local CPU</strong>
-                    <button
+                    <CloseButton
                       aria-label="Close plan"
                       onClick={() => setPlan(null)}
-                    >
-                      <X />
-                    </button>
+                    />
                   </div>
                   {preview ? (
                     <p>

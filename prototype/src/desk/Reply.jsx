@@ -1,3 +1,4 @@
+import { ResultFrame } from './Widgets.jsx'
 import React from 'react'
 import {
   ArrowUpRight,
@@ -81,26 +82,34 @@ export function Reply({ text }) {
       )
         rows.push(cells(lines[++i]))
       blocks.push(
-        <div key={k} className="dk-answer-grid" tabIndex={0}>
-          <table>
-            <thead>
-              <tr>
-                {head.map((c, j) => (
-                  <th key={j}>{inline(c)}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row, j) => (
-                <tr key={j}>
-                  {row.map((c, h) => (
-                    <td key={h}>{inline(c)}</td>
+        <ResultFrame
+          key={k}
+          label="table"
+          title={
+            'Table · ' + rows.length + (rows.length === 1 ? ' row' : ' rows')
+          }
+        >
+          <div className="dk-answer-grid" tabIndex={0}>
+            <table>
+              <thead>
+                <tr>
+                  {head.map((c, j) => (
+                    <th key={j}>{inline(c)}</th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>,
+              </thead>
+              <tbody>
+                {rows.map((row, j) => (
+                  <tr key={j}>
+                    {row.map((c, h) => (
+                      <td key={h}>{inline(c)}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </ResultFrame>,
       )
     } else if (/^#{1,5} /.test(line))
       blocks.push(<h3 key={k}>{inline(line.replace(/^#+ /, ''))}</h3>)

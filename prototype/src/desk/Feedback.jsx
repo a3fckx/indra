@@ -1,5 +1,6 @@
+import { CloseButton } from './Widgets.jsx'
 import React, { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Check, X } from 'lucide-react'
+import { ArrowUpRight, Check } from 'lucide-react'
 import { mutate } from '../client.mjs'
 
 export function Feedback({ ctx, target, close, openReply }) {
@@ -46,13 +47,10 @@ export function Feedback({ ctx, target, close, openReply }) {
     >
       <div className="dk-line">
         <h2>{turnId ? 'Reply feedback' : 'Product feedback'}</h2>
-        <button
-          className="dk-icon"
+        <CloseButton
           aria-label="Close feedback"
           onClick={() => modal.current.close()}
-        >
-          <X />
-        </button>
+        />
       </div>
       {quote && (
         <blockquote>

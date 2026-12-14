@@ -1,10 +1,10 @@
+import { CloseButton } from './Widgets.jsx'
 import { locationOf, branchChat } from './Project.jsx'
 import { tasksFor } from './tasks.mjs'
 import React, { useState, useRef, useEffect } from 'react'
 import {
   Terminal,
   ArrowUpRight,
-  X,
   Database,
   Layers,
   Cpu,
@@ -522,9 +522,7 @@ export function TerminalDock({
           <Terminal />
           Indra Terminal
         </strong>
-        <button onClick={close} aria-label="Close terminal">
-          <X />
-        </button>
+        <CloseButton onClick={close} aria-label="Close terminal" />
       </div>
       <div className="dk-path">
         {label} · {thread || 'New chat'}

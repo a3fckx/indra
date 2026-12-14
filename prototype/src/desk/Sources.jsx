@@ -1,9 +1,9 @@
+import { CloseButton, ResultFrame } from './Widgets.jsx'
 import { SeriesCurve } from './Curve.jsx'
 import React, { useState, useRef } from 'react'
 import {
   BookOpen,
   FilePlus2,
-  X,
   ThumbsUp,
   ThumbsDown,
   ArrowUpRight,
@@ -85,19 +85,17 @@ export function Sources({ ctx, thread, busy, selectThread }) {
       >
         <div className="dk-line">
           <h2>Project sources</h2>
-          <button
+          <CloseButton
             type="button"
             aria-label="Close sources"
-            className="dk-icon"
+
             onClick={() => modal.current.close()}
-          >
-            <X />
-          </button>
+          />
         </div>
         <p>
-          Search this project’s measurements, protocol, replay records, catalogue,
-          artifacts and reviewed skills. Try “Compare EERIE in 2020” or “Find
-          EERIE ocean datasets”.
+          Search this project’s measurements, protocol, replay records,
+          catalogue, artifacts and reviewed skills. Try “Compare EERIE in 2020”
+          or “Find EERIE ocean datasets”.
         </p>
         <select
           aria-label="Search scope"
@@ -226,6 +224,8 @@ export function Sources({ ctx, thread, busy, selectThread }) {
 export function Citations({ ctx, turn, inspect, ask }) {
   const { citations, delegation, plan } = turn.report
   const [show, select] = useState(null)
+  const sourceId = React.useId()
+  const sourceButton = useRef(null)
   const hit = citations[show]
   const comparison = citations.find((c) => c.id === 'eerie:comparison')
   if (!citations.length) return null
@@ -244,17 +244,21 @@ export function Citations({ ctx, turn, inspect, ask }) {
   return (
     <div className="dk-citations">
       {comparison && (
-        <figure className="dk-series">
-          <figcaption>Monthly global temperature difference · K</figcaption>
-          <small>ICON SSP2-4.5 · Member 3 minus member 2</small>
-          <SeriesCurve
-            points={comparison.points}
-            label="EERIE temperature difference in kelvin"
-            unit="K"
-            caption="Maximum"
-            ask={(date) => ask('EERIE · ' + date)}
-          />
-        </figure>
+        <div className="dk-series">
+          <ResultFrame
+            title="Monthly global temperature difference · K"
+            label="EERIE chart"
+          >
+            <small>ICON SSP2-4.5 · Member 3 minus member 2</small>
+            <SeriesCurve
+              points={comparison.points}
+              label="EERIE temperature difference in kelvin"
+              unit="K"
+              caption="Maximum"
+              ask={(date) => ask('EERIE · ' + date)}
+            />
+          </ResultFrame>
+        </div>
       )}
       {delegation?.checks?.map((c) => (
         <small key={c.id} className="dk-checked">
@@ -267,16 +271,30 @@ export function Citations({ ctx, turn, inspect, ask }) {
         {citations.map((h, i) => (
           <button
             key={h.id}
+            className="dk-citation-toggle"
             aria-expanded={show === i}
-            onClick={() => select(show === i ? null : i)}
+            aria-controls={show === i ? sourceId : undefined}
+            onClick={(e) => {
+              sourceButton.current = e.currentTarget
+              select(show === i ? null : i)
+            }}
           >
             [{i + 1}] {h.title}
           </button>
         ))}
       </div>
       {hit && (
-        <section>
-          <strong>{hit.title}</strong>
+        <section id={sourceId}>
+          <div className="dk-widget-heading">
+            <strong>{hit.title}</strong>
+            <CloseButton
+              aria-label="Close source"
+              onClick={() => {
+                select(null)
+                sourceButton.current?.focus()
+              }}
+            />
+          </div>
           <blockquote>{hit.quote}</blockquote>
           <small>
             {hit.selected ? 'OpenCode selection' : 'Search match'} · {hit.agent}{' '}

@@ -1,3 +1,4 @@
+import { CloseButton } from './Widgets.jsx'
 import React, { useRef, useState } from 'react'
 import {
   Archive,
@@ -10,7 +11,6 @@ import {
   Layers,
   Plus,
   Users,
-  X,
 } from 'lucide-react'
 import { directory } from '../scope.mjs'
 
@@ -157,13 +157,10 @@ export function Projects({ ctx }) {
       >
         <div className="dk-line">
           <h2>Workspaces</h2>
-          <button
-            className="dk-icon"
+          <CloseButton
             aria-label="Close workspaces"
             onClick={() => dialog.current.close()}
-          >
-            <X />
-          </button>
+          />
         </div>
         <p className="dk-identity">
           {user} · {owner ? 'Host' : 'Member'}

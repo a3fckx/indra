@@ -99,13 +99,13 @@
 .dk-parent {
   margin: auto;
 }
-.dk-thread summary {
+.dk-thread summary span {
   max-width: min(420px, 78vw);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.dk-thread details[open] summary {
+.dk-thread details[open] summary span {
   white-space: normal;
 }
 .dk-reply-actions {
@@ -132,14 +132,6 @@
   font-weight: 550;
   justify-content: space-between;
   min-height: 44px;
-}
-.dk-workspace > summary:before {
-  content: '›';
-  font-size: 20px;
-  color: var(--ink-muted);
-}
-.dk-workspace[open] > summary:before {
-  transform: rotate(90deg);
 }
 .dk-workspace > summary > span {
   margin-left: auto;

@@ -1,7 +1,9 @@
+import { Segments, ResultFrame } from './Widgets.jsx'
 import { SeriesCurve } from './Curve.jsx'
 import { scoped } from '../scope.mjs'
 import React, { useState } from 'react'
 import {
+  ChevronDown,
   ArrowUpRight,
   Download,
   NotebookPen,
@@ -37,62 +39,58 @@ export function Evidence({ run: r, layout = 'CHART', open, origin, ask }) {
   const [kind, set] = useState(layout)
   return (
     <div className="dk-evidence" data-id={r.id}>
-      <div className="dk-line">
-        <strong>{runTitle(r)}</strong>
-        <select
-          aria-label={'View for ' + r.id}
-          value={kind}
-          onChange={(e) => set(e.target.value)}
-        >
-          <option value="CHART">Chart</option>
-          <option value="TABLE">Table</option>
-          <option value="SUMMARY">Method</option>
-        </select>
-      </div>
-      <div className="dk-meta">
-        {r.id} · {r.passed} of {r.total} days within {r.parameters.tolerance}{' '}
-        {unit(r)}
-        {origin ? ' · ' + origin : ''}
-      </div>
-      {kind === 'CHART' ? (
-        <>
-          <div className="dk-legend">Daily absolute error ({unit(r)})</div>
-          <Curve run={r} ask={ask} />
-        </>
-      ) : kind === 'TABLE' ? (
-        <div className="dk-table" tabIndex={0}>
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Zoom {r.parameters.zoom}</th>
-                <th>Zoom 3</th>
-                <th>Gap ({unit(r)})</th>
-              </tr>
-            </thead>
-            <tbody>
-              {r.rows.map((row) => (
-                <tr key={row.record}>
-                  <td>{row.date}</td>
-                  <td>{number(row.measured)}</td>
-                  <td>{number(row.reference)}</td>
-                  <td>{number(row.gap)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <ResultFrame title={runTitle(r)} label={r.id}>
+        <div className="dk-meta">
+          {r.id} · {r.passed} of {r.total} days within {r.parameters.tolerance}{' '}
+          {unit(r)}
+          {origin ? ' · ' + origin : ''}
         </div>
-      ) : (
-        <p>
-          {method(r)}. Each date must pass. Only the selected simulation and
-          dates were tested. Largest difference {gap(r)}.
-        </p>
-      )}
-      {open && (
-        <button className="dk-link" onClick={open}>
-          Inspect in notebook <ArrowUpRight />
-        </button>
-      )}
+        <Segments
+          label={'View for ' + r.id}
+          value={kind}
+          choose={set}
+          options={{ CHART: 'Chart', TABLE: 'Table', SUMMARY: 'Method' }}
+        />
+        {kind === 'CHART' ? (
+          <>
+            <div className="dk-legend">Daily absolute error ({unit(r)})</div>
+            <Curve run={r} ask={ask} />
+          </>
+        ) : kind === 'TABLE' ? (
+          <div className="dk-table" tabIndex={0}>
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Zoom {r.parameters.zoom}</th>
+                  <th>Zoom 3</th>
+                  <th>Gap ({unit(r)})</th>
+                </tr>
+              </thead>
+              <tbody>
+                {r.rows.map((row) => (
+                  <tr key={row.record}>
+                    <td>{row.date}</td>
+                    <td>{number(row.measured)}</td>
+                    <td>{number(row.reference)}</td>
+                    <td>{number(row.gap)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p>
+            {method(r)}. Each date must pass. Only the selected simulation and
+            dates were tested. Largest difference {gap(r)}.
+          </p>
+        )}
+        {open && (
+          <button className="dk-link" onClick={open}>
+            Inspect in notebook <ArrowUpRight />
+          </button>
+        )}
+      </ResultFrame>
     </div>
   )
 }
@@ -131,6 +129,25 @@ export function Notebook({ ctx, selected, choose, complete, ask }) {
     <section className="dk-doc">
       <div className="dk-line">
         <h1>{preview ? 'Lab notebook' : 'Run ' + r.id}</h1>
+        {complete.length > 1 && (
+          <label className="dk-switch-run">
+            Switch run <ChevronDown aria-hidden="true" />
+            <select
+              aria-label="Completed run"
+              value={r.id}
+              onChange={(e) => {
+                setLimit('')
+                choose(e.target.value)
+              }}
+            >
+              {complete.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.id} · {runTitle(v)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         {preview && (
           <a href={molab} target="_blank" rel="noreferrer">
             Open pilot in molab <ArrowUpRight />
@@ -138,23 +155,6 @@ export function Notebook({ ctx, selected, choose, complete, ask }) {
         )}
       </div>
       <div className="dk-box">
-        <label className="dk-line">
-          Completed run
-          <select
-            aria-label="Completed run"
-            value={r.id}
-            onChange={(e) => {
-              setLimit('')
-              choose(e.target.value)
-            }}
-          >
-            {complete.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.id} · {runTitle(v)}
-              </option>
-            ))}
-          </select>
-        </label>
         <Evidence
           key={r.id + (saved?.layout || '')}
           run={r}

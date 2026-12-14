@@ -100,11 +100,12 @@ def test_desk(base):
                 page.wait_for_url('**/#desk/' + tab.lower())
                 assert page.locator('.dk-scroll').evaluate("e=>e.scrollWidth<=e.clientWidth+1"), (tab,width)
                 assert page.locator('.dk-header').evaluate("e=>e.scrollWidth<=e.clientWidth+1"), (tab,width)
+                expect(page.locator('.dk-header nav svg')).to_have_count(0)
                 if width <= 940:
                     expect(button(tab)).to_have_attribute('aria-current', 'page')
                     assert page.locator('.dk-header nav button').evaluate_all("""buttons =>
                         buttons.length === 3 && buttons.every(b => b.offsetHeight >= 44 &&
-                        b.querySelector('svg').getBoundingClientRect().width > 0 &&
+                        !b.querySelector('svg') && b.textContent.trim().length &&
                         b.scrollWidth <= b.clientWidth + 1)"""), (tab, width)
                     if width <= 580 and tab == 'Chat':
                         assert page.locator('.dk-masthead').evaluate('''e => {
@@ -117,6 +118,30 @@ def test_desk(base):
                         }'''), width
                     if tab == 'Notebook':
                         page.locator('.dk-journal .dk-link').filter(has_text='R2 ·').click()
+                        controls = page.get_by_role('group', name='View for R2')
+                        expect(controls).to_be_visible()
+                        assert controls.locator('button').evaluate_all("""buttons =>
+                            buttons.length === 3 && buttons.every(b => !b.querySelector('svg') &&
+                            b.offsetHeight >= 44 && b.scrollWidth <= b.clientWidth + 1 &&
+                            getComputedStyle(b).textAlign === 'center')"""), width
+                        assert button('Expand R2').bounding_box()['width'] >= 44
+                        button('Table').click()
+                        button('Expand R2').click()
+                        dialog = page.locator('dialog.dk-expanded[open]')
+                        expect(dialog.locator('table')).to_be_visible()
+                        assert dialog.evaluate("d=>d.scrollWidth<=d.clientWidth+1"), width
+                        button('Chart').click()
+                        chart = dialog.get_by_role('slider')
+                        chart.press('Home')
+                        page.keyboard.press('Escape')
+                        expect(button('Expand R2')).to_be_focused()
+                        expect(page.locator('.dk-curve [role=slider]')).to_have_attribute('aria-valuenow','0')
+                        button('Expand R2').click()
+                        button('Method').click()
+                        button('Close R2').click()
+                        expect(dialog).to_have_count(0)
+                        expect(button('Method')).to_have_attribute('aria-pressed', 'true')
+                        button('Chart').click()
                         assert page.locator('.dk-curve .dk-link').evaluate(
                             "b => b.offsetHeight <= 48 && b.scrollWidth <= b.clientWidth + 1"), width
                     if tab == 'Chat':
@@ -131,6 +156,10 @@ def test_desk(base):
         button('Paper theme').click()
         button('Notebook').click()
         page.locator('.dk-journal .dk-link').filter(has_text='R2 ·').click()
+        page.get_by_label('Completed run').select_option('R1')
+        expect(button('Expand R1')).to_be_visible()
+        page.get_by_label('Completed run').select_option('R2')
+        expect(button('Expand R2')).to_be_visible()
         page.get_by_label('Exploratory tolerance').fill('20')
         page.get_by_text("64 of 64 days within tolerance",exact=True).wait_for()
         page.get_by_label('Review note').fill('Inspect every date in a table.')
