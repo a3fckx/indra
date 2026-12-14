@@ -1,3 +1,5 @@
+import { actionService } from './actions.mjs'
+import { answer } from './retrieval.mjs'
 import { panelGuide, composePanel, preference, review } from './panels.mjs'
 import { inspect } from './screens.mjs'
 import { guide, render } from './grounding.mjs'
@@ -92,6 +94,7 @@ export function research({
     mark(job, 'INTERRUPTED', job.error)
     save()
   }
+  const actions = actionService({ state, thread, bundle, executor, path, save })
   let current = null
   async function pump(notify = () => {}) {
     if (current || state().paused) return
@@ -115,13 +118,29 @@ export function research({
       break
     }
     const job = state().turns.find((x) => x.state === 'QUEUED')
-    if (!job) return
+    if (!job) {
+      if (!actions.waiting) return
+      current = new AbortController()
+      try {
+        await actions.generate(
+          AbortSignal.any([current.signal, AbortSignal.timeout(90000)]),
+          notify,
+        )
+      } finally {
+        current = null
+      }
+      return
+    }
     current = new AbortController()
     const signal = AbortSignal.any([
       current.signal,
       AbortSignal.timeout(120000),
     ])
-    mark(job, 'RUNNING', 'OpenCode · ' + job.role)
+    mark(
+      job,
+      'RUNNING',
+      job.search ? 'Searching project sources' : 'OpenCode · ' + job.role,
+    )
     save()
     notify()
     try {
@@ -129,12 +148,10 @@ export function research({
         ? bundle.get(job.bundleDigest)
         : bundle.current()
       if (!release) throw Error('Pinned bundle missing')
-      const result = await executor(
-        structuredClone(job),
-        path,
-        signal,
-        release.roles,
-      )
+      const result =
+        job.search?.hits.length === 0
+          ? {}
+          : await executor(structuredClone(job), path, signal, release.roles)
       // A failed concurrent mutation can roll back the object graph. Resolve by ID again.
       const live = state().turns.find((x) => x.id === job.id)
       if (live.state !== 'RUNNING') return
@@ -146,10 +163,19 @@ export function research({
       const t = thread(live.threadId)
       const rows = records(t).filter((r) => live.evidence.includes(r.id))
       if (live.designPanel) live.panel = composePanel(live, rows[0], text)
-      const output = live.panel
-        ? { text: facts(rows[0]) }
-        : render(live, rows, text)
-      live.plan = output.plan
+      if (live.search) {
+        const summary = answer(live.search, result.delegation)
+        live.report = {
+          ...summary,
+          delegation: result.delegation,
+          plan: live.search.digest,
+          policy: live.search.policy,
+        }
+      }
+      const output =
+        live.report ??
+        (live.panel ? { text: facts(rows[0]) } : render(live, rows, text))
+      if (!live.search) live.plan = output.plan
       const replies = live.discussionId
         ? discussion(live.discussionId).replies
         : t.messages
@@ -159,7 +185,11 @@ export function research({
         text: textOf(output.text, 12000),
         at: now(),
       })
-      mark(live, 'COMPLETE', 'Draft ready · ' + job.role)
+      mark(
+        live,
+        'COMPLETE',
+        job.search ? 'Source review complete' : 'Draft ready · ' + job.role,
+      )
     } catch (e) {
       const live = state().turns.find((x) => x.id === job.id)
       if (live.state === 'RUNNING') {
@@ -190,6 +220,7 @@ export function research({
     return draft
   }
   const mutations = {
+    prepareActions: actions.request,
     watchResults({ threadId, enabled }) {
       const t = thread(threadId)
       if (!enabled) delete state().watches[t.id]
@@ -205,6 +236,20 @@ export function research({
         t.id,
         enabled ? 'Review new results' : 'Stopped watching results',
       )
+      t.messages.push(
+        {
+          actor: 'Researcher',
+          text: enabled ? 'Watch new runs.' : 'Stop watching new runs.',
+          at: now(),
+        },
+        {
+          actor: 'Indra',
+          text: enabled
+            ? 'I’ll review new results in this chat as they arrive.'
+            : 'I’ve stopped watching this chat for new runs.',
+          at: now(),
+        },
+      )
       return enabled
     },
     reviewPanel({ threadId, runId, layout, text }) {
@@ -213,6 +258,21 @@ export function research({
       if (!r) throw Error('Run is outside this investigation')
       const entry = review(r, layout, textOf(text, 1800))
       state().panelReviews.push(entry)
+      t.messages.push(
+        {
+          actor: 'Researcher',
+          text: 'Review ' + r.id + ' · ' + entry.text,
+          at: now(),
+        },
+        {
+          actor: 'Indra',
+          text:
+            'I saved your review and the ' +
+            layout.toLowerCase() +
+            ' view for this metric.',
+          at: now(),
+        },
+      )
       event(
         t,
         'PANEL_REVIEW',
@@ -341,6 +401,7 @@ export function research({
       })
     },
     askAgent({
+      search,
       designPanel,
       automatic,
       hideRequest,
@@ -364,7 +425,7 @@ export function research({
       if (prev.some(active))
         throw Error('A turn is already in progress for this thread')
       const last = prev.findLast(
-        (j) => j.role === role && !j.discussionId && !j.sourceRun,
+        (j) => j.role === role && !j.search && !j.discussionId && !j.sourceRun,
       )
       const session =
         !fresh &&
@@ -408,6 +469,7 @@ export function research({
       const job = {
         id: 'A' + (state().turns.length + 1),
         role,
+        search,
         designPanel,
         preference: preferred,
         automatic,
@@ -421,7 +483,9 @@ export function research({
         prompt,
         selection,
         request: question,
-        evidence: recent.map((r) => r.id),
+        evidence: search
+          ? [...new Set(search.hits.map((h) => h.runId).filter(Boolean))]
+          : recent.map((r) => r.id),
         sourceIndex,
       }
       state().turns.push(job)
@@ -466,8 +530,10 @@ export function research({
   }
   return {
     pump,
+    resolveAction: actions.resolve,
     stop: () => current?.abort(),
     queries: {
+      actionSets: actions.list,
       runtime: bundle.info,
       screen: (args) => inspect(args, state(), bundle.current(), investigation),
       discussions: () => state().discussions,

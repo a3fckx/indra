@@ -215,8 +215,9 @@ with sync_playwright() as pw:
     assert destination != "I1"
     goto("agents")
     page.locator('.work-line[data-id="reviewer"] .work-row').click()
-    page.wait_for_url("**/#thread/" + destination + "/thread/role-reviewer")
-    assert page.get_by_label("Research agent").input_value() == "reviewer"
+    page.wait_for_url("**/#thread/" + destination)
+    assert page.get_by_label("Research agent").count() == 0
+    page.locator(".role-chooser").filter(has_text="Auto").first.wait_for()
     goto("project")
     btn("Find evidence").click()
     page.get_by_text("Local synthesis", exact=False).wait_for()
@@ -269,12 +270,14 @@ with sync_playwright() as pw:
         code.value.path().read_text()
         == (Path(__file__).parents[1] / "agents/indra-explainer.md").read_text()
     )
-    btn("Try in ICON").click()
-    assert page.get_by_label("Research agent").input_value() == "explainer"
+    btn("Open Auto chat").click()
+    page.locator(".dk-auto").wait_for()
+    assert page.evaluate("window.indra.describe().agents") == ["auto"]
+    goto("thread/I1")
     print("private notes, artifacts and agent code verified")
     if os.environ.get("INDRA_LIVE_TEST"):
         page.get_by_label("Message Indra").fill(
-            "What is the difference between R1 and R2?"
+            "Explain the difference between R1 and R2."
         )
         btn("Send message").click()
         page.locator(".bot small").filter(has_text="Explainer").last.wait_for(
@@ -293,7 +296,7 @@ with sync_playwright() as pw:
         assert "agents/indra-explainer.md" in jobs[-1]["link"]["repaired"]
         assert staged.read_text() == expected
         assert "private canary" not in str(jobs)
-        page.get_by_label("Research agent").select_option("planner")
+        assert page.get_by_label("Research agent").count() == 0
         page.get_by_label("Message Indra").fill(
             "Suggest one follow-up for the failed hot area test."
         )
@@ -358,7 +361,7 @@ with sync_playwright() as pw:
     print("component map, screen summary and side discussions verified")
     if os.environ.get("INDRA_LIVE_TEST"):
         goto("tasks")
-        page.get_by_label("Task agent").select_option("reviewer")
+        assert page.get_by_label("Task agent").count() == 0
         page.get_by_label("Task thread").select_option("I1")
         page.get_by_label("Task description").fill("Check R2 before we change the aggregation order.")
         btn("Add task").click()

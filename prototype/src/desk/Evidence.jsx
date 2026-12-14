@@ -1,3 +1,5 @@
+import { SeriesCurve } from './Curve.jsx'
+import { scoped } from '../scope.mjs'
 import React, { useState } from 'react'
 import { ArrowUpRight, Download, NotebookPen } from 'lucide-react'
 import { mutate } from '../client.mjs'
@@ -7,116 +9,25 @@ export const molab =
   'https://molab.marimo.io/github/a3fckx/indra/blob/main/notebooks/icon.py/wasm'
 const number = (n) => Number(n.toFixed(9))
 export const gap = (r) => number(r.evidence[0].maxAbsDifference) + ' ' + unit(r)
-export function Curve({ run: r, small = false }) {
-  const [hover, show] = useState(null)
-  const rows = r.rows
-  const max = Math.max(...rows.map((x) => x.gap), r.parameters.tolerance * 0.01)
-  const groups = rows.reduce((all, row, i) => {
-    if (!i || row.record !== rows[i - 1].record + 1) all.push([])
-    all.at(-1).push(i)
-    return all
-  }, [])
-  const x = (i) => 5 + (i * 490) / (rows.length - 1)
-  const y = (i) => 87 - (77 * rows[i].gap) / max
-  const index = hover ?? rows.findIndex((m) => m.gap === max)
-  const item = rows[index]
+export function Curve({ run: r, small = false, ask }) {
   return (
-    <div className={small ? 'dk-mini' : 'dk-curve'}>
-      <svg
-        viewBox="0 0 500 96"
-        preserveAspectRatio="none"
-        role="img"
-        aria-label={
-          'Daily absolute error for ' +
-          r.id +
-          ' in ' +
-          unit(r) +
-          '. Maximum ' +
-          gap(r)
-        }
-        onPointerMove={(e) => {
-          const b = e.currentTarget.getBoundingClientRect()
-          show(
-            Math.max(
-              0,
-              Math.min(
-                rows.length - 1,
-                Math.round(
-                  ((((e.clientX - b.left) * 500) / b.width - 5) / 490) *
-                    (rows.length - 1),
-                ),
-              ),
-            ),
-          )
-        }}
-        onPointerLeave={() => show(null)}
-      >
-        {[12, 50, 87].map((n) => (
-          <path
-            key={n}
-            d={'M5 ' + n + ' H495'}
-            stroke="var(--line)"
-            strokeDasharray={n === 87 ? '' : '3 5'}
-            fill="none"
-          />
-        ))}
-        {groups.map((ids) => {
-          const d = ids
-            .map((i, k) => (k ? 'L' : 'M') + x(i) + ' ' + y(i))
-            .join(' ')
-          return (
-            <g key={ids[0]}>
-              <path
-                d={d + ' L' + x(ids.at(-1)) + ' 87 L' + x(ids[0]) + ' 87 Z'}
-                fill="currentColor"
-                opacity=".11"
-              />
-              <path
-                d={d}
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={small ? 4 : 2.5}
-                fill="none"
-              />
-            </g>
-          )
-        })}
-        {item && !small && (
-          <circle
-            cx={x(index)}
-            cy={y(index)}
-            r="4"
-            stroke="var(--field)"
-            fill="currentColor"
-          />
-        )}
-      </svg>
-      {!small && (
-        <div className="dk-axis">
-          {groups.map((g) => (
-            <span key={g[0]}>
-              {rows[g[0]].date.slice(5)} – {rows[g.at(-1)].date.slice(5)}
-            </span>
-          ))}
-        </div>
-      )}
-      {!small && (
-        <div className="dk-meta">
-          {item
-            ? (hover == null ? 'Largest gap · ' : '') +
-              item.date +
-              ' · ' +
-              number(item.gap) +
-              ' ' +
-              unit(r)
-            : 'Largest gap · ' + gap(r)}
-        </div>
-      )}
-    </div>
+    <SeriesCurve
+      small={small}
+      points={r.rows.map((row) => [row.date, row.gap, row.record])}
+      label={
+        'Daily absolute error for ' +
+        r.id +
+        ' in ' +
+        unit(r) +
+        '. Maximum ' +
+        gap(r)
+      }
+      unit={unit(r)}
+      ask={ask ? (date) => ask(r.id + ' · ' + date) : undefined}
+    />
   )
 }
-export function Evidence({ run: r, layout = 'CHART', open, origin }) {
+export function Evidence({ run: r, layout = 'CHART', open, origin, ask }) {
   const [kind, set] = useState(layout)
   return (
     <div className="dk-evidence" data-id={r.id}>
@@ -140,7 +51,7 @@ export function Evidence({ run: r, layout = 'CHART', open, origin }) {
       {kind === 'CHART' ? (
         <>
           <div className="dk-legend">Daily absolute error ({unit(r)})</div>
-          <Curve run={r} />
+          <Curve run={r} ask={ask} />
         </>
       ) : kind === 'TABLE' ? (
         <div className="dk-table" tabIndex={0}>
@@ -179,7 +90,7 @@ export function Evidence({ run: r, layout = 'CHART', open, origin }) {
     </div>
   )
 }
-export function Notebook({ ctx, selected, choose, complete }) {
+export function Notebook({ ctx, selected, choose, complete, ask }) {
   const { data, act, preview } = ctx
   const r = complete.find((v) => v.id === selected) ?? complete[0]
   const [text, setText] = useState(''),
@@ -240,6 +151,7 @@ export function Notebook({ ctx, selected, choose, complete }) {
           key={r.id + (saved?.layout || '')}
           run={r}
           layout={saved?.layout}
+          ask={ask}
         />
         <details>
           <summary>Inspect method and provenance</summary>
@@ -265,8 +177,12 @@ export function Notebook({ ctx, selected, choose, complete }) {
           </a>
           {!preview && (
             <>
-              <a href={'/replay/' + r.id + '.py'}>Python replay</a>
-              <a target="_blank" rel="noreferrer" href={'/receipts/' + r.id}>
+              <a href={scoped('/replay/' + r.id + '.py')}>Python replay</a>
+              <a
+                target="_blank"
+                rel="noreferrer"
+                href={scoped('/receipts/' + r.id)}
+              >
                 Receipt
               </a>
               <button onClick={() => ctx.navigate('graph/' + r.id)}>

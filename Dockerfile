@@ -24,7 +24,7 @@ CMD ["node", "service/provider.mjs"]
 FROM engine AS app
 COPY --from=ui /opt/indra/prototype/dist/ ./dist/
 COPY prototype/indra.mjs ./
-COPY prototype/src/client.mjs ./src/
+COPY prototype/src/client.mjs prototype/src/scope.mjs ./src/
 COPY --chown=node:node prototype/agents/ ./agents/
 COPY --chown=node:node prototype/components/ ./components/
 CMD ["node", "service/server.mjs"]

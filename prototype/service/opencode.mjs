@@ -1,3 +1,6 @@
+import { actionAgent } from './actions.mjs'
+import { hash } from './science.mjs'
+import { delegate } from './specialists.mjs'
 import { spawn, spawnSync } from 'node:child_process'
 import { randomBytes, createHash } from 'node:crypto'
 import {
@@ -236,7 +239,7 @@ function client(child, signal) {
     }
   }
 }
-function stage(home, port, roles) {
+function stage(home, port, roles, actions = false) {
   const cwd = join(home, 'project'),
     configDir = join(home, 'config/opencode')
   const nonce = randomBytes(16).toString('hex')
@@ -256,6 +259,7 @@ function stage(home, port, roles) {
     writeFileSync(path, body, { mode: 0o600 })
   }
   for (const role of roles) install('agents/' + role.file, role.source)
+  if (actions) install('agents/indra-actions.md', actionAgent)
   install('plugins/indra-link.js', plugin)
   writeFileSync(
     join(configDir, 'opencode.json'),
@@ -277,6 +281,9 @@ function stage(home, port, roles) {
     if (!existsSync(f)) throw Error('OpenCode did not load indra.link')
     const receipt = JSON.parse(readFileSync(f))
     if (
+      (actions &&
+        readFileSync(join(configDir, 'agents/indra-actions.md'), 'utf8') !==
+          actionAgent) ||
       receipt.plugin !== 'indra.link' ||
       receipt.nonce !== nonce ||
       roles.some((r) => sha(r.source) !== receipt.hashes[r.id])
@@ -321,13 +328,21 @@ export function connect(roles) {
   }
 }
 export async function runAgent(job, store, signal, roles) {
-  const profile = roles.find((r) => r.id === job.role)
+  const actions = job.role === 'actions'
+  const profile = actions
+    ? { revision: hash(actionAgent) }
+    : roles.find((r) => r.id === job.role)
   if (!profile || profile.revision !== job.revision)
     throw Error('Agent changed. Send a new request.')
   if (!runtime().ready) throw Error('Missing local runtime')
   await check()
   const port = docker ? 8080 : await portNumber()
-  const { cwd, env, verify } = stage(resolve(store + '.runtime'), port, roles)
+  const { cwd, env, verify } = stage(
+    resolve(store + (actions ? '.actions.runtime' : '.runtime')),
+    port,
+    roles,
+    actions,
+  )
   const key = docker
     ? readFileSync('/run/secrets/model', 'utf8').trim()
     : randomBytes(32).toString('hex')
@@ -379,6 +394,24 @@ export async function runAgent(job, store, signal, roles) {
       if (health?.ok) break
       if (i === 149) throw Error('Local model startup timed out')
       await wait(200)
+    }
+    if (job.search) {
+      const delegation = await delegate(
+        job.search,
+        config(port),
+        opencode,
+        key,
+        signal,
+      )
+      const version = spawnSync(opencode, ['--version'], {
+        cwd,
+        env,
+        encoding: 'utf8',
+        timeout: 5000,
+      })
+        .stdout?.trim()
+        .replace(/^opencode v/, '')
+      return { delegation, version, session: delegation.parent }
     }
     child = spawn(opencode, ['acp'], {
       cwd,

@@ -12,15 +12,15 @@ if ! test -f prototype/.indra/models/qwen.gguf; then
 fi
 echo '6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e  prototype/.indra/models/qwen.gguf' | shasum -a 256 -c -
 case "$(docker info -f '{{.Architecture}}')" in
-  aarch64|arm64) arch=arm64; digest=d9728b00903624972871c9c19d5c66a1851f8499d532c93666acf5a465454a5e ;;
+  aarch64|arm64) arch=arm64; digest=6afc1b953127381518082622e338aec53d4f11f4840d99c3123e3b8845f23372 ;;
   *) echo 'This OpenCode binary is pinned for Linux arm64.' >&2; exit 1;;
 esac
-if ! test -f "$cache/opencode.tgz"; then
-  curl -fsSL --retry 3 -o "$cache/new.tgz" "https://github.com/anomalyco/opencode/releases/download/v2.4.5/opencode-linux-$arch.tar.gz"
-  mv "$cache/new.tgz" "$cache/opencode.tgz"
+if ! test -f "$cache/opencode-2.5.1.tgz"; then
+  curl -fsSL --retry 3 -o "$cache/new.tgz" "https://github.com/anomalyco/opencode/releases/download/v2.5.1/opencode-linux-$arch.tar.gz"
+  mv "$cache/new.tgz" "$cache/opencode-2.5.1.tgz"
 fi
-echo "$digest  $cache/opencode.tgz" | shasum -a 256 -c -
-tar -xOf "$cache/opencode.tgz" opencode > "$cache/oc.new"
+echo "$digest  $cache/opencode-2.5.1.tgz" | shasum -a 256 -c -
+tar -xOf "$cache/opencode-2.5.1.tgz" opencode > "$cache/oc.new"
 chmod 755 "$cache/oc.new"
 if ! cmp -s "$cache/oc.new" "$cache/opencode"; then mv "$cache/oc.new" "$cache/opencode"; else rm "$cache/oc.new"; fi
 docker compose up -d --build --wait "$@"

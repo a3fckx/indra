@@ -1,3 +1,4 @@
+import { Sources, Citations } from './Sources.jsx'
 import React, { useEffect, useRef, useState } from 'react'
 import {
   ArrowUp,
@@ -12,20 +13,19 @@ import {
   Clock3,
   GitBranch,
   Layers,
-  ChartNoAxesCombined,
+  Puzzle,
   Pause,
   Play,
   Bell,
   BellOff,
-  Plus,
+  Cpu,
   FlaskConical,
-  Waypoints,
-  BookOpenText,
 } from 'lucide-react'
 import { mutate, allRuns } from '../client.mjs'
 import { PlanCard, sorted } from '../controls.jsx'
 import { Evidence, Notebook, repo, gap, Curve } from './Evidence.jsx'
-import { Commons, TerminalDock } from './Panels.jsx'
+import { SpacePanel, TerminalDock } from './Panels.jsx'
+import { Projects } from './Projects.jsx'
 import './desk.css'
 
 function Emblem() {
@@ -43,13 +43,15 @@ function Emblem() {
     </svg>
   )
 }
-const tabs = ['Chat', 'Notebook', 'Commons']
+const tabs = ['Chat', 'Notebook', 'Datasets']
 const running = (j) => ['RUNNING', 'QUEUED'].includes(j.state)
 export function Desk({ ctx, dark, toggleTheme }) {
   const { data, preview, navigate, act } = ctx
-  const tab = ctx.page.split('/')[1] || 'chat'
+  const route = ctx.page.split('/')[1] || 'chat'
+  const tab = route === 'commons' ? 'datasets' : route
   const [rail, showRail] = useState(false),
     [terminal, showTerm] = useState(false),
+    [request, issue] = useState(null),
     [plan, setPlan] = useState(null)
   const [selected, choose] = useState('R2'),
     [text, type] = useState(''),
@@ -81,9 +83,9 @@ export function Desk({ ctx, dark, toggleTheme }) {
     open('chat')
     setPlan(id)
   }
-  const { proof, climateClaw } = data.federation
+
   const latest = jobs.at(-1)
-  const failed = completed.find((r) => r.passed < r.total)
+
   const msgCount = t.messages.length
   useEffect(() => {
     scroll.current?.scrollTo(0, 0)
@@ -92,9 +94,21 @@ export function Desk({ ctx, dark, toggleTheme }) {
   useEffect(() => {
     if (tab === 'chat' && (msgCount > 4 || active || plan))
       end.current?.scrollIntoView({ block: 'end' })
-  }, [tab, tid, msgCount, active?.state, plan, terminal])
+  }, [
+    tab,
+    tid,
+    msgCount,
+    active?.state,
+    plan,
+    terminal,
+    data.actionSets?.find((a) => a.threadId === t.id)?.status,
+  ])
   useEffect(() => {
     const escape = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === '`') {
+        e.preventDefault()
+        showTerm((v) => !v)
+      }
       if (e.key === 'Escape') {
         showTerm(false)
         showRail(false)
@@ -104,11 +118,71 @@ export function Desk({ ctx, dark, toggleTheme }) {
     window.addEventListener('keydown', escape)
     return () => window.removeEventListener('keydown', escape)
   }, [])
+  const actions = data.actionSets?.find((a) => a.threadId === t.id)
+  const requested = useRef('')
+  const canSuggest = !preview && ready && !active && !data.paused
+  useEffect(() => {
+    if (
+      !canSuggest ||
+      actions?.status !== 'NEW' ||
+      requested.current === actions.digest
+    )
+      return
+    requested.current = actions.digest
+    act(() => mutate('prepareActions', { threadId: 'ID!' }, { threadId: t.id }))
+  }, [canSuggest, actions?.digest, actions?.status, t.id])
+  async function take(index) {
+    if (!canSuggest || busy) return
+    lock(true)
+    await act(
+      () =>
+        mutate(
+          'takeAction',
+          { threadId: 'ID!', digest: 'String!', index: 'Int!' },
+          { threadId: t.id, digest: actions.digest, index },
+          'id',
+        ),
+      () => open('chat'),
+    )
+    lock(false)
+  }
+  const suggestions =
+    canSuggest && actions && !['EMPTY', 'FAILED'].includes(actions.status) ? (
+      <section className="dk-suggestions" aria-label="Agent suggestions">
+        <div className="dk-meta">
+          {actions.status === 'READY'
+            ? 'Suggested by Indra'
+            : 'Indra is preparing suggestions…'}
+        </div>
+        {actions.questions.map((q, i) => (
+          <button disabled={busy} key={q} onClick={() => take(i)}>
+            <span>{q}</span>
+            <ArrowUpRight />
+          </button>
+        ))}
+      </section>
+    ) : null
+  function attach(context) {
+    open('chat')
+    type((prev) => [prev, context].filter(Boolean).join(' '))
+    requestAnimationFrame(() =>
+      document.querySelector('[aria-label="Message Indra"]')?.focus(),
+    )
+  }
   async function ask(request) {
     const q = request.trim()
+    if (q.startsWith('/')) {
+      issue({ command: q.slice(1).trim() || 'help' })
+      showTerm(true)
+      type('')
+      return
+    }
     if (!q || busy || active || !ready) return
     const id = q.match(/\bR\d+\b/i)?.[0]?.toUpperCase() || results[0]?.id
-    const panel = /\b(panel|plot|table|chart|visuali[sz]e|graph)\b/i.test(q)
+    const panel =
+      !/\b(orx|climateclaw|eerie|tas_gmean|dkrz|ssp245|datasets?|source|sources|search|find|cite)\b/i.test(
+        q,
+      ) && /\b(panel|plot|table|chart|visuali[sz]e|graph)\b/i.test(q)
     lock(true)
     await act(
       () =>
@@ -196,6 +270,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
             </button>
           )}
         </div>
+        {!preview && <Projects ctx={ctx} />}
         <div className="dk-railbody">
           <div className="dk-line dk-caption">
             Now <span>{preview ? 'Public preview' : wait}</span>
@@ -218,24 +293,26 @@ export function Desk({ ctx, dark, toggleTheme }) {
               <ChevronRight />
             </button>
           ))}
-          {failed && (
-            <button className="dk-prompt" onClick={() => inspect(failed.id)}>
-              <span className="dk-action dk-error">
-                <ChartNoAxesCombined />
-                Inspect {failed.id}
-              </span>
-              {failed.total - failed.passed} days outside tolerance
-              <ChevronRight />
-            </button>
+          {!preview && (
+            <div className="dk-sections">
+              <button
+                aria-current={tab === 'plugins' ? 'page' : undefined}
+                onClick={() => open('plugins')}
+              >
+                <Puzzle />
+                Plugins
+                <ChevronRight />
+              </button>
+              <button
+                aria-current={tab === 'environment' ? 'page' : undefined}
+                onClick={() => open('environment')}
+              >
+                <Cpu />
+                Environment
+                <ChevronRight />
+              </button>
+            </div>
           )}
-          <button className="dk-prompt" onClick={() => open('commons')}>
-            <span className="dk-action">
-              <BookOpenText />
-              Reproduce
-            </span>
-            Check R2 with another lab
-            <ChevronRight />
-          </button>
           <div className="dk-caption">Investigation</div>
           <section className="dk-railcard">
             <div className="dk-line">
@@ -268,24 +345,10 @@ export function Desk({ ctx, dark, toggleTheme }) {
               ))}
             {!preview && (
               <button className="dk-link" onClick={() => navigate('tree')}>
-                Project tree <GitBranch />
+                Space tree <GitBranch />
               </button>
             )}
           </section>
-          <button className="dk-railcard" onClick={() => open('commons')}>
-            <div className="dk-line">
-              <b>Reproducibility</b>
-              <Waypoints />
-            </div>
-            <div className="dk-run">
-              ORX replay
-              <span>{proof ? proof.matched + ' matched' : 'Set up'}</span>
-            </div>
-            <div className="dk-run">
-              ClimateClaw
-              <span>{climateClaw ? 'Client checked' : 'Set up'}</span>
-            </div>
-          </button>
           {data.threads.length > 1 && (
             <label className="dk-caption">
               Chat
@@ -363,7 +426,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
             <button
               className="dk-icon"
               aria-label="Toggle terminal"
-              title="Terminal"
+              title="Commands (⌘ + `)"
               aria-pressed={terminal}
               onClick={() => showTerm(!terminal)}
             >
@@ -386,9 +449,10 @@ export function Desk({ ctx, dark, toggleTheme }) {
               selected={selected}
               choose={choose}
               complete={completed}
+              ask={preview ? null : attach}
             />
-          ) : tab === 'commons' ? (
-            <Commons ctx={ctx} inspect={inspect} />
+          ) : ['datasets', 'plugins', 'environment'].includes(tab) ? (
+            <SpacePanel key={tab} ctx={ctx} tab={tab} actions={suggestions} />
           ) : (
             <section className="dk-chat">
               <div className="dk-thread">{t.question}</div>
@@ -461,10 +525,19 @@ export function Desk({ ctx, dark, toggleTheme }) {
                     <div
                       className={m.actor === 'Indra' ? 'dk-reply' : 'dk-user'}
                     >
+                      {m.author && <div className="dk-meta">{m.author}</div>}
                       {turn?.automatic && (
                         <div className="dk-meta">New result · Watched run</div>
                       )}
                       {m.text}
+                      {turn?.report && (
+                        <Citations
+                          ctx={ctx}
+                          turn={turn}
+                          inspect={inspect}
+                          ask={attach}
+                        />
+                      )}
                       {turn?.child && turn.child !== 'REVIEW' && (
                         <button
                           className="dk-link"
@@ -480,6 +553,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
                           run={r}
                           layout={p.layout}
                           origin={p.origin}
+                          ask={attach}
                           open={() => inspect(r.id)}
                         />
                       </div>
@@ -540,44 +614,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
                   )}
                 </div>
               )}
-              {!focus && !active && t.id === 'I1' && (
-                <div className="dk-buttons dk-suggest">
-                  {queue[0] && (
-                    <button
-                      onClick={() => {
-                        selectThread(queue[0].tid)
-                        review(queue[0].id)
-                      }}
-                    >
-                      Review {queue[0].id} <ArrowRight />
-                    </button>
-                  )}
-                  {preview ? (
-                    <button onClick={() => open('commons')}>
-                      Check reproducibility <ArrowRight />
-                    </button>
-                  ) : (
-                    ready && (
-                      <>
-                        <button
-                          disabled={busy}
-                          onClick={() =>
-                            ask('Make a table of individual dates for R2')
-                          }
-                        >
-                          Show R2 as a table
-                        </button>
-                        <button
-                          disabled={busy}
-                          onClick={() => ask('Plan a follow-up for R2')}
-                        >
-                          Plan a follow-up
-                        </button>
-                      </>
-                    )
-                  )}
-                </div>
-              )}
+              {!focus && suggestions}
               <div ref={end} />
             </section>
           )}
@@ -604,51 +641,58 @@ export function Desk({ ctx, dark, toggleTheme }) {
                   <ArrowUpRight />
                 </button>
               )}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  ask(text)
-                }}
-              >
-                <button
-                  type="button"
-                  className="dk-icon"
-                  aria-label="New test"
-                  onClick={() => ctx.pop({ kind: 'test', thread: t.id })}
-                >
-                  <Plus />
-                </button>
-                <textarea
-                  rows="1"
-                  placeholder="Ask Indra about this investigation…"
-                  aria-label="Message Indra"
-                  value={text}
-                  maxLength={1200}
-                  onChange={(e) => type(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (
-                      e.key === 'Enter' &&
-                      !e.shiftKey &&
-                      !e.nativeEvent.isComposing
-                    ) {
-                      e.preventDefault()
-                      ask(text)
-                    }
-                  }}
+              <div className="dk-compose-row">
+                <Sources
+                  ctx={ctx}
+                  thread={t.id}
+                  busy={busy || !!active || !ready}
                 />
-                <button
-                  className="dk-send"
-                  aria-label="Send"
-                  disabled={!ready || !text.trim() || busy || !!active}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    ask(text)
+                  }}
                 >
-                  <ArrowUp />
-                </button>
-              </form>
+                  <textarea
+                    rows="1"
+                    placeholder="Ask Indra or type / for commands…"
+                    aria-label="Message Indra"
+                    value={text}
+                    maxLength={1200}
+                    onChange={(e) => type(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (
+                        e.key === 'Enter' &&
+                        !e.shiftKey &&
+                        !e.nativeEvent.isComposing
+                      ) {
+                        e.preventDefault()
+                        ask(text)
+                      }
+                    }}
+                  />
+                  <span className="dk-auto">Auto</span>
+                  <button
+                    className="dk-send"
+                    aria-label="Send"
+                    disabled={
+                      !text.trim() ||
+                      (!text.trim().startsWith('/') &&
+                        (!ready || busy || !!active))
+                    }
+                  >
+                    <ArrowUp />
+                  </button>
+                </form>
+              </div>
             </div>
           ))}
         <TerminalDock
           ctx={ctx}
           shown={terminal}
+          request={request}
+          thread={t.id}
+          selectThread={selectThread}
           close={() => showTerm(false)}
         />
       </main>

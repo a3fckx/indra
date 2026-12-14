@@ -58,6 +58,8 @@ services:
     environment:
       PORT: "4327"
       INDRA_STORE: /work/study.json
+      INDRA_OWNER: ${INDRA_OWNER:-}
+      INDRA_IMPORT: ${INDRA_IMPORT:-0}
       INDRA_OPENCODE: /opt/oc/opencode
       INDRA_DOCKER: "1"
       INDRA_PEERS: delta,cedar
@@ -71,7 +73,7 @@ services:
       - workspace:/work
       - ./prototype/.indra/docker/opencode:/opt/oc/opencode:ro
       - ./prototype/.indra/models/qwen.gguf:/opt/indra/prototype/.indra/models/qwen.gguf:ro
-      - ./prototype/.indra/orx/proof:/proof:ro
+      - ${INDRA_PROOF:-./prototype/.indra/orx/proof}:/proof:ro
       - ./prototype/agents:/opt/indra/prototype/agents:ro
       - ./prototype/components:/opt/indra/prototype/components:ro
       - ./prototype/skills:/opt/indra/prototype/skills:ro

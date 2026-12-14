@@ -1,3 +1,5 @@
+import { readProof } from './orx-receipt.mjs'
+import { cloudQuestion } from './eerie.mjs'
 import { readFileSync, existsSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import {
@@ -85,28 +87,8 @@ function readClimateClaw(run) {
     return null
   }
 }
-function readProof(run) {
-  const file = proofFile('orx.json')
-  if (!existsSync(file)) return null
-  try {
-    const f = JSON.parse(readFileSync(file, 'utf8')),
-      r = run('R2')
-    checked(
-      exact(f, 'run experiment commit passed matched worst script') &&
-        [f.run, f.experiment].every((x) => /^[a-f0-9-]{36}$/.test(x)) &&
-        /^[a-f0-9]{40}$/.test(f.commit) &&
-        f.script ===
-          '5ad9e2c9f46234ac8eb88bde7b507aea1fb983c32b54e6db6a11f1591510cc34' &&
-        f.passed === r.passed &&
-        f.matched === r.total &&
-        Math.abs(f.worst - r.maxAbsDifference) < 1e-10,
-    )
-    return f
-  } catch {
-    return null
-  }
-}
 export function federation({
+  sources,
   state,
   save,
   thread,
@@ -145,7 +127,7 @@ export function federation({
   const available = (id) => ids.includes(id) && !db().off.includes(id)
   const status = {}
   let router = readRouter(),
-    proof = readProof(run),
+    proof = readProof(run('R2')),
     climateClaw = readClimateClaw(run),
     ssh = readSSH(),
     routerError = null
@@ -220,7 +202,7 @@ export function federation({
       } catch {
         routerError = 'Invalid local skill. Keeping last valid definition.'
       }
-      proof = readProof(run)
+      proof = readProof(run('R2'))
       climateClaw = readClimateClaw(run)
       ssh = readSSH()
       await Promise.all(
@@ -322,9 +304,39 @@ export function federation({
     const role = route(request, router)
     if (!id && /\bR[12]\b/i.test(request)) id = 'I1'
     const t = id ? thread(id) : create(request)
-    if (role === 'icon') {
+    const explicit =
+      cloudQuestion(request) ||
+      /\b\d{4}-\d{2}-\d{2}\b/.test(request) ||
+      /\b(search|find|sources?|citations?|cite|documents?|papers?|library|orx|openresearch|climateclaw|freva|receipts?|protocol|reproduce|replay|reproducibility)\b/i.test(
+        request,
+      )
+    if (role === 'icon' && !explicit) {
       reply(t, request)
       return { threadId: t.id, role }
+    }
+    const lookup =
+      explicit ||
+      (role === 'explainer' && !/\b(simplify|rewrite)\b/i.test(request))
+        ? sources.search({ question: request })
+        : null
+    const best = lookup?.hits[0]
+    if (
+      explicit ||
+      (best &&
+        (best.agent === 'librarian' ||
+          best.adjusted ||
+          best.matched.length >= 2) &&
+        !/\bR\d+\b/i.test(request))
+    ) {
+      const job = lab.mutations.askAgent({
+        id: t.id,
+        role: 'reviewer',
+        text: request,
+        fresh: true,
+        search: lookup,
+      })
+      job.routerRevision = router.revision
+      return { threadId: t.id, role: 'auto', turn: job.id, peerJobs: [] }
     }
     const named = [...new Set(request.toUpperCase().match(/\bR\d+\b/g) || [])]
     const sourceRun =
@@ -374,7 +386,29 @@ export function federation({
   return {
     pump,
     view,
+    sourcesView: () => ({ ...view(), proof: readProof(run('R2')) }),
     mutations: {
+      takeAction(args) {
+        const text = lab.resolveAction(args)
+        return lab.mutations.askAgent({
+          id: args.threadId,
+          role: 'reviewer',
+          text,
+          fresh: true,
+          search: sources.search({ question: text }),
+        })
+      },
+      askSources({ threadId, text, sourceId }) {
+        const question = textOf(text)
+        const search = sources.search({ question, sourceId })
+        return lab.mutations.askAgent({
+          id: threadId,
+          role: 'reviewer',
+          text: question,
+          fresh: true,
+          search,
+        })
+      },
       askDesk({ id, text }) {
         const result = askAuto({ id, text })
         if (result.role !== 'icon') return result

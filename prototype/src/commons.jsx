@@ -470,7 +470,7 @@ export function Commons({ ctx, id }) {
       name: r.id,
       org: 'OpenCode',
       meta: r.description,
-      route: 'thread/' + ctx.activeChat.id + '/thread/role-' + r.id,
+      route: 'thread/' + ctx.activeChat.id,
       access: data.runtime.ready ? 'Local' : 'Offline',
     })),
     ...data.skills.map((r) => ({

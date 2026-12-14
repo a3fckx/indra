@@ -15,6 +15,16 @@ export async function connectClient(mode) {
   const config = {
     mcp: {
       servers: {
+        research: {
+          type: 'local',
+          command: [
+            process.execPath,
+            fileURLToPath(new URL('./research-tools.mjs', import.meta.url)),
+          ],
+          environment: {
+            INDRA_DOCKER: process.env.INDRA_DOCKER === '1' ? '1' : '',
+          },
+        },
         indra: {
           type: 'local',
           command: [

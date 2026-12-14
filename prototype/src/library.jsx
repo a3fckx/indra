@@ -1,3 +1,4 @@
+import { scoped } from './scope.mjs'
 import { Bindings, Bundle } from './bindings.jsx'
 import React, { useState, useEffect } from 'react'
 import {
@@ -13,7 +14,7 @@ import {
 } from 'lucide-react'
 import { mutate } from './client.mjs'
 
-const storageKey = 'indra.personal.v1'
+const storageKey = scoped('indra.personal.v1')
 function readNotes() {
   return JSON.parse(localStorage.getItem(storageKey) || '[]')
 }
@@ -219,8 +220,8 @@ export function AgentCode({ ctx, parts }) {
           <Download />
           Download agent
         </Button>
-        <Button compact onClick={() => navigate('thread/I1/thread/role-' + id)}>
-          Try in ICON <ArrowUpRight />
+        <Button compact onClick={() => navigate('desk/chat')}>
+          Open Auto chat <ArrowUpRight />
         </Button>
       </div>
       <details>
@@ -299,7 +300,7 @@ export function Capture({ ctx, parts, kind, item }) {
   const source = item.threadId ? '#' + sourceLink(item) : ''
   function exportText() {
     const meta = [
-      source ? 'Source · ' + location.origin + '/' + source : '',
+      source ? 'Source · ' + location.origin + scoped('/') + source : '',
       turn
         ? 'OpenCode · ' +
           turn.role +

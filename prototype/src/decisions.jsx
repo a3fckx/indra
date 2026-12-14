@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { ListChecks, Check, Clock, Play, Lightbulb } from 'lucide-react'
 import { PlanCard, RunRow, Row, sorted } from './controls.jsx'
-import { invoke, decompose, mutate } from './client.mjs'
+import { auto, invoke, decompose, mutate } from './client.mjs'
 import './decisions.css'
 
 export function Decision({ r, ctx, methods }) {
@@ -269,17 +269,7 @@ export function TaskPage({ ctx, Head }) {
     if (busy || !f.get('task').trim()) return
     lock(true)
     await act(
-      () =>
-        mutate(
-          'askAgent',
-          { id: 'ID', role: 'ID!', text: 'String!' },
-          {
-            id: f.get('thread') || null,
-            role: f.get('role'),
-            text: f.get('task').trim(),
-          },
-          'id threadId',
-        ),
+      () => auto(f.get('thread') || null, f.get('task').trim()),
       (job) => thread(job.threadId),
     )
     lock(false)
@@ -300,13 +290,7 @@ export function TaskPage({ ctx, Head }) {
         />
         <div className="between">
           <div className="row">
-            <select name="role" aria-label="Task agent" defaultValue="planner">
-              {data.runtime.roles.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.id[0].toUpperCase() + r.id.slice(1)}
-                </option>
-              ))}
-            </select>
+            <span>Auto</span>
             <select name="thread" aria-label="Task thread">
               <option value="">New thread</option>
               {data.threads.map((t) => (

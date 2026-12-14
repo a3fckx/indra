@@ -1,3 +1,4 @@
+import { scoped } from './scope.mjs'
 import { messageText } from './stream.jsx'
 import { sorted } from './controls.jsx'
 import React, { useState, useEffect } from 'react'
@@ -19,18 +20,22 @@ import './workspace.css'
 
 // Every entry opens an existing screen or the existing approval-first form.
 // Avoid passing the GraphQL snapshot, note bodies or drafts to agent clients.
-export function WorkspaceAccess({ ctx, pages, busy }) {
+export function WorkspaceAccess({ ctx, pages, busy, desk = false }) {
   const { data, page, navigate, pop, t, runs } = ctx
   const current = page.startsWith('thread/') ? t.id : undefined
   const ask = (args = {}) =>
     pop({
       kind: 'assistant',
       thread: args.threadId || current,
-      initial: args.agent,
       draft: args.question,
     })
   useEffect(() => {
     const routes = [
+      'desk/chat',
+      'desk/notebook',
+      'desk/datasets',
+      'desk/plugins',
+      'desk/environment',
       ...Object.keys(pages),
       ...['notes', 'artifacts', 'code', 'bundles'].map((id) => 'library/' + id),
       ...['ask', 'agents', 'findings', 'skills', 'directory', 'models'].map(
@@ -45,7 +50,7 @@ export function WorkspaceAccess({ ctx, pages, busy }) {
       ...data.profiles.map((p) => 'hub/' + p.id),
       ...[0, 1, 2].map((id) => 'article/' + id),
     ]
-    const agents = ['icon', ...data.runtime.roles.map((x) => x.id)]
+    const agents = ['auto']
     const api = Object.freeze({
       describe: () => ({
         version: 1,
@@ -53,7 +58,7 @@ export function WorkspaceAccess({ ctx, pages, busy }) {
         agents: [...agents],
         actions: {
           open: ['route'],
-          ask: ['question', 'threadId?', 'agent?'],
+          ask: ['question', 'threadId?'],
           test: ['threadId'],
           note: [],
         },
@@ -62,6 +67,12 @@ export function WorkspaceAccess({ ctx, pages, busy }) {
       }),
       read: () => ({
         page,
+        project: data.scope.active,
+        workspaces: data.scope.workspaces.map(({ id, name, projects }) => ({
+          id,
+          name,
+          projects: projects.map((p) => ({ ...p })),
+        })),
         paused: data.paused,
         modelReady: data.runtime.ready,
         runs: runs.map(({ id, tid, state, passed, total }) => ({
@@ -90,7 +101,7 @@ export function WorkspaceAccess({ ctx, pages, busy }) {
           typeof question === 'string' &&
           question.trim() &&
           question.length <= (threadId || current ? 1200 : 320) &&
-          agents.includes(agent ?? 'icon')
+          agents.includes(agent ?? 'auto')
         )
           ask(params)
         else if (action === 'test' && threadId)
@@ -119,6 +130,7 @@ export function WorkspaceAccess({ ctx, pages, busy }) {
       window.removeEventListener('keydown', shortcut)
     }
   })
+  if (desk) return null
   return (
     <button
       type="button"
@@ -133,7 +145,7 @@ export function WorkspaceAccess({ ctx, pages, busy }) {
   )
 }
 
-const goalKey = 'indra.personalGoals.v1'
+const goalKey = scoped('indra.personalGoals.v1')
 function personalGoals() {
   try {
     return JSON.parse(localStorage.getItem(goalKey) || '[]')

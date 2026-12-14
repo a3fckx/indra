@@ -1,3 +1,4 @@
+import { rank, documents } from './retrieval.mjs'
 import { hash, version, source, now, evaluate } from './science.mjs'
 
 const normalized = (p) => [
@@ -188,14 +189,13 @@ export function knowledge(state, runs, run) {
   }
   const mutations = {
     ask({ question, sources }) {
-      const q = question.toLowerCase(),
-        allowed = sources.includes('evidence')
-      const hits = allowed
-        ? finished().filter((r) =>
-            /threshold|above|hot|area/.test(q)
-              ? r.parameters.metric !== 'mean'
-              : /temperature|mean|grid|icon/.test(q),
-          )
+      const hits = sources.includes('evidence')
+        ? rank(
+            documents(state(), finished(), {}).filter((d) =>
+              /^R\d+$/.test(d.id),
+            ),
+            question,
+          ).map((d) => run(d.id))
         : []
       const wroteFindings = hits.slice(-6).map(finding)
       return {

@@ -56,9 +56,7 @@ export function AgentRows({ ctx, versions = false }) {
           subtitle={r.description}
           icon={<span className="ix-avatar">{r.id[0].toUpperCase()}</span>}
           end={'Open chat · ' + activeChat.id}
-          onClick={() =>
-            navigate('thread/' + activeChat.id + '/thread/role-' + r.id)
-          }
+          onClick={() => navigate('thread/' + activeChat.id)}
         />
       ))}
     </div>

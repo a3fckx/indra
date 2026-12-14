@@ -2,17 +2,26 @@
 
 The [public preview](https://a3fckx.github.io/indra/) is generated from the seed study in memory. It has no workspace connection. The [native app](../prototype/README.md) serves the full investigation on loopback. The public interface and local interface share [React components](../prototype/src/desk).
 
+## Browser relay and OpenCode
+
+The [Mac deployment](../prototype/README.md#private-mac-hosting-with-docker) runs the workspace service in Docker. The browser can open a project with `/?project=<id>#desk/chat`. The relay forwards only to the local Indra container. The browser API `window.indra.describe()` lists routes and draft actions, and `window.indra.read()` returns the active project, available workspace and project names, and run summaries. Use the switcher for membership and the command panel for interactive commands.
+
+The local OC2 checkout separates server routing (`packages/opencode/src/server/instance/middleware.ts`) from workspace metadata and adapters (`server/instance/workspace.ts`). Indra follows that separation with an application-owned membership directory and project-specific workers. Each worker starts OpenCode ACP via stdio per turn, reloads the appropriate conversation and calls the shared llama.cpp model. OpenCode's HTTP admin and PTY routes are not exposed. Indra has its own project IDs and user grants. It does not import accounts from Labs or Buzz.
+
 ## Follow an action
 
 | Action | Implementation | Boundary |
 |---|---|---|
-| Chat | [Routing](../prototype/service/federation.mjs) picks a mode. [OpenCode ACP](../prototype/service/opencode.mjs) handles the turn with a local model. | One visible assistant. Named roles are internal. Explicit test settings use deterministic parsing and an OpenCode explanation. |
+| Suggest a question | The [actions agent](../prototype/service/actions.mjs) uses a fresh local OpenCode session on demand. | The client can select a stored question by digest and index. Only a source review is allowed. Stale or unverified responses produce no actions. |
+| Chat | [Routing](../prototype/service/federation.mjs) selects an internal role. [OpenCode ACP](../prototype/service/opencode.mjs) handles drafts with a local model. | One visible assistant. Named roles are internal. Explicit test settings use deterministic parsing and an OpenCode explanation. |
+| Search | [Retrieval](../prototype/service/retrieval.mjs) selects up to six matching passages. A fixed local [dispatcher](../prototype/service/specialists.mjs) uses OpenCode 2.5.1 standalone subagent calls for up to three source families. | Each child can nominate one of its own labels. A valid choice gets an 18% ranking boost. Indra returns up to three extracts. The parent cannot approve a replay. |
+| Review a source | Distinct normalized questions contribute one signed vote per family. Equal votes cancel. A net count of two activates a bounded term preference for future queries. | Project members share rules. The review digest binds the question, candidate snapshots, specialist versions and preference hash. |
 | Create a panel | [Panel registry](../prototype/service/panels.mjs) accepts a bounded model choice. [Evidence](../prototype/src/desk/Evidence.jsx) renders the selected view. | A panel carries a run ID and output digest. Unrecognised output falls back to a registered view. Model output never becomes executable UI code. |
 | Approve a test | [Workspace](../prototype/service/workspace.mjs) checks the estimate, plan digest and decision. [Science](../prototype/service/science.mjs) computes the result. | Exact matches reuse receipts. A fresh replay needs its own approval. |
 | Watch a chat | [Worker](../prototype/service/research.mjs) tracks completed runs and persists queued work. [Server](../prototype/service/server.mjs) pushes changes to open browsers. | Only new calculations wake the watch. It skips reused results. Interrupted turns are marked for review. Sleep or stopping the service suspends work. |
 | Review a view | Notebook stores a note, output digest and preferred layout per investigation and metric. | Layout preferences affect later displays. The scientific procedure has a separate [replay and promotion process](../prototype/service/knowledge.mjs). |
-| Check a provider | [Commons](../prototype/src/desk/Panels.jsx) shows pinned clients and replay receipts. | Catalogue entries become references when pinned. They are never silently used as model inputs. |
-| Inspect commands | The dock uses the same [command parser](../prototype/src/client.mjs) as the CLI. | Read-only commands only. The native ORX button separately authorizes one fixed host operation. |
+| Check a provider | [Commons](../prototype/src/desk/Panels.jsx) shows pinned clients and replay receipts. | Source search can cite catalogue descriptions. It does not download the referenced datasets or run the listed models. |
+| Inspect commands | The dock uses the same [command parser](../prototype/src/client.mjs) as the CLI. | The dock also supports Auto questions and new chats. The owner separately authorizes a fixed ORX replay. |
 
 ## Reproduce the integration checks
 
@@ -44,11 +53,30 @@ The local app reads the latest matching reports from `prototype/.indra/orx/proof
 ```sh
 cd prototype
 npm test
+node tests/search-benchmark.mjs
 npm run build
 npm run preview:build
 uv run --with playwright python tests/desk.py
 ```
 
-The browser check needs Chrome. Set `INDRA_LIVE_TEST=1` to exercise real OpenCode turns with the local model. Set `INDRA_ORX_TEST=1` to exercise the ORX approval button. Tests use a temporary investigation. The ORX test updates the host's public replay receipt.
+The browser check needs Chrome. Set `INDRA_LIVE_TEST=1` to exercise real OpenCode turns with the local model. Tests use a temporary investigation.
 
 To refresh the public preview, review the generated `prototype/dist-preview/` files and publish only that directory with a `.nojekyll` marker at the root of the `gh-pages` branch. To refresh the notebook preview, run `uvx --python 3.12 marimo@0.20.4 export session --force-overwrite notebooks/icon.py` from the repository root and review its session JSON.
+
+
+### Search checks
+
+The 12-question [pilot benchmark](../prototype/tests/search-benchmark.mjs) compares first results against expected IDs and includes two missing subjects. Its target is at least nine correct with both missing cases rejected. Plan `d38bf99f84411658ba6e36e9974b5fb189b7233756cd2238b1b3dad15a1d5ff8` scored 12/12 versus 11/12 with normalized word overlap. Only the absent R997 differed. This tests retrieval before model selection or feedback. The [feedback test](../prototype/tests/retrieval.test.mjs) separately checks a controlled tie on a new question, reversibility and isolation.
+
+For a full native check use a disposable container from the repository root with an existing healthy Compose stack, model and ORX proof. Run `prototype/tests/spaces.py` against a separate fresh test container to verify agent suggestions and navigation. The source browser test imports a fixture, submits three questions and rates citations. It requires a fresh project and Chrome.
+
+```sh
+docker compose build app
+docker compose run --rm -d --no-deps --name indra-verify \
+  -e PORT=4337 -e INDRA_OWNER=host@example.org -e INDRA_STORE=/tmp/verify.json \
+  -e INDRA_IMPORT=0 -p 127.0.0.1:4337:4337 app
+curl -fsS --retry 10 --retry-all-errors http://127.0.0.1:4337/ >/dev/null
+uv run --with playwright python prototype/tests/sources.py
+uv run --with playwright python prototype/tests/eerie.py
+docker stop -t 5 indra-verify
+```

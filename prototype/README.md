@@ -4,7 +4,7 @@ Start with [Chat](http://127.0.0.1:4317/#desk/chat), [Notebook](http://127.0.0.1
 
 [Docker climate commons](http://127.0.0.1:4327/#hub) · [Project tree](http://127.0.0.1:4327/#tree) · [Setup, agent tools and access boundaries](../research/federation.md)
 
-The Docker pilot and the native workspace below use separate storage and ports. Use Docker for the two local labs, peer checks and ORX report.
+The Docker pilot and the native workspace below use separate storage and ports. Use Docker for the two local labs, the climate catalogue and peer checks.
 
 [Today](http://127.0.0.1:4317/#today) · [Investigate the result](http://127.0.0.1:4317/#thread/I1) · [Research roles](http://127.0.0.1:4317/#project/agents) · [Ai2 review](../research/ai2.md) · [Summit brief](../research/brief.md)
 
@@ -23,11 +23,71 @@ npm start
 
 Open [127.0.0.1:4317](http://127.0.0.1:4317). The service binds to loopback. The worker checks the queue every second while the server runs. Closing the browser leaves it running. While the computer sleeps or the server is stopped, work pauses. Run one process per state file. The default is `.indra/state.json`. Set both `INDRA_STORE` and `PORT` to use a separate workspace.
 
+## Private Mac hosting with Docker
+
+The Mac mini runs the [browser relay](service/relay.mjs) as the login agent
+`work.attri.indra`. The relay listens on loopback at 4317 for the local
+browser and CLI, and at 4318 for [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve)
+on HTTPS port 8443. Keep both ports and Docker port 4327 on loopback.
+The Mac account and local processes are trusted. The relay checks the
+remote identity and origin, builds a fresh upstream request and streams
+responses and events to the browser. The only host computation available
+through the relay is the owner's explicitly approved, fixed ORX replay.
+
+**Choose Spaces under Indra in the sidebar.** Each Space represents one project. Personal opens the
+original Mac investigation. Climate lab opens the earlier Docker pilot.
+The host can create workspaces and projects. Under Members, grant access
+using a trusted collaborator's exact Tailscale login. They need network
+access to this Mac separately. Members can read and edit all projects
+in that workspace and approve computations. Only the host manages access.
+Removing a member closes their event streams. Copies they downloaded remain
+on their devices. Project members share chat history and agent sessions.
+Personal browser notes stay in that browser profile and origin.
+
+The [directory](service/directory.mjs) resolves the signed-in user's memberships
+and the selected project before serving GraphQL, events or downloads. Each
+project starts with a fresh ICON example, has separate state and OpenCode
+session storage, and keeps processing its queue when the browser closes.
+There is a 24-project limit on this pilot. Projects share one container,
+model and two simulated providers. Use trusted collaborators.
+
+### Operation
+
+At login `work.attri.indra.docker` opens Docker Desktop. Compose restarts
+the app, model, Delta and Cedar with `unless-stopped`. The Mac must be awake
+and signed in. Run these checks from the repository root.
+
+```sh
+docker compose ps
+launchctl list | grep work.attri.indra
+tailscale serve status
+curl -fsS http://127.0.0.1:4317/directory
+tail -n 30 ~/Library/Logs/Indra/{service,error}.log
+```
+
+The ignored `.env` sets `INDRA_OWNER` to the host's Tailscale login,
+`INDRA_IMPORT=1` for the migrated Mac study and `INDRA_PROOF` to the host
+ORX proof directory. Keep this configuration when updating. The active
+data lives in the Compose workspace volume under `/work`. Back up that
+volume, including runtime directories and membership records, before migration.
+`study.json` holds the original Docker pilot. `study.json.scientist` holds
+the migrated Mac investigation. The previous native store under
+`~/.local/share/indra/data/scientist` is a pre-migration copy.
+
+After testing code changes, run `docker compose up -d --build --wait app`
+when no work is running. The relay uses its own installed copy in
+`~/.local/share/indra/app/prototype/service`. After updating relay files,
+restart it with `launchctl kill SIGTERM "gui/$(id -u)/work.attri.indra"`.
+To disable remote access alone, run `tailscale serve --https=8443 off`.
+Restore it with `tailscale serve --bg --https=8443 http://127.0.0.1:4318`.
+
 ## OpenCode and the personal library
 
 [Architecture, boundaries and upstream documentation](../research/agent-server.md) · [Agent definitions](http://127.0.0.1:4317/#library/code) · [Personal notes](http://127.0.0.1:4317/#library/notes) · [Artifacts](http://127.0.0.1:4317/#library/artifacts)
 
-Use the agent picker below the chat box. **ICON analyst** is the deterministic default. Choose **Reviewer** and ask “Based on R1 and R2, can I use the smaller grid for both quantities?” Expand the response to see which evidence the model received. **Simplify** sends a selected message to the explainer. **Planner** drafts a proposal that requires separate human action. Treat all model output as unreviewed.
+Chat and tasks use **Auto**. Ask “Based on R1 and R2, can I use the smaller grid for both quantities?” Indra routes questions to the appropriate internal role. Explicit ICON test settings use deterministic parsing. New runs still require approval.
+
+Type `/help` in chat or use the terminal button. Try `/spaces`, `/members`, `/brief`, `/evidence R2`, `/thread new <question>` or `/auto <question>`. Browser commands use the Indra command set. Shell execution and arbitrary GraphQL are outside the command panel. In a terminal, use `INDRA_PROJECT=pilot ./indra.mjs brief` to target a specific project through port 4317.
 
 **Note** opens an editable browser-local copy. Edit to autosave or choose **View my notes**. The project service does not store it. Use **Artifact** or **Copy to project draft** and explicitly create the artifact to include a version in this local project's notebook. Update a draft and use **History** to recover prior text. The Markdown export includes links to local evidence.
 
@@ -45,6 +105,30 @@ uv run --python 3.12 service/model.py
 Use the actual returned turn ID in place of A1. Stop a queued or active turn with `./indra.mjs agent stop A1`. A worker runs one model request at a time. The server stores its local ACP profile and session data alongside the state file, under a directory ending in `.runtime`. Running `node tests/live.mjs` uses temporary state, the real runtime and the public ICON study. Set `INDRA_LIVE_TEST=1` for the optional browser inference test.
 
 The service watches [agent files](agents) and the [action manifest](components/icon.json). Review verified edits in **Library → Skills & bundles**. Enable automatic updates only for trusted local files. History supports restoring a verified version. Running and queued turns keep their original release. The generated profile is checked and rebuilt before inference when needed. The model is pinned in the adapter config. Inspect trusted files before enabling them. This prototype does not run code submitted through a chat, note or artifact.
+
+### Agent suggestions and Spaces
+
+Each Space has its own chat, saved sources, reviews and current suggestions. Existing project links and membership continue to work. **Plugins** shows installed tools and research agents. **Environment** shows the runtime, queue and provider access. **Datasets** searches the climate catalogue.
+
+Only a verified [OpenCode agent](agents/actions/indra-actions.md) supplies the suggested questions. Indra sends a bounded summary of available runs, the latest question and source titles to the local model. A click submits a thread ID, context digest and index. The server resolves the saved question and routes it to cited source review. A changed context invalidates the old suggestions. Failed generation yields no buttons. No generated suggestion can grant access or approve a calculation.
+
+### Search a Space with Auto
+
+Open the book beside the chat box. Search immediately, or choose **Ask Indra with citations** for a local OpenCode review. You can paste up to 40,000 characters or add a text, Markdown or CSV file up to 40,000 bytes. The source becomes part of the shared project history. A saved source is selected for the next question in that window. Choose **All space sources** to search across the project again. The main chat searches the whole project.
+
+Try “Find the R2 gap on 2020-01-06” or “What did ClimateClaw verify?”. Click a numbered source to see the stored passage, digest and available inspection actions. The terminal accepts `/search <question>` for direct results and `/learning` for project preferences. ORX questions read the checked replay report. Starting a new replay still requires the owner's explicit action on the Mac relay.
+
+Auto uses a deterministic dispatch plan with up to three [OpenCode subagents](https://opencode.ai/docs/agents/) per question. The ORX, EERIE, evidence, commons and librarian definitions live in [agents/specialists](agents/specialists). Each local child can select a numbered passage or abstain. The reply uses source excerpts and structured records. Document contents cannot grant tools. The project retains the plan digest, cited text, specialist revisions and session IDs. The temporary standalone child profiles are removed after the turn. Ordinary drafting still uses ACP.
+
+**Useful** and **Not relevant** update this project's ranking. Click the active vote again to undo it. A vote applies to one source family per turn. A difference of at least two votes across distinct normalized questions can change that family's score by up to 35% for related queries. It can only adjust existing matches. Open **Search feedback** for the active rules. No weights, measurements, approvals or other projects change. This is local passage retrieval with a small synonym dictionary. It does not fetch web pages, parse PDFs or search private notes.
+
+### Ask about EERIE and reuse the results
+
+Ask “Compare EERIE in 2020” in Chat. Select a month with the pointer or arrow keys and add it to the composer. Send the selected date for the two underlying temperatures. Ask “Find EERIE ocean datasets for SST” for catalogue references. The dock command `/datasets icon-esm-er ocean gr025` returns IDs, Zarr URLs and local availability, up to 50 entries. Datasets offers a JSON download of the full index, raw time series, hashes, plan and result.
+
+The [DKRZ access guide](https://easy.gems.dkrz.de/simulations/EERIE/eerie_data-access_online.html) describes the km-scale cloud. The [indexer](../scripts/index-eerie.py) snapshots its public dataset list. Only time and tas_gmean from two ICON SSP2-4.5 ensemble members are cached locally. The [study note](../docs/eerie.md) describes the comparison and limitations. Refresh manually with `uv run --python 3.12 scripts/index-eerie.py` at the repository root, review the snapshot changes, then rebuild the app. Normal questions use pinned inputs and make no data-provider requests.
+
+Indra's Docker runtime pins OpenCode 2.5.1. Its Auto agent can call two local MCP tools before asking the specialists to select sources. **orx_check** reads the validated experiment receipt and recomputes R2 against the archived inputs. **eerie_compare** independently pairs the two monthly series and checks the complete comparison. Indra verifies the returned values against the search snapshot. Fresh verification jobs remain separate operator tasks. The separate `./indra.mjs connect config` output includes a research server with these tools and a read-only **datasets** lookup for another OpenCode client.
 
 ### Inspect the local connection
 
@@ -96,7 +180,7 @@ The API accepts JSON POST requests at `/graphql`. See [investigation contract](.
 
 ## Scope
 
-The ICON analyst uses rules for one diagnostic. Three opt-in OpenCode roles produce local language model drafts. There is no independent reviewer service, remote GPU, ORX job submission or research federation. The Hub accepts local schema-checked descriptions. Directory entries, model cards, people, articles and benchmark designs are illustrative or informational. The app has no multi-user authentication, remote access grants or enforced operating-system quotas. Keep it on a trusted computer with public pilot data.
+The ICON analyst uses rules for one diagnostic. Auto routes drafting and source review to OpenCode. The Docker pilot uses two simulated providers and a fixed, owner-approved local ORX replay. The Hub accepts local schema-checked descriptions. Catalogue entries are references. Only the private Mac relay uses tailnet identities for workspace access. Keep the underlying app port on loopback. Workspace membership grants access to the shared project's source texts and history.
 
 The interface uses the project's [design system](../design/README.md) and original illustrations. [Open WebUI](https://openwebui.com/), [Open Terminal](https://openwebui.com/open-terminal) and [sovereign AI](https://openwebui.com/sovereign-ai) informed the adjacent tools panel, explicit transfer decisions and local deployment. No Open WebUI service is installed or required.
 

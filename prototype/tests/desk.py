@@ -31,7 +31,7 @@ def test_desk(base):
 
         for width in [1440, 390, 320, 768, 1100]:
             page.set_viewport_size({"width": width, "height": 810})
-            for tab in ['Notebook', 'Commons', 'Chat']:
+            for tab in ['Notebook', 'Datasets', 'Chat']:
                 button(tab).click()
                 page.wait_for_url('**/#desk/' + tab.lower())
                 assert page.locator('.dk-scroll').evaluate("e=>e.scrollWidth<=e.clientWidth+1"), (tab,width)
@@ -48,25 +48,25 @@ def test_desk(base):
         page.reload()
         page.locator('.dk-table').wait_for()
         assert len(query()['panelReviews'])==1
-        button('Commons').click()
+        assert 'ORX' not in page.locator('body').inner_text()
+        button('Plugins').click()
         page.locator('summary').filter(has_text='ClimateClaw').click()
-        page.get_by_text('./scripts/check-climateclaw.sh',exact=True).wait_for()
-        if os.environ.get('INDRA_ORX_TEST') == '1':
-            page.locator('summary').filter(has_text='OpenResearch').click()
-            button('Approve local ORX replay').click()
-            page.get_by_text('Replay complete.',exact=False).wait_for(timeout=120000)
-            print('Approved local ORX replay completed')
+        page.get_by_text('The Freva client',exact=False).wait_for()
+        button('Environment').click()
+        page.get_by_text('Local computation',exact=True).wait_for()
         button('Toggle terminal').click()
-        button('orx status').click()
+        page.get_by_label('Indra command').fill('brief')
+        page.get_by_label('Indra command').press('Enter')
         page.locator('.dk-log pre').wait_for()
         button('Close terminal').click()
         button('Chat').click()
         if os.environ.get('INDRA_LIVE_TEST') == '1':
-            button('Show R2 as a table').click()
+            page.get_by_label('Message Indra').fill('Show R2 as a table')
+            page.get_by_label('Message Indra').press('Enter')
             page.locator('.dk-chat .dk-table').wait_for(timeout=125000)
             button('Watch new runs').click()
             button('Watching new runs').wait_for()
-            button('Review R3').click()
+            page.locator('[data-id=R3].dk-prompt').click()
             button('Approve & run').click()
             page.get_by_text('Queued',exact=True).or_(page.get_by_text('Running',exact=True)).or_(
                 page.get_by_text('R3 · Threshold first',exact=True)).first.wait_for()

@@ -1,3 +1,4 @@
+import { library } from './retrieval.mjs'
 import { commons, tree } from './commons.mjs'
 import { federation } from './federation.mjs'
 import { buildSchema, graphql, GraphQLError } from 'graphql'
@@ -485,7 +486,13 @@ export function workspace(path, executor, options = {}) {
     bundle,
     event,
   })
+  const sources = library(
+    () => db,
+    runs,
+    () => network.sourcesView(),
+  )
   const network = federation({
+    sources,
     state: () => db,
     save,
     thread,
@@ -502,6 +509,7 @@ export function workspace(path, executor, options = {}) {
     ...network.mutations,
     ...shared.mutations,
     ...knowledgeBase.mutations,
+    ...sources.mutations,
     ...lab.mutations,
     manageBundle: bundle.manage,
     create({ question, capability }) {
@@ -674,6 +682,7 @@ export function workspace(path, executor, options = {}) {
   const root = {
     lookupTitle: ({ title }) => lookup(title),
     ...knowledgeBase.queries,
+    ...sources.queries,
     ...lab.queries,
     bundle: bundle.view,
     federation: network.view,
@@ -729,8 +738,8 @@ export function workspace(path, executor, options = {}) {
     },
   }
   for (const [name, fn] of Object.entries(mutations)) {
-    root[name] = (args) => {
-      const k = hash(args.key),
+    root[name] = (args, context) => {
+      const k = hash(context?.user ? [context.user, args.key] : args.key),
         signature = hash([name, args])
       if (db.keys[k]) {
         required(db.keys[k].signature === signature, 'Request key already used')
@@ -739,6 +748,15 @@ export function workspace(path, executor, options = {}) {
       const old = structuredClone(db)
       try {
         const result = fn(args)
+        if (context?.user) {
+          for (const t of db.threads) {
+            const start =
+              old.threads.find((item) => item.id === t.id)?.messages.length ?? 0
+            for (const m of t.messages.slice(start)) {
+              if (m.actor === 'Researcher') m.author = context.user
+            }
+          }
+        }
         db.keys[k] = { signature, result: structuredClone(result) }
         save()
         return result
@@ -760,8 +778,14 @@ export function workspace(path, executor, options = {}) {
     federate: network.pump,
     scan: bundle.scan,
     stop: lab.stop,
-    query: (source, variableValues) =>
-      graphql({ schema, rootValue: root, source, variableValues }),
+    query: (source, variableValues, contextValue) =>
+      graphql({
+        schema,
+        rootValue: root,
+        source,
+        variableValues,
+        contextValue,
+      }),
     run,
     root,
   }

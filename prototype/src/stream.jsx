@@ -68,7 +68,7 @@ function Results({ ctx, t }) {
   if (proof && list.some((r) => r.id === 'R2'))
     checks.push({
       id: 'orx',
-      title: 'ORX replay',
+      title: 'Local verification',
       runId: 'R2',
       route: 'graph/R2',
     })

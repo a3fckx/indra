@@ -6,9 +6,9 @@ The question for a co-developer is **which calculation could your lab accept on 
 
 ## 1. Read the decision
 
-In Chat, select **Inspect R2**. On 2 January, 82 of 768 fine cells had daily mean temperatures above 300 K. Zero of the 12 coarse cells did. With equal-area cells, that changes the estimated area from 10.68% to 0%. The same averaging step preserved the global mean within 0.001 K.
+In Notebook, select **R2**. On 2 January, 82 of 768 fine cells had daily mean temperatures above 300 K. Zero of the 12 coarse cells did. With equal-area cells, that changes the estimated area from 10.68% to 0%. The same averaging step preserved the global mean within 0.001 K.
 
-The left column shows pending approvals, failed comparisons and replay checks. On a phone, open the panel at top left. Select the moon to change theme.
+The left column shows pending approvals, Space settings and completed runs. On a phone, open the panel at top left. Select the moon to change theme.
 
 ## 2. Try to break the conclusion
 
@@ -45,9 +45,9 @@ Save a **local review** with a preferred view in Notebook. The next automatic pa
 
 ## 4. Reproduce and contribute
 
-![Commons lists inputs, assistant checks, replay and provider status](../prototype/previews/desk-commons.png)
+Use **Spaces** to switch between projects. Within a Space, **Datasets** shows locally loaded inputs separately from indexed references. **Plugins** lists connected research tools. **Environment** shows the active model and compute providers.
 
-Expand **OpenResearch · ORX** and approve the fixed R2 replay in the native application. A correct replay reports 64 matched records and zero within tolerance. Expand **ClimateClaw** to see how the external client reads the diagnostics. The terminal button opens a limited command panel. Use `orx status`, `climateclaw status`, `brief` or `evidence R2`.
+The questions under **Suggested by Indra** come from the local agent. Select one to request a review of matching sources. If the agent cannot provide a suitable question, the suggestions are omitted. You can always type your own. On a chart, adding a date to chat prepares context for your next message.
 
 A [public review](https://github.com/a3fckx/indra/issues/new?template=scientific-review.md) should name the claim, expected result, scope, reference, tolerance and what would change your decision. For private material, keep the note local and share only a public summary. No local note is automatically posted.
 

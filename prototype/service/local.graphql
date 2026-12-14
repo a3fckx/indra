@@ -1,5 +1,6 @@
 scalar JSON
 type Message {
+  author: String
   actor: String!
   text: String!
   at: DateTime!
@@ -233,4 +234,22 @@ extend type Mutation {
   reviewPanel(threadId: ID!, runId: ID!, layout: String!, text: String!, key: ID!): JSON!
   askDesk(id: ID!, text: String!, key: ID!): JSON!
   askPanel(threadId: ID!, runId: ID!, text: String!, key: ID!): AgentTurn!
+}
+
+extend type AgentTurn { report: JSON }
+extend type Query {
+  searchSources(question: String!, sourceId: ID): JSON!
+  sourceLibrary: JSON!
+  datasets(question: String!): JSON!
+}
+extend type Mutation {
+  askSources(threadId: ID!, text: String!, sourceId: ID, key: ID!): AgentTurn!
+  addSource(title: String!, body: String!, key: ID!): ID!
+  rateSource(turn: ID!, digest: String!, useful: Boolean, key: ID!): JSON!
+}
+
+extend type Query { actionSets: JSON! }
+extend type Mutation {
+  prepareActions(threadId: ID!, key: ID!): Boolean!
+  takeAction(threadId: ID!, digest: String!, index: Int!, key: ID!): AgentTurn!
 }

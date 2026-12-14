@@ -219,8 +219,7 @@ export function StartBranch({ ctx, item, Button }) {
         />
       </label>
       <p>
-        Mentions are local labels. Choose an agent in the side panel to request
-        a reply.
+        Mentions are local labels. Use the side panel to request a reply.
       </p>
       <Button primary>Start sub-thread</Button>
     </form>

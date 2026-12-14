@@ -1,3 +1,4 @@
+import { directory } from './directory.mjs'
 import { harness } from './harness.mjs'
 import { networkInterfaces } from 'node:os'
 import { createServer } from 'node:http'
@@ -7,12 +8,39 @@ import { readFileSync } from 'node:fs'
 import { portable } from './portable.mjs'
 import { workspace } from './workspace.mjs'
 import { read } from './science.mjs'
+import { tailnetAccess } from './tailnet.mjs'
 
 const dir = fileURLToPath(new URL('../', import.meta.url))
 const dist = resolve(process.env.INDRA_UI_DIR || dir + 'dist')
-const db = workspace(process.env.INDRA_STORE || dir + '.indra/state.json')
+const store = process.env.INDRA_STORE || dir + '.indra/state.json'
+const owner = process.env.INDRA_OWNER || 'Local researcher'
+const registry = directory(store, owner, process.env.INDRA_IMPORT === '1')
+const sessions = new Map()
+function syncProjects() {
+  for (const [id, path] of registry.paths()) {
+    if (sessions.has(id)) continue
+    const db = workspace(path)
+    const clients = new Map()
+    function inform() {
+      for (const [client, user] of clients) {
+        if (!registry.view(user, id))
+          client.end('event: revoked\ndata: closed\n\n')
+        else client.write('data: refresh\n\n')
+      }
+    }
+    sessions.set(id, {
+      db,
+      clients,
+      inform,
+      replay: harness(inform, db.root.paused),
+    })
+  }
+}
+syncProjects()
 const port = Number(process.env.PORT || 4317)
+const tailnet = tailnetAccess(process.env)
 const files = {
+  'dkrz.json': 'dkrz.json',
   'daily.csv': '../../research/icon/daily.csv',
   'inputs.json': '../../research/icon/inputs.json',
   'protocol.md': '../../research/icon/README.md',
@@ -33,20 +61,17 @@ const types = {
   '.csv': 'text/csv',
   '.f32': 'application/octet-stream',
 }
-const clients = new Set()
-function inform() {
-  for (const client of clients) client.write('data: refresh\n\n')
-}
-const replay = harness(inform, db.root.paused)
 setInterval(() => {
-  const before = db.root.activity().at(-1)?.cursor
-  if (db.scan()) inform()
-  db.tick()
-  void db.pump(inform)
-  void db.federate(inform)
-  if (before !== db.root.activity().at(-1)?.cursor) inform()
+  for (const { db, inform } of sessions.values()) {
+    const before = db.root.activity().at(-1)?.cursor
+    if (db.scan()) inform()
+    db.tick()
+    void db.pump(inform)
+    void db.federate(inform)
+    if (before !== db.root.activity().at(-1)?.cursor) inform()
+  }
 }, 1000)
-const serve = async (req, res) => {
+const serve = async (req, res, remote = false) => {
   const send = (data, status = 200, type = 'application/json') => {
     res.writeHead(status, {
       'Content-Type': type + '; charset=utf-8',
@@ -60,24 +85,52 @@ const serve = async (req, res) => {
     res.end(Buffer.isBuffer(data) ? data : JSON.stringify(data))
   }
   const host = req.headers.host
-  if (
+  const origin = (remote ? 'https://' : 'http://') + host
+  if (remote) {
+    if (!tailnet?.allows(req)) return send('Private workspace', 403)
+  } else if (
     !['127.0.0.1:' + port, 'localhost:' + port].includes(host) ||
-    (req.headers.origin && req.headers.origin !== 'http://' + host)
+    (req.headers.origin && req.headers.origin !== origin)
   )
     return send('Local requests only', 403)
   try {
-    const { pathname } = new URL(req.url, 'http://' + host)
+    const url = new URL(req.url, 'http://' + host)
+    // The Mac relay constructs this prefix and identity. Its upstream port
+    // is published on host loopback only, just like the native CLI.
+    const relayed = url.pathname.startsWith('/__relay/')
+    if (relayed && !process.env.INDRA_OWNER) return send('Relay disabled', 403)
+    const user = relayed ? req.headers['x-indra-login'] : owner
+    const pathname = relayed
+      ? url.pathname.slice('/__relay'.length)
+      : url.pathname
+    const selected =
+      url.searchParams.get('project') ?? (!relayed ? 'pilot' : undefined)
+    const context = registry.view(user, selected)
+    if (!context) return send('No access to this project', 403)
+    context.home = relayed ? context.workspaces[0].projects[0].id : 'pilot'
+    if (relayed && user !== owner && pathname === '/' && !selected) {
+      res.writeHead(302, {
+        Location: '/?project=' + context.active,
+        'Cache-Control': 'no-store',
+      })
+      return res.end()
+    }
+    const { db, replay, clients, inform } = sessions.get(context.active)
+    if (pathname === '/directory' && req.method === 'GET') return send(context)
     if (pathname === '/orx/replay') {
       if (req.method === 'GET') return send(replay.status())
       if (
         req.method !== 'POST' ||
-        req.headers.origin !== 'http://' + host ||
+        req.headers.origin !== origin ||
         req.headers['x-indra-action'] !== 'approve-local-r2'
       )
         return send('Use the local approval control', 403)
       return send(replay.start(), 202)
     }
-    if (pathname === '/graphql' && req.method === 'POST') {
+    if (
+      ['/graphql', '/directory'].includes(pathname) &&
+      req.method === 'POST'
+    ) {
       if (!req.headers['content-type']?.startsWith('application/json'))
         return send('Expected JSON', 415)
       let body = ''
@@ -86,8 +139,18 @@ const serve = async (req, res) => {
         body += chunk
         if (body.length > 64000) return send('Too large', 413)
       }
+      if (pathname === '/directory') {
+        if (user !== owner || req.headers.origin !== origin)
+          return send('Host access required', 403)
+        const result = registry.change(user, JSON.parse(body))
+        syncProjects()
+        for (const session of sessions.values()) session.inform()
+        return send(result)
+      }
+      if (!registry.view(user, context.active))
+        return send('Access revoked', 403)
       const { query, variables } = JSON.parse(body)
-      const result = await db.query(query, variables)
+      const result = await db.query(query, variables, { user })
       if (/\bmutation\b/.test(query)) inform()
       return send(result)
     }
@@ -97,7 +160,7 @@ const serve = async (req, res) => {
         'Content-Type': 'text/event-stream',
         'Cache-Control': 'no-cache',
       })
-      clients.add(res)
+      clients.set(res, user)
       res.write(': connected\n\n')
       res.on('close', () => clients.delete(res))
       return
@@ -147,9 +210,14 @@ if (process.env.INDRA_DOCKER === '1') {
 createServer(serve).listen(port, '127.0.0.1', () =>
   console.log('Indra listening at http://127.0.0.1:' + port),
 )
+if (tailnet)
+  createServer((req, res) => serve(req, res, true)).listen(
+    tailnet.port,
+    '127.0.0.1',
+  )
 
 for (const signal of ['SIGINT', 'SIGTERM'])
   process.once(signal, () => {
-    db.stop()
+    for (const { db } of sessions.values()) db.stop()
     process.exit(0)
   })

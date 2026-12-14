@@ -1,245 +1,335 @@
 import React, { useState, useRef, useEffect } from 'react'
 import {
-  ArrowUpRight,
-  ArrowRight,
-  X,
   Terminal,
-  BookOpen,
-  Layers,
+  ArrowUpRight,
+  X,
   Database,
-  Orbit,
-  GitBranch,
+  Layers,
+  Cpu,
+  Puzzle,
+  BookOpen,
+  Check,
 } from 'lucide-react'
-import { command } from '../client.mjs'
-import { repo, molab } from './Evidence.jsx'
+import { scoped } from '../scope.mjs'
+import { command, auto, gql, mutate } from '../client.mjs'
+import { repo } from './Evidence.jsx'
 
-function ReplayControl({ paused }) {
-  const [status, set] = useState(null),
-    [error, fail] = useState('')
+export function SpacePanel({ ctx, tab, actions }) {
+  const { data, preview } = ctx
+  const { runtime, federation, commons, sourceLibrary } = data
+  const [filter, type] = useState('')
+  const [matches, setMatches] = useState(null)
+  const [error, fail] = useState('')
+  const cloud = sourceLibrary?.cloud
+  const connection = data.bundle?.versions?.find(
+    (v) => v.digest === data.bundle.active,
+  )?.connection
+  const providers = federation.peers
   useEffect(() => {
-    let live = true,
-      timer
-    async function poll() {
+    if (tab !== 'datasets' || preview) return
+    let live = true
+    const timer = setTimeout(async () => {
       try {
-        const result = await (await fetch('/orx/replay')).json()
+        const response = await gql('query($q:String!){datasets(question:$q)}', {
+          q: filter,
+        })
         if (live) {
-          set(result)
-          if (result.state === 'running') timer = setTimeout(poll, 1200)
+          setMatches(response.datasets)
+          fail('')
         }
-      } catch {
-        if (live) fail('Could not read ORX status.')
+      } catch (e) {
+        if (live) fail(e.message)
       }
-    }
-    poll()
+    }, 200)
     return () => {
       live = false
       clearTimeout(timer)
     }
-  }, [status?.state])
-  async function run() {
-    try {
-      fail('')
-      const res = await fetch('/orx/replay', {
-        method: 'POST',
-        headers: { 'X-Indra-Action': 'approve-local-r2' },
-      })
-      const next = await res.json()
-      if (!res.ok) throw Error(next.error || 'Unable to start ORX')
-      set(next)
-    } catch (e) {
-      fail(e.message)
-    }
-  }
-  if (error) return <p role="alert">{error}</p>
-  if (!status?.available) return null
-  return (
-    <div>
-      <p>
-        One fixed R2 replay on local CPU. Requires ORX, Git and Python. Only
-        public pilot data are used.
-      </p>
-      <button
-        className="dk-primary"
-        disabled={paused || status.state === 'running'}
-        onClick={run}
-      >
-        {status.state === 'running'
-          ? 'Replaying…'
-          : paused
-            ? 'Queue paused'
-            : 'Approve local ORX replay'}
-      </button>
-      {status.state === 'failed' && (
-        <p role="alert">
-          Replay failed. Check the host CLI with the command above. Earlier
-          receipts remain visible.
-        </p>
-      )}
-      {status.state === 'complete' && (
-        <p role="status">
-          Replay complete. The receipt refreshes within five seconds.
-        </p>
-      )}
-    </div>
-  )
-}
-export function Commons({ ctx, inspect }) {
-  const {
-    federation: { proof, climateClaw, peers },
-    commons,
-  } = ctx.data
-  const [filter, search] = useState('')
-  const matches = commons.catalog.filter((c) =>
+  }, [filter, tab, preview])
+  if (tab === 'environment')
+    return (
+      <section className="dk-doc">
+        <div className="dk-line">
+          <h1>Environment</h1>
+          <Cpu />
+        </div>
+        <section className="dk-box">
+          <h2>Local computation</h2>
+          <p>
+            {runtime.ready ? 'OpenCode ready' : 'OpenCode unavailable'} ·{' '}
+            {runtime.model}
+          </p>
+          <p>
+            {data.paused ? 'Queue paused' : 'Queue active'} ·{' '}
+            {
+              data.turns.filter((t) => ['QUEUED', 'RUNNING'].includes(t.state))
+                .length
+            }{' '}
+            active turns
+          </p>
+          <p>
+            New calculations require approval in chat. The local model reads
+            selected evidence and source excerpts.
+          </p>
+          {runtime.missing?.length > 0 && (
+            <p role="alert">{runtime.missing.join(', ')}</p>
+          )}
+          <details>
+            <summary>Agent configuration</summary>
+            <code>{runtime.settings}</code>
+          </details>
+        </section>
+        <section className="dk-box">
+          <h2>Compute providers</h2>
+          <p>
+            Local CPU handles the ICON pilot. The Docker labs below simulate
+            separate provider policies.
+          </p>
+          {providers.map((p) => (
+            <div className="dk-line dk-provider" key={p.id}>
+              <strong>{p.id}</strong>
+              <span>{p.enabled ? p.status : 'Paused'}</span>
+              {data.scope?.owner && (
+                <button
+                  className="dk-link"
+                  onClick={() =>
+                    ctx.act(() =>
+                      mutate(
+                        'peerAccess',
+                        { id: 'ID!', enabled: 'Boolean!' },
+                        { id: p.id, enabled: !p.enabled },
+                      ),
+                    )
+                  }
+                >
+                  {p.enabled ? 'Pause access' : 'Resume access'}
+                </button>
+              )}
+            </div>
+          ))}
+        </section>
+      </section>
+    )
+  if (tab === 'plugins')
+    return (
+      <section className="dk-doc">
+        <div className="dk-line">
+          <h1>Plugins</h1>
+          <Puzzle />
+        </div>
+        <section className="dk-box">
+          <h2>Connected tools</h2>
+          <details>
+            <summary>
+              <Puzzle />
+              Indra Link
+              <span>{connection?.verified ? 'Verified' : 'Local'}</span>
+            </summary>
+            <p>
+              Checks the installed research agents before a prompt reaches the
+              model.
+            </p>
+            {data.actionSets?.find((s) => s.version) && (
+              <p>
+                Latest suggestion agent · OpenCode{' '}
+                {data.actionSets.find((s) => s.version).version}
+              </p>
+            )}
+          </details>
+          <details>
+            <summary>
+              <Database />
+              DKRZ catalogue<span>{cloud?.count} datasets</span>
+            </summary>
+            <p>
+              Search the local index and compare monthly EERIE temperatures.
+              Other fields link to their provider.
+            </p>
+            <a href="#desk/datasets">
+              Datasets <ArrowUpRight />
+            </a>
+          </details>
+          <details>
+            <summary>
+              <Layers />
+              ClimateClaw
+              <span>
+                {federation.climateClaw ? 'Client verified' : 'Unverified'}
+              </span>
+            </summary>
+            <p>
+              The Freva client reads local simulation results. Verification
+              covers the client and two output hashes.
+            </p>
+            {federation.climateClaw && (
+              <code>{federation.climateClaw.revision}</code>
+            )}
+          </details>
+          {data.connectors?.map((c) => (
+            <details key={c.id}>
+              <summary>
+                {c.kind}
+                <span>{c.status}</span>
+              </summary>
+              <code>{c.id}</code>
+            </details>
+          ))}
+        </section>
+        <section className="dk-box">
+          <h2>Research agents</h2>
+          {runtime.roles.map((r) => (
+            <details key={r.id}>
+              <summary>
+                {r.id}
+                <span>{r.revision.slice(0, 10)}</span>
+              </summary>
+              <p>{r.description}</p>
+            </details>
+          ))}
+        </section>
+      </section>
+    )
+  const results = commons.catalog.filter((c) =>
     (c.title + ' ' + c.summary).toLowerCase().includes(filter.toLowerCase()),
   )
   return (
     <section className="dk-doc">
       <div className="dk-line">
-        <h1>Climate commons</h1>
-        <a
-          href={repo + '/blob/main/docs/commons-mapping.md'}
-          target="_blank"
-          rel="noreferrer"
-        >
-          kScale mapping <ArrowUpRight />
-        </a>
+        <h1>Datasets</h1>
+        <Database />
       </div>
       <section className="dk-box">
-        <h2>Can another lab reproduce R2?</h2>
-        <p>
-          Start with the same 64 ICON days. Check each daily value, then explain
-          why a successful replay can still reject the approximation.
-        </p>
-        <div className="dk-buttons">
-          <button onClick={() => inspect('R2')}>
-            Inspect R2 <ArrowRight />
-          </button>
-          <a href={molab} target="_blank" rel="noreferrer">
-            Open in molab <ArrowUpRight />
+        <h2>Available in this space</h2>
+        <details>
+          <summary>
+            <Layers />
+            ICON · d3hp003<span>64 days</span>
+          </summary>
+          <p>
+            Daily 2 m air temperatures on two equal-area grids from one
+            simulation.
+          </p>
+          <a
+            href={
+              preview
+                ? repo + '/blob/main/research/icon/daily.csv'
+                : scoped('/files/daily.csv')
+            }
+          >
+            Pilot CSV <ArrowUpRight />
           </a>
-        </div>
-      </section>
-      <section className="dk-box">
-        <h2>How the check works</h2>
-        {[
-          [
-            Database,
-            'MPI-M · ICON d3hp003',
-            '64 days',
-            'The pilot includes daily simulated air temperatures on two equal-area grids. It cannot establish weather accuracy.',
-            repo + '/tree/main/research/icon',
-          ],
-          [
-            Orbit,
-            'ClimateClaw',
-            climateClaw ? 'Client verified' : 'Setup available',
-            'The Freva client discovers a read-only MCP tool and requests the global mean and hot area. Compare both output hashes. A live Freva chat remains untested.',
-            repo + '/tree/main/research/climateclaw',
-            './scripts/check-climateclaw.sh',
-          ],
-          [
-            GitBranch,
-            'OpenResearch · ORX',
-            proof ? proof.matched + ' matched' : 'Replay available',
-            'ORX runs a committed Python replay on local CPU. Match all daily values before reporting the scientific verdict.',
-            repo + '/blob/main/scripts/orx-replay.mjs',
-            'node scripts/orx-replay.mjs',
-          ],
-          [
-            Layers,
-            'Provider checks',
-            peers.length
-              ? peers.filter((p) => p.connected).length + ' connected'
-              : 'Optional Docker pilot',
-            'Delta and Cedar simulate separate provider policies on the same host. The community experiment still needs three independent institutions and two full assistant workflows.',
-            repo + '/blob/main/research/federation.md',
-          ],
-        ].map(([Icon, title, status, body, url, cmd]) => (
-          <details key={title}>
+        </details>
+        {cloud && (
+          <details>
             <summary>
-              <Icon />
-              {title}
-              <span>{status}</span>
+              <Database />
+              EERIE · ICON SSP2-4.5<span>{cloud.loaded.length} members</span>
             </summary>
-            <p>{body}</p>
-            {cmd && <code>{cmd}</code>}
-            {title === 'ClimateClaw' && climateClaw && (
-              <code>
-                Client {climateClaw.revision.slice(0, 10)} ·{' '}
-                {climateClaw.at.slice(0, 10)} · 2 matching outputs
-              </code>
-            )}
-            {title.includes('ORX') && !ctx.preview && (
-              <ReplayControl paused={ctx.data.paused} />
-            )}
-            {title.includes('ORX') && proof && (
-              <code>
-                Commit {proof.commit.slice(0, 10)} · Run {proof.run}
-                <br />
-                {proof.passed} of {proof.matched} within tolerance
-              </code>
-            )}
-            <a href={url} target="_blank" rel="noreferrer">
-              Read the procedure <ArrowUpRight />
-            </a>
+            <p>
+              Monthly global air temperatures and their time coordinates.
+              Catalogue snapshot from {cloud.at.slice(0, 10)}.
+            </p>
+            {cloud.loaded.map((id) => (
+              <code key={id}>{id}</code>
+            ))}
+            <div className="dk-buttons">
+              <a href={scoped('/files/dkrz.json')} download="indra-dkrz.json">
+                Download index and data
+              </a>
+              <a href={cloud.guide} target="_blank" rel="noreferrer">
+                Access guide <ArrowUpRight />
+              </a>
+            </div>
+          </details>
+        )}
+        {sourceLibrary?.sources.map((s) => (
+          <details key={s.id}>
+            <summary>
+              <BookOpen />
+              {s.title}
+              <span>Imported</span>
+            </summary>
+            <code>{s.digest}</code>
           </details>
         ))}
       </section>
+      {actions}
       <section className="dk-box">
-        <h2>Explore the catalogue</h2>
-        <p>
-          These resources are candidates for future work. The pilot uses ICON
-          alone.
-        </p>
+        <h2>Catalogue</h2>
         <input
           type="search"
-          aria-label="Search resources"
-          placeholder="Search data and models"
           value={filter}
-          onChange={(e) => search(e.target.value)}
+          onChange={(e) => type(e.target.value)}
+          maxLength={240}
+          aria-label="Search datasets"
+          placeholder="Search by model, experiment or grid"
         />
-        {matches.map((c) => (
+        {error && <p role="alert">{error}</p>}
+        {matches && (
+          <>
+            <p>
+              {matches.total} of {matches.count} DKRZ entries ·{' '}
+              {matches.items.length} shown
+            </p>
+            {matches.items.map((d) => (
+              <details key={d.id}>
+                <summary>
+                  {d.id}
+                  {d.loaded && <Check aria-label="Available locally" />}
+                </summary>
+                <p>
+                  {d.loaded
+                    ? 'Monthly global temperatures cached.'
+                    : 'Only the catalogue entry is indexed.'}
+                </p>
+                <a
+                  href={d.url + '/.zmetadata'}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Zarr metadata <ArrowUpRight />
+                </a>
+              </details>
+            ))}
+          </>
+        )}
+        {results.map((c) => (
           <details key={c.id}>
             <summary>
-              <BookOpen />
               {c.title}
               <span>{c.kind}</span>
             </summary>
             <p>{c.summary}</p>
             <code>
-              {c.repo} @ {c.revision.slice(0, 10)}
+              {c.repo} · {c.revision}
             </code>
-            {!ctx.preview ? (
-              <button
-                className="dk-link"
-                onClick={() => ctx.navigate('hub/' + c.id)}
-              >
-                Inspect and pin <ArrowRight />
-              </button>
-            ) : (
-              <a
-                href={
-                  'https://huggingface.co/' +
-                  (c.kind === 'models' ? '' : c.kind + '/') +
-                  c.repo +
-                  '/tree/' +
-                  c.revision
-                }
-                target="_blank"
-                rel="noreferrer"
-              >
-                View source <ArrowUpRight />
-              </a>
-            )}
+            <a
+              href={
+                preview
+                  ? 'https://huggingface.co/' +
+                    (c.kind === 'models' ? '' : c.kind + '/') +
+                    c.repo +
+                    '/tree/' +
+                    c.revision
+                  : '#hub/' + c.id
+              }
+            >
+              Catalogue details <ArrowUpRight />
+            </a>
           </details>
         ))}
-        {!matches.length && <p>No matching resources.</p>}
       </section>
     </section>
   )
 }
-
-export function TerminalDock({ ctx, shown, close }) {
+export function TerminalDock({
+  ctx,
+  shown,
+  close,
+  request,
+  thread,
+  selectThread,
+}) {
   const [lines, set] = useState([]),
     [input, type] = useState(''),
     [busy, lock] = useState(false)
@@ -251,9 +341,16 @@ export function TerminalDock({ ctx, shown, close }) {
   useEffect(() => {
     if (scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight
   }, [lines, shown])
-  const options = ['brief', 'evidence R2', 'orx status', 'climateclaw status']
+  const options = ['help', 'brief', 'evidence <run ID>']
+  useEffect(() => {
+    if (request) run(request.command)
+  }, [request])
   async function run(cmd) {
-    if (!cmd.trim() || busy) return
+    cmd = cmd
+      .trim()
+      .replace(/^\//, '')
+      .replace(/^indra\s+/, '')
+    if (!cmd || busy) return
     lock(true)
     type('')
     let result
@@ -262,13 +359,34 @@ export function TerminalDock({ ctx, shown, close }) {
         const r = ctx.runs.find((x) => 'evidence ' + x.id === cmd && x.receipt)
         result = r
           ? r.evidence
-          : cmd === 'orx status'
-            ? ctx.data.federation.proof
-            : cmd === 'climateclaw status'
-              ? ctx.data.federation.climateClaw
-              : cmd === 'brief'
-                ? ctx.runs.map((x) => [x.id, x.claim, x.state])
-                : options
+          : cmd === 'climateclaw status'
+            ? ctx.data.federation.climateClaw
+            : cmd === 'brief'
+              ? ctx.runs.map((x) => [x.id, x.claim, x.state])
+              : options
+      } else if (cmd === 'help')
+        result = [
+          'spaces',
+          'members',
+          'auto <question>',
+          'thread new <question>',
+          ...(await command('help')),
+        ]
+      else if (cmd === 'spaces' || cmd === 'projects')
+        result = ctx.data.scope.workspaces.map(({ name, projects }) => ({
+          workspace: name,
+          spaces: projects,
+        }))
+      else if (cmd === 'members')
+        result = ctx.data.scope.workspaces.find((w) =>
+          w.projects.some((p) => p.id === ctx.data.scope.active),
+        ).members
+      else if (/^auto\s+\S/.test(cmd))
+        result = await auto(thread, cmd.slice(5).trim())
+      else if (/^thread new\s+\S/.test(cmd)) {
+        result = await command(cmd, true)
+        selectThread(result.id)
+        ctx.navigate('desk/chat')
       } else result = await command(cmd)
     } catch (e) {
       result = e.message
@@ -285,18 +403,11 @@ export function TerminalDock({ ctx, shown, close }) {
       <div className="dk-line">
         <strong>
           <Terminal /> Indra CLI ·{' '}
-          {ctx.preview ? 'public snapshot' : 'read only'}
+          {ctx.preview ? 'public snapshot' : 'Auto · ' + thread}
         </strong>
         <button onClick={close} aria-label="Close terminal">
           <X />
         </button>
-      </div>
-      <div className="dk-buttons">
-        {options.map((c) => (
-          <button disabled={busy} key={c} onClick={() => run(c)}>
-            {c}
-          </button>
-        ))}
       </div>
       <div ref={scroll} className="dk-log" role="log">
         {lines.map(([cmd, out], i) => (

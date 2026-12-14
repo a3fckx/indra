@@ -1,9 +1,10 @@
+import { scoped } from './scope.mjs'
 const endpoint =
   typeof window === 'undefined'
     ? 'http://127.0.0.1:' + (process.env.PORT || 4317) + '/graphql'
     : '/graphql'
 export async function gql(query, variables = {}) {
-  const res = await fetch(endpoint, {
+  const res = await fetch(scoped(endpoint), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query, variables }),
@@ -16,14 +17,14 @@ export async function gql(query, variables = {}) {
 export const RUN =
   'id reusedFrom replays created error state planDigest estimate {id expiresAt maxCoreSeconds maxEgressBytes maxChargeMinor currency} decision {id allowed} parameters {metric zoom threshold window tolerance} passed total receipt rows {record date measured reference gap pass} evidence {verdict maxAbsDifference}'
 export const THREAD =
-  'id question cursor attached messages {actor text at turn} hypotheses {id claim parentId mode tests {id unit runs {' +
+  'id question cursor attached messages {actor author text at turn} hypotheses {id claim parentId mode tests {id unit runs {' +
   RUN +
   '}}}'
 export const snapshot = () =>
   gql(
     '{threads {' +
       THREAD +
-      '} workTree commons federation bundle feedback discussions runtime {ready missing model settings roles {id description revision source file}} watching panelReviews turns {id panel automatic child routerRevision peerJobs bundleDigest component sourceIndex sourceRun discussionId link plan {metric zoom window tolerance threshold} threadId role revision state session version evidence error usage} drafts {id title threadId sourceIndex sourceRun turn versions {number at digest text}} profiles notes paused skills {id runId version description trigger autoLoad lastTest {verdict scope}} proposals {id state skill} connectors {id kind status fiveAnswers} findings(query:"",first:100) {id claim scope limits evidence {runId}} activity {id at subjectId kind summary}}',
+      '} workTree commons federation bundle feedback discussions runtime {ready missing model settings roles {id description revision source file}} watching sourceLibrary actionSets panelReviews turns {id report panel automatic child routerRevision peerJobs bundleDigest component sourceIndex sourceRun discussionId link plan {metric zoom window tolerance threshold} threadId role revision state session version evidence error usage} drafts {id title threadId sourceIndex sourceRun turn versions {number at digest text}} profiles notes paused skills {id runId version description trigger autoLoad lastTest {verdict scope}} proposals {id state skill} connectors {id kind status fiveAnswers} findings(query:"",first:100) {id claim scope limits evidence {runId}} activity {id at subjectId kind summary}}',
   )
 export const allRuns = (t) =>
   t.hypotheses.flatMap((h) =>
@@ -100,7 +101,9 @@ export async function command(input, write = false) {
   if (a === 'help' || !a)
     return [
       'brief',
-      'orx status',
+      'search <question>',
+      'datasets <model or grid>',
+      'learning',
       'climateclaw status',
       'screen I1',
       'screen tree',
@@ -140,6 +143,19 @@ export async function command(input, write = false) {
           ]
         : []),
     ]
+  if (a === 'datasets')
+    return (
+      await gql('query($q:String!){datasets(question:$q)}', {
+        q: [b, c, ...rest].filter(Boolean).join(' '),
+      })
+    ).datasets
+  if (a === 'search' && b)
+    return (
+      await gql('query($q:String!){searchSources(question:$q)}', {
+        q: [b, c, ...rest].filter(Boolean).join(' '),
+      })
+    ).searchSources
+  if (a === 'learning') return (await gql('{sourceLibrary}')).sourceLibrary
   if (a === 'decompose' && write && b)
     return decompose(b, (await screen('tree')).revision)
   if (a === 'auto' && write && b && c) return auto(b, [c, ...rest].join(' '))

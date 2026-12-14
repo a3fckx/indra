@@ -1,3 +1,4 @@
+import { scoped } from './scope.mjs'
 import React, { useState } from 'react'
 import {
   ArrowUpRight,
@@ -339,7 +340,7 @@ export function Provenance({ ctx, r }) {
             >
               <FileCheck2 />
               <span>
-                ORX · {network.proof.matched} days matched
+                Independent check · {network.proof.matched} days matched
                 <small>Commit {network.proof.commit.slice(0, 8)}</small>
               </span>
             </a>
@@ -384,7 +385,7 @@ export function Receipt({ ctx, r, job }) {
       </p>
       {r.id === 'R2' && proof && (
         <div className="in-trace">
-          <b>ORX · local CPU · {proof.matched} daily records matched</b>
+          <b>Local verification · {proof.matched} daily records matched</b>
           <span>Run {proof.run}</span>
           <span>Commit {proof.commit}</span>
           <span>Script SHA-256 {proof.script}</span>
@@ -404,10 +405,10 @@ export function Receipt({ ctx, r, job }) {
         <span>Output {r.receipt.outputs[0].sha256}</span>
       </div>
       <div className="row">
-        <a href={'/receipts/' + r.id} download>
+        <a href={scoped('/receipts/' + r.id)} download>
           <Download /> Receipt JSON
         </a>
-        <a href={'/replay/' + r.id + '.py'} download>
+        <a href={scoped('/replay/' + r.id + '.py')} download>
           Python replay
         </a>
       </div>

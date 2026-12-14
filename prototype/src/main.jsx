@@ -1,3 +1,4 @@
+import { scoped, directory } from './scope.mjs'
 import '../../design/tokens.css'
 import '../../design/components.css'
 import { ScreenData, StartBranch, SideThread } from './bindings.jsx'
@@ -288,7 +289,8 @@ function App() {
   async function refresh() {
     const i = ++serial.current
     try {
-      const d = await snapshot()
+      const [d, scope] = await Promise.all([snapshot(), directory()])
+      d.scope = scope
       if (i === serial.current) {
         setData(d)
         setOffline(false)
@@ -309,7 +311,8 @@ function App() {
   }
   useEffect(() => {
     refresh()
-    const feed = new EventSource('/events')
+    const feed = new EventSource(scoped('/events'))
+    feed.addEventListener('revoked', () => location.replace('/'))
     feed.onmessage = refresh
     feed.onopen = refresh
     feed.onerror = () => setOffline(true)
@@ -346,7 +349,7 @@ function App() {
     return (
       <div className="blank">
         {offline
-          ? 'Start Indra locally with npm start, then reload.'
+          ? 'Cannot open this project. Check your connection and workspace access.'
           : 'Opening your workspace…'}
       </div>
     )
@@ -415,6 +418,7 @@ function App() {
   if (section === 'desk')
     return (
       <C.Provider value={value}>
+        <WorkspaceAccess ctx={value} pages={pages} busy={!!popup} desk />
         <Desk ctx={value} dark={dark} toggleTheme={() => setDark(!dark)} />
         {popup && <Popup {...popup} error={error} />}
         {error && !popup && (
@@ -618,7 +622,6 @@ function Composer({
   thread,
   capability,
   autofocus = false,
-  initial,
   draft = '',
   stay = false,
   contextControl,
@@ -626,16 +629,9 @@ function Composer({
   const { act, pop, navigate, data, unsent } = useApp()
   // Keep a per-conversation draft in this tab when the researcher opens a graph.
   // Modal suggestions are independent of whatever they were already writing.
-  const draftKey = thread && !autofocus && !initial ? thread.id : null
+  const draftKey = thread && !autofocus ? thread.id : null
   const latest = thread && data.turns.findLast((j) => j.threadId === thread.id)
-  const [role, choose] = useState(
-    initial || (capability || !data.runtime.ready ? 'icon' : 'auto'),
-  )
-  const [fresh, reset] = useState(false)
-  const isAgent = role !== 'icon'
-  const blocked =
-    isAgent && (!data.runtime.ready || (latest && agentBusy(latest)))
-
+  const blocked = latest && agentBusy(latest)
   const [input, setInput] = useState(
       () => unsent.current.get(draftKey) ?? draft,
     ),
@@ -653,31 +649,23 @@ function Composer({
     lock(true)
     await act(
       () =>
-        role === 'auto'
+        !capability && data.runtime.ready
           ? auto(thread?.id, input)
-          : isAgent
+          : thread
             ? mutate(
-                'askAgent',
-                { id: 'ID', role: 'ID!', text: 'String!', fresh: 'Boolean' },
-                { id: thread?.id, role, text: input, fresh },
-                'id threadId',
+                'message',
+                { id: 'ID!', text: 'String!' },
+                { id: thread.id, text: input },
+                'text',
               )
-            : thread
-              ? mutate(
-                  'message',
-                  { id: 'ID!', text: 'String!' },
-                  { id: thread.id, text: input },
-                  'text',
-                )
-              : mutate(
-                  'create',
-                  { question: 'String!', capability: 'String' },
-                  { question: input, capability },
-                  'id',
-                ),
+            : mutate(
+                'create',
+                { question: 'String!', capability: 'String' },
+                { question: input, capability },
+                'id',
+              ),
       (r) => {
         set('')
-        reset(false)
         if (!stay) navigate('thread/' + (thread?.id || r.threadId || r.id))
       },
     )
@@ -690,15 +678,7 @@ function Composer({
         readOnly={busy}
         autoFocus={autofocus}
         maxLength={thread ? 1200 : 320}
-        placeholder={
-          role === 'auto'
-            ? 'Message Indra or describe a test…'
-            : isAgent
-              ? 'Ask the ' + role + '…'
-              : thread
-                ? 'Ask about a result, or try “Test 298 K at zoom 2”'
-                : 'Ask Indra a question or start an investigation…'
-        }
+        placeholder="Message Indra or describe a test…"
         value={input}
         onChange={(e) => set(e.target.value)}
         onKeyDown={(e) => {
@@ -713,35 +693,14 @@ function Composer({
             icon={Plus}
             onClick={() => pop({ kind: 'test', thread: thread?.id })}
           />
-          <label className="role-chooser">
-            <Mark size={16} />
-            <select
-              aria-label="Research agent"
-              value={role}
-              onChange={(e) => {
-                choose(e.target.value)
-                reset(false)
-              }}
-            >
-              {!capability && (
-                <option value="auto" disabled={!data.runtime.ready}>
-                  Auto · Indra
-                </option>
-              )}
-              <option value="icon">ICON analyst</option>
-              {!capability &&
-                data.runtime.roles.map((r) => (
-                  <option
-                    key={r.id}
-                    disabled={!data.runtime.ready}
-                    value={r.id}
-                  >
-                    {agentLabel[r.id]} · OpenCode
-                  </option>
-                ))}
-            </select>
-            <ChevronDown size={13} />
-          </label>
+          <span className="role-chooser">
+            <Mark size={16} /> Auto
+          </span>
+          <IconBtn
+            title="Commands"
+            icon={Terminal}
+            onClick={() => navigate('thread/' + (thread?.id || 'I1') + '/cli')}
+          />
         </div>
         {contextControl}
         <button
@@ -753,38 +712,6 @@ function Composer({
           <ArrowUp size={20} />
         </button>
       </div>
-      {isAgent && role !== 'auto' && (
-        <div className="between runtime-hint">
-          <span>
-            {data.runtime.ready
-              ? 'Local model · drafts only'
-              : 'Missing ' + data.runtime.missing.join(', ')}
-          </span>
-          {thread &&
-            data.turns.some(
-              (j) =>
-                j.threadId === thread.id &&
-                j.role === role &&
-                j.state === 'COMPLETE',
-            ) && (
-              <label>
-                <input
-                  type="checkbox"
-                  checked={fresh}
-                  onChange={(e) => reset(e.target.checked)}
-                />
-                Fresh session
-              </label>
-            )}
-          <button
-            type="button"
-            className="link"
-            onClick={() => navigate('library/code')}
-          >
-            Agent code
-          </button>
-        </div>
-      )}
     </form>
   )
 }
@@ -998,15 +925,7 @@ function Thread({ view = 'thread', which }) {
               </div>
             )}
             <TurnStatus job={job} />
-            <Composer
-              key={t.id + (which?.startsWith('role-') ? which : 'chat')}
-              thread={t}
-              initial={
-                which?.startsWith('role-') && agentLabel[which.slice(5)]
-                  ? which.slice(5)
-                  : null
-              }
-            />
+            <Composer key={t.id} thread={t} />
           </div>
           <div className="inspector">
             {selectedBranch ? (
@@ -1167,13 +1086,16 @@ function Run({ r }) {
               : 'These results compare two resolutions of one simulation on the selected days.'}
           </p>
           <div className="row links">
-            <a href={'/receipts/' + r.id} download={r.id + '-receipt.json'}>
+            <a
+              href={scoped('/receipts/' + r.id)}
+              download={r.id + '-receipt.json'}
+            >
               Evidence JSON <Download />
             </a>
-            <a href={'/results/' + r.id} download={r.id + '.json'}>
+            <a href={scoped('/results/' + r.id)} download={r.id + '.json'}>
               Daily results <Download />
             </a>
-            <a href={'/replay/' + r.id + '.py'} download>
+            <a href={scoped('/replay/' + r.id + '.py')} download>
               Python replay <Download />
             </a>
           </div>
@@ -1641,7 +1563,6 @@ function Popup({
           </p>
           <Composer
             thread={data.threads.find((t) => t.id === thread)}
-            initial={initial}
             draft={draft}
             autofocus
           />
@@ -1831,7 +1752,12 @@ function Notes({ subject }) {
       >
         <label>
           Name
-          <input name="author" defaultValue="Researcher" required maxLength={80} />
+          <input
+            name="author"
+            defaultValue="Researcher"
+            required
+            maxLength={80}
+          />
         </label>
         <label>
           Local review
@@ -3105,12 +3031,10 @@ function Notebook({ runs }) {
               'Output SHA-256 `' + r.receipt.outputs[0].sha256 + '`',
               '[Daily results](' +
                 location.origin +
-                '/results/' +
-                r.id +
+                scoped('/results/' + r.id) +
                 ') · [Receipt](' +
                 location.origin +
-                '/receipts/' +
-                r.id +
+                scoped('/receipts/' + r.id) +
                 ')',
             ]
           : []),
@@ -3266,8 +3190,8 @@ function AgentRoles({ set }) {
         <Button onClick={() => go('library/code')}>
           Browse agent code <ArrowUpRight />
         </Button>
-        <Button onClick={() => go('thread/I1/thread/role-reviewer')}>
-          Try reviewer <ArrowRight />
+        <Button onClick={() => go('desk/chat')}>
+          Open Auto chat <ArrowRight />
         </Button>
       </div>
       <div className="split">
