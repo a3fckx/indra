@@ -4,7 +4,7 @@ import { mutate } from '../client.mjs'
 import { method, unit, runTitle } from '../controls.jsx'
 export const repo = 'https://github.com/a3fckx/indra'
 export const molab =
-  'https://molab.marimo.io/github/a3fckx/indra/blob/main/notebooks/icon.py'
+  'https://molab.marimo.io/github/a3fckx/indra/blob/main/notebooks/icon.py/wasm'
 const number = (n) => Number(n.toFixed(9))
 export const gap = (r) => number(r.evidence[0].maxAbsDifference) + ' ' + unit(r)
 export function Curve({ run: r, small = false }) {

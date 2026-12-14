@@ -1,6 +1,6 @@
 # A first review of the ICON pilot
 
-[Explore the prototype](https://a3fckx.github.io/indra/) · [Open the notebook in molab](https://molab.marimo.io/github/a3fckx/indra/blob/main/notebooks/icon.py) · [Share a public review](https://github.com/a3fckx/indra/issues/new?template=scientific-review.md)
+[Explore the prototype](https://a3fckx.github.io/indra/) · [Open the notebook in molab](https://molab.marimo.io/github/a3fckx/indra/blob/main/notebooks/icon.py/wasm) · [Share a public review](https://github.com/a3fckx/indra/issues/new?template=scientific-review.md)
 
 The question for a co-developer is **which calculation could your lab accept on a cheaper grid, and under what conditions?** The initial pilot tests two global quantities. Please challenge the choice of quantity, grid, dates and tolerance before extending it.
 

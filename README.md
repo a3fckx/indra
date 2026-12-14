@@ -2,7 +2,7 @@
 
 **Can we use a smaller climate grid and still trust the answer?** Indra lets a scientist ask the question in chat, check individual dates in a notebook and hand a reproducible calculation to another lab.
 
-[Explore the public prototype](https://a3fckx.github.io/indra/) · [Scientist guide](docs/scientist.md) · [Review the study](https://github.com/a3fckx/indra/issues/new?template=scientific-review.md)
+[Explore the public prototype](https://a3fckx.github.io/indra/) · [Run the interactive notebook](https://molab.marimo.io/github/a3fckx/indra/blob/main/notebooks/icon.py/wasm) · [Scientist guide](docs/scientist.md) · [Review the study](https://github.com/a3fckx/indra/issues/new?template=scientific-review.md)
 
 [![Open in molab](https://marimo.io/molab-shield.svg)](https://molab.marimo.io/github/a3fckx/indra/blob/main/notebooks/icon.py)
 
