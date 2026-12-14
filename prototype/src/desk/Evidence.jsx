@@ -1,7 +1,13 @@
 import { SeriesCurve } from './Curve.jsx'
 import { scoped } from '../scope.mjs'
 import React, { useState } from 'react'
-import { ArrowUpRight, Download, NotebookPen } from 'lucide-react'
+import {
+  ArrowUpRight,
+  Download,
+  NotebookPen,
+  FileCode2,
+  FileCheck2,
+} from 'lucide-react'
 import { mutate } from '../client.mjs'
 import { method, unit, runTitle } from '../controls.jsx'
 export const repo = 'https://github.com/a3fckx/indra'
@@ -165,7 +171,7 @@ export function Notebook({ ctx, selected, choose, complete, ask }) {
             Output {r.receipt.outputs[0].sha256}
           </code>
         </details>
-        <div className="dk-buttons">
+        <div className="dk-buttons dk-resources">
           <a
             href={
               preview
@@ -183,7 +189,7 @@ export function Notebook({ ctx, selected, choose, complete, ask }) {
                 rel="noreferrer"
                 href={scoped('/receipts/' + r.id)}
               >
-                Receipt
+                <FileCheck2 aria-hidden="true" /> Receipt
               </a>
               <button onClick={() => ctx.navigate('graph/' + r.id)}>
                 Evidence graph <ArrowUpRight />

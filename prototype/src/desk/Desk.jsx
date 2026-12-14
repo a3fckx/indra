@@ -4,6 +4,9 @@ import {
   ArrowUp,
   ArrowUpRight,
   ArrowRight,
+  Database,
+  MessageCircle,
+  NotebookText,
   PanelLeft,
   Sun,
   Moon,
@@ -43,10 +46,17 @@ function Emblem() {
     </svg>
   )
 }
-const tabs = ['Chat', 'Notebook', 'Datasets']
+const tabs = [
+  ['Chat', MessageCircle],
+  ['Notebook', NotebookText],
+  ['Datasets', Database],
+]
 const running = (j) => ['RUNNING', 'QUEUED'].includes(j.state)
 export function Desk({ ctx, dark, toggleTheme }) {
   const { data, preview, navigate, act } = ctx
+  const space = data.scope?.workspaces
+    .flatMap((w) => w.projects)
+    .find((p) => p.id === data.scope.active)
   const route = ctx.page.split('/')[1] || 'chat'
   const tab = route === 'commons' ? 'datasets' : route
   const [rail, showRail] = useState(false),
@@ -411,13 +421,18 @@ export function Desk({ ctx, dark, toggleTheme }) {
           >
             <PanelLeft />
           </button>
-          <nav>
-            {tabs.map((name) => (
+          <div className="dk-masthead">
+            Indra
+            {space && <span>{space.name}</span>}
+          </div>
+          <nav aria-label="Research views">
+            {tabs.map(([name, Icon]) => (
               <button
                 key={name}
                 aria-current={tab === name.toLowerCase() ? 'page' : undefined}
                 onClick={() => open(name.toLowerCase())}
               >
+                <Icon aria-hidden="true" />
                 {name}
               </button>
             ))}
@@ -458,12 +473,18 @@ export function Desk({ ctx, dark, toggleTheme }) {
               <div className="dk-thread">{t.question}</div>
               {seeded && r1 && r2 && (
                 <>
-                  <div className="dk-user">{t.messages[0].text}</div>
+                  <div
+                    className="dk-user dk-question"
+                    role="heading"
+                    aria-level="1"
+                  >
+                    {t.messages[0].text}
+                  </div>
                   <div className="dk-speaker">
                     <Emblem />
                     Indra <span>· ICON pilot</span>
                   </div>
-                  <div className="dk-reply">
+                  <div className="dk-reply dk-intro">
                     Use the smaller grid for the global mean. Keep the finer
                     grid for hot area. On the first day, averaging hid all 82
                     cells above 300 K.
@@ -655,7 +676,9 @@ export function Desk({ ctx, dark, toggleTheme }) {
                 >
                   <textarea
                     rows="1"
-                    placeholder="Ask Indra or type / for commands…"
+                    placeholder="Ask Indra…"
+                    aria-description="Type / for commands"
+                    title="Type / for commands"
                     aria-label="Message Indra"
                     value={text}
                     maxLength={1200}
@@ -671,6 +694,11 @@ export function Desk({ ctx, dark, toggleTheme }) {
                       }
                     }}
                   />
+                  {!text && (
+                    <span aria-hidden="true" className="dk-command-hint">
+                      Type / for commands
+                    </span>
+                  )}
                   <span className="dk-auto">Auto</span>
                   <button
                     className="dk-send"

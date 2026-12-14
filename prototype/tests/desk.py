@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from time import sleep
 from urllib.request import Request, urlopen
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 
 def test_desk(base):
@@ -29,13 +29,39 @@ def test_desk(base):
         def button(name):
             return page.get_by_role("button", name=name, exact=True)
 
-        for width in [1440, 390, 320, 768, 1100]:
+        for width in [1440, 390, 320, 361, 375, 580, 581, 768, 1100]:
             page.set_viewport_size({"width": width, "height": 810})
             for tab in ['Notebook', 'Datasets', 'Chat']:
                 button(tab).click()
                 page.wait_for_url('**/#desk/' + tab.lower())
                 assert page.locator('.dk-scroll').evaluate("e=>e.scrollWidth<=e.clientWidth+1"), (tab,width)
                 assert page.locator('.dk-header').evaluate("e=>e.scrollWidth<=e.clientWidth+1"), (tab,width)
+                if width <= 940:
+                    expect(button(tab)).to_have_attribute('aria-current', 'page')
+                    assert page.locator('.dk-header nav button').evaluate_all("""buttons =>
+                        buttons.length === 3 && buttons.every(b => b.offsetHeight >= 44 &&
+                        b.querySelector('svg').getBoundingClientRect().width > 0 &&
+                        b.scrollWidth <= b.clientWidth + 1)"""), (tab, width)
+                    if width <= 580 and tab == 'Chat':
+                        assert page.locator('.dk-masthead').evaluate('''e => {
+                            const label = e.querySelector('span')
+                            const original = label.textContent
+                            label.textContent = 'ICON investigation across several years'
+                            const fits = e.offsetHeight <= 44 && e.scrollWidth <= e.clientWidth
+                            label.textContent = original
+                            return fits
+                        }'''), width
+                    if tab == 'Notebook':
+                        assert page.locator('.dk-curve .dk-link').evaluate(
+                            "b => b.offsetHeight <= 48 && b.scrollWidth <= b.clientWidth + 1"), width
+                    if tab == 'Chat':
+                        assert page.get_by_label('Message Indra').evaluate("""e =>
+                            e.offsetHeight <= 44 && e.scrollHeight <= e.clientHeight + 1"""), width
+                        assert page.locator('.dk-comparison small').first.evaluate(
+                            "e => e.offsetHeight <= parseFloat(getComputedStyle(e).lineHeight) + 1"), width
+                        for name in ['Space sources', 'Send', 'Toggle terminal', 'Show sidebar']:
+                            box = button(name).bounding_box()
+                            assert box['width'] >= 44 and box['height'] >= 44, (width, name, box)
         button('Night theme').click()
         button('Paper theme').click()
         button('Notebook').click()

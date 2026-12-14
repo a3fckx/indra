@@ -1,4 +1,5 @@
 import React, { useId, useState } from 'react'
+import { MessageCirclePlus } from 'lucide-react'
 
 // Interpolate between samples with a shared tangent at each point. Set the
 // tangent to zero at extrema and never draw across missing intervals.
@@ -111,7 +112,8 @@ export function SeriesCurve({
                   }
                 },
                 onPointerMove: (e) => {
-                  if (e.pointerType === 'mouse') select(toIndex(e))
+                  if (e.pointerType === 'mouse' || e.buttons === 1)
+                    select(toIndex(e))
                 },
                 onPointerDown: (e) => select(toIndex(e)),
               })}
@@ -174,14 +176,21 @@ export function SeriesCurve({
                 stroke="var(--ink-muted)"
                 strokeDasharray="3 3"
               />
-              <circle
-                cx={x(index)}
-                cy={y(index)}
-                r="4"
-                stroke="var(--field)"
-                strokeWidth="2"
-                fill="var(--fern-text)"
-              />
+              {/* Round caps stay circular when the plot stretches to fit the screen. */}
+              <g strokeLinecap="round">
+                {[
+                  ['var(--field)', 12],
+                  ['var(--fern-text)', 8],
+                ].map(([stroke, width]) => (
+                  <path
+                    key={stroke}
+                    d={'M' + x(index) + ' ' + y(index) + 'h0'}
+                    stroke={stroke}
+                    strokeWidth={width}
+                    vectorEffect="non-scaling-stroke"
+                  />
+                ))}
+              </g>
             </g>
           )}
         </svg>
@@ -206,7 +215,7 @@ export function SeriesCurve({
                 className="dk-link"
                 onClick={() => ask(point[0])}
               >
-                Add {point[0]} to chat
+                <MessageCirclePlus aria-hidden="true" /> Add {point[0]} to chat
               </button>
             )}
           </div>
