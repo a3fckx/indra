@@ -49,6 +49,24 @@ def test_desk(base):
         expect(page.get_by_label('Repeat')).to_have_value('once')
         expect(button('Start goal')).to_be_disabled()
         button('Close panel').click()
+        button('Workspaces and projects').click()
+        button('Archive project ICON pilot').click()
+        page.get_by_text('Archived projects',exact=False).click()
+        button('Restore project ICON pilot').click()
+        page.locator('.dk-directory .dk-project').first.wait_for()
+        button('Close workspaces').click()
+        button('Toggle terminal').click()
+        prompt = page.get_by_label('Indra command')
+        prompt.fill('note Test the notebook link')
+        prompt.press('Enter')
+        page.locator('.dk-log').get_by_text('Saved N1',exact=False).wait_for()
+        prompt.fill('open N1')
+        prompt.press('Enter')
+        page.wait_for_url('**/#desk/notebook/N1')
+        button('Close terminal').click()
+        page.reload()
+        page.locator('article[data-id=N1]').get_by_text('Test the notebook link',exact=True).wait_for()
+        button('Chat').click()
         button('Feedback').click()
         note = page.get_by_role('dialog', name='Product feedback')
         note.get_by_label('What worked or needs fixing?').fill('Make the map easier to read.')
@@ -59,6 +77,20 @@ def test_desk(base):
         button('Feedback').click()
         note.get_by_text('Make the map easier to read.',exact=True).wait_for()
         button('Close feedback').click()
+        button('Notebook').click()
+        page.get_by_text('Examples',exact=True).click()
+        button('ICON example').click()
+        page.locator('.dk-comparison').first.wait_for()
+        button('Branch here').click()
+        page.locator('.dk-parent').wait_for()
+        page.locator('.dk-chat-row[data-id=I2] .dk-file').click()
+        page.locator('.dk-welcome').wait_for()
+        button('Archived chats').click()
+        page.locator('.dk-chat-row[data-id=I2] .dk-file').click()
+        page.locator('.dk-chat-row[data-id=I2]').wait_for(state='hidden')
+        button('Show chats').click()
+        button('Notebook').click()
+        page.get_by_text('Examples',exact=True).click()
         button('ICON example').click()
         page.locator('.dk-comparison').first.wait_for()
         for width in [1440, 390, 320, 361, 375, 580, 581, 768, 1100]:
@@ -84,6 +116,7 @@ def test_desk(base):
                             return fits
                         }'''), width
                     if tab == 'Notebook':
+                        page.locator('.dk-journal .dk-link').filter(has_text='R2 ·').click()
                         assert page.locator('.dk-curve .dk-link').evaluate(
                             "b => b.offsetHeight <= 48 && b.scrollWidth <= b.clientWidth + 1"), width
                     if tab == 'Chat':
@@ -91,17 +124,18 @@ def test_desk(base):
                             e.offsetHeight <= 44 && e.scrollHeight <= e.clientHeight + 1"""), width
                         assert page.locator('.dk-comparison small').first.evaluate(
                             "e => e.offsetHeight <= parseFloat(getComputedStyle(e).lineHeight) + 1"), width
-                        for name in ['Space sources', 'Send', 'Toggle terminal', 'Show sidebar']:
+                        for name in ['Project sources', 'Send', 'Toggle terminal', 'Show sidebar']:
                             box = button(name).bounding_box()
                             assert box['width'] >= 44 and box['height'] >= 44, (width, name, box)
         button('Night theme').click()
         button('Paper theme').click()
         button('Notebook').click()
+        page.locator('.dk-journal .dk-link').filter(has_text='R2 ·').click()
         page.get_by_label('Exploratory tolerance').fill('20')
         page.get_by_text("64 of 64 days within tolerance",exact=True).wait_for()
         page.get_by_label('Review note').fill('Inspect every date in a table.')
         page.get_by_label('Preferred view for this metric').select_option('TABLE')
-        button('Save local review').click()
+        button('Save review').click()
         page.locator('.dk-table').wait_for()
         page.reload()
         page.locator('.dk-table').wait_for()
@@ -139,7 +173,7 @@ def test_desk(base):
             page=browser.new_page()
             page.goto(base)
             page.locator('.dk-welcome').wait_for()
-            button('ICON example').click()
+            button('ICON study').click()
             page.get_by_text('New result · Watched run').wait_for()
 
             page.set_viewport_size({"width":390,"height":844})

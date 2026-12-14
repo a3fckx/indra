@@ -189,7 +189,8 @@ const serve = async (req, res, remote = false, guest = null) => {
         const input = JSON.parse(body)
         if (
           guest &&
-          (input.workspace !== guest.workspace || input.action !== 'add')
+          (input.workspace !== guest.workspace ||
+            !['add', 'archive', 'restore'].includes(input.action))
         )
           return send('Host access required', 403)
         if (

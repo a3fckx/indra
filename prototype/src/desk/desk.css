@@ -568,7 +568,7 @@ button.dk-railcard:hover {
 .dk-doc .dk-buttons {
   gap: var(--space-4);
 }
-.dk-result {
+.dk-tolerance {
   color: var(--fern-text);
   font-weight: 550;
 }

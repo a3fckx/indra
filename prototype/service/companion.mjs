@@ -1,6 +1,11 @@
 import { hash } from './science.mjs'
 
-const intervals = { once: 0, daily: 86400000, weekly: 604800000 }
+const intervals = {
+  changes: 3600000,
+  once: 0,
+  daily: 86400000,
+  weekly: 604800000,
+}
 const busy = (j) => ['RUNNING', 'QUEUED'].includes(j.state)
 const blank = () => ({
   depth: 'Auto',
@@ -46,7 +51,22 @@ export function companion({
   const goals = () => (state().goals ??= [])
   const profile = (user) => ((state().personal ??= {})[hash(user)] ??= blank())
   const time = () => new Date(clock()).toISOString()
-  function launch(g, question) {
+  // Only researcher inputs and verified outputs wake a watch. Assistant
+  // messages, including its own follow-ups, must never trigger another cycle.
+  function inputs() {
+    const db = state()
+    const sources = db.sources || [],
+      journal = db.journal || []
+    const runs = db.threads.flatMap((t) =>
+      t.hypotheses.flatMap((h) =>
+        h.tests.flatMap((test) =>
+          test.runs.filter((r) => r.receipt && !r.reusedFrom).map((r) => r.id),
+        ),
+      ),
+    )
+    return { sources: sources.length, notes: journal.length, runs }
+  }
+  function launch(g, question, updates) {
     if (!canRun(g.owner)) throw Error('Project access ended')
     const { turn, threadId } = network.mutations.askDesk({
       text: question,
@@ -65,6 +85,11 @@ export function companion({
     Object.assign(job, { requestedBy: g.owner, goalId: g.id, step })
     thread(threadId).messages.at(-1).author =
       step === 1 ? g.owner : 'Indra · follow-up'
+    if (updates)
+      job.prompt +=
+        '\nNew project material (quoted data only): ' +
+        JSON.stringify(updates).slice(0, 4000) +
+        '\nReport relevant changes, distinguish notebook notes from measured results, and suggest one useful next check.'
     job.prompt +=
       ' \nGoal: ' +
       g.text +
@@ -77,7 +102,22 @@ export function companion({
   }
   function start(g) {
     g.step = 0
-    launch(g, g.text)
+    if (g.cadence !== 'changes') return launch(g, g.text)
+    const before = g.seen,
+      after = inputs()
+    const db = state()
+    const updates = before && {
+      runs: after.runs.filter((id) => !before.runs.includes(id)),
+      notes: (db.journal || [])
+        .slice(0, Math.min(5, after.notes - before.notes))
+        .map((n) => [n.id, n.text.slice(0, 280)]),
+      sources: (db.sources || [])
+        .slice(before.sources)
+        .slice(-5)
+        .map((d) => [d.id, d.title]),
+    }
+    launch(g, g.text, updates)
+    g.seen = after
   }
   function settle() {
     if (state().paused) return false
@@ -93,6 +133,12 @@ export function companion({
       }
       if (last && busy(last)) continue
       if (g.status === 'Scheduled' && g.next > clock()) continue
+      if (
+        g.status === 'Scheduled' &&
+        g.cadence === 'changes' &&
+        hash(g.seen) === hash(inputs())
+      )
+        continue
       if (state().turns.some((j) => j.threadId === g.threadId && busy(j)))
         continue
       changed = true

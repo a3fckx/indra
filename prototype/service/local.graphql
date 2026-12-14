@@ -281,3 +281,17 @@ extend type Mutation {
   startGoal(text: String!, cadence: String!, key: ID!): JSON!
   manageGoal(id: ID!, action: String!, key: ID!): JSON!
 }
+
+extend type Investigation { branchOf: JSON }
+extend type AgentTurn { entries: [ID!] }
+extend type Query {
+  journal: JSON!
+  archivedChats: [ID!]!
+}
+extend type Mutation {
+  branchChat(threadId: ID!, through: Int!, key: ID!): Investigation!
+  archiveChat(threadId: ID!, archived: Boolean!, key: ID!): Boolean!
+  trackReply(turnId: ID!, key: ID!): JSON!
+  discussEntries(ids: [ID!]!, key: ID!): JSON!
+  saveEntry(threadId: ID, turnId: ID, text: String, key: ID!): JSON!
+}

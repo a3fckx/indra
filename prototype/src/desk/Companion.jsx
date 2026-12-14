@@ -1,3 +1,5 @@
+import { tasksFor } from './tasks.mjs'
+import { locationOf } from './Project.jsx'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowUpRight,
@@ -19,10 +21,10 @@ import { chatIndex } from './search.mjs'
 const titles = {
   search: 'Search project',
   profile: 'Your profile',
-  goals: 'Goals',
+  goals: 'Tasks',
   learn: 'Learn from this reply',
 }
-export function Companion({ panel, show, ctx, selectThread }) {
+export function Companion({ panel, show, ctx, selectThread, review }) {
   const dialog = useRef(null)
   const [error, fail] = useState(''),
     [busy, lock] = useState(false)
@@ -49,7 +51,17 @@ export function Companion({ panel, show, ctx, selectThread }) {
       lock(false)
     }
   }
-  const props = { data: ctx.data, close, save, busy, open, show, panel }
+  const props = {
+    ctx,
+    review,
+    data: ctx.data,
+    close,
+    save,
+    busy,
+    open,
+    show,
+    panel,
+  }
   const View = { search: Find, profile: Profile, goals: Goals, learn: Learn }[
     panel.kind
   ]
@@ -226,64 +238,114 @@ function Profile({ data, save, close, busy }) {
     </>
   )
 }
-function Goals({ data, busy, save, open, panel }) {
+function Goals({ ctx, review, close, data, busy, save, open, panel }) {
+  const queue = tasksFor(ctx).filter((x) => !x.goal)
   const [text, write] = useState(panel.offer?.text || ''),
     [cadence, set] = useState(panel.offer?.cadence || 'once')
   return (
     <>
+      <small>
+        {locationOf(data).label} · {data.paused ? 'Queue paused' : 'OpenCode'}
+      </small>
       <p>
-        Indra searches project sources and posts results in a shared chat, even
-        when you close the browser.
+        Track a reply with the checklist icon. Plans wait for approval. Goals
+        keep running when the browser closes.
       </p>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          save(
-            () =>
-              mutate(
-                'startGoal',
-                { text: 'String!', cadence: 'String!' },
-                { text, cadence },
-              ),
-            (g) => open(g.threadId),
-          )
-        }}
-      >
-        <label htmlFor="goal">Research goal</label>
-        <textarea
-          data-first
-          id="goal"
-          required
-          rows={3}
-          maxLength={1200}
-          placeholder="Compare EERIE runs and flag new evidence."
-          value={text}
-          onChange={(e) => write(e.target.value)}
-        />
-        <div className="dk-line">
-          <select
-            aria-label="Repeat"
-            value={cadence}
-            onChange={(e) => set(e.target.value)}
-          >
-            <option value="once">Run once</option>
-            <option value="daily">Every day</option>
-            <option value="weekly">Every week</option>
-          </select>
+      {queue.map((x) => (
+        <div className="dk-task-row" key={x.id}>
           <button
-            className="dk-new"
-            disabled={busy || !text.trim() || !data.runtime.ready}
+            className="dk-task"
+            onClick={() => {
+              if (x.run) {
+                close()
+                review(x.run)
+              } else open(x.thread)
+            }}
           >
-            <Play />
-            Start goal
+            <span>{x.title}</span>
+            <small>
+              {x.status} · {x.id}
+            </small>
+            <ArrowUpRight />
           </button>
+          {x.manual && (
+            <button
+              className="dk-link"
+              disabled={busy}
+              onClick={() =>
+                save(() =>
+                  mutate(
+                    'respond',
+                    { id: 'ID!', action: 'String!' },
+                    { id: x.id, action: 'resolve' },
+                  ),
+                )
+              }
+            >
+              <Check />
+              Done
+            </button>
+          )}
         </div>
-        <small>
-          Starts now. Up to three steps per run plus source reviewers. Uses
-          model credits.{cadence !== 'once' ? ' Repeats until paused.' : ''}{' '}
-          Requires the Mac to stay online.
-        </small>
-      </form>
+      ))}
+      {!queue.length && !data.goals.length && (
+        <small>All caught up. Start a goal to track a research question.</small>
+      )}
+      <details open={!!panel.offer || !data.goals.length}>
+        <summary>New goal</summary>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            save(
+              () =>
+                mutate(
+                  'startGoal',
+                  { text: 'String!', cadence: 'String!' },
+                  { text, cadence },
+                ),
+              (g) => open(g.threadId),
+            )
+          }}
+        >
+          <label htmlFor="goal">Research goal</label>
+          <textarea
+            data-first
+            id="goal"
+            required
+            rows={3}
+            maxLength={1200}
+            placeholder="Compare EERIE runs and flag new evidence."
+            value={text}
+            onChange={(e) => write(e.target.value)}
+          />
+          <div className="dk-line">
+            <select
+              aria-label="Repeat"
+              value={cadence}
+              onChange={(e) => set(e.target.value)}
+            >
+              <option value="once">Run once</option>
+              <option value="changes">On project changes</option>
+              <option value="daily">Every day</option>
+              <option value="weekly">Every week</option>
+            </select>
+            <button
+              className="dk-new"
+              disabled={busy || !text.trim() || !data.runtime.ready}
+            >
+              <Play />
+              Start goal
+            </button>
+          </div>
+          <small>
+            {cadence === 'changes' &&
+              'Checks new notebook entries, sources and completed runs. Groups changes into at most one follow-up per hour. '}
+            Starts now. Up to three steps per run plus source reviewers. Uses
+            model credits.{cadence !== 'once' ? ' Repeats until paused.' : ''}{' '}
+            Requires the Mac to stay online.
+          </small>
+        </form>
+      </details>
       {data.goals.map((g) => {
         const active = ['Running', 'Scheduled'].includes(g.status)
         const action = active ? 'pause' : 'run'
@@ -294,14 +356,19 @@ function Goals({ data, busy, save, open, panel }) {
               <ArrowUpRight />
             </button>
             <small>
-              {g.owner} · {g.cadence}
+              {g.owner} ·{' '}
+              {g.cadence === 'changes' ? 'On project changes' : g.cadence}
             </small>
             <div className="dk-line">
               <span>
                 <Clock3 />
-                {g.status}
+                {g.cadence === 'changes' && g.status === 'Scheduled'
+                  ? 'Watching'
+                  : g.status}
                 {g.status === 'Running' ? ' · Step ' + g.step : ''}
-                {g.next ? ' · ' + new Date(g.next).toLocaleString() : ''}
+                {g.next && g.cadence !== 'changes'
+                  ? ' · ' + new Date(g.next).toLocaleString()
+                  : ''}
               </span>
               {data.scope.user === g.owner && (
                 <button

@@ -342,7 +342,11 @@ export function federation({
       }
     }
     // Direct questions about indexed documents need no explicit search command.
-    if (!proposal && !search && state().sources?.length) {
+    if (
+      !proposal &&
+      !search &&
+      (state().sources?.length || state().journal?.length)
+    ) {
       const candidate = sources.search({ question })
       const best = candidate.hits[0]
       if (

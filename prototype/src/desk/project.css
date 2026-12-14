@@ -1,0 +1,399 @@
+.dk-rail .dk-railbody {
+  gap: var(--space-2);
+}
+.dk-rail .dk-sections {
+  gap: 0;
+  margin-top: auto;
+  border-top: 1px solid var(--stroke);
+  padding-top: var(--space-2);
+}
+.dk-rail .dk-sections button,
+.dk-goals,
+.dk-rail .dk-see-results {
+  background: none;
+  color: var(--ink);
+  border: none;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: var(--radius-control);
+  padding: 0 var(--space-3);
+  min-height: 44px;
+}
+.dk-rail .dk-sections button:hover,
+.dk-rail .dk-sections button[aria-current],
+.dk-goals:hover,
+.dk-chat-row:hover {
+  background: var(--glass);
+}
+.dk-rail .dk-sections button svg:last-child {
+  display: none;
+}
+.dk-railbody > .dk-caption {
+  padding-inline: var(--space-3);
+  margin-block: var(--space-2) 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.dk-railbody .dk-caption .dk-link {
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+}
+.dk-railbody > .dk-caption:has(+ .dk-sections) {
+  order: 2;
+  border-top: 1px solid var(--stroke);
+  padding-top: var(--space-3);
+}
+.dk-railbody .dk-sections {
+  order: 1;
+}
+.dk-railbody .dk-history {
+  gap: 0;
+}
+.dk-chat-row,
+.dk-project-row,
+.dk-task,
+.dk-back,
+.dk-terminal-tools,
+.dk-terminal strong,
+.dk-workspace > summary,
+.dk-workspace > summary > span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.dk-chat-row {
+  gap: 0;
+  border-radius: var(--radius-md);
+}
+.dk-chat-row > button:first-child,
+.dk-project-row > .dk-project,
+.dk-task > span {
+  min-width: 0;
+  flex: 1;
+}
+.dk-history .dk-file {
+  justify-content: center;
+  width: 44px;
+  flex: none;
+  color: var(--ink-muted);
+}
+.dk-history .dk-file svg {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+@media (hover: hover) {
+  .dk-chat-row:not(:hover, :focus-within) .dk-file {
+    opacity: 0;
+  }
+}
+.dk-history .dk-example {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.dk-history small {
+  padding-inline: var(--space-3);
+  color: var(--ink-muted);
+}
+.dk-parent {
+  margin: auto;
+}
+.dk-thread summary {
+  max-width: min(420px, 78vw);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dk-thread details[open] summary {
+  white-space: normal;
+}
+.dk-reply-actions {
+  gap: var(--space-3);
+  row-gap: 0;
+  margin-top: var(--space-2);
+}
+.dk-reply .dk-reply-actions button,
+.dk-intro .dk-reply-actions button {
+  font-size: 12px;
+  min-height: 36px;
+  color: var(--ink-muted);
+  gap: var(--space-1);
+  margin: 0;
+}
+.dk-reply-actions button svg {
+  width: var(--space-4);
+}
+.dk-directory .dk-workspace {
+  border-top: 1px solid var(--stroke);
+  padding-block: var(--space-2);
+}
+.dk-workspace > summary {
+  font-weight: 550;
+  justify-content: space-between;
+  min-height: 44px;
+}
+.dk-workspace > summary:before {
+  content: '›';
+  font-size: 20px;
+  color: var(--ink-muted);
+}
+.dk-workspace[open] > summary:before {
+  transform: rotate(90deg);
+}
+.dk-workspace > summary > span {
+  margin-left: auto;
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+.dk-workspace details > summary,
+.dk-companion details > summary {
+  min-height: 44px;
+  align-content: center;
+  color: var(--fern-text);
+}
+.dk-project-row .dk-project span {
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.dk-project-row .dk-icon {
+  background: none;
+  color: var(--ink-muted);
+  width: 44px;
+  height: 44px;
+}
+.dk-task {
+  width: 100%;
+  text-align: left;
+  border-top: 1px solid var(--stroke);
+  padding-block: var(--space-3);
+  font-size: 14px;
+}
+.dk-task > small {
+  color: var(--fern-text);
+}
+.dk-task > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dk-back {
+  width: min(100% - var(--space-8), 720px);
+  margin: var(--space-3) auto 0;
+  justify-content: space-between;
+}
+.dk-journal small,
+.dk-doc > div > small {
+  font-size: 13px;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+.dk-journal h1 {
+  margin-top: var(--space-2);
+}
+.dk-journal .dk-box {
+  width: 100%;
+  min-width: 0;
+}
+.dk-journal .dk-box textarea {
+  resize: vertical;
+  background: none;
+  border: none;
+  padding: var(--space-1);
+  width: 100%;
+  min-height: 72px;
+  font: inherit;
+}
+.dk-journal .dk-new,
+.dk-back .dk-link,
+.dk-journal .dk-link {
+  min-height: 44px;
+  flex-shrink: 0;
+}
+.dk-journal .dk-index input {
+  min-width: 0;
+  flex: 1;
+}
+.dk-journal article label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 14px;
+  font-weight: 500;
+  min-height: 44px;
+}
+.desk .dk-journal article label input[type='checkbox'] {
+  appearance: auto;
+  accent-color: var(--fern);
+  width: var(--space-4);
+  height: var(--space-4);
+  min-height: 0;
+  margin: 0;
+}
+.dk-journal article.dk-highlight {
+  outline: 2px solid var(--fern);
+}
+.dk-note-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  max-height: 32dvh;
+  overflow: auto;
+}
+.dk-terminal:not([hidden]) {
+  flex: none;
+  max-height: min(380px, 48dvh);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.dk-terminal > .dk-line button {
+  width: 44px;
+  height: 44px;
+}
+.dk-terminal .dk-path {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  opacity: 0.8;
+  flex: none;
+}
+.dk-terminal .dk-log {
+  min-height: 36px;
+}
+.dk-terminal-tools {
+  flex: none;
+  overflow: auto;
+  scrollbar-width: none;
+  gap: var(--space-3);
+}
+.dk-terminal .dk-terminal-tools button {
+  min-height: 44px;
+  font-size: 12px;
+  text-decoration: none;
+}
+.dk-terminal form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}
+.dk-terminal form input {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 940px) {
+  .dk-reply .dk-reply-actions button,
+  .dk-intro .dk-reply-actions button {
+    min-height: 44px;
+  }
+  .dk-terminal:not([hidden]) {
+    padding: 0 var(--space-4) var(--space-3);
+  }
+  .dk-doc.dk-journal .dk-line {
+    flex-wrap: wrap;
+  }
+  .dk-journal .dk-line .dk-new {
+    margin-left: auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dk-scroll > .dk-doc,
+  .dk-scroll > .dk-chat {
+    animation: dk-enter 160ms ease-out;
+  }
+  @keyframes dk-enter {
+    from {
+      opacity: 0.6;
+      transform: translateY(var(--space-1));
+    }
+  }
+}
+.dk-workspace > summary {
+  justify-content: flex-start;
+}
+.dk-presence,
+.dk-task-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.dk-presence {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.dk-presence > span {
+  width: var(--space-2);
+  height: var(--space-2);
+  background: var(--fern);
+  border-radius: var(--radius-full);
+}
+.dk-task-row .dk-task {
+  min-width: 0;
+  flex: 1;
+}
+.dk-task-row .dk-link {
+  flex: none;
+}
+.dk-reply-actions .dk-file[aria-pressed='true'] {
+  color: var(--fern-text);
+  background: var(--fern-wash);
+}
+.dk-reply .dk-reply-actions {
+  column-gap: var(--space-1);
+  align-items: center;
+}
+.dk-reply-actions .dk-give-feedback,
+.dk-reply-actions .dk-file {
+  min-width: 36px;
+  justify-content: center;
+  border-radius: var(--radius-control);
+}
+.dk-reply-actions button:hover {
+  background: var(--fern-wash);
+}
+.dk-reply-actions .dk-link:not(.dk-file, .dk-give-feedback) {
+  margin-right: var(--space-2);
+}
+.dk-journal .dk-example-box {
+  width: 100%;
+}
+.dk-journal .dk-example-box summary {
+  color: var(--ink-muted);
+}
+@media (max-width: 940px) {
+  .dk-reply-actions .dk-give-feedback,
+  .dk-reply-actions .dk-file {
+    min-width: 44px;
+  }
+  .dk-companion form .dk-line {
+    flex-wrap: wrap;
+  }
+  .dk-companion form .dk-line select {
+    max-width: 100%;
+  }
+}
+@media (max-width: 580px) {
+  .dk-reply .dk-reply-actions:has(.dk-keep) {
+    display: grid;
+    grid-template-columns: repeat(5, 44px);
+    gap: 0;
+    justify-content: space-between;
+    width: min(100%, 300px);
+    min-width: 220px;
+  }
+  .dk-reply .dk-reply-actions:has(.dk-keep) .dk-link {
+    margin: 0;
+    width: 44px;
+    justify-content: center;
+    font-size: 0;
+    gap: 0;
+  }
+  .dk-reply .dk-reply-actions:has(.dk-keep) svg {
+    width: 18px;
+    height: 18px;
+  }
+  .dk-reply .dk-reply-actions:has(.dk-keep) span {
+    display: none;
+  }
+}

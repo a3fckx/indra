@@ -17,14 +17,14 @@ export async function gql(query, variables = {}) {
 export const RUN =
   'id reusedFrom replays created error state planDigest estimate {id expiresAt maxCoreSeconds maxEgressBytes maxChargeMinor currency} decision {id allowed} parameters {metric zoom threshold window tolerance} passed total receipt rows {record date measured reference gap pass} evidence {verdict maxAbsDifference}'
 export const THREAD =
-  'id question cursor attached messages {actor author text at turn} hypotheses {id claim parentId mode tests {id unit runs {' +
+  'id question cursor attached branchOf messages {actor author text at turn} hypotheses {id claim parentId mode tests {id unit runs {' +
   RUN +
   '}}}'
 export const snapshot = () =>
   gql(
     '{threads {' +
       THREAD +
-      '} workTree commons federation bundle feedback productFeedback {id author at threadId turnId text} discussions runtime {ready missing model hosted settings roles {id description revision source file}} watching sourceLibrary myProfile goals actionSets panelReviews turns {goalId step goalOffer id model requestedBy report panel automatic child routerRevision peerJobs bundleDigest component sourceIndex sourceRun discussionId link plan {metric zoom window tolerance threshold} threadId role revision state session version evidence error usage} drafts {id title threadId sourceIndex sourceRun turn versions {number at digest text}} profiles notes paused skills {id runId version description trigger autoLoad lastTest {verdict scope}} proposals {id state skill} connectors {id kind status fiveAnswers} findings(query:"",first:100) {id claim scope limits evidence {runId}} activity {id at subjectId kind summary}}',
+      '} workTree commons federation bundle feedback productFeedback {id author at threadId turnId text} discussions runtime {ready missing model hosted settings roles {id description revision source file}} watching sourceLibrary journal archivedChats myProfile goals actionSets panelReviews turns {entries goalId step goalOffer id model requestedBy report panel automatic child routerRevision peerJobs bundleDigest component sourceIndex sourceRun discussionId link plan {metric zoom window tolerance threshold} threadId role revision state session version evidence error usage} drafts {id title threadId sourceIndex sourceRun turn versions {number at digest text}} profiles notes paused skills {id runId version description trigger autoLoad lastTest {verdict scope}} proposals {id state skill} connectors {id kind status fiveAnswers} findings(query:"",first:100) {id claim scope limits evidence {runId}} activity {id at subjectId kind summary}}',
   )
 export const allRuns = (t) =>
   t.hypotheses.flatMap((h) =>

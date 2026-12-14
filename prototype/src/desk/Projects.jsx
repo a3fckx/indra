@@ -1,5 +1,7 @@
 import React, { useRef, useState } from 'react'
 import {
+  Archive,
+  ArchiveRestore,
   Check,
   Link2,
   UserPlus,
@@ -24,6 +26,40 @@ export function Projects({ ctx }) {
     s.projects.some((p) => p.id === active),
   )
   const project = current.projects.find((p) => p.id === active)
+  function projectRow(space, p) {
+    const archived = p.archived
+    return (
+      <div className="dk-project-row" key={p.id}>
+        <button
+          className="dk-project"
+          aria-current={active === p.id ? 'page' : undefined}
+          onClick={() =>
+            p.id === active ? dialog.current.close() : open(p.id)
+          }
+        >
+          <FolderOpen />
+          <span>{p.name}</span>
+          {active === p.id && <Check />}
+        </button>
+        <button
+          className="dk-icon"
+          disabled={busy}
+          aria-label={
+            (archived ? 'Restore project ' : 'Archive project ') + p.name
+          }
+          title={archived ? 'Restore project' : 'Archive for me'}
+          onClick={() =>
+            change(archived ? 'restore' : 'archive', space.id, p.id)
+          }
+        >
+          {archived ? <ArchiveRestore /> : <Archive />}
+        </button>
+      </div>
+    )
+  }
+  const archived = workspaces.flatMap((w) =>
+    w.projects.filter((p) => p.archived).map((p) => [w, p]),
+  )
   const open = (id) =>
     location.assign(
       (id === scope.home ? '/' : '/?project=' + encodeURIComponent(id)) +
@@ -101,22 +137,29 @@ export function Projects({ ctx }) {
     <>
       <button
         className="dk-switch"
-        aria-label="Spaces"
+        aria-label="Workspaces and projects"
         onClick={() => dialog.current.showModal()}
       >
         <Layers />
         <span>
-          <small>Spaces · {current.name}</small>
-          <b>{project.name}</b>
+          <small>{current.name}</small>
+          <b>
+            {project.name}
+            {project.archived ? ' · Archived' : ''}
+          </b>
         </span>
         <ChevronsUpDown />
       </button>
-      <dialog className="dk-directory" ref={dialog} aria-label="Spaces">
+      <dialog
+        className="dk-directory"
+        ref={dialog}
+        aria-label="Workspaces and projects"
+      >
         <div className="dk-line">
-          <h2>Spaces</h2>
+          <h2>Workspaces</h2>
           <button
             className="dk-icon"
-            aria-label="Close spaces"
+            aria-label="Close workspaces"
             onClick={() => dialog.current.close()}
           >
             <X />
@@ -125,29 +168,36 @@ export function Projects({ ctx }) {
         <p className="dk-identity">
           {user} · {owner ? 'Host' : 'Member'}
         </p>
-        {workspaces.map((space) => (
-          <section key={space.id}>
-            <div className="dk-line">
-              <strong>{space.name}</strong>
+        <p>
+          People in a workspace share its projects. Each project has separate
+          chats, notes and tasks. Archiving only changes your list.
+        </p>
+        {[
+          current,
+          ...workspaces.filter(
+            (w) => w !== current && w.projects.some((p) => !p.archived),
+          ),
+        ].map((space) => (
+          <details
+            key={space.id}
+            className="dk-workspace"
+            open={space.id === current.id}
+          >
+            <summary>
+              {space.name}
               <span>
                 <Users /> {space.members.length}
               </span>
-            </div>
-            {space.projects.map((p) => (
-              <button
-                className="dk-project"
-                key={p.id}
-                aria-current={active === p.id ? 'page' : undefined}
-                onClick={() =>
-                  p.id === active ? dialog.current.close() : open(p.id)
-                }
-              >
-                <FolderOpen />
-                {p.name}
-                {active === p.id && <Check />}
-              </button>
-            ))}
-            {owner && entry('project', 'New space in ' + space.name, space.id)}
+            </summary>
+            {space.projects
+              .filter((p) => !p.archived)
+              .map((p) => projectRow(space, p))}
+            {owner && (
+              <details>
+                <summary>New project</summary>
+                {entry('project', 'Project name', space.id)}
+              </details>
+            )}
             <details>
               <summary>
                 Members{(owner || space.memberInvites) && ' and invites'}
@@ -200,7 +250,7 @@ export function Projects({ ctx }) {
                     {space.browserOrigin
                       ? 'Add the email they’ll use to sign in, then share the link. Each person needs their own invitation.'
                       : 'Invite by exact Tailscale login. They also need private network access to Indra.'}{' '}
-                    Members can read, edit and approve work in all spaces in{' '}
+                    Members can read, edit and approve work in all projects in{' '}
                     {space.name}.
                   </p>
                   {entry(
@@ -223,17 +273,28 @@ export function Projects({ ctx }) {
                 </>
               )}
             </details>
-          </section>
+          </details>
         ))}
+        {archived.length > 0 && (
+          <details className="dk-workspace">
+            <summary>Archived projects · {archived.length}</summary>
+            {archived.map(([w, p]) => (
+              <div key={p.id}>
+                <small>{w.name}</small>
+                {projectRow(w, p)}
+              </div>
+            ))}
+          </details>
+        )}
         {owner && (
-          <section>
-            <strong>New workspace</strong>
+          <details className="dk-workspace">
+            <summary>New workspace</summary>
             <p>
-              Each space starts with its own copy of the ICON study and separate
-              chat history.
+              Start with one project called General. You can invite members
+              later.
             </p>
             {entry('workspace', 'Workspace name')}
-          </section>
+          </details>
         )}
         {error && (
           <p className="dk-error" role="alert">

@@ -125,7 +125,7 @@ export function Usage({ data: { scope, turns } }) {
       <section className="dk-box">
         <h2>Agent usage</h2>
         <p>
-          OpenCode turns in this space. Only turns that report a token count
+          OpenCode turns in this project. Only turns that report a token count
           contribute to the total. Suggestions are excluded.
         </p>
         {turns.length === 0 && <small>No agent turns yet.</small>}

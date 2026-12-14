@@ -1,3 +1,5 @@
+import { locationOf, branchChat } from './Project.jsx'
+import { tasksFor } from './tasks.mjs'
 import React, { useState, useRef, useEffect } from 'react'
 import {
   Terminal,
@@ -222,7 +224,7 @@ export function SpacePanel({ ctx, tab, actions, show }) {
         <Database />
       </div>
       <section className="dk-box">
-        <h2>Available in this space</h2>
+        <h2>Available in this project</h2>
         <details>
           <summary>
             <Layers />
@@ -327,17 +329,17 @@ export function SpacePanel({ ctx, tab, actions, show }) {
               {c.repo} · {c.revision}
             </code>
             <a
+              target="_blank"
+              rel="noreferrer"
               href={
-                preview
-                  ? 'https://huggingface.co/' +
-                    (c.kind === 'models' ? '' : c.kind + '/') +
-                    c.repo +
-                    '/tree/' +
-                    c.revision
-                  : '#hub/' + c.id
+                'https://huggingface.co/' +
+                (c.kind === 'models' ? '' : c.kind + '/') +
+                c.repo +
+                '/tree/' +
+                c.revision
               }
             >
-              Catalogue details <ArrowUpRight />
+              Provider details <ArrowUpRight />
             </a>
           </details>
         ))}
@@ -352,7 +354,26 @@ export function TerminalDock({
   request,
   thread,
   selectThread,
+  inspect,
+  review,
 }) {
+  const { label } = locationOf(ctx.data)
+  const current = ctx.data.threads.find((t) => t.id === thread)
+  const tasks = tasksFor(ctx)
+  const history = useRef(-1)
+  const [live, track] = useState(null)
+  const turn = ctx.data.turns.find((t) => t.id === live)
+  const reply =
+    turn &&
+    ctx.data.threads
+      .find((t) => t.id === turn.threadId)
+      ?.messages.find((m) => m.turn === live)
+  const output =
+    turn &&
+    (reply?.text ||
+      turn.error ||
+      (ctx.stream?.id === live && ctx.stream.text) ||
+      turn.state)
   const [lines, set] = useState([]),
     [input, type] = useState(''),
     [busy, lock] = useState(false)
@@ -363,7 +384,7 @@ export function TerminalDock({
   }, [shown])
   useEffect(() => {
     if (scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight
-  }, [lines, shown])
+  }, [lines, shown, output])
   const options = ['help', 'brief', 'evidence <run ID>']
   useEffect(() => {
     if (request) run(request.command)
@@ -374,7 +395,14 @@ export function TerminalDock({
       .replace(/^\//, '')
       .replace(/^indra\s+/, '')
     if (!cmd || busy) return
+    if (cmd === 'clear') {
+      set([])
+      track(null)
+      type('')
+      return
+    }
     lock(true)
+    history.current = -1
     type('')
     let result
     try {
@@ -387,18 +415,73 @@ export function TerminalDock({
             : cmd === 'brief'
               ? ctx.runs.map((x) => [x.id, x.claim, x.state])
               : options
+      } else if (cmd === 'here')
+        result =
+          label +
+          ' · ' +
+          (current ? thread + ' · ' + current.question : 'New chat')
+      else if (cmd === 'tasks')
+        result =
+          tasks.map((x) => [x.id, x.status, x.title].join(' · ')).join('\n') ||
+          'No active tasks.'
+      else if (cmd === 'chats')
+        result =
+          ctx.data.threads
+            .filter(
+              (t) =>
+                !ctx.data.archivedChats.includes(t.id) &&
+                (t.id !== 'I1' ||
+                  t.messages.length > 4 ||
+                  ctx.data.watching.includes('I1')),
+            )
+            .map((t) => t.id + ' · ' + t.question)
+            .join('\n') || 'No chats yet.'
+      else if (cmd === 'notebook')
+        result =
+          ctx.data.journal
+            .map((n) => n.id + ' · ' + n.text.slice(0, 160))
+            .join('\n') || 'No saved notes yet.'
+      else if (cmd.startsWith('note ')) {
+        const n = await mutate(
+          'saveEntry',
+          { threadId: 'ID', text: 'String!' },
+          { threadId: thread, text: cmd.slice(5) },
+        )
+        await ctx.act(async () => {})
+        result = 'Saved ' + n.id + ' in ' + label
+      } else if (cmd === 'branch') {
+        if (!current?.messages.length) throw Error('Open a chat to branch.')
+        const fork = await branchChat(thread, current.messages.length - 1)
+        await ctx.act(
+          async () => {},
+          () => selectThread(fork.id),
+        )
+        result = 'Branched ' + thread + ' into ' + fork.id
+      } else if (cmd.startsWith('open ')) {
+        const id = cmd.slice(5).trim().toUpperCase()
+        const run = ctx.runs.find((r) => r.id === id)
+        const task = tasks.find((x) => x.id === id)
+        if (run) run.receipt ? inspect(id) : review(id)
+        else if (task) selectThread(task.thread)
+        else if (ctx.data.threads.some((t) => t.id === id)) selectThread(id)
+        else if (ctx.data.journal.some((n) => n.id === id))
+          ctx.navigate('desk/notebook/' + id)
+        else
+          throw Error(
+            'Choose a chat, note, run or active task in this project.',
+          )
+        result = 'Opened ' + id
       } else if (cmd === 'help')
         result = [
-          'spaces',
-          'members',
-          'auto <question>',
-          'thread new <question>',
+          'here · chats · notebook · tasks · spaces · members',
+          'open <ID> · branch · clear',
+          'note <text> · auto <question> · thread new <question>',
           ...(await command('help')),
-        ]
+        ].join('\n')
       else if (cmd === 'spaces' || cmd === 'projects')
         result = ctx.data.scope.workspaces.map(({ name, projects }) => ({
           workspace: name,
-          spaces: projects,
+          projects: projects.filter((p) => !p.archived).map((p) => p.name),
         }))
       else if (cmd === 'members')
         result = ctx.data.scope.workspaces.find((w) =>
@@ -414,13 +497,20 @@ export function TerminalDock({
           async () => {},
           () => selectThread(result.threadId),
         )
+        track(result.turn)
+        result = 'Sent to ' + result.threadId + ' · ' + result.turn
       } else result = await command(cmd)
     } catch (e) {
       result = e.message
     }
     set((old) => [
       ...old.slice(-29),
-      [cmd, JSON.stringify(result, null, 2) ?? 'No receipt yet'],
+      [
+        cmd,
+        typeof result === 'string'
+          ? result
+          : (JSON.stringify(result, null, 2) ?? 'No receipt yet'),
+      ],
     ])
     lock(false)
     field.current?.focus()
@@ -429,14 +519,20 @@ export function TerminalDock({
     <section hidden={!shown} className="dk-terminal" aria-label="Terminal">
       <div className="dk-line">
         <strong>
-          <Terminal /> Indra CLI ·{' '}
-          {ctx.preview ? 'public snapshot' : 'Auto · ' + (thread || 'New chat')}
+          <Terminal />
+          Indra Terminal
         </strong>
         <button onClick={close} aria-label="Close terminal">
           <X />
         </button>
       </div>
+      <div className="dk-path">
+        {label} · {thread || 'New chat'}
+      </div>
       <div ref={scroll} className="dk-log" role="log">
+        {!lines.length && (
+          <>Project commands and agent chat. Type help for commands.</>
+        )}
         {lines.map(([cmd, out], i) => (
           <pre key={i}>
             $ indra {cmd}
@@ -444,7 +540,21 @@ export function TerminalDock({
             {out}
           </pre>
         ))}
+        {output && (
+          <pre>
+            {live} · {turn.threadId} · {output}
+          </pre>
+        )}
       </div>
+      {!ctx.preview && (
+        <div className="dk-terminal-tools">
+          {['here', 'tasks', 'notebook', 'chats', 'help'].map((c) => (
+            <button key={c} onClick={() => run(c)} disabled={busy}>
+              {c}
+            </button>
+          ))}
+        </div>
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -454,7 +564,19 @@ export function TerminalDock({
         $ indra{' '}
         <input
           ref={field}
-          placeholder="help"
+          placeholder={ctx.preview ? 'help' : 'auto <question> or a command'}
+          onKeyDown={(e) => {
+            if (!['ArrowUp', 'ArrowDown'].includes(e.key)) return
+            e.preventDefault()
+            history.current = Math.max(
+              -1,
+              Math.min(
+                lines.length - 1,
+                history.current + (e.key === 'ArrowUp' ? 1 : -1),
+              ),
+            )
+            type(lines[lines.length - 1 - history.current]?.[0] || '')
+          }}
           aria-label="Indra command"
           value={input}
           onChange={(e) => type(e.target.value)}

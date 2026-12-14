@@ -72,19 +72,19 @@ export function Sources({ ctx, thread, busy, selectThread }) {
       <button
         type="button"
         className="dk-icon"
-        title="Search and add space sources"
-        aria-label="Space sources"
+        title="Search and add project sources"
+        aria-label="Project sources"
         onClick={() => modal.current.showModal()}
       >
         <BookOpen />
       </button>
       <dialog
         ref={modal}
-        aria-label="Space sources"
+        aria-label="Project sources"
         className="dk-directory dk-sources"
       >
         <div className="dk-line">
-          <h2>Space sources</h2>
+          <h2>Project sources</h2>
           <button
             type="button"
             aria-label="Close sources"
@@ -95,7 +95,7 @@ export function Sources({ ctx, thread, busy, selectThread }) {
           </button>
         </div>
         <p>
-          Search this space’s measurements, protocol, replay records, catalogue,
+          Search this project’s measurements, protocol, replay records, catalogue,
           artifacts and reviewed skills. Try “Compare EERIE in 2020” or “Find
           EERIE ocean datasets”.
         </p>
@@ -107,7 +107,7 @@ export function Sources({ ctx, thread, busy, selectThread }) {
             results(null)
           }}
         >
-          <option value="">All space sources</option>
+          <option value="">All project sources</option>
           {sources.map((s) => (
             <option value={s.id} key={s.id}>
               {s.title}
@@ -159,8 +159,8 @@ export function Sources({ ctx, thread, busy, selectThread }) {
             <FilePlus2 /> Add a source
           </summary>
           <p>
-            Saved to this space for all members. Add text, Markdown or CSV.
-            Source text and past citations stay in the space history.
+            Saved to this project for all members. Add text, Markdown or CSV.
+            Source text and past citations stay in the project history.
           </p>
           <input
             aria-label="Import text file"
@@ -198,7 +198,7 @@ export function Sources({ ctx, thread, busy, selectThread }) {
             disabled={!body.trim() || !title.trim() || pending}
             onClick={() => submit('save')}
           >
-            Save to space
+            Save to project
           </button>
         </details>
         <details>

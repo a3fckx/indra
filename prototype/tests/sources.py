@@ -46,15 +46,15 @@ with sync_playwright() as pw:
     expect(citations.first.locator('blockquote')).to_contain_text('matched')
     snap('paper')
     button('Night theme').click()
-    button('Space sources').click()
+    button('Project sources').click()
     page.get_by_text('Add a source', exact=True).click()
     page.get_by_label('Source title').fill('Survey 17')
     page.get_by_label('Source text').fill('Station Fenwick recorded a cobalt anomaly in July.')
-    button('Save to space').click()
+    button('Save to project').click()
     expect(page.get_by_label('Search scope')).to_have_value(re.compile('source-.+'))
     for i, q in enumerate(['Which station recorded a cobalt anomaly?', 'Which month was the cobalt anomaly?']):
         if i:
-            button('Space sources').click()
+            button('Project sources').click()
         page.get_by_label('Search sources').fill(q)
         button('Search').click()
         expect(page.locator('.dk-sources section')).to_contain_text('Fenwick')

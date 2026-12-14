@@ -130,10 +130,12 @@ export function Notebook({ ctx, selected, choose, complete, ask }) {
   return (
     <section className="dk-doc">
       <div className="dk-line">
-        <h1>Lab notebook</h1>
-        <a href={molab} target="_blank" rel="noreferrer">
-          Open pilot in molab <ArrowUpRight />
-        </a>
+        <h1>{preview ? 'Lab notebook' : 'Run ' + r.id}</h1>
+        {preview && (
+          <a href={molab} target="_blank" rel="noreferrer">
+            Open pilot in molab <ArrowUpRight />
+          </a>
+        )}
       </div>
       <div className="dk-box">
         <label className="dk-line">
@@ -191,9 +193,6 @@ export function Notebook({ ctx, selected, choose, complete, ask }) {
               >
                 <FileCheck2 aria-hidden="true" /> Receipt
               </a>
-              <button onClick={() => ctx.navigate('graph/' + r.id)}>
-                Evidence graph <ArrowUpRight />
-              </button>
             </>
           )}
         </div>
@@ -216,7 +215,7 @@ export function Notebook({ ctx, selected, choose, complete, ask }) {
             onChange={(e) => setLimit(e.target.value)}
           />
         </label>
-        <div className="dk-result" aria-live="polite">
+        <div className="dk-tolerance" aria-live="polite">
           {tolerance >= 0 && Number.isFinite(tolerance)
             ? matched + ' of ' + r.total + ' days within tolerance'
             : 'Enter a nonnegative tolerance'}
@@ -252,25 +251,29 @@ export function Notebook({ ctx, selected, choose, complete, ask }) {
               </select>
             </label>
             <button className="dk-primary" disabled={!text.trim() || busy}>
-              <NotebookPen /> Save local review
+              <NotebookPen /> Save review
             </button>
           </form>
         )}
-        <p>
-          Share a public finding with the maintainers. Omit private data and
-          access details.
-        </p>
-        <a
-          target="_blank"
-          rel="noreferrer"
-          href={
-            repo +
-            '/issues/new?template=scientific-review.md&title=' +
-            encodeURIComponent('[Review] ' + r.id + ' · ' + runTitle(r))
-          }
-        >
-          Start a GitHub review <ArrowUpRight />
-        </a>
+        {preview && (
+          <>
+            <p>
+              Share a public finding with the maintainers. Omit private data and
+              access details.
+            </p>
+            <a
+              target="_blank"
+              rel="noreferrer"
+              href={
+                repo +
+                '/issues/new?template=scientific-review.md&title=' +
+                encodeURIComponent('[Review] ' + r.id + ' · ' + runTitle(r))
+              }
+            >
+              Start a GitHub review <ArrowUpRight />
+            </a>
+          </>
+        )}
       </div>
     </section>
   )

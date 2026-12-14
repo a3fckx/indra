@@ -250,6 +250,12 @@ export function documents(state, runs, network, question = '') {
     const v = d.versions.at(-1)
     if (v) index(d.id + '-v' + v.number, d.title, v.text)
   }
+  for (const note of state.journal || [])
+    index(
+      note.id,
+      'Notebook · ' + note.id + ' · ' + note.text.slice(0, 64),
+      note.text,
+    )
   for (const doc of state.sources || []) index(doc.id, doc.title, doc.body)
   return docs
 }

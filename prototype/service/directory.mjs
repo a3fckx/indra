@@ -26,7 +26,18 @@ export function directory(store, owner, imported = false) {
     const active = project ?? workspaces[0]?.projects[0]?.id
     if (!workspaces.some((s) => s.projects.some((p) => p.id === active)))
       return null
-    return { user, owner: user === owner, active, workspaces }
+    return {
+      user,
+      owner: user === owner,
+      active,
+      workspaces: workspaces.map((w) => ({
+        ...w,
+        projects: w.projects.map(({ hiddenFor, ...project }) => ({
+          ...project,
+          archived: !!hiddenFor?.includes(user),
+        })),
+      })),
+    }
   }
 
   function change(user, input) {
@@ -35,7 +46,9 @@ export function directory(store, owner, imported = false) {
     const space = next.find((s) => s.id === workspace)
     const canInvite =
       space?.memberInvites === true && space.members.includes(user)
-    if (user !== owner && !(action === 'add' && canInvite))
+    const personal =
+      ['archive', 'restore'].includes(action) && space?.members.includes(user)
+    if (user !== owner && !personal && !(action === 'add' && canInvite))
       throw Error('Only the host can manage workspaces')
     let id
     if (
@@ -50,13 +63,20 @@ export function directory(store, owner, imported = false) {
       if (list.some((x) => x.name.toLowerCase() === label.toLowerCase()))
         throw Error('That name is already in use')
     }
-    if (action === 'workspace' || action === 'project') {
+    if (personal) {
+      const project = space.projects.find((p) => p.id === label)
+      if (!project) throw Error('Choose a project in this workspace')
+      const list = (project.hiddenFor ??= [])
+      if (action === 'archive' && !list.includes(user)) list.push(user)
+      if (action === 'restore')
+        project.hiddenFor = list.filter((x) => x !== user)
+    } else if (action === 'workspace' || action === 'project') {
       if (next.flatMap((s) => s.projects).length >= 24)
         throw Error('This host supports 24 active projects')
       id = randomUUID()
       if (action === 'workspace') {
         unique(next)
-        next.push(initial(id, label, 'ICON investigation'))
+        next.push(initial(id, label, 'General'))
       } else {
         if (!space) throw Error('Choose a workspace')
         unique(space.projects)

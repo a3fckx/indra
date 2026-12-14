@@ -79,7 +79,7 @@ export function Feedback({ ctx, target, close, openReply }) {
           }
         />
         <p>
-          Everyone in this space can see your feedback and sign-in name (
+          Everyone in this project can see your feedback and sign-in name (
           {ctx.data.scope?.user}). The host and their AI assistant can review
           them to improve Indra.
         </p>
@@ -100,7 +100,7 @@ export function Feedback({ ctx, target, close, openReply }) {
         )}
       </form>
       {notes.length > 0 && (
-        <h3>{turnId ? 'On this reply' : 'Space feedback'}</h3>
+        <h3>{turnId ? 'On this reply' : 'Project feedback'}</h3>
       )}
       {notes.map((n) => (
         <section key={n.id} data-id={n.id}>
