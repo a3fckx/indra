@@ -43,9 +43,9 @@ function verify(bytes) {
     throw Error('Unrecognised replay script')
 }
 if (!existsSync(cwd + '/.git')) {
-  const bytes = Buffer.from(
-    await (await fetch('http://127.0.0.1:4327/replay/R2.py')).arrayBuffer(),
-  )
+  const { workspace } = await import('../prototype/service/workspace.mjs')
+  const { portable } = await import('../prototype/service/portable.mjs')
+  const bytes = portable(workspace().run('R2'))
   verify(bytes)
   writeFileSync(cwd + '/replay.py', bytes, { flag: 'wx' })
   git('init', '-b', 'main')

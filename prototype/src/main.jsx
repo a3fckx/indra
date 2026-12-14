@@ -91,6 +91,7 @@ import { ProjectTree, TreePage, Commons } from './commons.jsx'
 import './pilot.css'
 import './interaction.css'
 
+import { Desk } from './desk/Desk.jsx'
 const C = createContext(null)
 const useApp = () => useContext(C)
 const pages = {
@@ -274,7 +275,7 @@ function CopyBlock({ text }) {
 }
 function App() {
   const [data, setData] = useState(null),
-    [page, setPage] = useState(location.hash.slice(1) || 'everything'),
+    [page, setPage] = useState(location.hash.slice(1) || 'desk/chat'),
     [popup, pop] = useState(null),
     [sidebar, toggle] = useState(false)
   const [dark, setDark] = useState(localStorage.indraTheme === 'night'),
@@ -313,7 +314,7 @@ function App() {
     feed.onopen = refresh
     feed.onerror = () => setOffline(true)
     const change = () => {
-      setPage(location.hash.slice(1) || 'everything')
+      setPage(location.hash.slice(1) || 'desk/chat')
       toggle(false)
       pop(null)
       err('')
@@ -411,6 +412,18 @@ function App() {
       </button>
     )
   }
+  if (section === 'desk')
+    return (
+      <C.Provider value={value}>
+        <Desk ctx={value} dark={dark} toggleTheme={() => setDark(!dark)} />
+        {popup && <Popup {...popup} error={error} />}
+        {error && !popup && (
+          <button className="toast" onClick={() => err('')}>
+            {error} ×
+          </button>
+        )}
+      </C.Provider>
+    )
   const screen = {
     everything: <Everything ctx={value} parts={{ TurnStatus, Composer }} />,
     graph: <Graph ctx={value} id={id} />,
@@ -444,7 +457,7 @@ function App() {
         {sidebar && <div className="back" onClick={() => toggle(false)} />}
         <aside className={join('iv-nav', sidebar && 'shown')}>
           <div className="between brandline">
-            <button className="brand" onClick={() => navigate('everything')}>
+            <button className="brand" onClick={() => navigate('desk/chat')}>
               Indra
             </button>
             <IconBtn
@@ -534,9 +547,9 @@ function App() {
               className="person"
               onClick={() => pop({ kind: 'settings' })}
             >
-              <span className="face">S</span>
+              <span className="face">R</span>
               <div>
-                Shubham<div className="minor">Local workspace</div>
+                Researcher<div className="minor">Local workspace</div>
               </div>
               <Ellipsis />
             </button>
@@ -552,7 +565,7 @@ function App() {
                   onClick={() => toggle(true)}
                 />
               </div>
-              <button className="crumb" onClick={() => navigate('everything')}>
+              <button className="crumb" onClick={() => navigate('desk/chat')}>
                 Indra
               </button>
               <ChevronRight size={14} />
@@ -806,7 +819,7 @@ function Today() {
                   ? 'afternoon'
                   : 'evening'}
             ,<br />
-            <em>Shubham.</em>
+            <em>researcher.</em>
           </h1>
           <p>
             {pending.length
@@ -1818,7 +1831,7 @@ function Notes({ subject }) {
       >
         <label>
           Name
-          <input name="author" defaultValue="Shubham" required maxLength={80} />
+          <input name="author" defaultValue="Researcher" required maxLength={80} />
         </label>
         <label>
           Local review
@@ -2580,7 +2593,7 @@ function People() {
       <section>
         <h2>Local workspace</h2>
         <p>
-          Shubham · {data.threads.length} threads · {data.notes.length} local
+          Researcher · {data.threads.length} threads · {data.notes.length} local
           reviews in this workspace
         </p>
         {data.notes.map((n) => (
@@ -2605,7 +2618,7 @@ function Project({ initial }) {
     [kind, change] = useState('all')
   return (
     <>
-      <Head title="Indra pilot" tag="Local project · Shubham & ICON analyst">
+      <Head title="Indra pilot" tag="Local project · Researcher & ICON analyst">
         Test the pinned fields, keep computation local and preserve the evidence
         behind each decision.
       </Head>
@@ -3033,7 +3046,7 @@ function Literature() {
                   { subject: 'String!', author: 'String!', text: 'String!' },
                   {
                     subject: 'Ai2 reference',
-                    author: 'Shubham',
+                    author: 'Researcher',
                     text: item.title + ' · ' + item.url,
                   },
                 ),

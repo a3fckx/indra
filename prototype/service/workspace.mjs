@@ -374,7 +374,7 @@ export function workspace(path, executor, options = {}) {
     }
     message(
       t,
-      'Shubham',
+      'Researcher',
       'Can we use the smaller ICON grid for global temperature and the area above 300 K?',
     )
     for (const [claim, p] of [
@@ -600,7 +600,7 @@ export function workspace(path, executor, options = {}) {
     },
   }
   function reply(t, text) {
-    message(t, 'Shubham', text)
+    message(t, 'Researcher', text)
     const finished = t.hypotheses
       .flatMap((h) => h.tests.flatMap((te) => te.runs))
       .filter((r) => r.state === 'SUCCEEDED')

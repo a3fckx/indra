@@ -87,7 +87,7 @@ query Investigation {
 
 ## ORX and SSH
 
-From the project root, `node scripts/orx-replay.mjs` runs the fixed public R2 replay through ORX's explicit local backend. It uses a dedicated CLI home, Git project and experiment. A verified report appears in R2 receipts. The pilot was exercised with ORX 0.2.10. The [ORX compute documentation](https://openresearch.sh/docs/compute) describes SSH and Slurm backends. These backends are outside the Docker pilot.
+From the project root, `node scripts/orx-replay.mjs` runs the fixed public R2 replay through ORX's explicit local backend. It uses a dedicated CLI home, Git project and experiment. A verified report appears in R2 receipts. The native pilot was retested with ORX 0.2.32. From the native Commons tab, expand OpenResearch and choose **Approve local ORX replay**. The Docker app reads the host’s receipts through a read-only mount. The CLI can also generate the pinned replay from the seed study without a running server. The [ORX compute documentation](https://openresearch.sh/docs/compute) describes SSH and Slurm backends. These backends are outside the Docker pilot.
 
 For a trusted host approved for direct Python jobs, the separate [host script](../scripts/cluster-replay.mjs) prepares a smaller handoff. The preview takes the alias of a preconfigured SSH host and performs no remote connection.
 

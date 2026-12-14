@@ -170,7 +170,7 @@ export function knowledge(state, runs, run) {
           instructions:
             'Compare the pinned ICON fields. Keep all computation local. Review each new plan.',
           knowledge: [],
-          members: ['Shubham', 'ICON analyst'],
+          members: ['Researcher', 'ICON analyst'],
           connectors: connectors({ status: 'CONNECTED' }),
           skills: skills(),
           investigations: state().threads,

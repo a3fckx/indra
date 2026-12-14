@@ -1,3 +1,4 @@
+import { harness } from './harness.mjs'
 import { networkInterfaces } from 'node:os'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
@@ -36,6 +37,7 @@ const clients = new Set()
 function inform() {
   for (const client of clients) client.write('data: refresh\n\n')
 }
+const replay = harness(inform, db.root.paused)
 setInterval(() => {
   const before = db.root.activity().at(-1)?.cursor
   if (db.scan()) inform()
@@ -65,6 +67,16 @@ const serve = async (req, res) => {
     return send('Local requests only', 403)
   try {
     const { pathname } = new URL(req.url, 'http://' + host)
+    if (pathname === '/orx/replay') {
+      if (req.method === 'GET') return send(replay.status())
+      if (
+        req.method !== 'POST' ||
+        req.headers.origin !== 'http://' + host ||
+        req.headers['x-indra-action'] !== 'approve-local-r2'
+      )
+        return send('Use the local approval control', 403)
+      return send(replay.start(), 202)
+    }
     if (pathname === '/graphql' && req.method === 'POST') {
       if (!req.headers['content-type']?.startsWith('application/json'))
         return send('Expected JSON', 415)

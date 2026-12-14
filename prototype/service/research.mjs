@@ -1,3 +1,4 @@
+import { panelGuide, composePanel, preference, review } from './panels.mjs'
 import { inspect } from './screens.mjs'
 import { guide, render } from './grounding.mjs'
 import { hash, now } from './science.mjs'
@@ -49,6 +50,8 @@ export function research({
   const db = state()
   db.discussions ??= []
   db.feedback ??= []
+  db.panelReviews ??= []
+  db.watches ??= {}
   const discussion = (id) => {
     const d = state().discussions.find((d) => d.id === id)
     if (!d) throw Error('Unknown discussion')
@@ -92,6 +95,25 @@ export function research({
   let current = null
   async function pump(notify = () => {}) {
     if (current || state().paused) return
+    // A watch never authorizes compute. Only completed, newly executed runs can wake it.
+    for (const t of state().threads) {
+      const watch = state().watches[t.id]
+      if (!watch || state().turns.some((j) => j.threadId === t.id && active(j)))
+        continue
+      const next = records(t).find(
+        (r) => r.receipt && !r.reusedFrom && !watch.seen.includes(r.id),
+      )
+      if (!next || (executor === runAgent && !runtime().ready)) continue
+      mutations.askPanel({
+        threadId: t.id,
+        runId: next.id,
+        text: 'Show the new result using the default panel',
+        automatic: true,
+      })
+      watch.seen.push(next.id)
+      save()
+      break
+    }
     const job = state().turns.find((x) => x.state === 'QUEUED')
     if (!job) return
     current = new AbortController()
@@ -123,7 +145,10 @@ export function research({
         bundle.log('Rebuilt profile', result.link.repaired.join(', '))
       const t = thread(live.threadId)
       const rows = records(t).filter((r) => live.evidence.includes(r.id))
-      const output = render(live, rows, text)
+      if (live.designPanel) live.panel = composePanel(live, rows[0], text)
+      const output = live.panel
+        ? { text: facts(rows[0]) }
+        : render(live, rows, text)
       live.plan = output.plan
       const replies = live.discussionId
         ? discussion(live.discussionId).replies
@@ -165,6 +190,51 @@ export function research({
     return draft
   }
   const mutations = {
+    watchResults({ threadId, enabled }) {
+      const t = thread(threadId)
+      if (!enabled) delete state().watches[t.id]
+      else
+        state().watches[t.id] ??= {
+          seen: records(t)
+            .filter((r) => r.receipt)
+            .map((r) => r.id),
+        }
+      event(
+        t,
+        'WATCH',
+        t.id,
+        enabled ? 'Review new results' : 'Stopped watching results',
+      )
+      return enabled
+    },
+    reviewPanel({ threadId, runId, layout, text }) {
+      const t = thread(threadId)
+      const r = records(t).find((x) => x.id === runId)
+      if (!r) throw Error('Run is outside this investigation')
+      const entry = review(r, layout, textOf(text, 1800))
+      state().panelReviews.push(entry)
+      event(
+        t,
+        'PANEL_REVIEW',
+        r.id,
+        'Reviewed display for ' + r.parameters.metric,
+      )
+      return entry
+    },
+    askPanel({ threadId, runId, text, automatic = false }) {
+      const t = thread(threadId)
+      const r = records(t).find((x) => x.id === runId && x.receipt)
+      if (!r) throw Error('Choose a completed run in this investigation')
+      return mutations.askAgent({
+        id: t.id,
+        role: 'reviewer',
+        text,
+        sourceRun: r.id,
+        fresh: true,
+        designPanel: true,
+        automatic,
+      })
+    },
     decisionFeedback({ runId, planDigest, same }) {
       for (const t of state().threads) {
         const r = records(t).find((x) => x.id === runId)
@@ -213,7 +283,7 @@ export function research({
       if (action === 'resolve') d.resolved = !d.resolved
       else if (action === 'task') d.task = !d.task
       else if (action === 'reply') {
-        const m = { actor: 'Shubham', at: now(), text: textOf(text) }
+        const m = { actor: 'Researcher', at: now(), text: textOf(text) }
         d.replies.push(m)
         if (alsoMain)
           t.messages.push({ ...m, text: 'From ' + id + ' · ' + m.text })
@@ -271,6 +341,9 @@ export function research({
       })
     },
     askAgent({
+      designPanel,
+      automatic,
+      hideRequest,
       id,
       role,
       text,
@@ -311,7 +384,10 @@ export function research({
         )
         .slice(-4)
         .sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)))
-      const selection = guide(role, recent)
+      const preferred = designPanel ? preference(state(), recent[0]) : null
+      const selection = designPanel
+        ? panelGuide(preferred)
+        : guide(role, recent)
       const prompt = [
         'Research question: ' + t.question,
         ...(recent.length
@@ -332,6 +408,9 @@ export function research({
       const job = {
         id: 'A' + (state().turns.length + 1),
         role,
+        designPanel,
+        preference: preferred,
+        automatic,
         component,
         discussionId,
         sourceRun,
@@ -346,8 +425,8 @@ export function research({
         sourceIndex,
       }
       state().turns.push(job)
-      if (!discussionId)
-        t.messages.push({ actor: 'Shubham', text: question, at: now() })
+      if (!discussionId && !automatic && !hideRequest)
+        t.messages.push({ actor: 'Researcher', text: question, at: now() })
       mark(job, 'QUEUED', 'Queued ' + role)
       return job
     },
@@ -393,6 +472,8 @@ export function research({
       screen: (args) => inspect(args, state(), bundle.current(), investigation),
       discussions: () => state().discussions,
       feedback: () => state().feedback,
+      panelReviews: () => state().panelReviews,
+      watching: () => Object.keys(state().watches),
       turns: () => state().turns,
       drafts: () => state().drafts,
     },

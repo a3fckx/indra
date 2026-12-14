@@ -397,7 +397,7 @@ export function ChatPanel({ ctx, parts }) {
         </>
       ) : (
         <>
-          <b>Shubham · local researcher</b>
+          <b>Local researcher</b>
           <p>
             This pilot runs on one computer. Peer labs receive public benchmark
             requests only.

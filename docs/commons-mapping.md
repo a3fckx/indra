@@ -2,6 +2,20 @@
 
 How each part of *Toward a Federated Climate AI Commons for Earth System Science* becomes a concrete Indra feature. This covers connectors, skills, card design, projects and organisations, model availability and self-improvement, prior-run reuse with version control, and compounding research. Page references are to the supplied PDF (pages 1–10 current; 11–13 marked OLD).
 
+## Pilot status · 14 December 2026
+
+[Try the three screens](https://a3fckx.github.io/indra/) · [Review as a scientist](scientist.md) · [Inspect implementation and upstream code](implementation.md)
+
+The tables below map the proposal to the intended product. Use this status table for what the pilot actually demonstrates.
+
+| Requirement | Demonstrated | Remaining test |
+|---|---|---|
+| Discover and combine | Commons exposes sources, measured output and a catalogue with pinned revisions. | Have a separately operated provider publish and maintain a compatible capability. |
+| Switch assistants | The ClimateClaw client discovered one read-only tool and retrieved both ICON results. OpenCode runs the local assistant. | Ask the same question through two full assistants and repeat with another model. |
+| Reproduce a decision | ORX matched 64 R2 values. The notebook exposes the threshold and tolerance assumptions. | Obtain an independent reference and agree on tolerances before scoring an untouched window. |
+| Keep authority with providers | Human approval gates local experiments. Two simulated lab policies are available via Docker. | Verify identity, export policy and costs across at least three independent institutions. |
+| Improve through review | Local preferences, skill replay and GitHub review templates support separate presentation and method changes. | Review an external contribution and measure its effect on a new case. |
+
 ## 1. The statement, part by part
 
 | Statement part | What it asks | Indra feature | Prototype screen |

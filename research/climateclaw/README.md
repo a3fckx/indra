@@ -17,6 +17,10 @@ Indra’s [workspace MCP service](../../prototype/service/mcp.mjs) uses standard
 
 ## Reproduce from the repository root
 
+After `npm ci` in `prototype/`, run `./scripts/check-climateclaw.sh` at the repository root. It downloads the pinned client and Python dependencies and writes a receipt only after both comparisons match. Open **Commons → ClimateClaw** or enter `climateclaw status` in the local terminal. Receipt discovery runs every few seconds. A matching local receipt confirms a past test. It cannot report live Freva service availability.
+
+### Inspect the test in a separate checkout
+
 Use Node 22, Git and uv. The script imports the client from a separate checkout at the tested revision. No Freva account, model weights or API keys are needed.
 
 ```sh

@@ -23,7 +23,7 @@ export const snapshot = () =>
   gql(
     '{threads {' +
       THREAD +
-      '} workTree commons federation bundle feedback discussions runtime {ready missing model settings roles {id description revision source file}} turns {id child routerRevision peerJobs bundleDigest component sourceIndex sourceRun discussionId link plan {metric zoom window tolerance threshold} threadId role revision state session version evidence error usage} drafts {id title threadId sourceIndex sourceRun turn versions {number at digest text}} profiles notes paused skills {id runId version description trigger autoLoad lastTest {verdict scope}} proposals {id state skill} connectors {id kind status fiveAnswers} findings(query:"",first:100) {id claim scope limits evidence {runId}} activity {id at subjectId kind summary}}',
+      '} workTree commons federation bundle feedback discussions runtime {ready missing model settings roles {id description revision source file}} watching panelReviews turns {id panel automatic child routerRevision peerJobs bundleDigest component sourceIndex sourceRun discussionId link plan {metric zoom window tolerance threshold} threadId role revision state session version evidence error usage} drafts {id title threadId sourceIndex sourceRun turn versions {number at digest text}} profiles notes paused skills {id runId version description trigger autoLoad lastTest {verdict scope}} proposals {id state skill} connectors {id kind status fiveAnswers} findings(query:"",first:100) {id claim scope limits evidence {runId}} activity {id at subjectId kind summary}}',
   )
 export const allRuns = (t) =>
   t.hypotheses.flatMap((h) =>
@@ -100,6 +100,8 @@ export async function command(input, write = false) {
   if (a === 'help' || !a)
     return [
       'brief',
+      'orx status',
+      'climateclaw status',
       'screen I1',
       'screen tree',
       'screen network',
@@ -221,6 +223,16 @@ export async function command(input, write = false) {
       thread: d.threadId,
       revision: d.versions.length,
     }))
+  if (a === 'orx' && b === 'status')
+    return (
+      d.federation.proof ??
+      'No verified local replay. Run node scripts/orx-replay.mjs from the repository root.'
+    )
+  if (a === 'climateclaw' && b === 'status')
+    return (
+      d.federation.climateClaw ??
+      'No client receipt. Run ./scripts/check-climateclaw.sh from the repository root.'
+    )
   if (a === 'brief')
     return d.threads.map((t) => ({
       id: t.id,

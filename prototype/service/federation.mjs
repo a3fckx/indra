@@ -62,9 +62,32 @@ function readSSH() {
     return null
   }
 }
+const proofDir = process.env.INDRA_DOCKER
+  ? '/proof/'
+  : new URL('../.indra/orx/proof/', import.meta.url)
+const proofFile = (name) =>
+  typeof proofDir === 'string' ? proofDir + name : new URL(name, proofDir)
+function readClimateClaw(run) {
+  try {
+    const f = JSON.parse(readFileSync(proofFile('climateclaw.json'), 'utf8'))
+    checked(
+      exact(f, 'revision outputs at') &&
+        f.revision === '5029a357c0eccf4935a4259e9063abec236026d3' &&
+        Number.isFinite(Date.parse(f.at)) &&
+        Array.isArray(f.outputs) &&
+        f.outputs.length === 2 &&
+        ['R1', 'R2'].every(
+          (id, i) => f.outputs[i] === run(id).receipt.outputs[0].sha256,
+        ),
+    )
+    return f
+  } catch {
+    return null
+  }
+}
 function readProof(run) {
-  const file = '/proof/orx.json'
-  if (!process.env.INDRA_DOCKER || !existsSync(file)) return null
+  const file = proofFile('orx.json')
+  if (!existsSync(file)) return null
   try {
     const f = JSON.parse(readFileSync(file, 'utf8')),
       r = run('R2')
@@ -123,6 +146,7 @@ export function federation({
   const status = {}
   let router = readRouter(),
     proof = readProof(run),
+    climateClaw = readClimateClaw(run),
     ssh = readSSH(),
     routerError = null
   const view = () => ({
@@ -137,6 +161,7 @@ export function federation({
     router,
     routerError,
     proof,
+    climateClaw,
     ssh,
   })
   const digest = () => hash(view())
@@ -196,6 +221,7 @@ export function federation({
         routerError = 'Invalid local skill. Keeping last valid definition.'
       }
       proof = readProof(run)
+      climateClaw = readClimateClaw(run)
       ssh = readSSH()
       await Promise.all(
         ids.filter(available).map(async (id) => {
@@ -221,8 +247,8 @@ export function federation({
     }
   }
   async function pump(notify = () => {}) {
-    if (!ids.length && !exchange) return
     await discover(notify)
+    if (!ids.length && !exchange) return
     if (state().paused || working) return
     const j = db().jobs.find(
       (j) =>
@@ -349,6 +375,23 @@ export function federation({
     pump,
     view,
     mutations: {
+      askDesk({ id, text }) {
+        const result = askAuto({ id, text })
+        if (result.role !== 'icon') return result
+        // Keep explicit experiment settings deterministic. OpenCode explains the plan.
+        const t = thread(id)
+        const job = lab.mutations.askAgent({
+          id,
+          role: 'explainer',
+          fresh: true,
+          hideRequest: true,
+          sourceIndex: t.messages.length - 1,
+          text:
+            'Explain the proposed ICON method in one sentence. No new results or approvals. Request: ' +
+            text.slice(0, 800),
+        })
+        return { ...result, turn: job.id }
+      },
       askAuto,
       peerAccess: access,
       requestCheck: (args) => queue(args, true),

@@ -44,6 +44,7 @@ export function inspect({ threadId, route }, state, version, investigation) {
     }
   }
   const sections = {
+    desk: ['chat','notebook','commons'],
     tree: [],
     today: [],
     everything: state.threads.map((t) => t.id),

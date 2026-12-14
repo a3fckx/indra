@@ -219,3 +219,18 @@ extend type AgentTurn {
   routerRevision: String
   peerJobs: [ID!]
 }
+
+extend type AgentTurn {
+  panel: JSON
+  automatic: Boolean
+}
+extend type Query {
+  panelReviews: [JSON!]!
+  watching: [ID!]!
+}
+extend type Mutation {
+  watchResults(threadId: ID!, enabled: Boolean!, key: ID!): Boolean!
+  reviewPanel(threadId: ID!, runId: ID!, layout: String!, text: String!, key: ID!): JSON!
+  askDesk(id: ID!, text: String!, key: ID!): JSON!
+  askPanel(threadId: ID!, runId: ID!, text: String!, key: ID!): AgentTurn!
+}

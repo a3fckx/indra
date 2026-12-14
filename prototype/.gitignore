@@ -3,3 +3,5 @@ dist/
 .indra/
 .ruff_cache/
 __pycache__/
+
+dist-preview/

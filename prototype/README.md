@@ -1,10 +1,12 @@
 # Indra · local research workspace
 
+Start with [Chat](http://127.0.0.1:4317/#desk/chat), [Notebook](http://127.0.0.1:4317/#desk/notebook) and [Commons](http://127.0.0.1:4317/#desk/commons). The [scientist guide](../docs/scientist.md) covers the current workflow. The investigation views below provide detailed controls. Select Indra to return to Chat.
+
 [Docker climate commons](http://127.0.0.1:4327/#hub) · [Project tree](http://127.0.0.1:4327/#tree) · [Setup, agent tools and access boundaries](../research/federation.md)
 
 The Docker pilot and the native workspace below use separate storage and ports. Use Docker for the two local labs, peer checks and ORX report.
 
-[Today](http://127.0.0.1:4317) · [Investigate the result](http://127.0.0.1:4317/#thread/I1) · [Research roles](http://127.0.0.1:4317/#project/agents) · [Ai2 review](../research/ai2.md) · [Summit brief](../README.md)
+[Today](http://127.0.0.1:4317/#today) · [Investigate the result](http://127.0.0.1:4317/#thread/I1) · [Research roles](http://127.0.0.1:4317/#project/agents) · [Ai2 review](../research/ai2.md) · [Summit brief](../research/brief.md)
 
 [Design handoff and agent actions](../research/components.md) · [Tasks](http://127.0.0.1:4317/#tasks) · [Skills & bundles](http://127.0.0.1:4317/#library/bundles)
 

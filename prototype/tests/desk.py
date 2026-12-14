@@ -1,0 +1,100 @@
+"""Browser check of the local scientist workflow. Set INDRA_LIVE_TEST=1 for OpenCode."""
+import json
+import os
+from pathlib import Path
+import socket
+import subprocess
+from tempfile import TemporaryDirectory
+from time import sleep
+from urllib.request import Request, urlopen
+
+from playwright.sync_api import sync_playwright
+
+
+def test_desk(base):
+    def query():
+        request = Request(base + '/graphql', data=json.dumps({
+            "query": "{turns {id automatic state panel error} watching panelReviews}"
+        }).encode(), headers={"Content-Type": "application/json"})
+        return json.load(urlopen(request, timeout=4))["data"]
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(channel='chrome')
+        errors = []
+        page = browser.new_page(viewport={"width": 1360, "height": 880})
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.set_default_timeout(6000)
+        page.goto(base)
+
+        def button(name):
+            return page.get_by_role("button", name=name, exact=True)
+
+        for width in [1440, 390, 320, 768, 1100]:
+            page.set_viewport_size({"width": width, "height": 810})
+            for tab in ['Notebook', 'Commons', 'Chat']:
+                button(tab).click()
+                page.wait_for_url('**/#desk/' + tab.lower())
+                assert page.locator('.dk-scroll').evaluate("e=>e.scrollWidth<=e.clientWidth+1"), (tab,width)
+                assert page.locator('.dk-header').evaluate("e=>e.scrollWidth<=e.clientWidth+1"), (tab,width)
+        button('Night theme').click()
+        button('Paper theme').click()
+        button('Notebook').click()
+        page.get_by_label('Exploratory tolerance').fill('20')
+        page.get_by_text("64 of 64 days within tolerance",exact=True).wait_for()
+        page.get_by_label('Review note').fill('Inspect every date in a table.')
+        page.get_by_label('Preferred view for this metric').select_option('TABLE')
+        button('Save local review').click()
+        page.locator('.dk-table').wait_for()
+        page.reload()
+        page.locator('.dk-table').wait_for()
+        assert len(query()['panelReviews'])==1
+        button('Commons').click()
+        page.locator('summary').filter(has_text='ClimateClaw').click()
+        page.get_by_text('./scripts/check-climateclaw.sh',exact=True).wait_for()
+        if os.environ.get('INDRA_ORX_TEST') == '1':
+            page.locator('summary').filter(has_text='OpenResearch').click()
+            button('Approve local ORX replay').click()
+            page.get_by_text('Replay complete.',exact=False).wait_for(timeout=120000)
+            print('Approved local ORX replay completed')
+        button('Toggle terminal').click()
+        button('orx status').click()
+        page.locator('.dk-log pre').wait_for()
+        button('Close terminal').click()
+        button('Chat').click()
+        if os.environ.get('INDRA_LIVE_TEST') == '1':
+            button('Show R2 as a table').click()
+            page.locator('.dk-chat .dk-table').wait_for(timeout=125000)
+            button('Watch new runs').click()
+            button('Watching new runs').wait_for()
+            button('Review R3').click()
+            button('Approve & run').click()
+            page.get_by_text('Queued',exact=True).or_(page.get_by_text('Running',exact=True)).or_(
+                page.get_by_text('R3 · Threshold first',exact=True)).first.wait_for()
+            page.close()
+            for _ in range(130):
+                turns = query()['turns']
+                if any(j['automatic'] and j['state'] in ['COMPLETE','FAILED'] for j in turns):
+                    break
+                sleep(1)
+            assert len(turns)==2 and turns[-1]['panel']['runId']=='R3',turns
+            print('Closed-browser review',turns[-1])
+            page=browser.new_page()
+            page.goto(base)
+            page.get_by_text('New result · Watched run').wait_for()
+        assert not errors, errors
+        print('Desk checks passed')
+        browser.close()
+
+
+with TemporaryDirectory() as directory:
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1',0))
+        port=str(sock.getsockname()[1])
+    server=subprocess.Popen(['node','service/server.mjs'], cwd=Path(__file__).resolve().parents[1],
+        stdout=subprocess.PIPE,text=True,env={**os.environ,'INDRA_STORE':directory+'/demo.json','PORT':port})
+    try:
+        assert 'Indra listening' in server.stdout.readline()
+        test_desk('http://127.0.0.1:'+port)
+    finally:
+        server.terminate()
+        server.wait()

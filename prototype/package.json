@@ -10,7 +10,8 @@
     "compile": "node service/bundle.mjs",
     "check:design": "python3 ../design/check_design.py src index.html",
     "prebuild": "npm run check:design",
-    "test:live": "node tests/live.mjs && node tests/components.mjs && node tests/recovery.mjs"
+    "test:live": "node tests/live.mjs && node tests/components.mjs && node tests/recovery.mjs",
+    "preview:build": "vite build --config preview.config.mjs"
   },
   "license": "UNLICENSED",
   "type": "module",

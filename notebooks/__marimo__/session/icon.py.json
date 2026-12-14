@@ -1,0 +1,113 @@
+{
+  "version": "1",
+  "metadata": {
+    "marimo_version": "0.20.4",
+    "script_metadata_hash": "76c185c5caafed7b859dd8bb99c0c6e8"
+  },
+  "cells": [
+    {
+      "id": "Hbol",
+      "code_hash": "b3ba732b1f324af8b43e2955a337fab9",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "MJUe",
+      "code_hash": "f350a47728a25dec1a2ba8c428899238",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"when-does-the-smaller-grid-work\">When does the smaller grid work?</h1>\n<span class=\"paragraph\"><strong>Indra / ICON d3hp003</strong> \u00b7 Daily mean air temperature at 2 m, 2020</span>\n<span class=\"paragraph\">We compare 12 cells with 768 cells on the same days. Does a coarser grid\npreserve the global mean? Does it preserve the area above 300 K?\nSelect a window, then change the allowable error. A single miss rejects\nthe substitution for that window.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "vblA",
+      "code_hash": "c36415ce59ab41269d89c0297c61d7f5",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<div style='display: flex;flex: 1;flex-direction: column;justify-content: flex-start;align-items: normal;flex-wrap: nowrap;gap: 0.5rem'><marimo-ui-element object-id='vblA-0' random-id='541cadb8-802b-41c7-d2fc-0ebf946f612f'><marimo-radio data-initial-value='&quot;All 64 days&quot;' data-label='null' data-options='[&quot;All 64 days&quot;,&quot;Jan 2 \u2013 Feb 2&quot;,&quot;Jul 20 \u2013 Aug 20&quot;]' data-inline='true' data-disabled='false'></marimo-radio></marimo-ui-element><marimo-ui-element object-id='vblA-1' random-id='08ec5898-f7c7-e9ed-64e2-8e8de24f80e9'><marimo-number data-initial-value='0.001' data-label='&quot;&lt;span class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&gt;&lt;span class=&#92;&quot;paragraph&#92;&quot;&gt;Mean tolerance (K)&lt;/span&gt;&lt;/span&gt;&quot;' data-start='0' data-stop='1' data-step='1e-6' data-debounce='false' data-full-width='false' data-disabled='false'></marimo-number></marimo-ui-element><marimo-ui-element object-id='vblA-2' random-id='85feabac-ca29-4579-2fe1-9445d69dfc5a'><marimo-slider data-initial-value='1' data-label='&quot;&lt;span class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&gt;&lt;span class=&#92;&quot;paragraph&#92;&quot;&gt;Area tolerance (percentage points)&lt;/span&gt;&lt;/span&gt;&quot;' data-start='0' data-stop='20' data-step='0.1' data-steps='[]' data-debounce='false' data-disabled='false' data-orientation='&quot;horizontal&quot;' data-show-value='true' data-include-input='false' data-full-width='false'></marimo-slider></marimo-ui-element></div>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "bkHC",
+      "code_hash": "ce79edae3e5c3b082ea74966a6a7df99",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "lEQa",
+      "code_hash": "852c21e248dc3b0d719e5caa2637a985",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "PKri",
+      "code_hash": "578fb05c0d4a665de036d43c5252de90",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"what-survives-averaging\">What survives averaging?</h2>\n<span class=\"paragraph\"><strong>Global mean</strong> \u00b7 64/64 days within tolerance</span>\n<span class=\"paragraph\"><strong>Hot area</strong> \u00b7 0/64 days within tolerance</span>\n<span class=\"paragraph\">The largest area gap is <strong>18.09896 percentage points</strong> on 2020-08-17.\nA coarse average can hide individual cells above 300 K.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Xref",
+      "code_hash": "7ae9f644ccb3c51cd590476137821956",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<marimo-ui-element object-id='Xref-0' random-id='71abd51a-6018-3795-e4a1-7e11cd35319a'><marimo-table data-initial-value='[]' data-label='null' data-data='&quot;[{&#92;&quot;Date&#92;&quot;:&#92;&quot;2020-01-02&#92;&quot;,&#92;&quot;Mean gap (K)&#92;&quot;:2.384189770054945e-7,&#92;&quot;Area gap (pp)&#92;&quot;:10.677083333333,&#92;&quot;Mean within&#92;&quot;:true,&#92;&quot;Area within&#92;&quot;:false},{&#92;&quot;Date&#92;&quot;:&#92;&quot;2020-01-03&#92;&quot;,&#92;&quot;Mean gap (K)&#92;&quot;:3.4372010304650757e-6,&#92;&quot;Area gap (pp)&#92;&quot;:9.375,&#92;&quot;Mean within&#92;&quot;:true,&#92;&quot;Area within&#92;&quot;:false},{&#92;&quot;Date&#92;&quot;:&#92;&quot;2020-01-04&#92;&quot;,&#92;&quot;Mean gap (K)&#92;&quot;:3.874302024087228e-6,&#92;&quot;Area gap (pp)&#92;&quot;:8.984375,&#92;&quot;Mean within&#92;&quot;:true,&#92;&quot;Area within&#92;&quot;:false},{&#92;&quot;Date&#92;&quot;:&#92;&quot;2020-01-05&#92;&quot;,&#92;&quot;Mean gap (K)&#92;&quot;:2.642471997660323e-6,&#92;&quot;Area gap (pp)&#92;&quot;:8.984375,&#92;&quot;Mean within&#92;&quot;:true,&#92;&quot;Area within&#92;&quot;:false},{&#92;&quot;Date&#92;&quot;:&#92;&quot;2020-01-06&#92;&quot;,&#92;&quot;Mean gap (K)&#92;&quot;:1.7881399685393262e-6,&#92;&quot;Area gap (pp)&#92;&quot;:8.59375,&#92;&quot;Mean within&#92;&quot;:true,&#92;&quot;Area within&#92;&quot;:false},{&#92;&quot;Date&#92;&quot;:&#92;&quot;2020-01-07&#92;&quot;,&#92;&quot;Mean gap (K)&#92;&quot;:1.3311699831319856e-6,&#92;&quot;Area gap (pp)&#92;&quot;:8.723958333333,&#92;&quot;Mean within&#92;&quot;:true,&#92;&quot;Area within&#92;&quot;:false},{&#92;&quot;Date&#92;&quot;:&#92;&quot;2020-01-08&#92;&quot;,&#92;&quot;Mean gap (K)&#92;&quot;:2.165636033168994e-6,&#92;&quot;Area gap (pp)&#92;&quot;:8.333333333333,&#92;&quot;Mean within&#92;&quot;:true,&#92;&quot;Area within&#92;&quot;:false},{&#92;&quot;Date&#92;&quot;:&#92;&quot;2020-01-09&#92;&quot;,&#92;&quot;Mean gap (K)&#92;&quot;:4.450479991646716e-6,&#92;&quot;Area gap (pp)&#92;&quot;:7.942708333333,&#92;&quot;Mean within&#92;&quot;:true,&#92;&quot;Area within&#92;&quot;:false}]&quot;' data-total-rows='64' data-total-columns='5' data-max-columns='50' data-banner-text='&quot;&quot;' data-pagination='true' data-page-size='8' data-show-filters='false' data-show-download='false' data-show-column-summaries='true' data-show-data-types='true' data-show-page-size-selector='true' data-show-column-explorer='true' data-show-chart-builder='true' data-row-headers='[]' data-has-stable-row-id='false' data-lazy='false' data-preload='false' data-download-file-name='&quot;comparisons&quot;'></marimo-table></marimo-ui-element>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "SFPL",
+      "code_hash": "d660b6ff10c2d8ec3475d75c9b87d0e9",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"review-the-method\">Review the method</h3>\n<span class=\"paragraph\">Which tolerance could you justify before looking at another window?\nThis notebook recomputes differences from rounded daily aggregates.\nChanging limits here is exploratory. The dates come from one simulation,\nand neither grid represents observations.</span>\n<span class=\"paragraph\"><a href=\"https://github.com/a3fckx/indra/tree/main/research/icon\" rel=\"noopener noreferrer\" target=\"_blank\">Protocol, data attribution and raw replay</a>\n\u00b7 <a href=\"https://github.com/a3fckx/indra/issues/new?template=scientific-review.md\" rel=\"noopener noreferrer\" target=\"_blank\">Submit a scientific review</a></span>\n<span class=\"paragraph\">MPI-M ICON, K.-H. Wieners, M. Giorgietta and S. Tibrewal via Digital Earths, CC BY 4.0.</span>\n<span class=\"paragraph\">CSV SHA-256 <code>1cb608901007f27bdb48c2ccd559acbaace03b5edab8fdc0c581bc2776b0cd38</code></span></span>"
+          }
+        }
+      ],
+      "console": []
+    }
+  ]
+}
