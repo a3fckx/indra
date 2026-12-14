@@ -1025,18 +1025,34 @@ function card(id, f) {
  <div class="cover">${id === 'mean' ? fieldMap(0, 768, true) : plot(id, param, null, false)}<div class="row"><span>${id === 'mean' ? '2 m air temperature · K' : s.axis}</span><span>${id === 'mean' ? '2 Jan 2020' : 'First ' + boundary(id)}</span></div></div>
  <div class="cardtext"><span class="kicker">${s.label} · ${s.count}${f ? ' · Fork ' + (forks.indexOf(f) + 1) : ''}</span><h2>${s.name}</h2><p>${f ? s.parameter + ' · ' + labelParam(s, param) : s.description}</p><b>${f ? 'Continue fork' : 'Open study'} →</b></div></a>`
 }
+function workedExample() {
+  const rows = data.comparisons
+  return `<section class="comparison" aria-label="Worked example">
+  <div class="comparison-copy"><span class="kicker">From the ICON archive · ${rows[0].records} days</span>
+  <h2>When two grids agree on area, do they agree on where it’s hot?</h2>
+  <p>The two grids agreed on the share of the globe above ${rows[1].k} K to within one percentage point on ${rows[1].selected} days. They disagreed on the location of heat on ${rows[1].passes} of those days. Would a finer grid help?</p>
+  <details><summary>Inspect the test and next step</summary>
+  <p>Indra averaged 768 cells into 48, applied each temperature threshold and compared the maps. At ${rows[1].k} K, ${rows[1].passes} of the ${rows[1].selected} qualifying days disagreed on more than 1% of the map. These dates were already examined.</p>
+  <pre>${textOnly(rows[1].source)}</pre>
+  <p>Change z1 to z2 to compare 192 cells with 768. In the live Notebook, agents can forecast the count before measuring it. Your feedback guides which questions come next.</p>
+  ${mode === 'workspace' ? link(deskUrl('notebook'), 'Open Notebook →', 'ix-plain') : link(signInUrl('mean'), 'Open the live workspace →', 'ix-plain')}
+  </details></div>
+  <figure><figcaption>Days with similar hot area · out of ${rows[0].records}</figcaption>
+  ${rows.map((r) => `<div class="comparison-row" data-plan="${r.plan}"><span>${r.k} K</span><span class="comparison-bar"><i style="width:${(100 * r.selected) / r.records}%"></i></span><strong>${r.selected}</strong></div>`).join('')}</figure>
+  </section>`
+}
 function gallery(tab) {
   if (tab === 'data') return catalogue()
   const local = tab === 'forks'
   document.title = (local ? 'My forks' : 'Discover') + ' · Indra'
   const intro = local
     ? `<section class="stack"><h1 class="iv-h1">My forks</h1><p class="muted">Your local copies and test settings.</p></section>`
-    : `<section class="hero"><span class="kicker">${sessionInfo ? textOnly(sessionInfo.name) + ' · ' + (sessionInfo.remaining == null ? textOnly(sessionInfo.workspace) : 'Personal demo · ' + sessionInfo.remaining + ' requests left today') : 'Public examples · No sign-in needed'}</span><h1>Explore climate research</h1>
- <p>Inspect daily ICON temperatures or compare EERIE simulations. Make a prediction, then check it against later data.</p>
+    : `<section class="hero"><span class="kicker">${sessionInfo ? textOnly(sessionInfo.name) + ' · ' + (sessionInfo.remaining == null ? textOnly(sessionInfo.workspace) : 'Personal demo · ' + sessionInfo.remaining + ' requests left today') : 'Public examples · No sign-in needed'}</span><h1>Find your next question in past climate runs</h1>
+ <p>Indra compares archived simulations, finds surprising patterns and helps you test competing explanations. Work from saved output without running a new simulation.</p>
  <div class="actions">${link('#mean', 'Explore hot area →', 'ix-primary')}${link('#data', 'Search ' + data.catalog.length + ' datasets', 'ix-plain')}</div></section>`
   app.innerHTML =
     intro +
-    (local ? '' : projectSearch()) +
+    (local ? '' : workedExample() + projectSearch()) +
     `<div class="grid" id="projects"></div>
  <footer class="pair"><span>${local ? (persistent ? 'Forks live in this browser. Export a copy before moving the file.' : 'Storage unavailable. Export your fork before leaving.') : 'Worked examples · Forks stay in this browser'}</span>
  ${link(mode === 'offline' ? 'https://a3fckx.github.io/indra/#desk/notebook' : deskUrl('notebook'), mode === 'workspace' ? 'Project notebook →' : 'Preview notebook →', 'ix-plain')}</footer>`
