@@ -1049,13 +1049,15 @@ function gallery(tab) {
     ? `<section class="stack"><h1 class="iv-h1">My forks</h1><p class="muted">Your local copies and test settings.</p></section>`
     : `<section class="hero"><span class="kicker">${sessionInfo ? textOnly(sessionInfo.name) + ' · ' + (sessionInfo.remaining == null ? textOnly(sessionInfo.workspace) : 'Personal demo · ' + sessionInfo.remaining + ' requests left today') : 'Public examples · No sign-in needed'}</span><h1>Find your next question in past climate runs</h1>
  <p>Indra compares archived simulations, finds surprising patterns and helps you test competing explanations. Work from saved output without running a new simulation.</p>
- <div class="actions">${link('#mean', 'Explore hot area →', 'ix-primary')}${link('#data', 'Search ' + data.catalog.length + ' datasets', 'ix-plain')}</div></section>`
+ <div class="actions">${link('#mean', 'Explore hot area →', 'ix-primary')}${link('#data', 'Search ' + data.catalog.length + ' datasets', 'ix-plain')}</div>
+ ${sessionInfo ? '' : `<div class="join-demo">${link(signInUrl(), 'Start a personal demo →', 'ix-tinted')}<small>Verify your email to save work. Invited? Sign in with the same email.</small></div>`}
+ </section>`
   app.innerHTML =
     intro +
     (local ? '' : workedExample() + projectSearch()) +
     `<div class="grid" id="projects"></div>
  <footer class="pair"><span>${local ? (persistent ? 'Forks live in this browser. Export a copy before moving the file.' : 'Storage unavailable. Export your fork before leaving.') : 'Worked examples · Forks stay in this browser'}</span>
- ${link(mode === 'offline' ? 'https://a3fckx.github.io/indra/#desk/notebook' : deskUrl('notebook'), mode === 'workspace' ? 'Project notebook →' : 'Preview notebook →', 'ix-plain')}</footer>`
+ ${link(['offline','public'].includes(mode) ? 'https://a3fckx.github.io/indra/#desk/notebook' : deskUrl('notebook'), mode === 'workspace' ? 'Project notebook →' : 'Preview notebook →', 'ix-plain')}</footer>`
   if (local)
     $('projects').innerHTML =
       forks.map((f) => card(f.id, f)).join('') ||
@@ -1283,7 +1285,7 @@ function share(v) {
          ? '<b>Invite a collaborator</b><p>Open Workspaces and projects → Members and invites. New members can access the entire workspace. To share just this study, send a file instead.</p>'
          : '<small>Files include only this example. Your project and local notes stay separate.</small>') +
        link(deskUrl('chat'), 'Open workspace →', 'ix-tinted')
-     : '<small>Already invited? Sign in to review the original study in your workspace. Local forks stay in this browser.</small>' +
+     : '<small>Sign in with your email to open a workspace or create a personal demo. Local forks stay in this browser.</small>' +
        link(signInUrl(v.id), 'Sign in to Indra →', 'ix-tinted')
  }</div>`
   $('close').onclick = () => dialog.close()
@@ -1375,6 +1377,7 @@ $('theme').onclick = () => {
   } catch {}
 }
 const mode = document.body.dataset.mode
+if (mode === 'public') $('workspace').removeAttribute('target')
 const deskUrl = (path) => {
   const url = new URL('./', location.href)
   const project = sessionInfo?.project
@@ -1384,8 +1387,8 @@ const deskUrl = (path) => {
 }
 const signInUrl = (study) =>
   Object.hasOwn(studies, study)
-    ? 'https://indra.phi9.space/discover.html?study=' + study
-    : 'https://indra.phi9.space/'
+    ? 'https://indra.phi9.space/app/discover.html?study=' + study
+    : 'https://indra.phi9.space/app/'
 if (mode === 'workspace') {
   const url = new URL(location.href)
   const study = url.searchParams.get('study')
