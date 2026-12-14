@@ -1,0 +1,16 @@
+{
+  "name": "Indra",
+  "short_name": "Indra",
+  "description": "Explore public climate studies and datasets in Indra.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "./indra.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
