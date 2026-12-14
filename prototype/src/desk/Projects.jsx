@@ -33,7 +33,10 @@ export function Projects({ ctx }) {
     const id =
       space.projects.find((p) => p.id === active)?.id ?? space.projects[0].id
     const url =
-      scope.shareOrigin + '/?project=' + encodeURIComponent(id) + '#desk/chat'
+      (space.browserOrigin || scope.shareOrigin) +
+      '/?project=' +
+      encodeURIComponent(id) +
+      '#desk/chat'
     try {
       await navigator.clipboard.writeText(url)
       setNotice({
@@ -81,6 +84,7 @@ export function Projects({ ctx }) {
       >
         <input
           name="label"
+          type={label === 'Sign-in email' ? 'email' : 'text'}
           aria-label={label}
           placeholder={label}
           required
@@ -193,12 +197,18 @@ export function Projects({ ctx }) {
               {(owner || space.memberInvites) && (
                 <>
                   <p>
-                    Invite by exact Tailscale login. Members can read, edit and
-                    approve work in all spaces in {space.name}. They also need
-                    private network access to Indra.
+                    {space.browserOrigin
+                      ? 'Add their email, then share the link. They sign in with a code sent to that address.'
+                      : 'Invite by exact Tailscale login. They also need private network access to Indra.'}{' '}
+                    Members can read, edit and approve work in all spaces in{' '}
+                    {space.name}.
                   </p>
-                  {entry('add', 'Tailscale login', space.id)}
-                  {scope.shareOrigin && (
+                  {entry(
+                    'add',
+                    space.browserOrigin ? 'Sign-in email' : 'Tailscale login',
+                    space.id,
+                  )}
+                  {(space.browserOrigin || scope.shareOrigin) && (
                     <button
                       type="button"
                       className="dk-link"

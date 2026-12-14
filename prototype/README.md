@@ -36,9 +36,9 @@ through the relay is the owner's explicitly approved, fixed ORX replay.
 
 **Choose Spaces under Indra in the sidebar.** Each Space represents one project. Personal opens the
 original Mac investigation. Climate lab opens the earlier Docker pilot.
-The host can create workspaces and projects. Under Members and invites, grant access
-using a trusted collaborator's exact Tailscale login. They need network
-access to this Mac separately. Members can read and edit all projects
+The host can create workspaces and projects. Under Members and invites, use
+the sign-in email for the browser workspace or the exact Tailscale login
+for private workspaces. Members can read and edit all projects
 in that workspace and approve computations. Only the host manages access.
 Removing a member closes their event streams. Copies they downloaded remain
 on their devices. Project members share chat history and agent sessions.
@@ -50,6 +50,16 @@ project starts with a fresh ICON example, has separate state and OpenCode
 session storage, and keeps processing its queue when the browser closes.
 There is a 24-project limit on this pilot. Projects share one container,
 model and two simulated providers. Use trusted collaborators.
+
+### Browser invitations
+
+The host opens **Spaces → Friends → Members and invites** on the Mac or through Tailscale. Enter the email the friend will use, choose **Invite**, then **Copy private link** and share the link separately. No invitation email is sent. On opening the link, the member requests a one-time code from Cloudflare. Only an address on the Friends list can enter. Tailscale is optional for these members. The public address grants no host or Console privileges. Use a separate email for browser membership if the host already uses an email as their Tailscale identity.
+
+The Docker app serves the browser workspace on loopback port 4328 through a dedicated [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/create-local-tunnel/). The self-hosted Access app allows the email PIN provider. Indra [verifies the signed application token](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/) and checks membership on each request. An email code alone cannot grant workspace membership. One web workspace can be configured per deployment.
+
+For this deployment the ignored `.env` has `INDRA_WEB_HOST`, `INDRA_WEB_WORKSPACE` (the Friends workspace UUID), `INDRA_ACCESS_TEAM` (the team hostname), and `INDRA_ACCESS_AUD` (the Access application audience). Leave all four unset to disable the browser listener. Point the proxied DNS record only to the dedicated tunnel. Keep its ingress restricted to the chosen hostname and `http://127.0.0.1:4328`, with a final 404 rule. Never point public traffic at a local host or Tailscale relay port.
+
+The Mac login agent `work.attri.indra.tunnel` uses `~/.cloudflared/config-indra.yml`. To stop web access while leaving local and Tailscale access alone, run `launchctl bootout "gui/$(id -u)/work.attri.indra.tunnel"`. Restore it with `launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/work.attri.indra.tunnel.plist"`. For permanent removal, delete the DNS record before retiring the Access app or tunnel.
 
 ### Private invitations
 
@@ -100,7 +110,7 @@ After testing code changes, run `docker compose up -d --build --wait app`
 when no work is running. The relay uses its own installed copy in
 `~/.local/share/indra/app/prototype/service`. After updating relay files,
 restart it with `launchctl kill SIGTERM "gui/$(id -u)/work.attri.indra"`.
-To disable remote access alone, run `tailscale serve --https=8443 off`.
+To disable Tailscale access alone, run `tailscale serve --https=8443 off`.
 Restore it with `tailscale serve --bg --https=8443 http://127.0.0.1:4318`.
 
 ## OpenCode and the personal library

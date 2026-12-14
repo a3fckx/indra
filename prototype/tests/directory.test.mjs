@@ -125,3 +125,23 @@ test('OpenCode turns retain the signed-in requester and usage across retries', a
   assert.equal(data.turns[0].requestedBy, member)
   assert.equal(data.turns[0].usage.totalTokens, 123)
 })
+
+test('browser membership stays within the designated workspace even for a multi-workspace member', (t) => {
+  const registry = directory(temp(t), owner, true)
+  const { id } = registry.change(owner, {
+    action: 'workspace',
+    name: 'Friends',
+  })
+  for (const workspace of ['pilot', id])
+    registry.change(owner, { action: 'add', workspace, name: member })
+  assert.equal(registry.view(member).workspaces.length, 2)
+  const view = registry.view(member, undefined, id)
+  assert.deepEqual(
+    view.workspaces.map((x) => x.id),
+    [id],
+  )
+  assert.equal(view.active, id)
+  assert.equal(registry.view(member, 'pilot', id), null)
+  registry.change(owner, { action: 'remove', workspace: id, name: member })
+  assert.equal(registry.view(member, undefined, id), null)
+})

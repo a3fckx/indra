@@ -18,8 +18,11 @@ export function directory(store, owner, imported = false) {
   if (imported && !spaces.some((s) => s.id === 'scientist'))
     spaces.unshift(initial('scientist', 'Personal', 'ICON investigation'))
 
-  function view(user, project) {
-    const workspaces = spaces.filter((s) => s.members.includes(user))
+  function view(user, project, onlyWorkspace) {
+    const workspaces = spaces.filter(
+      (s) =>
+        (!onlyWorkspace || s.id === onlyWorkspace) && s.members.includes(user),
+    )
     const active = project ?? workspaces[0]?.projects[0]?.id
     if (!workspaces.some((s) => s.projects.some((p) => p.id === active)))
       return null

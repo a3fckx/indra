@@ -54,10 +54,14 @@ services:
     build:
       context: .
       target: app
-    ports: ["127.0.0.1:4327:4327"]
+    ports: ["127.0.0.1:4327:4327", "127.0.0.1:4328:4328"]
     environment:
       PORT: "4327"
       INDRA_STORE: /work/study.json
+      INDRA_WEB_HOST: ${INDRA_WEB_HOST:-}
+      INDRA_WEB_WORKSPACE: ${INDRA_WEB_WORKSPACE:-}
+      INDRA_ACCESS_TEAM: ${INDRA_ACCESS_TEAM:-}
+      INDRA_ACCESS_AUD: ${INDRA_ACCESS_AUD:-}
       INDRA_SHARE_ORIGIN: ${INDRA_SHARE_ORIGIN:-}
       INDRA_OWNER: ${INDRA_OWNER:-}
       INDRA_IMPORT: ${INDRA_IMPORT:-0}

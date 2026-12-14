@@ -1,3 +1,4 @@
+import { browserAccess } from './guest.mjs'
 import { directory } from './directory.mjs'
 import { harness } from './harness.mjs'
 import { networkInterfaces } from 'node:os'
@@ -15,6 +16,7 @@ const dist = resolve(process.env.INDRA_UI_DIR || dir + 'dist')
 const store = process.env.INDRA_STORE || dir + '.indra/state.json'
 const owner = process.env.INDRA_OWNER || 'Local researcher'
 const registry = directory(store, owner, process.env.INDRA_IMPORT === '1')
+const web = browserAccess(process.env)
 const sessions = new Map()
 function syncProjects() {
   for (const [id, path] of registry.paths()) {
@@ -71,7 +73,7 @@ setInterval(() => {
     if (before !== db.root.activity().at(-1)?.cursor) inform()
   }
 }, 1000)
-const serve = async (req, res, remote = false) => {
+const serve = async (req, res, remote = false, guest = null) => {
   const send = (data, status = 200, type = 'application/json') => {
     res.writeHead(status, {
       'Content-Type': type + '; charset=utf-8',
@@ -85,12 +87,13 @@ const serve = async (req, res, remote = false) => {
     res.end(Buffer.isBuffer(data) ? data : JSON.stringify(data))
   }
   const host = req.headers.host
-  const origin = (remote ? 'https://' : 'http://') + host
-  if (remote) {
+  const origin = (remote || guest ? 'https://' : 'http://') + host
+  if (!guest && remote) {
     if (!tailnet?.allows(req)) return send('Private workspace', 403)
   } else if (
-    !['127.0.0.1:' + port, 'localhost:' + port].includes(host) ||
-    (req.headers.origin && req.headers.origin !== origin)
+    !guest &&
+    (!['127.0.0.1:' + port, 'localhost:' + port].includes(host) ||
+      (req.headers.origin && req.headers.origin !== origin))
   )
     return send('Local requests only', 403)
   try {
@@ -98,16 +101,31 @@ const serve = async (req, res, remote = false) => {
     // The Mac relay constructs this prefix and identity. Its upstream port
     // is published on host loopback only, just like the native CLI.
     const relayed = url.pathname.startsWith('/__relay/')
-    if (relayed && !process.env.INDRA_OWNER) return send('Relay disabled', 403)
-    const user = relayed ? req.headers['x-indra-login'] : owner
+    if (relayed && (guest || !process.env.INDRA_OWNER))
+      return send('Relay disabled', 403)
+    const user = guest
+      ? guest.login
+      : relayed
+        ? req.headers['x-indra-login']
+        : owner
     const pathname = relayed
       ? url.pathname.slice('/__relay'.length)
       : url.pathname
     const selected =
-      url.searchParams.get('project') ?? (!relayed ? 'pilot' : undefined)
-    const context = registry.view(user, selected)
+      url.searchParams.get('project') ??
+      (!relayed && !guest ? 'pilot' : undefined)
+    const context = registry.view(user, selected, guest?.workspace)
+    if (!context && guest && url.pathname === '/')
+      return send(
+        Buffer.from(
+          'This workspace is invite-only. Ask a member to add your sign-in email, then refresh this page.',
+        ),
+        403,
+        'text/plain',
+      )
     if (!context) return send('No access to this project', 403)
-    context.home = relayed ? context.workspaces[0].projects[0].id : 'pilot'
+    context.home =
+      relayed || guest ? context.workspaces[0].projects[0].id : 'pilot'
     if (relayed && user !== owner && pathname === '/' && !selected) {
       res.writeHead(302, {
         Location: '/?project=' + context.active,
@@ -117,7 +135,11 @@ const serve = async (req, res, remote = false) => {
     }
     const { db, replay, clients, inform } = sessions.get(context.active)
     if (pathname === '/directory' && req.method === 'GET') {
-      context.shareOrigin = process.env.INDRA_SHARE_ORIGIN
+      context.shareOrigin = guest ? web.origin : process.env.INDRA_SHARE_ORIGIN
+      if (web)
+        context.workspaces = context.workspaces.map((s) =>
+          s.id === web.workspace ? { ...s, browserOrigin: web.origin } : s,
+        )
       return send(context)
     }
     if (pathname === '/console/usage') return send({ connected: false })
@@ -147,7 +169,25 @@ const serve = async (req, res, remote = false) => {
       if (pathname === '/directory') {
         if (req.headers.origin !== origin)
           return send('Use the workspace controls', 403)
-        const result = registry.change(user, JSON.parse(body))
+        const input = JSON.parse(body)
+        if (
+          guest &&
+          (input.workspace !== guest.workspace || input.action !== 'add')
+        )
+          return send('Host access required', 403)
+        if (
+          web &&
+          input.workspace === web.workspace &&
+          input.action === 'add'
+        ) {
+          if (
+            typeof input.name !== 'string' ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.name.trim())
+          )
+            return send('Enter a sign-in email address', 400)
+          input.name = input.name.trim().toLowerCase()
+        }
+        const result = registry.change(user, input)
         syncProjects()
         for (const session of sessions.values()) session.inform()
         return send(result)
@@ -167,7 +207,16 @@ const serve = async (req, res, remote = false) => {
       })
       clients.set(res, user)
       res.write(': connected\n\n')
-      res.on('close', () => clients.delete(res))
+      const expiry =
+        guest &&
+        setTimeout(
+          () => res.end(),
+          Math.min(2147483647, guest.expires * 1000 - Date.now()),
+        )
+      res.on('close', () => {
+        clearTimeout(expiry)
+        clients.delete(res)
+      })
       return
     }
     const [, area, id] = pathname.split('/')
@@ -211,6 +260,18 @@ if (process.env.INDRA_DOCKER === '1') {
   const edge = networkInterfaces().indra0?.find((a) => a.family === 'IPv4')
   if (!edge) throw Error('Missing dedicated workspace interface')
   createServer(serve).listen(port, edge.address)
+  if (web)
+    createServer(async (req, res) => {
+      const guest = await web.authenticate(req)
+      if (!guest) {
+        res.writeHead(403, {
+          'Cache-Control': 'no-store',
+          'Content-Type': 'text/plain',
+        })
+        return res.end('Sign in to Indra with Cloudflare Access.')
+      }
+      return serve(req, res, false, guest)
+    }).listen(4328, edge.address)
 }
 createServer(serve).listen(port, '127.0.0.1', () =>
   console.log('Indra listening at http://127.0.0.1:' + port),
