@@ -128,6 +128,7 @@ export async function delegate(
   key,
   signal,
   progress,
+  consoleKey,
 ) {
   const { digest, ...plan } = search
   if (hash(plan) !== digest)
@@ -139,7 +140,7 @@ export async function delegate(
   const toolsRun = new Map()
   let sent = false
   const home = mkdtempSync(join(tmpdir(), 'indra-specialists-'))
-  const env = profileEnv(home, route)
+  const env = profileEnv(home, { ...route, consoleKey })
   const dir = env.OPENCODE_CONFIG_DIR
   const nonce = randomBytes(32).toString('hex')
   const reports = new Map(),

@@ -1,3 +1,4 @@
+import { resolveAccount } from './console-accounts.mjs'
 import { localVectors } from './encoder.mjs'
 import { readAudio, transcribe, pcmType } from './voice.mjs'
 // The Mac's OpenCode process owns provider login. The app only gets an
@@ -77,7 +78,7 @@ const server = createServer(async (req, res) => {
       return reply(503, {})
     }
   }
-  let job, project
+  let job, project, identity
   try {
     let body = ''
     req.setEncoding('utf8')
@@ -85,7 +86,7 @@ const server = createServer(async (req, res) => {
       body += chunk
       if (body.length > 1500000) return reply(413, {})
     }
-    ;({ job, project } = JSON.parse(body))
+    ;({ job, project, identity } = JSON.parse(body))
     if (
       !/^[a-f0-9]{64}$/.test(project) ||
       typeof project !== 'string' ||
@@ -108,10 +109,15 @@ const server = createServer(async (req, res) => {
   const abort = new AbortController()
   res.on('close', () => abort.abort())
   try {
-    const dir = join(base, 'projects', project)
+    const account = resolveAccount(identity)
+    const projectDir = join(base, 'projects', project)
+    const dir = account ? join(projectDir, account.scope) : projectDir
     mkdirSync(dir, { recursive: true, mode: 0o700 })
     // A session must have been created here for this exact chat and role.
     const receipt = (id) => join(dir, hash([id, job.threadId, job.role]))
+    // First turn after linking starts fresh instead of loading the host session.
+    if (account && job.session && !existsSync(receipt(job.session)))
+      job.session = null
     if (
       job.session &&
       (!/^ses_[a-zA-Z0-9]+$/.test(job.session) ||
@@ -125,6 +131,7 @@ const server = createServer(async (req, res) => {
       signal,
       roles,
       streaming ? (progress) => frame({ progress }) : undefined,
+      account?.key,
     )
     if (result.session)
       writeFileSync(receipt(result.session), '', { mode: 0o600 })

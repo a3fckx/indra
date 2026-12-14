@@ -91,9 +91,21 @@ python3 prototype/service/install-flash.py
 docker compose up -d --build --wait app
 ```
 
-The installer adds the login agent `work.attri.indra.flash`. Docker sends bounded requests to the Mac worker on loopback port 4336 using its own bridge key. The OpenCode login stays outside Docker. The worker uses the host OpenCode account with a separate configuration and working directory per project. It checks session ownership before resuming. The host’s OpenCode history can contain Indra conversations. Keep the worker directory `~/.local/share/indra/flash`, OpenCode data and workspace volume together when migrating.
+The installer adds the login agent `work.attri.indra.flash`. Docker sends bounded requests to the Mac worker on loopback port 4336 using its own bridge key. The OpenCode login stays outside Docker. By default the worker uses the host OpenCode account with a separate configuration and working directory per project. Linked members get their own model identity and data directory. It checks session ownership before resuming. The host’s OpenCode history can contain Indra conversations. Keep the worker directory `~/.local/share/indra/flash`, OpenCode data and workspace volume together when migrating.
 
 For offline operation of this Docker installation use `INDRA_MODEL=indra/qwen docker compose --profile local up -d --wait app` after installing the pinned weights and local model secret. Changing models preserves the transcript and starts a new model session with recent context.
+
+### Per-member OpenCode limits
+
+Indra controls access to project records. [OpenCode Console](https://opencode.ai/docs/console/members/) controls member roles and [budgets](https://opencode.ai/docs/console/budgets/). Console MCP is for the operator. Connecting MCP or enabling the reporting integration below does not switch inference accounts.
+
+On the Mac, **Environment → OpenCode Console → Model accounts** shows the configured route for each member of the selected workspace. This is a routing list. It does not verify the remaining balance or current validity of each key. A member who has never opted in uses the host login. A private demo keeps its separate request cap and host login.
+
+1. For a collaborator who has opted in, use the same email in Indra and the intended Console workspace. The Console owner can set a workspace budget and an individual member allowance under Controls. A Console invitation is separate from Indra project membership and can affect plan charges.
+2. Run `./indra.mjs console list` on the Mac. Check the current routes with `./indra.mjs console members WORKSPACE_ID`.
+3. To link an existing member in the Docker deployment, run `./indra.mjs console bind WORKSPACE_ID org_REPLACE_ME MEMBER_EMAIL` on the trusted Mac. The member must authorize storing a dedicated **Models only** personal key on this Mac. Enter it directly at the hidden prompt. Keep it out of messages, shell arguments and the repository. The key sits in the operator's private Console folder in a mode 0600 file. The Mac operator has access to it.
+4. Indra checks the workspace, email, member ID and scopes with [Console](https://opencode.ai/docs/console/api/management/). All projects in that Indra workspace use the same binding for that person. The first linked request starts a fresh OpenCode session. Specialist requests inherit the selected account. Suggestions use the requesting member, goals use their owner, and newly created watches use the person who enabled them. Older unattributed automation stays with the host.
+5. A blocked request stops on that account. To rotate a key, repeat the bind command for the same identity. To stop new model calls for that member, run `./indra.mjs console pause WORKSPACE_ID MEMBER_EMAIL`. This removes the stored model key and retains the paused assignment. Revoke the key separately in Console. Removing a member from Indra stops their project access but does not revoke a Console key. Pause the assignment when offboarding.
 
 ### OpenCode usage
 
@@ -104,10 +116,10 @@ For offline operation of this Docker installation use `INDRA_MODEL=indra/qwen do
 1. In the Console workspace create a dedicated Custom key with only **Usage → Read**. Copy the organization ID.
 2. From the prototype folder on the Mac run `./indra.mjs console list` for Indra workspace IDs.
 3. Run `./indra.mjs console link WORKSPACE_ID org_REPLACE_ME` with both IDs replaced. Paste the key at the hidden prompt. The CLI verifies the organization, scopes and export before storing it. Repeating the command replaces the existing connection.
-4. Open **Environment → OpenCode Console** as the host. Refresh to read the trailing 30 days of workspace-wide costs, including activity outside Indra. Only exact member emails are matched. Other people and service accounts are aggregated. These amounts are provider usage reports, not charges to friends.
+4. Open **Environment → OpenCode Console** as the host. Refresh to read the trailing 30 days of workspace-wide costs, including activity outside Indra. Only exact member emails are matched. Linked members must also match the Console member ID. Other people and service accounts are aggregated. These amounts are provider usage reports, not charges to friends.
 5. Run `./indra.mjs console unlink WORKSPACE_ID` to remove the local file. Revoke the key in Console separately.
 
-The Mac stores the credential in a mode 0600 file under `~/.local/share/indra/console/`. It stays outside the Docker volumes, browser, source tree and agent profiles. The Mac account is trusted. Only the native relay serves hosted usage. The installed relay needs the matching `service/console.mjs` and pinned `csv-parse` package.
+The Mac stores the credential in a mode 0600 file under `~/.local/share/indra/console/`. It stays outside the Docker volumes, browser, source tree and agent profiles. The Mac account is trusted. Only the native relay serves hosted usage. The installed relay needs the matching `service/console.mjs`, `service/console-accounts.mjs`, science helpers and pinned `csv-parse` package.
 
 ### Operation
 

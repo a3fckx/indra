@@ -55,6 +55,7 @@ export function research({
   save,
   path,
   executor = runAgent,
+  workspaceId,
   searchResearch,
   canRun = () => true,
 }) {
@@ -103,11 +104,24 @@ export function research({
     mark(job, 'INTERRUPTED', job.error)
     save()
   }
+  // Choose the payer from server-side attribution, including scheduled work.
+  function dispatch(job, ...args) {
+    if (job.requestedBy && !canRun(job.requestedBy))
+      throw Error('Project access ended')
+    const identity =
+      workspaceId && job.requestedBy
+        ? {
+            workspace: workspaceId,
+            actor: hash([workspaceId, job.requestedBy]),
+          }
+        : undefined
+    return executor({ ...job, identity }, ...args)
+  }
   const actions = actionService({
     state,
     thread,
     bundle,
-    executor,
+    executor: dispatch,
     path,
     save,
   })
@@ -126,12 +140,14 @@ export function research({
         (r) => r.receipt && !r.reusedFrom && !watch.seen.includes(r.id),
       )
       if (!next || (executor === runAgent && !runtime().ready)) continue
-      mutations.askPanel({
+      if (watch.owner && !canRun(watch.owner)) continue
+      const review = mutations.askPanel({
         threadId: t.id,
         runId: next.id,
         text: 'Show the new result using the default panel',
         automatic: true,
       })
+      if (watch.owner) review.requestedBy = watch.owner
       watch.seen.push(next.id)
       save()
       break
@@ -157,7 +173,7 @@ export function research({
             thread,
             canRun,
             execute: (input) =>
-              executor(
+              dispatch(
                 {
                   ...input,
                   model: route.model,
@@ -378,7 +394,7 @@ export function research({
       const result =
         !job.conversation && job.search?.hits.length === 0
           ? {}
-          : await executor(request, path, signal, release.roles, progress)
+          : await dispatch(request, path, signal, release.roles, progress)
       // A failed concurrent mutation can roll back the object graph. Resolve by ID again.
       const live = state().turns.find((x) => x.id === job.id)
       if (live.state !== 'RUNNING') return
@@ -512,11 +528,12 @@ export function research({
   }
   const mutations = {
     prepareActions: actions.request,
-    watchResults({ threadId, enabled }) {
+    watchResults({ threadId, enabled }, ctx) {
       const t = thread(threadId)
       if (!enabled) delete state().watches[t.id]
       else
         state().watches[t.id] ??= {
+          owner: ctx?.user,
           seen: records(t)
             .filter((r) => r.receipt)
             .map((r) => r.id),

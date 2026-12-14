@@ -70,7 +70,7 @@ export function SpacePanel({ ctx, tab, actions, show }) {
           <p>
             New calculations run locally after approval in chat.{' '}
             {runtime.hosted
-              ? 'OpenCode sends chat context and selected source excerpts to the hosted model. Usage counts toward the host account.'
+              ? 'OpenCode sends chat context and selected source excerpts to the hosted model. Usage counts toward your linked Console account or the host account if unlinked.'
               : 'The local model reads selected evidence and source excerpts.'}
           </p>
           {runtime.missing?.length > 0 && (

@@ -110,7 +110,7 @@ export function actionService({ state, thread, bundle, executor, path, save }) {
   // Only the latest generation per chat is retained. Never retry a failed or
   // empty response on every refresh, and never substitute a canned action.
   const current = (t) => contextFor(t, state(), bundle.current())
-  const pending = new Set()
+  const pending = new Map()
   function view(t) {
     const { digest } = current(t)
     const saved = state().actionSets?.[t.id]
@@ -124,9 +124,9 @@ export function actionService({ state, thread, bundle, executor, path, save }) {
   }
   return {
     list: () => state().threads.map(view),
-    request({ threadId }) {
+    request({ threadId }, ctx) {
       const t = thread(threadId)
-      if (view(t).status === 'NEW') pending.add(t.id)
+      if (view(t).status === 'NEW') pending.set(t.id, ctx?.user)
       return true
     },
     resolve({ threadId, digest, index }) {
@@ -142,7 +142,7 @@ export function actionService({ state, thread, bundle, executor, path, save }) {
       return set.questions[index]
     },
     async generate(signal, notify) {
-      const id = pending.values().next().value
+      const id = pending.keys().next().value
       if (!id) return
       const t = thread(id)
       const { context, prompt, digest } = current(t)
@@ -150,6 +150,7 @@ export function actionService({ state, thread, bundle, executor, path, save }) {
         const job = {
           model: route.model,
           role: 'actions',
+          requestedBy: pending.get(id),
           revision,
           prompt,
           threadId: id,

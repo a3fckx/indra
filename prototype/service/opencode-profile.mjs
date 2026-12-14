@@ -8,11 +8,12 @@ export const opencode =
 
 // Only hosted inference shares OpenCode's login. Verification, MCP checks
 // and local models always get a private data directory.
-export function profileEnv(home, { hosted = false } = {}) {
+export function profileEnv(home, { hosted = false, consoleKey } = {}) {
   return {
     HOME: home,
     PATH: '/opt/homebrew/bin:/usr/bin:/bin',
-    XDG_DATA_HOME: join(hosted ? install : home, 'data'),
+    XDG_DATA_HOME: join(hosted && !consoleKey ? install : home, 'data'),
+    ...(hosted && consoleKey ? { OPENCODE_API_KEY: consoleKey } : {}),
     XDG_CONFIG_HOME: join(home, 'config'),
     XDG_CACHE_HOME: join(home, 'cache'),
     XDG_STATE_HOME: join(home, 'state'),

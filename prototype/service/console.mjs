@@ -2,7 +2,13 @@
 // containers and the OpenCode agent processes never receive this credential.
 import { createInterface } from 'node:readline/promises'
 import { Writable } from 'node:stream'
-import { homedir } from 'node:os'
+import {
+  accounts,
+  consoleFolder as folder,
+  researcher,
+  bindMember,
+  pauseMember,
+} from './console-accounts.mjs'
 import { join } from 'node:path'
 import {
   existsSync,
@@ -15,7 +21,6 @@ import {
 import { parse } from 'csv-parse/sync'
 
 const base = 'https://opencode.ai/console/api/v2'
-const folder = join(homedir(), '.local/share/indra/console')
 function file(id) {
   if (!/^[a-z0-9-]{1,64}$/.test(id || '')) throw Error('Choose a workspace ID')
   return join(folder, id + '.json')
@@ -24,11 +29,12 @@ const count = (n) => {
   if (!/^\d+$/.test(n)) throw Error('Invalid usage value')
   return BigInt(n)
 }
-export function summarize(csv, members) {
+export function summarize(csv, members, bindings = {}) {
   const rows = parse(csv, { bom: true, skip_empty_lines: true })
   const header = rows.shift() || []
   const fields = [
     'user_type',
+    'user_id',
     'user_name',
     'requests',
     'input_tokens',
@@ -40,11 +46,16 @@ export function summarize(csv, members) {
   const accounts = new Map()
   const other = 'Other Console usage'
   for (const row of rows) {
-    const [type, email, requests, input, output, cost] = fields.map(
+    const [type, id, email, requests, input, output, cost] = fields.map(
       (k) => row[header.indexOf(k)],
     )
     // Service accounts and unrecognized names cannot be assigned to a person.
-    const name = type === 'member' && members.includes(email) ? email : other
+    const name =
+      type === 'member' &&
+      members.includes(email) &&
+      (!Object.hasOwn(bindings, email) || bindings[email] === id)
+        ? email
+        : other
     const line = accounts.get(name) ?? {
       name,
       requests: 0n,
@@ -78,7 +89,12 @@ export function summarize(csv, members) {
     })),
   }
 }
-export async function consoleUsage({ org, key }, members, request = fetch) {
+export async function consoleUsage(
+  { org, key },
+  members,
+  request = fetch,
+  bindings = {},
+) {
   async function read(path) {
     const res = await request(base + path, {
       redirect: 'error',
@@ -102,17 +118,39 @@ export async function consoleUsage({ org, key }, members, request = fetch) {
     connected: true,
     workspace: me.workspace.name,
     org,
-    ...summarize(csv, members),
+    ...summarize(csv, members, bindings),
+  }
+}
+export function routesFor(space, { org, users } = accounts(space.id)) {
+  return {
+    org: org || null,
+    members: space.members.map((login) => {
+      const account = users[researcher(space.id, login)]
+      return {
+        login,
+        route: !account ? 'host' : account.key ? 'member' : 'paused',
+        id: account?.id,
+      }
+    }),
   }
 }
 export async function report(space) {
   const path = file(space.id)
-  if (!existsSync(path)) return { connected: false }
+  const { org, members } = routesFor(space)
+  if (!existsSync(path)) return { connected: false, members }
   const credentials = JSON.parse(readFileSync(path, 'utf8'))
-  return consoleUsage(credentials, space.members)
+  if (org && org !== credentials.org) throw Error('OpenCode workspace mismatch')
+  const bindings = Object.fromEntries(
+    members.filter((m) => m.id).map((m) => [m.login, m.id]),
+  )
+  return {
+    members,
+    ...(await consoleUsage(credentials, space.members, fetch, bindings)),
+  }
 }
-export async function manageConsole([action, id, org]) {
-  if (action === 'list' || action === 'link') {
+export async function manageConsole([action, id, org, login]) {
+  if (action === 'pause') return pauseMember(id, org)
+  if (['list', 'link', 'bind', 'members'].includes(action)) {
     const directory = await fetch('http://127.0.0.1:4317/directory', {
       redirect: 'error',
     })
@@ -124,10 +162,21 @@ export async function manageConsole([action, id, org]) {
         name,
         linked: existsSync(file(id)),
       }))
+    const space = workspaces.find((s) => s.id === id)
+    if (!space) throw Error('Choose an Indra workspace')
+    const bindings = accounts(id)
+    const linked =
+      existsSync(file(id)) && JSON.parse(readFileSync(file(id), 'utf8')).org
+    if (action === 'members')
+      return routesFor(space, { ...bindings, org: bindings.org || linked })
+    if (action === 'bind' && !space.members.includes(login))
+      throw Error('Choose an existing member by exact sign-in email')
     if (
-      !workspaces.some((s) => s.id === id) ||
-      !/^org_[a-z0-9]+$/i.test(org || '')
+      (linked && linked !== org && action === 'bind') ||
+      (bindings.org && bindings.org !== org)
     )
+      throw Error('OpenCode workspace mismatch')
+    if (!/^org_[a-z0-9]+$/i.test(org || ''))
       throw Error('Specify an Indra workspace ID and Console org ID')
     let input = ''
     if (process.stdin.isTTY) {
@@ -141,7 +190,11 @@ export async function manageConsole([action, id, org]) {
           },
         }),
       })
-      process.stderr.write('Paste the Console Usage Read key (hidden) ')
+      process.stderr.write(
+        action === 'bind'
+          ? 'Console Models only key for this member (hidden) '
+          : 'Paste the Console Usage Read key (hidden) ',
+      )
       try {
         input = await tty.question('')
       } finally {
@@ -156,6 +209,7 @@ export async function manageConsole([action, id, org]) {
     }
     const key = input.trim()
     if (!key || /\s/.test(key)) throw Error('Missing or invalid key')
+    if (action === 'bind') return bindMember({ workspace: id, org, login, key })
     const live = await consoleUsage({ org, key }, [])
     mkdirSync(folder, { recursive: true, mode: 0o700 })
     const path = file(id)
@@ -168,6 +222,6 @@ export async function manageConsole([action, id, org]) {
     return { linked: false }
   }
   throw Error(
-    'Use console list, console link <workspace> <org> or console unlink <workspace>',
+    'Use console list, members <workspace>, bind <workspace> <org> <email>, pause <workspace> <email>, link <workspace> <org> or unlink <workspace>',
   )
 }

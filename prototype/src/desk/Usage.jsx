@@ -53,6 +53,29 @@ function ConsoleReport({ space }) {
           <RefreshCw />
         </button>
       </div>
+      {result?.members?.length > 0 && (
+        <details>
+          <summary>Model accounts · {result.members.length}</summary>
+          {result.members.map(({ login, route }) => (
+            <div key={login} className="dk-usage">
+              <span>{login}</span>
+              <b>
+                {
+                  {
+                    host: 'Host account',
+                    member: 'Linked member',
+                    paused: 'Paused',
+                  }[route]
+                }
+              </b>
+            </div>
+          ))}
+          <p>
+            Linked members use their own OpenCode budgets. Everyone on the host
+            account shares its limits.
+          </p>
+        </details>
+      )}
       {!result ? (
         <p>Checking connection…</p>
       ) : result.error ? (
@@ -84,9 +107,7 @@ function ConsoleReport({ space }) {
         </>
       ) : (
         <>
-          <p>
-            Connect a Console workspace to see hosted usage for {space.name}.
-          </p>
+          <p>Console spending reports are off for {space.name}.</p>
           <details>
             <summary>Connect usage reporting</summary>
             <p>

@@ -522,6 +522,7 @@ export function workspace(path, executor, options = {}) {
     save,
     path,
     executor,
+    workspaceId: options.workspaceId,
     canRun: options.canRun,
   })
   const shared = commons({

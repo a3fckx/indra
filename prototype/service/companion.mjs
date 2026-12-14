@@ -351,7 +351,7 @@ export async function coachReply({ state, key, thread, execute, canRun }) {
         sample,
         feedback: note,
       })
-    const result = await execute({ threadId, prompt })
+    const result = await execute({ threadId, prompt, requestedBy: user })
     const draft = result.text?.trim()
     if (!draft || draft.length > 600) throw Error('Invalid draft')
     if (current()?.state === 'RUNNING')

@@ -136,8 +136,8 @@ async function portNumber() {
   await new Promise((yes) => server.close(yes))
   return port
 }
-function stage(home, port, roles, extra, useLogin = false) {
-  const env = profileEnv(home, { hosted: useLogin })
+function stage(home, port, roles, extra, useLogin = false, consoleKey) {
+  const env = profileEnv(home, { hosted: useLogin, consoleKey })
   const cwd = join(home, 'project'),
     configDir = env.OPENCODE_CONFIG_DIR
   const nonce = randomBytes(16).toString('hex')
@@ -231,6 +231,7 @@ async function macTurn(job, store, signal, progress) {
     },
     body: JSON.stringify({
       project: hash(store),
+      identity: job.identity,
       job: {
         role,
         revision,
@@ -269,7 +270,14 @@ async function macTurn(job, store, signal, progress) {
   if (result.model !== engine) throw Error('Unexpected inference model')
   return result
 }
-export async function runAgent(job, store, signal, roles, progress) {
+export async function runAgent(
+  job,
+  store,
+  signal,
+  roles,
+  progress,
+  consoleKey,
+) {
   const extra = job.conversation
     ? { file: 'agents/indra-chat.md', source: chatAgent }
     : job.role === 'actions'
@@ -292,6 +300,7 @@ export async function runAgent(job, store, signal, roles, progress) {
     roles,
     extra,
     hosted,
+    consoleKey,
   )
   const key = hosted
     ? undefined
@@ -365,6 +374,7 @@ export async function runAgent(job, store, signal, roles, progress) {
           key,
           deadline ? AbortSignal.any([signal, deadline]) : signal,
           progress,
+          consoleKey,
         )
       } catch (error) {
         if (!deadline?.aborted || signal.aborted || error.name !== 'AbortError')

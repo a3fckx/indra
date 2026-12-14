@@ -180,6 +180,7 @@ export function directory(store, owner, imported = false) {
         p.id,
         p.id === 'pilot' ? store : store + '.' + p.id,
         {
+          workspaceId: s.id,
           blank: p.template === 'blank',
           demo: s.sponsor ? s.members[0] : null,
         },
