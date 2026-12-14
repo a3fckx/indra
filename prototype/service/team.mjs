@@ -225,9 +225,9 @@ export function handoff(search, children = []) {
 
 const primary = {
   chat: [
-    'Identify the question',
-    'Separate measurements from interpretations',
-    'Explain uncertainty and the next decision',
+    'Answer the latest request directly',
+    'For research, distinguish the measured result from its interpretation',
+    'Explain the important uncertainty and offer a next question only when work remains open',
   ],
   planner: [
     'State the prediction',

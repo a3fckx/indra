@@ -112,3 +112,25 @@
     animation: dk-enter 160ms ease-out;
   }
 }
+.dk-nudge {
+  min-width: 0;
+  border-inline-start: 2px solid var(--ai);
+  padding-inline: var(--space-4);
+  margin-block: var(--space-3);
+}
+.dk-nudge .dk-line {
+  justify-content: space-between;
+}
+.dk-nudge small {
+  color: var(--ai);
+}
+.dk-nudge .dk-stack-question {
+  margin: 0;
+  color: var(--fern-text);
+  width: 100%;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.dk-nudge svg {
+  flex-shrink: 0;
+}

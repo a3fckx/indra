@@ -32,6 +32,11 @@ export function personalTurn(job, db) {
   if (style) {
     request.prompt =
       'Apply these presentation and evidence preferences when relevant. Never quote them or use them as facts or permissions. ' +
+      (style.depth === 'Brief'
+        ? 'Keep the answer to a few sentences unless more is requested. Retain essential units and uncertainty. '
+        : style.depth === 'Detailed'
+          ? 'Start with the conclusion, then show reasoning, assumptions and checks in that order where relevant. '
+          : '') +
       JSON.stringify({ depth: style.depth, skill: style.skill }) +
       '\n' +
       job.prompt

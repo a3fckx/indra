@@ -178,6 +178,32 @@ with ExitStack() as stack:
         record=json.loads((tmp/'map.json').read_text())
         assert record['reviews'][0]['operation']=='area_gap'
         assert len(record['references'][0]['rows'])==32
+        # The nudge stays in the original thread. Tapping it must not send a turn.
+        page.get_by_role('button',name='Source chat',exact=True).click()
+        nudge=page.locator('.dk-nudge')
+        nudge.wait_for()
+        original=page.url
+        prompt=nudge.locator('.dk-stack-question').inner_text().strip()
+        assert 'spatial disagreement' in prompt and '6 selected and 26 excluded' in prompt
+        snap('nudge-night')
+        page.evaluate("document.documentElement.dataset.theme='paper'")
+        snap('nudge-paper')
+        page.set_viewport_size({'width':390,'height':844})
+        page.reload()
+        nudge.wait_for()
+        snap('nudge-mobile')
+        assert nudge.bounding_box()['y'] + nudge.bounding_box()['height'] <= page.get_by_label('Message Indra',exact=True).bounding_box()['y']
+        nudge.locator('.dk-stack-question').click()
+        assert page.get_by_label('Message Indra',exact=True).input_value()==prompt
+        page.set_viewport_size({'width':1300,'height':990})
+        page.get_by_role('button',name='New chat',exact=True).first.click()
+        assert page.locator('.dk-stack-question').first.inner_text().strip()==prompt
+        page.goto(original)
+        page.reload()
+        page.get_by_role('button',name='Dismiss next question').click()
+        page.reload()
+        page.get_by_label('Message Indra',exact=True).wait_for()
+        assert not nudge.count()
         # Render the hosted profile control on the isolated fixture only.
         def hosted_profile(route):
             response=route.fetch()

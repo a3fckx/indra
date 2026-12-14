@@ -1,5 +1,79 @@
 import { recallThreads, replyIndex } from './recall.mjs'
 
+// Match entire social messages only. A greeting followed by a request still
+// goes through the normal research route.
+export const socialMessage = (text) =>
+  /^(?:hi|hey|hello|hiya|good (?:morning|afternoon|evening)|thanks(?: a lot)?|thank you(?: so much)?|bye|goodbye|namaste)(?:[, ]+indra)?[!.?\s👋🙏]*$/iu.test(
+    text?.trim() || '',
+  )
+
+function usableQuestion(question, request) {
+  if (
+    !question ||
+    !/^\p{L}[^\n\r[\]<>]{6,158}[?？]$/u.test(question) ||
+    /https?:|\b(?:delete|install|upload|publish|execute|send|approve|shell|command)\b/i.test(
+      question,
+    )
+  )
+    return false
+  const normalize = (x) =>
+    (x || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+  return normalize(question) !== normalize(request)
+}
+
+// Read a standalone closing question for older replies without a resume card.
+// A deliberate dash, task or decision overrides this fallback.
+function nextQuestion(j, message) {
+  if (
+    !j.conversation ||
+    j.memory ||
+    j.goalId ||
+    j.goalOffer ||
+    j.openOffer ||
+    j.automatic ||
+    j.briefDate ||
+    socialMessage(j.request)
+  )
+    return
+  const study = j.study
+  if (!j.card && study?.artifact?.kind === 'dsl' && !study.replayOf) {
+    const { metrics, ylabel, rows } = study.artifact
+    if (!metrics || !ylabel) return
+    const { selected, passes, records, peakDate } = metrics
+    const metric = ylabel.toLowerCase()
+    if (!selected)
+      return `Which record came closest to passing the selection rule in ${study.id}?`
+    if (passes === selected - 1) {
+      const miss = rows?.find((r) => r.selected && r.pass === false)
+      if (miss)
+        return `How far was ${metric} from the threshold on ${miss.date}?`
+    }
+    if (passes < selected)
+      return `What do the ${selected - passes} records that missed the ${metric} threshold have in common?`
+    if (records > selected)
+      return `How does ${metric} compare between the ${selected} selected and ${records - selected} excluded records?`
+    if (peakDate)
+      return `How unusual was the peak in ${metric} on ${peakDate} compared with the rest of the period?`
+    return
+  }
+  const question =
+    j.card?.question ?? message.text.trim().split('\n').at(-1)?.trim()
+  if (
+    !j.card &&
+    !/^(?:what|which|why|how|when|where|does|do|is|are|could|would|can)\b/i.test(
+      question,
+    )
+  )
+    return
+  if (
+    /^(?:would you|do you|should I|can I|could you|what (?:else|would you))\b/i.test(
+      question,
+    )
+  )
+    return
+  if (usableQuestion(question, j.request)) return question
+}
+
 // An agent contributes text, never a route, resource ID, command or permission.
 // A partial directive must not flash in the streaming reply.
 export function visibleReply(text) {
@@ -98,6 +172,8 @@ export function homeCards(db, user) {
         !study.replayOf
       const linkedTask = tasks.get(j.id)
       const important = pending || linkedTask
+      // A greeting should not close a research thread.
+      if (!important && !note && socialMessage(j.request)) continue
       if (j.resumedFrom) resumed.add(j.resumedFrom)
       if (j.briefDate || study?.replayOf) continue
       // Home can hold several research topics. A reply replaces its parent
@@ -107,8 +183,16 @@ export function homeCards(db, user) {
         !resumed.has(j.id) && (home && topic ? !topics.has(topic) : latest)
       latest = false
       if (topic) topics.add(topic)
+      const question = nextQuestion(j, m)
       const legacy = !home && j.card === undefined
-      const useful = j.card || legacy || study || note || j.goalId || j.panel
+      const useful =
+        question ||
+        (j.card && !socialMessage(j.request)) ||
+        legacy ||
+        study ||
+        note ||
+        j.goalId ||
+        j.panel
       if (!important && (!candidate || !useful)) continue
       const links = []
       if (study?.artifact) links.push({ kind: 'notebook', id: study.id })
@@ -137,7 +221,7 @@ export function homeCards(db, user) {
         ),
         question:
           candidate && !important && !study?.ideaDecision
-            ? j.card?.question
+            ? question
             : undefined,
         decision: !!pending,
         task: linkedTask?.id,
@@ -146,6 +230,18 @@ export function homeCards(db, user) {
       cards.push(card)
     }
   }
-  const rank = (c) => (c.decision ? 2 : c.task ? 1 : 0)
+  const mine = new Set(
+    db.turns.filter((j) => j.requestedBy === user).map((j) => j.id),
+  )
+  const rank = (c) =>
+    c.decision
+      ? 4
+      : c.task
+        ? 3
+        : c.question && mine.has(c.turn)
+          ? 2
+          : c.question
+            ? 1
+            : 0
   return cards.sort((a, b) => rank(b) - rank(a) || b.at.localeCompare(a.at))
 }

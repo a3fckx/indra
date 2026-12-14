@@ -20,7 +20,7 @@ import {
   Puzzle,
 } from 'lucide-react'
 import { useDictation } from './Voice.jsx'
-import { HomeStack } from './Home.jsx'
+import { HomeStack, NextQuestion } from './Home.jsx'
 import { StudyLink } from './Discovery.jsx'
 import { Commands, ReplyContext, availableInDemo } from './Commands.jsx'
 import { shortcut } from './intent.mjs'
@@ -146,7 +146,17 @@ export function Desk({ ctx, dark, toggleTheme }) {
     hypotheses: [],
   }
   const tid = t.id || 'new'
-  const cards = !t.id && !preview ? data.homeCards || [] : []
+  const [dismissed, hideQuestion] = useState({})
+  const nudgeKey = (thread) => storageKey + '.nudge.' + thread
+  const hidden = (card) =>
+    (dismissed[nudgeKey(card.thread)] ??
+      localStorage.getItem(nudgeKey(card.thread))) === card.turn
+  const cards =
+    !t.id && !preview
+      ? (data.homeCards || []).map((card) =>
+          card.question && hidden(card) ? { ...card, question: null } : card,
+        )
+      : []
   const text = drafts[tid] || ''
   const choosing = /^\/[a-z]*$/i.test(text)
   const field = useRef(null),
@@ -278,10 +288,34 @@ export function Desk({ ctx, dark, toggleTheme }) {
   }, [])
   const actions = data.actionSets?.find((a) => a.threadId === t.id)
   const requested = useRef('')
+  const lastReply = t.messages.findLast((m) => m.actor === 'Indra' && m.turn)
+  const question =
+    !preview &&
+    latest?.state === 'COMPLETE' &&
+    lastReply?.turn === latest.id &&
+    data.homeCards?.find(
+      (card) =>
+        card.thread === t.id &&
+        card.turn === latest.id &&
+        card.question &&
+        !hidden(card),
+    )
+  function draftQuestion(card) {
+    if (drafts[card.thread]?.trim()) selectThread(card.thread)
+    else attach(card.question, card.thread, card.turn)
+  }
+  function dismissQuestion() {
+    const key = nudgeKey(question.thread)
+    hideQuestion((d) => ({ ...d, [key]: question.turn }))
+    localStorage.setItem(key, question.turn)
+  }
   const canSuggest =
     !preview &&
     !demo &&
     !cards.length &&
+    !question &&
+    (!latest ||
+      (latest.role !== 'chat' && latest.report?.citations?.length > 0)) &&
     !target &&
     (results.length > 0 || latest?.report?.citations?.length > 0) &&
     ready &&
@@ -336,7 +370,6 @@ export function Desk({ ctx, dark, toggleTheme }) {
       document.querySelector('[aria-label="Message Indra"]')?.focus(),
     )
   }
-  const lastReply = t.messages.findLast((m) => m.actor === 'Indra' && m.turn)
   function openControl(name, args = '') {
     switch (name) {
       case 'discover':
@@ -1239,14 +1272,21 @@ export function Desk({ ctx, dark, toggleTheme }) {
                   selectThread={selectThread}
                   navigate={navigate}
                   tasks={() => openControl('tasks')}
-                  draft={(card) => {
-                    const dest = card.thread
-                    if (!drafts[dest]?.trim())
-                      attach(card.question, dest, card.turn)
-                    else selectThread(dest)
-                  }}
+                  draft={draftQuestion}
                 />
               )}
+              {!focus &&
+                !active &&
+                !busy &&
+                !target &&
+                !text.trim() &&
+                question && (
+                  <NextQuestion
+                    card={question}
+                    draft={draftQuestion}
+                    dismiss={dismissQuestion}
+                  />
+                )}
               {!focus && !cards.length && suggestions}
               <div ref={end} />
             </section>

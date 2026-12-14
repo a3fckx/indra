@@ -10,6 +10,40 @@ import {
 import { Signal } from './Inbox.jsx'
 import './home.css'
 
+// Store only a turn ID in this browser. Dismissing a prompt changes
+// neither the shared answer nor the research record.
+export function NextQuestion({ card, draft, dismiss }) {
+  return (
+    <div
+      role="group"
+      className="dk-nudge"
+      aria-label="Next question"
+      data-id={card.turn}
+    >
+      <div className="dk-line">
+        <small>Next question</small>
+        <button
+          type="button"
+          className="dk-icon"
+          aria-label="Dismiss next question"
+          onClick={dismiss}
+        >
+          <X />
+        </button>
+      </div>
+      <button
+        type="button"
+        className="dk-stack-question"
+        title="Edit before sending"
+        onClick={() => draft(card)}
+      >
+        {card.question}
+        <ArrowUpRight aria-hidden="true" />
+      </button>
+    </div>
+  )
+}
+
 // Card content comes from the project snapshot. Only local, typed references
 // are interactive. Suggestions enter the original chat as editable drafts.
 export function HomeStack({ cards, selectThread, navigate, draft, tasks }) {
@@ -82,22 +116,22 @@ export function HomeStack({ cards, selectThread, navigate, draft, tasks }) {
               <ArrowUpRight aria-hidden="true" />
               <span>{card.detail}</span>
             </button>
+            {card.question && (
+              <button
+                type="button"
+                className="dk-stack-question"
+                title="Draft in original chat"
+                onClick={() => {
+                  close()
+                  draft(card)
+                }}
+              >
+                <MessageCircle aria-hidden="true" />
+                {card.question}
+              </button>
+            )}
             {expanded && (
               <>
-                {card.question && (
-                  <button
-                    type="button"
-                    className="dk-stack-question"
-                    title="Draft in original chat"
-                    onClick={() => {
-                      close()
-                      draft(card)
-                    }}
-                  >
-                    <MessageCircle aria-hidden="true" />
-                    {card.question}
-                  </button>
-                )}
                 <div className="dk-stack-links">
                   <time dateTime={card.at}>
                     {new Date(card.at).toLocaleDateString(undefined, {

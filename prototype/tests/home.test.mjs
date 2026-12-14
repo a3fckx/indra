@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { examples } from '../service/dsl/language.mjs'
 import { workspace } from '../service/workspace.mjs'
 import { continuation, visibleReply } from '../service/home.mjs'
 
@@ -149,4 +150,118 @@ test('Home keeps distinct topics and reattaches the selected reply after interve
       }),
     /this chat/,
   )
+})
+
+test('Greetings route to chat without inherited measurements and leave open work resumable', async (t) => {
+  const jobs = []
+  const db = workspace(undefined, async (job) => {
+    jobs.push(job)
+    return {
+      text: jobs.length === 1 ? 'Results.\n' + marker : 'Hello!',
+      session: crypto.randomUUID(),
+    }
+  })
+  t.after(() => db.stop())
+  call(db, 'askDesk', { id: 'I1', text: 'Compare the two grids' })
+  await db.pump()
+  call(db, 'askAuto', { id: 'I1', text: 'Hi, Indra!' })
+  await db.pump()
+  assert.equal(jobs[1].role, 'chat')
+  assert.equal(jobs[1].session, null)
+  assert.doesNotMatch(jobs[1].prompt, /Earlier messages|ICON|threshold|grids/)
+  assert.equal(jobs[1].search, undefined)
+  assert.equal(call(db, 'homeCards')[0].turn, jobs[0].id)
+  call(db, 'askDesk', { id: 'I1', text: 'Hi, compare the two grids again' })
+  await db.pump()
+  assert.match(jobs[2].prompt, /compare the two grids again/)
+  assert.equal(jobs[2].session, db.root.turns()[0].session)
+})
+
+test('An explicit next question is editable, quiet on settled replies and never a tool command', async (t) => {
+  let text
+  const db = workspace(undefined, async () => ({
+    text,
+    session: crypto.randomUUID(),
+  }))
+  t.after(() => db.stop())
+  const reply = async (output, question = 'Explain warming') => {
+    text = output
+    call(db, 'askDesk', { id: 'I1', text: question })
+    await db.pump()
+    return call(db, 'homeCards')[0]?.question
+  }
+  assert.equal(
+    await reply(
+      'The effect may be seasonal.\nHow does the trend change after detrending?',
+    ),
+    'How does the trend change after detrending?',
+  )
+  assert.equal(
+    await reply('Result\n' + marker),
+    'How does the trend change after detrending?',
+  )
+  assert.equal(
+    await reply(
+      'Result\n' + marker,
+      'How does the trend change after detrending?',
+    ),
+    undefined,
+  )
+  assert.equal(await reply('Result\nWould you like help?'), undefined)
+  assert.equal(await reply('Result\nCould you send the file?'), undefined)
+  assert.equal(
+    await reply('Result\n[[resume: Warming | Settled | -]]'),
+    undefined,
+  )
+  assert.equal(
+    await reply(
+      'Result\n[[resume: Warming | Review | Should we publish this?]]',
+    ),
+    undefined,
+  )
+})
+
+test('A general question in the pilot does not inherit sample thresholds', async (t) => {
+  const db = workspace(undefined, run)
+  t.after(() => db.stop())
+  call(db, 'askDesk', {
+    id: 'I1',
+    text: 'Can two maps show equal hot areas but different hot cells?',
+  })
+  await db.pump()
+  assert.doesNotMatch(db.root.turns()[0].prompt, /300 K|ICON|R1|R2/)
+})
+
+test('Continuing a local study gives the model separate descriptive statistics for excluded records', async (t) => {
+  let prompt
+  const db = workspace(undefined, async (job) => {
+    prompt = job.prompt
+    return run(job)
+  })
+  t.after(() => db.stop())
+  const job = call(db, 'studyProgram', {
+    program: examples.overlap,
+    review: false,
+  })
+  await db.pump()
+  const card = call(db, 'homeCards')[0]
+  assert.match(card.question, /6 selected and 26 excluded/)
+  call(db, 'askDesk', {
+    id: job.threadId,
+    resume: card.turn,
+    text: card.question,
+  })
+  await db.pump()
+  const stats = JSON.parse(
+    prompt.split('\n').find((line) => line.startsWith('{"study":')),
+  )
+  assert.equal(stats.study, job.study)
+  assert.deepEqual(
+    stats.groups.map((g) => [g.selected, g.count]),
+    [
+      [true, 6],
+      [false, 26],
+    ],
+  )
+  assert.ok(stats.groups.every((g) => g.min <= g.mean && g.mean <= g.max))
 })

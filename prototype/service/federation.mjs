@@ -1,3 +1,4 @@
+import { socialMessage } from './home.mjs'
 import { acceptProposal } from './dsl/library.mjs'
 import { lineage } from './dsl/frontier.mjs'
 import { protocolFor, queueStudy, studyRegistration } from './discovery.mjs'
@@ -382,6 +383,7 @@ export function federation({
     // Direct questions about indexed documents need no explicit search command.
     if (
       !proposal &&
+      !socialMessage(question) &&
       !search &&
       (state().sources?.length || state().journal?.length)
     ) {
@@ -407,6 +409,10 @@ export function federation({
     const role = route(request, router)
     if (!state().blank && !id && /\bR[12]\b/i.test(request)) id = 'I1'
     const t = id ? thread(id) : create(request)
+    if (socialMessage(request)) {
+      const job = chat({ id: t.id, text: request })
+      return { threadId: t.id, role: 'chat', turn: job.id, peerJobs: [] }
+    }
     const explicit = wantsSources(request)
     if (role === 'icon' && !explicit) {
       reply(t, request)
