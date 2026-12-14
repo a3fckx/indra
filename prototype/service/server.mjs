@@ -116,8 +116,13 @@ const serve = async (req, res, remote = false) => {
       return res.end()
     }
     const { db, replay, clients, inform } = sessions.get(context.active)
-    if (pathname === '/directory' && req.method === 'GET') return send(context)
+    if (pathname === '/directory' && req.method === 'GET') {
+      context.shareOrigin = process.env.INDRA_SHARE_ORIGIN
+      return send(context)
+    }
+    if (pathname === '/console/usage') return send({ connected: false })
     if (pathname === '/orx/replay') {
+      if (user !== owner) return send('Host access required', 403)
       if (req.method === 'GET') return send(replay.status())
       if (
         req.method !== 'POST' ||
@@ -140,8 +145,8 @@ const serve = async (req, res, remote = false) => {
         if (body.length > 64000) return send('Too large', 413)
       }
       if (pathname === '/directory') {
-        if (user !== owner || req.headers.origin !== origin)
-          return send('Host access required', 403)
+        if (req.headers.origin !== origin)
+          return send('Use the workspace controls', 403)
         const result = registry.change(user, JSON.parse(body))
         syncProjects()
         for (const session of sessions.values()) session.inform()

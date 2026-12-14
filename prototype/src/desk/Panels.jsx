@@ -10,6 +10,7 @@ import {
   BookOpen,
   Check,
 } from 'lucide-react'
+import { Usage } from './Usage.jsx'
 import { scoped } from '../scope.mjs'
 import { command, auto, gql, mutate } from '../client.mjs'
 import { repo } from './Evidence.jsx'
@@ -79,6 +80,7 @@ export function SpacePanel({ ctx, tab, actions }) {
             <code>{runtime.settings}</code>
           </details>
         </section>
+        {!preview && data.scope && <Usage data={data} />}
         <section className="dk-box">
           <h2>Compute providers</h2>
           <p>

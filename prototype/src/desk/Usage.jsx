@@ -1,0 +1,156 @@
+import React, { useEffect, useState } from 'react'
+import { ArrowUpRight, RefreshCw } from 'lucide-react'
+import { scoped } from '../scope.mjs'
+
+function localRows(turns) {
+  const totals = new Map()
+  for (const job of turns) {
+    const name =
+      job.requestedBy ||
+      (job.automatic ? 'Background reviews' : 'Earlier turns')
+    const row = totals.get(name) ?? { name, count: 0, tokens: 0, reported: 0 }
+    row.count++
+    if (Number.isSafeInteger(job.usage?.totalTokens)) {
+      row.tokens += job.usage.totalTokens
+      row.reported++
+    }
+    totals.set(name, row)
+  }
+  return [...totals.values()]
+}
+
+function ConsoleReport({ space }) {
+  const [result, set] = useState(null)
+  const [attempt, refresh] = useState(0)
+  useEffect(() => {
+    const controller = new AbortController()
+    set(null)
+    fetch(scoped('/console/usage'), {
+      signal: controller.signal,
+      cache: 'no-store',
+    })
+      .then(async (r) => {
+        if (!r.ok) throw Error()
+        const report = await r.json()
+        if (!controller.signal.aborted) set(report)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) set({ error: true })
+      })
+    return () => controller.abort()
+  }, [attempt])
+  return (
+    <section className="dk-box">
+      <div className="dk-line">
+        <h2>OpenCode Console</h2>
+        <button
+          type="button"
+          className="dk-icon"
+          aria-label="Refresh Console usage"
+          disabled={!result}
+          onClick={() => refresh(attempt + 1)}
+        >
+          <RefreshCw />
+        </button>
+      </div>
+      {!result ? (
+        <p>Checking connection…</p>
+      ) : result.error ? (
+        <p role="alert">
+          Could not verify usage. Check the Console connection on the Mac.
+        </p>
+      ) : result.connected ? (
+        <>
+          <strong>
+            {result.workspace} · USD {result.costUsd}
+          </strong>
+          <p>
+            Last 30 days across this Console workspace, including activity
+            outside Indra. Members match by exact email. Other accounts are
+            grouped together.
+          </p>
+          {result.accounts.map((row) => (
+            <div key={row.name} className="dk-usage">
+              <span>
+                {row.name}
+                <small>
+                  {row.requests} requests · {row.input} input · {row.output}{' '}
+                  output tokens
+                </small>
+              </span>
+              <b>USD {row.costUsd}</b>
+            </div>
+          ))}
+        </>
+      ) : (
+        <>
+          <p>
+            {space.name} uses local inference. Connect a Console workspace to
+            see hosted usage here.
+          </p>
+          <details>
+            <summary>Connect usage reporting</summary>
+            <p>
+              Create a custom Console service key with only Usage Read enabled.
+              Run this from the prototype folder on the Mac. Paste the key at
+              the hidden prompt.
+            </p>
+            <code>
+              {'./indra.mjs console link ' + space.id + ' org_REPLACE_ME'}
+            </code>
+            <p>
+              Replace org_REPLACE_ME with the Console workspace ID. Refresh
+              after linking. This leaves inference local.
+            </p>
+          </details>
+        </>
+      )}
+      <a
+        className="dk-link"
+        href="https://opencode.ai/console"
+        target="_blank"
+        rel="noreferrer"
+      >
+        Manage keys and billing <ArrowUpRight />
+      </a>
+    </section>
+  )
+}
+
+export function Usage({ data: { scope, turns } }) {
+  const space = scope.workspaces.find((w) =>
+    w.projects.some((p) => p.id === scope.active),
+  )
+  return (
+    <>
+      <section className="dk-box">
+        <h2>Agent usage</h2>
+        <p>
+          Local OpenCode turns in this space. Only turns that report a token
+          count contribute to the total. Suggestions are excluded.
+        </p>
+        {turns.length === 0 && <small>No agent turns yet.</small>}
+        {localRows(turns).map((row) => (
+          <div className="dk-usage" key={row.name}>
+            <span>
+              {row.name}
+              <small>
+                {row.reported
+                  ? row.tokens.toLocaleString() +
+                    ' tokens reported across ' +
+                    row.reported +
+                    ' of ' +
+                    row.count
+                  : 'No token count reported'}
+              </small>
+            </span>
+            <b>
+              {row.count} {row.count === 1 ? 'turn' : 'turns'}
+            </b>
+          </div>
+        ))}
+      </section>
+      {scope.owner && <ConsoleReport key={space.id} space={space} />}
+    </>
+  )
+}

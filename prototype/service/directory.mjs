@@ -27,9 +27,13 @@ export function directory(store, owner, imported = false) {
   }
 
   function change(user, input) {
-    if (user !== owner) throw Error('Only the host can manage workspaces')
     const next = structuredClone(spaces)
     const { action, workspace, name } = input
+    const space = next.find((s) => s.id === workspace)
+    const canInvite =
+      space?.memberInvites === true && space.members.includes(user)
+    if (user !== owner && !(action === 'add' && canInvite))
+      throw Error('Only the host can manage workspaces')
     let id
     if (
       typeof name !== 'string' ||
@@ -39,7 +43,6 @@ export function directory(store, owner, imported = false) {
     )
       throw Error('Enter a name of up to 80 characters')
     const label = name.trim()
-    const space = next.find((s) => s.id === workspace)
     const unique = (list) => {
       if (list.some((x) => x.name.toLowerCase() === label.toLowerCase()))
         throw Error('That name is already in use')
@@ -56,13 +59,24 @@ export function directory(store, owner, imported = false) {
         unique(space.projects)
         space.projects.push({ id, name: label })
       }
+    } else if (space && action === 'invites' && ['on', 'off'].includes(label)) {
+      space.memberInvites = label === 'on'
     } else if (space && ['add', 'remove'].includes(action)) {
       if (label === owner || !/^[^\s@]+@[^\s@]+$/.test(label))
         throw Error('Enter another user’s exact Tailscale login')
-      if (action === 'add' && !space.members.includes(label))
+      if (action === 'add' && !space.members.includes(label)) {
         space.members.push(label)
-      if (action === 'remove')
+        space.invitations ??= []
+        space.invitations.push({
+          login: label,
+          by: user,
+          at: new Date().toISOString(),
+        })
+      }
+      if (action === 'remove') {
         space.members = space.members.filter((m) => m !== label)
+        space.invitations = space.invitations?.filter((i) => i.login !== label)
+      }
     } else throw Error('Unknown workspace action')
     writeFileSync(file + '.tmp', JSON.stringify(next), { mode: 0o600 })
     renameSync(file + '.tmp', file)

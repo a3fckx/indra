@@ -1,6 +1,8 @@
 import React, { useRef, useState } from 'react'
 import {
   Check,
+  Link2,
+  UserPlus,
   ChevronsUpDown,
   FolderOpen,
   Layers,
@@ -15,6 +17,7 @@ export function Projects({ ctx }) {
   const dialog = useRef(null)
   const [busy, lock] = useState(false)
   const [error, fail] = useState('')
+  const [notice, setNotice] = useState(null)
   if (!scope) return null
   const { user, owner, active, workspaces } = scope
   const current = workspaces.find((s) =>
@@ -26,14 +29,38 @@ export function Projects({ ctx }) {
       (id === scope.home ? '/' : '/?project=' + encodeURIComponent(id)) +
         '#desk/chat',
     )
+  async function copyLink(space) {
+    const id =
+      space.projects.find((p) => p.id === active)?.id ?? space.projects[0].id
+    const url =
+      scope.shareOrigin + '/?project=' + encodeURIComponent(id) + '#desk/chat'
+    try {
+      await navigator.clipboard.writeText(url)
+      setNotice({
+        id: space.id,
+        text: 'Private link copied. Share it with approved members.',
+      })
+    } catch {
+      setNotice({ id: space.id, text: url })
+    }
+  }
   async function change(action, workspace, name, form) {
     if (busy) return
     lock(true)
     fail('')
+    setNotice(null)
     try {
       const result = await directory({ action, workspace, name })
       if (result.id) open(result.id)
       else {
+        if (action === 'add')
+          setNotice({
+            id: workspace,
+            text:
+              'Access granted to ' +
+              name.trim() +
+              '. Share the private link separately.',
+          })
         form?.reset()
         await ctx.act(async () => {})
       }
@@ -60,8 +87,8 @@ export function Projects({ ctx }) {
           maxLength={80}
         />
         <button className="dk-link" disabled={busy}>
-          <Plus />
-          {action === 'add' ? 'Grant access' : 'Create'}
+          {action === 'add' ? <UserPlus /> : <Plus />}
+          {action === 'add' ? 'Invite' : 'Create'}
         </button>
       </form>
     )
@@ -118,10 +145,19 @@ export function Projects({ ctx }) {
             ))}
             {owner && entry('project', 'New space in ' + space.name, space.id)}
             <details>
-              <summary>Members</summary>
+              <summary>
+                Members{(owner || space.memberInvites) && ' and invites'}
+              </summary>
               {space.members.map((name, i) => (
                 <div key={name} className="dk-line">
-                  {name}
+                  <div className="dk-member">
+                    {name}
+                    {space.invitations
+                      ?.filter((invite) => invite.login === name)
+                      .map((invite) => (
+                        <small key={invite.login}>Invited by {invite.by}</small>
+                      ))}
+                  </div>
                   {!i ? (
                     <small>Host</small>
                   ) : (
@@ -138,12 +174,42 @@ export function Projects({ ctx }) {
                 </div>
               ))}
               {owner && (
+                <label className="dk-invite-toggle">
+                  <input
+                    type="checkbox"
+                    checked={!!space.memberInvites}
+                    disabled={busy}
+                    onChange={(e) =>
+                      change(
+                        'invites',
+                        space.id,
+                        e.target.checked ? 'on' : 'off',
+                      )
+                    }
+                  />
+                  Allow members to invite others
+                </label>
+              )}
+              {(owner || space.memberInvites) && (
                 <>
                   <p>
-                    Members can read and edit all spaces in {space.name},
-                    including approvals. Use their exact Tailscale login.
+                    Invite by exact Tailscale login. Members can read, edit and
+                    approve work in all spaces in {space.name}. They also need
+                    private network access to Indra.
                   </p>
                   {entry('add', 'Tailscale login', space.id)}
+                  {scope.shareOrigin && (
+                    <button
+                      type="button"
+                      className="dk-link"
+                      onClick={() => copyLink(space)}
+                    >
+                      <Link2 /> Copy private link
+                    </button>
+                  )}
+                  {notice?.id === space.id && (
+                    <p role="status">{notice.text}</p>
+                  )}
                 </>
               )}
             </details>

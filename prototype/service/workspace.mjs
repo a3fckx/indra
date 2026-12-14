@@ -749,6 +749,9 @@ export function workspace(path, executor, options = {}) {
       try {
         const result = fn(args)
         if (context?.user) {
+          for (const job of db.turns.slice(old.turns.length)) {
+            job.requestedBy = context.user
+          }
           for (const t of db.threads) {
             const start =
               old.threads.find((item) => item.id === t.id)?.messages.length ?? 0

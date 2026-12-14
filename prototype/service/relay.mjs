@@ -1,3 +1,4 @@
+import { report } from './console.mjs'
 // Mac login service. Forward only Indra requests to the loopback Docker port.
 // All project state, inference, peer checks and background work live in Compose.
 import { createServer, request } from 'node:http'
@@ -42,6 +43,29 @@ function relay(remote) {
       if (req.headers.origin) headers.origin = upstream
       if (req.headers['content-type'])
         headers['content-type'] = req.headers['content-type']
+      if (url.pathname === '/console/usage') {
+        if (login !== owner || req.method !== 'GET')
+          return send(403, 'Host access required')
+        const r = await fetch(upstream + '/__relay/directory' + url.search, {
+          headers: { 'x-indra-login': login },
+          redirect: 'error',
+          signal: AbortSignal.timeout(4000),
+        })
+        if (!r.ok) return send(403, 'Choose an authorized space')
+        const scope = await r.json()
+        const space = scope.workspaces.find((w) =>
+          w.projects.some((p) => p.id === scope.active),
+        )
+        if (!space || !scope.owner) return send(403, 'Host access required')
+        try {
+          return send(200, await report(space))
+        } catch {
+          return send(502, {
+            error:
+              'Could not verify Console usage. Check the workspace and Usage Read key on the Mac.',
+          })
+        }
+      }
       if (url.pathname === '/orx/replay' && login === owner) {
         if (req.method === 'GET') return send(200, replay.status())
         if (

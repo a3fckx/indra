@@ -1423,3 +1423,45 @@ button.dk-railcard:hover {
     display: none;
   }
 }
+
+.dk-invite-toggle,
+.dk-usage {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--space-12);
+}
+.dk-invite-toggle input[type='checkbox'] {
+  width: var(--space-4);
+  height: var(--space-4);
+  accent-color: var(--fern);
+  flex-shrink: 0;
+}
+.dk-member,
+.dk-usage span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.dk-directory .dk-member small,
+.dk-directory details .dk-line > small,
+.dk-usage small {
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  display: block;
+}
+.dk-usage {
+  border-top: 1px solid var(--stroke);
+  padding-top: var(--space-3);
+  font-size: 14px;
+  justify-content: space-between;
+}
+.dk-usage b {
+  flex-shrink: 0;
+  color: var(--fern-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.dk-directory details button.dk-link {
+  min-height: var(--space-8);
+}

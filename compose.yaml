@@ -58,6 +58,7 @@ services:
     environment:
       PORT: "4327"
       INDRA_STORE: /work/study.json
+      INDRA_SHARE_ORIGIN: ${INDRA_SHARE_ORIGIN:-}
       INDRA_OWNER: ${INDRA_OWNER:-}
       INDRA_IMPORT: ${INDRA_IMPORT:-0}
       INDRA_OPENCODE: /opt/oc/opencode

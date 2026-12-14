@@ -71,3 +71,57 @@ test('chat authors and retry keys are scoped to the authenticated researcher', a
     .map((m) => m.author)
   assert.deepEqual(authors, [owner, member])
 })
+
+test('member invites require host opt-in and stay inside the chosen workspace', (t) => {
+  const file = temp(t)
+  const dir = directory(file, owner, true)
+  const friends = dir.change(owner, { action: 'workspace', name: 'Friends' }).id
+  const input = { action: 'add', workspace: friends, name: 'guest@example.org' }
+  const toggle = { action: 'invites', workspace: friends, name: 'on' }
+  dir.change(owner, { ...input, name: member })
+  assert.throws(() => dir.change(member, input))
+  assert.throws(() => dir.change(member, toggle))
+  dir.change(owner, toggle)
+  assert.throws(() => dir.change(member, { ...input, workspace: 'scientist' }))
+  assert.throws(() => dir.change(member, { ...input, action: 'project' }))
+  assert.throws(() => dir.change(member, { ...input, action: 'remove' }))
+  dir.change(member, input)
+  const current = directory(file, owner, true)
+  const view = current.view(input.name)
+  assert.equal(view.workspaces.length, 1)
+  assert.equal(view.workspaces[0].invitations.at(-1).by, member)
+  assert.equal(current.view(input.name, 'pilot'), null)
+  assert.equal(current.view(input.name, 'scientist'), null)
+  assert.equal(view.owner, false)
+  current.change(owner, { ...toggle, name: 'off' })
+  assert.throws(() =>
+    current.change(member, { ...input, name: 'third@example.org' }),
+  )
+  current.change(owner, { ...input, action: 'remove' })
+  assert.equal(current.view(input.name), null)
+})
+test('OpenCode turns retain the signed-in requester and usage across retries', async () => {
+  const { workspace } = await import('../service/workspace.mjs')
+  const db = workspace(undefined, async () => ({
+    text: 'review',
+    version: 'fake',
+    session: 'fixture',
+    usage: { totalTokens: 123 },
+  }))
+  const source =
+    'mutation { askAgent(id:"I1",role:"reviewer",text:"Check the hot area claim",key:"one") {requestedBy} }'
+  for (let i = 0; i < 2; i++) {
+    const res = await db.query(source, {}, { user: member })
+    assert.equal(res.errors, undefined)
+    assert.equal(res.data.askAgent.requestedBy, member)
+  }
+  await db.pump()
+  const { data } = await db.query(
+    '{turns {requestedBy usage}}',
+    {},
+    { user: owner },
+  )
+  assert.equal(data.turns.length, 1)
+  assert.equal(data.turns[0].requestedBy, member)
+  assert.equal(data.turns[0].usage.totalTokens, 123)
+})

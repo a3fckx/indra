@@ -36,7 +36,7 @@ through the relay is the owner's explicitly approved, fixed ORX replay.
 
 **Choose Spaces under Indra in the sidebar.** Each Space represents one project. Personal opens the
 original Mac investigation. Climate lab opens the earlier Docker pilot.
-The host can create workspaces and projects. Under Members, grant access
+The host can create workspaces and projects. Under Members and invites, grant access
 using a trusted collaborator's exact Tailscale login. They need network
 access to this Mac separately. Members can read and edit all projects
 in that workspace and approve computations. Only the host manages access.
@@ -50,6 +50,28 @@ project starts with a fresh ICON example, has separate state and OpenCode
 session storage, and keeps processing its queue when the browser closes.
 There is a 24-project limit on this pilot. Projects share one container,
 model and two simulated providers. Use trusted collaborators.
+
+### Private invitations
+
+Create a separate workspace before adding friends. Under **Spaces → Members and invites**, enter an exact Tailscale login and choose **Invite**. This grants access immediately. **Copy private link** gives you the current space URL to share separately. It contains no access token. Set `INDRA_SHARE_ORIGIN` to the private HTTPS origin in the operator’s ignored `.env` to enable copying links.
+
+Network admission is separate. Give trusted people access to Indra on TCP 8443 through the tailnet policy. Keep other Mac services private. See [Tailscale sharing](https://tailscale.com/docs/features/sharing) and [Serve identity headers](https://tailscale.com/docs/features/tailscale-serve). Opening a link requires both network access and workspace membership.
+
+**Allow members to invite others** is off by default. Enabling it lets every member, including new invitees, add people to that workspace. Each invite records who granted access. Only the host changes this setting, removes members or creates spaces. Disabling invites or removing an inviter leaves their previous invitees in place. Review the list and remove unwanted members individually.
+
+### OpenCode usage
+
+**Environment → Agent usage** counts saved turns in the current project, including incomplete turns. Indra records the authenticated requester on new interactive turns. Background reviews and older unattributed turns appear separately. Only reported OpenCode token counts are included. Suggestions are excluded. A specialist review can complete without a token count.
+
+[OpenCode Console](https://opencode.ai/docs/console/) manages hosted keys, [budgets and billing](https://opencode.ai/docs/console/billing/). The optional Mac relay connector reads the [usage export](https://opencode.ai/docs/console/api/usage-export/) for the selected workspace. Local inference stays on the Mac. Indra grants no Console roles, sends no invitations to Console, makes no purchases and forwards no chats.
+
+1. In the Console workspace create a dedicated Custom key with only **Usage → Read**. Copy the organization ID.
+2. From the prototype folder on the Mac run `./indra.mjs console list` for Indra workspace IDs.
+3. Run `./indra.mjs console link WORKSPACE_ID org_REPLACE_ME` with both IDs replaced. Paste the key at the hidden prompt. The CLI verifies the organization, scopes and export before storing it. Repeating the command replaces the existing connection.
+4. Open **Environment → OpenCode Console** as the host. Refresh to read the trailing 30 days of workspace-wide costs, including activity outside Indra. Only exact member emails are matched. Other people and service accounts are aggregated. These amounts are provider usage reports, not charges to friends.
+5. Run `./indra.mjs console unlink WORKSPACE_ID` to remove the local file. Revoke the key in Console separately.
+
+The Mac stores the credential in a mode 0600 file under `~/.local/share/indra/console/`. It stays outside the Docker volumes, browser, source tree and agent profiles. The Mac account is trusted. Only the native relay serves hosted usage. The installed relay needs the matching `service/console.mjs` and pinned `csv-parse` package.
 
 ### Operation
 

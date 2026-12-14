@@ -12,9 +12,13 @@ if (args[0] === 'up') {
 } else {
   try {
     const result =
-      args[0] === 'connect'
-        ? await (await import('./service/connect.mjs')).connectClient(args[1])
-        : await command(args.join(' '), true)
+      args[0] === 'console'
+        ? await (
+            await import('./service/console.mjs')
+          ).manageConsole(args.slice(1))
+        : args[0] === 'connect'
+          ? await (await import('./service/connect.mjs')).connectClient(args[1])
+          : await command(args.join(' '), true)
     console.log(JSON.stringify(result, null, 2))
   } catch (e) {
     console.error(
