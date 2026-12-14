@@ -500,7 +500,16 @@ export function federation({
           if (args.id) throw Error('Choose Home or a chat')
           args = { ...args, id: home() }
         }
+        const source =
+          args.resume &&
+          args.id &&
+          thread(args.id).messages.find(
+            (m) => m.actor === 'Indra' && m.turn === args.resume,
+          )
+        if (args.resume && !source)
+          throw Error('Choose an answer in this chat.')
         const job = chat(args)
+        if (source && !job.study) job.resumedFrom = source.turn
         return { threadId: job.threadId, turn: job.id, role: job.role }
       },
       askAuto,

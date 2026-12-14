@@ -4,6 +4,14 @@
 
 On a phone, tap the project title for Chat, Notebook and Datasets. The corner menu opens the sidebar. The two controls on the other side start a new chat and open more options. The plus menu in the composer opens sources, studies and commands. Use @ to choose an indexed study or a related chat. The chat picker respects personal recall settings and archived chats.
 
+## Continue research
+
+Opening the site takes you to Home. An explicit chat or study link still opens its destination. Expand **Continue research** to scroll through earlier work. Select a title to revisit that reply or **Open chat** to go to the latest message. Selecting a suggested question drafts it in the original conversation. Your unsent text takes precedence. Sending from a highlighted reply includes a quoted excerpt of up to 2,000 characters from that answer.
+
+During a substantive answer, the chat agent can supply a topic, summary and question. It can also leave the card out. The project supplies the links to studies, notebook entries, runs, branches and related conversations. The stack retains one current card per conversation, with separate topics in Home. Following up replaces the previous card. Outstanding decisions and tasks stay accessible above recent work. Older chats use their saved text until new answers arrive.
+
+Each project builds this view from its own records. The stack respects personal archives and disappears when project recall is disabled. Opening it requires no additional model inference.
+
 ## Tasks
 
 Tasks are grouped by chat. The red dot signals a decision. Blue marks new brief content or active work. Open the linked chat to see the context.

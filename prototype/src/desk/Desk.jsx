@@ -17,6 +17,7 @@ import {
   Puzzle,
 } from 'lucide-react'
 import { useDictation } from './Voice.jsx'
+import { HomeStack } from './Home.jsx'
 import { StudyLink } from './Discovery.jsx'
 import { Commands, ReplyContext } from './Commands.jsx'
 import { shortcut } from './intent.mjs'
@@ -117,10 +118,12 @@ export function Desk({ ctx, dark, toggleTheme }) {
         ? id
         : 'home'
   })
-  const tid = preview
+  const routeThread = preview
     ? 'I1'
     : (tab === 'chat' && ctx.page.split('/')[2]) || last
-  const home = tid === 'home' || tid === data.homeThread
+  const tid = routeThread === data.homeThread ? 'home' : routeThread
+  const home = tid === 'home'
+  const cards = home && !preview ? data.homeCards || [] : []
   const t = data.threads.find(
     (x) => x.id === (home ? data.homeThread : tid),
   ) ?? {
@@ -262,6 +265,8 @@ export function Desk({ ctx, dark, toggleTheme }) {
   const requested = useRef('')
   const canSuggest =
     !preview &&
+    !cards.length &&
+    !target &&
     (results.length > 0 || latest?.report?.citations?.length > 0) &&
     ready &&
     !active &&
@@ -307,8 +312,8 @@ export function Desk({ ctx, dark, toggleTheme }) {
         ))}
       </section>
     ) : null
-  function attach(context, chat = tid) {
-    selectThread(chat)
+  function attach(context, chat = tid, turn) {
+    selectThread(turn ? chat + '/' + turn : chat)
     setDrafts((d) => ({
       ...d,
       [chat]: [d[chat], context].filter(Boolean).join(' '),
@@ -475,13 +480,17 @@ export function Desk({ ctx, dark, toggleTheme }) {
               { threadId: t.id, runId: id, text: q },
               'id',
             )
-          : home
-            ? mutate(
-                'askDesk',
-                { text: 'String!', home: 'Boolean!' },
-                { text: q, home: true },
-              )
-            : auto(t.id, q),
+          : mutate(
+              'askDesk',
+              { text: 'String!', home: 'Boolean', id: 'ID', resume: 'ID' },
+              {
+                text: q,
+                ...(home ? { home: true } : { id: t.id }),
+                resume: jobs.find(
+                  (j) => j.id === target && j.state === 'COMPLETE',
+                )?.id,
+              },
+            ),
       (job) => {
         if (!t.id && !home) selectThread(job.threadId)
         else if (target) selectThread(t.id)
@@ -1152,7 +1161,23 @@ export function Desk({ ctx, dark, toggleTheme }) {
                   )}
                 </div>
               )}
-              {!focus && suggestions}
+              {!focus && !active && cards.length > 0 && !target && (
+                <HomeStack
+                  key={storageKey}
+                  cards={cards}
+                  selectThread={selectThread}
+                  navigate={navigate}
+                  tasks={() => openControl('tasks')}
+                  draft={(card) => {
+                    const dest =
+                      card.thread === data.homeThread ? 'home' : card.thread
+                    if (!drafts[dest]?.trim())
+                      attach(card.question, dest, card.turn)
+                    else selectThread(dest)
+                  }}
+                />
+              )}
+              {!focus && !cards.length && suggestions}
               <div ref={end} />
             </section>
           )}

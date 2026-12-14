@@ -276,7 +276,7 @@ function CopyBlock({ text }) {
 }
 function App() {
   const [data, setData] = useState(null),
-    [page, setPage] = useState(location.hash.slice(1) || 'desk/chat'),
+    [page, setPage] = useState(location.hash.slice(1) || 'desk/chat/home'),
     [popup, pop] = useState(null),
     [sidebar, toggle] = useState(false)
   const [dark, setDark] = useState(localStorage.indraTheme === 'night'),
@@ -326,7 +326,7 @@ function App() {
       setOffline(true)
     }
     const change = () => {
-      setPage(location.hash.slice(1) || 'desk/chat')
+      setPage(location.hash.slice(1) || 'desk/chat/home')
       toggle(false)
       pop(null)
       err('')

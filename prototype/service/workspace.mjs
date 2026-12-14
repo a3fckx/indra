@@ -1,3 +1,4 @@
+import { homeCards } from './home.mjs'
 import { briefs } from './briefs.mjs'
 import { ideaDigest } from './assessment.mjs'
 import { studies, studyArtifact } from './discovery.mjs'
@@ -936,6 +937,7 @@ export function workspace(path, executor, options = {}) {
     ...assistant.queries,
     ...inbox.queries,
     homeThread: () => db.homeThread,
+    homeCards: (_, ctx) => homeCards(db, ctx?.user),
     studies: (_, ctx) => studies(db, ctx?.user),
     study: ({ id }, ctx) => studyArtifact(db, id, ctx?.user),
     researchMap: ({ question }, ctx) => searchResearch(question, ctx?.user),

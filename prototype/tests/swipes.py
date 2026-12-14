@@ -44,6 +44,29 @@ def test_inbox(base):
             if reverse:
                 send('touchMove',0.05)
             send('touchCancel' if cancel else 'touchEnd',1)
+        page.goto(base)
+        stack=page.locator('.dk-stack-toggle')
+        items=page.locator('#dk-queue article')
+        expect(items).to_have_count(1)
+        stack.click()
+        expect(items).to_have_count(6)
+        assert page.locator('#dk-queue').evaluate('el=>el.scrollHeight>el.clientHeight')
+        click('Show more')
+        expect(items).to_have_count(7)
+        stack.click()
+        stack.click()
+        assert page.locator('#dk-queue').evaluate('el=>el.scrollTop===0')
+        first=items.first
+        target=first.get_attribute('data-id')
+        first.locator('.dk-stack-question').click()
+        expect(page.locator('#reply-'+target)).to_be_visible()
+        field=page.get_by_label('Message Indra')
+        expect(field).to_have_value('What would change the estimate?')
+        field.fill('Unsent notes')
+        page.goto(base+'/#desk/chat/home')
+        stack.click()
+        items.first.locator('.dk-stack-question').click()
+        expect(field).to_have_value('Unsent notes')
         page.goto(base+'/#desk/chat/new')
         page.locator('.dk-welcome').wait_for()
         click('More options')
@@ -90,7 +113,14 @@ if __name__=='__main__':
         store=directory+'/inbox.json'
         subprocess.run(['node','--input-type=module','-e',"""
           import {workspace} from './service/workspace.mjs'
-          const db=workspace(process.argv[1])
+          const db=workspace(process.argv[1],async job=>({
+            text:'The comparison is open.\\n[[resume: '+job.request+' | We need a baseline. | What would change the estimate?]]',
+            session:crypto.randomUUID()
+          }))
+          for(const text of ['Rainfall','Snowfall','Temperature','Salinity','Winds','Clouds','Pressure']){
+            db.root.askDesk({text,key:crypto.randomUUID()},{user:'Researcher'})
+            await db.pump()
+          }
           for (const runId of ['R1','R2'])db.root.replay({runId,key:crypto.randomUUID()})
           db.stop()
         """,store],cwd=root,check=True)

@@ -235,7 +235,7 @@ extend type Query {
 extend type Mutation {
   watchResults(threadId: ID!, enabled: Boolean!, key: ID!): Boolean!
   reviewPanel(threadId: ID!, runId: ID!, layout: String!, text: String!, key: ID!): JSON!
-  askDesk(home: Boolean,id: ID, text: String!, capability: String, key: ID!): JSON!
+  askDesk(home: Boolean,id: ID, resume: ID, text: String!, capability: String, key: ID!): JSON!
   askPanel(threadId: ID!, runId: ID!, text: String!, key: ID!): AgentTurn!
 }
 
@@ -306,6 +306,7 @@ extend type Mutation {
 }
 extend type Query {
   homeThread: ID
+  homeCards: JSON!
   dailyBrief: JSON
 }
 extend type Mutation {
