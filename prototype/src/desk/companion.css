@@ -127,6 +127,7 @@
   align-items: baseline;
   padding-block: var(--space-1);
 }
+.dk-studies .dk-bookmark,
 .dk-answer .dk-bookmark {
   padding: var(--space-3);
   background: var(--glass);

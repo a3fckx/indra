@@ -1,4 +1,13 @@
-FROM node:22@sha256:a9d1a8d55c021ed343f07bf360b214da01a663c00e1ea1ab925e64b296611a31 AS dependencies
+FROM node:22@sha256:a9d1a8d55c021ed343f07bf360b214da01a663c00e1ea1ab925e64b296611a31 AS base
+
+FROM base AS scientist
+WORKDIR /study/prototype/service
+COPY prototype/service/experiment.mjs prototype/service/sandbox.mjs prototype/service/discovery-plan.json prototype/service/dkrz.json prototype/service/icon.f32 ./
+COPY research/icon/daily.csv /study/research/icon/daily.csv
+USER node
+CMD ["node", "sandbox.mjs"]
+
+FROM base AS dependencies
 WORKDIR /opt/indra/prototype
 RUN test "$(node -v)" = v22.24.0
 COPY prototype/package*.json ./
@@ -7,6 +16,7 @@ RUN npm ci --no-fund --no-audit
 FROM dependencies AS ui
 COPY design/ ../design/
 COPY prototype/src/ ./src/
+COPY prototype/service/discovery-plan.json ./service/
 COPY prototype/public/ ./public/
 COPY prototype/index.html prototype/vite.config.mjs ./
 RUN npm run build

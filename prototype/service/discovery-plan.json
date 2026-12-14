@@ -1,0 +1,26 @@
+{
+  "version": "indra.discovery/1",
+  "scope": "Retrospective test on two pinned simulation snapshots. Previously inspected snapshots are not independent replication.",
+  "eerie": {
+    "observable": "Monthly ICON SSP2-4.5 global tas_gmean in member 3 minus member 2, K, on consecutive common timestamps.",
+    "calibration": 120,
+    "minimumTest": 36,
+    "block": 12,
+    "hypothesis": "Persistence of the previous signed gap predicts the next month better than a fixed calibration median.",
+    "baseline": "Median signed gap in the first 120 months.",
+    "minimumSkill": 0.1,
+    "decision": "Require at least 10% lower mean absolute error across later months and strictly lower errors on a majority of full 12-month blocks. Use only observations preceding each prediction. Report any incomplete block separately.",
+    "flag": "Absolute distance from the calibration median greater than 2.5 times 1.4826 times the calibration median absolute deviation. Screen for unusual member differences, not extreme weather.",
+    "cutoff": 2.5
+  },
+  "icon": {
+    "observable": "Absolute difference in daily area above 300 K, after averaging cells versus thresholding on zoom 3, percentage points.",
+    "threshold": 300,
+    "candidates": [0,1,2],
+    "calibration": 32,
+    "tolerance": 1,
+    "hypothesis": "The coarsest grid passing every calibration day remains within one percentage point on every later test day.",
+    "fallback": "If no candidate passes all calibration days, test the candidate with lowest calibration mean absolute error. Ties favor the coarser grid.",
+    "decision": "Require every later day to pass. Report zoom 0 and a threshold-first reference separately. Do not infer a seasonal effect from two disconnected windows."
+  }
+}

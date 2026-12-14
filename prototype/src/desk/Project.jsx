@@ -1,3 +1,4 @@
+import { Discover, StudyList, StudyPage } from './Discovery.jsx'
 import React, { useState, useRef, useEffect } from 'react'
 import {
   Archive,
@@ -246,6 +247,13 @@ export function ProjectNotebook({
     lock(false)
   }
   if (preview) return <Notebook {...{ ctx, selected, choose, complete, ask }} />
+  if (target === 'discover')
+    return <Discover {...{ ctx, label, selectThread }} />
+  const study = data.studies?.find((s) => s.id === target)
+  if (study)
+    return (
+      <StudyPage key={target} s={study} {...{ ctx, label, selectThread }} />
+    )
   if (explicit)
     return (
       <>
@@ -283,6 +291,7 @@ export function ProjectNotebook({
         <h1>Notebook</h1>
         <p>Shared notes, saved replies and results from this project.</p>
       </div>
+      <StudyList ctx={ctx} />
       <form
         className="dk-box"
         onSubmit={(e) => {

@@ -1,4 +1,6 @@
 import { useDictation } from './Voice.jsx'
+import { StudyLink } from './Discovery.jsx'
+import { FlaskConical } from 'lucide-react'
 import { Commands, ReplyContext } from './Commands.jsx'
 import { shortcut } from './intent.mjs'
 import { Plus } from 'lucide-react'
@@ -307,6 +309,9 @@ export function Desk({ ctx, dark, toggleTheme }) {
   const lastReply = t.messages.findLast((m) => m.actor === 'Indra' && m.turn)
   function openControl(name, args = '') {
     switch (name) {
+      case 'discover':
+        open('notebook/discover')
+        break
       case 'profile':
       case 'search':
         show({ kind: name, query: args })
@@ -820,6 +825,10 @@ export function Desk({ ctx, dark, toggleTheme }) {
                   <h1>What would you like to explore?</h1>
                   {!preview && (
                     <div className="dk-starters">
+                      <button onClick={() => openControl('discover')}>
+                        <FlaskConical />
+                        New study
+                      </button>
                       <button onClick={() => show({ kind: 'search' })}>
                         <Search />
                         Search project
@@ -961,6 +970,12 @@ export function Desk({ ctx, dark, toggleTheme }) {
                           turn={turn}
                           choose={openControl}
                           selectThread={selectThread}
+                        />
+                      )}
+                      {!preview && turn && m.actor === 'Indra' && (
+                        <StudyLink
+                          ctx={ctx}
+                          s={data.studies?.find((s) => s.turn === turn.id)}
                         />
                       )}
                       {turn?.goalOffer && !preview && (

@@ -296,8 +296,12 @@ export function Citations({ ctx, turn, inspect, ask }) {
           </div>
           <blockquote>{hit.quote}</blockquote>
           <small>
-            {hit.selected ? 'OpenCode selection' : 'Search match'} · {hit.agent}{' '}
-            · {hit.digest.slice(0, 12)}
+            {hit.studyId
+              ? 'Study record'
+              : hit.selected
+                ? 'OpenCode selection'
+                : 'Search match'}{' '}
+            · {hit.agent} · {hit.digest.slice(0, 12)}
             {hit.adjusted ? ' · Feedback applied' : ''}
           </small>
           <div className="dk-buttons">
@@ -316,7 +320,7 @@ export function Citations({ ctx, turn, inspect, ask }) {
                 target="_blank"
                 rel="noreferrer"
               >
-                DKRZ source <ArrowUpRight />
+                {hit.studyId ? 'Study source' : 'DKRZ source'} <ArrowUpRight />
               </a>
             )}
             {hit.ids?.map((id) => (
@@ -347,17 +351,31 @@ export function Citations({ ctx, turn, inspect, ask }) {
                 Read protocol
               </a>
             )}
-            <button aria-pressed={hit.vote === true} onClick={() => rate(true)}>
-              <ThumbsUp />
-              Useful
-            </button>
-            <button
-              aria-pressed={hit.vote === false}
-              onClick={() => rate(false)}
-            >
-              <ThumbsDown />
-              Not relevant
-            </button>
+            {hit.studyId ? (
+              <button
+                onClick={() => ctx.navigate('desk/notebook/' + hit.studyId)}
+              >
+                Open study {hit.studyId}
+              </button>
+            ) : (
+              <>
+                {' '}
+                <button
+                  aria-pressed={hit.vote === true}
+                  onClick={() => rate(true)}
+                >
+                  <ThumbsUp />
+                  Useful
+                </button>
+                <button
+                  aria-pressed={hit.vote === false}
+                  onClick={() => rate(false)}
+                >
+                  <ThumbsDown />
+                  Not relevant
+                </button>
+              </>
+            )}
           </div>
         </section>
       )}
@@ -379,11 +397,13 @@ export function Citations({ ctx, turn, inspect, ask }) {
           {delegation.children.map((c) => (
             <small key={c.agent}>
               {c.agent} · {c.session} ·{' '}
-              {c.selected
-                ? 'Source selected'
-                : c.abstained
-                  ? 'No selection'
-                  : 'Used search ranking'}
+              {c.review
+                ? 'Review recorded'
+                : c.selected
+                  ? 'Source selected'
+                  : c.abstained
+                    ? 'No selection'
+                    : 'Used search ranking'}
             </small>
           ))}
         </details>

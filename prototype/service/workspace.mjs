@@ -1,3 +1,5 @@
+import { studies, studyArtifact } from './discovery.mjs'
+import { researchIndex } from './research-index.mjs'
 import { companion } from './companion.mjs'
 import { library } from './retrieval.mjs'
 import { commons, tree } from './commons.mjs'
@@ -466,7 +468,14 @@ export function workspace(path, executor, options = {}) {
     dir: options.dir,
     probe: options.probe,
   })
+  const searchResearch = researchIndex({
+    state: () => db,
+    runs,
+    network: () => network.sourcesView(),
+    encode: options.encode,
+  })
   const lab = research({
+    searchResearch,
     bundle,
     state: () => db,
     thread,
@@ -518,6 +527,17 @@ export function workspace(path, executor, options = {}) {
   })
   const mutations = {
     ...assistant.mutations,
+    rateStudy({ id, useful }, ctx) {
+      const user = required(ctx?.user, 'Sign in first')
+      required(
+        db.turns.some((j) => j.study?.id === id && j.study.artifact),
+        'Choose a measured study',
+      )
+      const prefs = ((db.studyRatings ??= {})[hash(user)] ??= {})
+      if (useful == null) delete prefs[id]
+      else prefs[id] = useful
+      return true
+    },
     archiveChat({ threadId, archived }, ctx) {
       const user = required(ctx?.user, 'Sign in first')
       thread(threadId)
@@ -822,6 +842,9 @@ export function workspace(path, executor, options = {}) {
   }
   const root = {
     ...assistant.queries,
+    studies: (_, ctx) => studies(db, ctx?.user),
+    study: ({ id }, ctx) => studyArtifact(db, id, ctx?.user),
+    researchMap: ({ question }, ctx) => searchResearch(question, ctx?.user),
     journal: () => db.journal || [],
     archivedChats: (_, ctx) =>
       ctx?.user ? db.archives?.[hash(ctx.user)] || [] : [],

@@ -1,3 +1,4 @@
+import { protocolFor, queueStudy } from './discovery.mjs'
 import { readProof } from './orx-receipt.mjs'
 import { cloudQuestion } from './eerie.mjs'
 import { readFileSync, existsSync } from 'node:fs'
@@ -321,6 +322,38 @@ export function federation({
     const t = id
       ? thread(id)
       : create(question.replace(/\s+/g, ' ').slice(0, 90), capability)
+    const kind = !lookup && !background && !sourceId && protocolFor(question)
+    if (kind) {
+      const job = lab.mutations.askAgent({
+        id: t.id,
+        role: 'chat',
+        conversation: true,
+        text: question,
+        fresh: true,
+      })
+      queueStudy(job, kind)
+      event(t, 'STUDY_REGISTERED', job.study.id, job.study.plan)
+      return job
+    }
+    if (
+      !lookup &&
+      !background &&
+      !sourceId &&
+      state().turns.some((j) => j.study) &&
+      /\b(S\d+|(?:prior|past|earlier|previous|our|project|notebook) (?:research|studies|study|experiments?|findings|results|hypotheses)|replication tasks?)\b/i.test(
+        question,
+      )
+    ) {
+      const job = lab.mutations.askAgent({
+        id: t.id,
+        role: 'chat',
+        conversation: true,
+        text: question,
+        fresh: true,
+      })
+      job.priorResearch = true
+      return job
+    }
     let proposal, search
     if (
       background ||

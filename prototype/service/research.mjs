@@ -1,3 +1,4 @@
+import { compute, studyPlan, priorPlan } from './discovery.mjs'
 import { recall, withRecall } from './recall.mjs'
 import { coachReply, personalTurn, styleFor } from './companion.mjs'
 import { route, local } from './inference.mjs'
@@ -51,6 +52,7 @@ export function research({
   save,
   path,
   executor = runAgent,
+  searchResearch,
   canRun = () => true,
 }) {
   const db = state()
@@ -271,7 +273,87 @@ export function research({
             })
           }
         : undefined
-      if (links.length) progress?.({ stage: 'Reading related chats' })
+      if (job.study) {
+        progress({ stage: 'Running the registered test' })
+        const artifact = await compute(job.study, signal)
+        const current = () => state().turns.find((t) => t.id === job.id)
+        if (current().state !== 'RUNNING' || signal.aborted) return
+        const study = current().study
+        const replay = state().turns.find(
+          (t) =>
+            t.id !== job.id && t.study?.artifact?.digest === artifact.digest,
+        )
+        if (replay) study.replayOf = replay.study.id
+        study.artifact = artifact
+        study.log.push({
+          at: now(),
+          step: 'Measurements verified',
+          digest: artifact.digest,
+        })
+        save()
+        notify()
+        progress({ stage: 'Matching project evidence' })
+        const mapping = job.requestedBy
+          ? await searchResearch(
+              (artifact.rules.observable + ' ' + job.request).slice(0, 1200),
+              job.requestedBy,
+              { exclude: job.threadId, signal },
+            )
+          : { model: null, count: 0, embedded: 0, hits: [] }
+        if (current().state !== 'RUNNING' || signal.aborted) return
+        if (job.requestedBy && !canRun(job.requestedBy))
+          throw Error('Project access ended')
+        const saved = current().study
+        saved.map = {
+          model: mapping.model,
+          count: mapping.count,
+          embedded: mapping.embedded,
+          related: mapping.hits
+            .filter(
+              (h) =>
+                !h.thread &&
+                h.studyId !== saved.id &&
+                h.output !== artifact.digest &&
+                ['librarian', 'evidence'].includes(h.agent),
+            )
+            .slice(0, 4)
+            .map(({ title, id, digest, url, studyId, runId }) => ({
+              title,
+              id,
+              digest,
+              url,
+              studyId,
+              runId,
+            })),
+        }
+        request.search = current().search = studyPlan(job, artifact, mapping)
+        saved.log.push({
+          step: 'Evidence linked',
+          at: now(),
+          digest: request.search.digest,
+        })
+        request.prompt +=
+          (study.replayOf
+            ? '\nThis reruns identical measurements from ' +
+              study.replayOf +
+              '. Never count this as independent evidence.'
+            : '') +
+          '\nDiscuss this registered simulation test only. State the measured decision and limitations first. Cite [1] and [2]. The study is retrospective. Separate any new hypothesis and its proposed falsifier from what was actually tested. Do not claim monitoring, novelty or independent replication.'
+        save()
+      } else if (job.priorResearch && job.requestedBy) {
+        progress({ stage: 'Matching earlier research' })
+        const mapping = await searchResearch(job.request, job.requestedBy, {
+          exclude: job.threadId,
+          signal,
+        })
+        const live = state().turns.find((j) => j.id === job.id)
+        if (live.state !== 'RUNNING' || signal.aborted) return
+        if (!canRun(job.requestedBy)) throw Error('Project access ended')
+        request.search = live.search = priorPlan(job.request, mapping)
+        request.prompt +=
+          '\nAnswer from the linked project evidence. Distinguish observations from proposals. A closed task is not a replication. If no study matches, say so.'
+        save()
+      } else if (links.length) progress?.({ stage: 'Reading related chats' })
       const result =
         !job.conversation && job.search?.hits.length === 0
           ? {}
@@ -342,6 +424,31 @@ export function research({
         text: textOf(output.text, 12000),
         at: now(),
       })
+      if (live.study) {
+        const study = live.study
+        const reviews =
+          result.delegation?.children?.filter((x) => x.review) || []
+        study.reviews = reviews
+        study.log.push({
+          step: reviews.length
+            ? 'Specialists reviewed'
+            : 'Interpretation recorded',
+          at: now(),
+          digest: hash([reviews, output.text]),
+        })
+        const challenge = reviews.find((x) => x.agent === 'skeptic')
+        if (challenge) {
+          const d = mutations.discuss({
+            threadId: t.id,
+            sourceIndex: replies.length - 1,
+            anchor: study.id + ' · Replication',
+            text: challenge.review.slice(0, 1200),
+          })
+          d.turnId = live.id
+          d.task = true
+          study.task = d.id
+        }
+      }
       mark(
         live,
         'COMPLETE',

@@ -1,3 +1,4 @@
+import { localVectors } from './encoder.mjs'
 import { readAudio, transcribe, pcmType } from './voice.mjs'
 // The Mac's OpenCode process owns provider login. The app only gets an
 // Indra-specific bridge key. No user-supplied paths, models or tools.
@@ -44,9 +45,26 @@ const server = createServer(async (req, res) => {
     req.headers.authorization !== 'Bearer ' + key ||
     req.headers.origin ||
     req.method !== 'POST' ||
-    !['/turn', '/dictate'].includes(req.url)
+    !['/turn', '/dictate', '/embed'].includes(req.url)
   )
     return reply(403, {})
+  if (req.url === '/embed') {
+    try {
+      const abort = new AbortController()
+      res.on('close', () => abort.abort())
+      let body = ''
+      req.setEncoding('utf8')
+      for await (const chunk of req) {
+        body += chunk
+        if (body.length > 300000) return reply(413, {})
+      }
+      return reply(200, {
+        data: await localVectors(JSON.parse(body).texts, abort.signal),
+      })
+    } catch {
+      return reply(503, {})
+    }
+  }
   if (req.url === '/dictate') {
     if (req.headers['content-type'] !== pcmType) return reply(415, {})
     const abort = new AbortController()

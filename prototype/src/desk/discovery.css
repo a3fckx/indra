@@ -1,0 +1,48 @@
+.dk-study,
+.dk-studies,
+.dk-study-link span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dk-studies,
+.dk-study-link span {
+  display: grid;
+  gap: var(--space-2);
+}
+.dk-study .dk-segments {
+  width: min(100%, 330px);
+  border-color: var(--stroke);
+}
+.dk-study .dk-segments button {
+  flex: 1;
+  padding-inline: var(--space-1);
+}
+.dk-study-row {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1fr;
+  gap: var(--space-1);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--stroke);
+  padding-bottom: var(--space-2);
+}
+.dk-study-row span,
+.dk-study-row small:not(:first-child) {
+  text-align: right;
+}
+.dk-study .dk-link {
+  justify-self: start;
+  text-align: left;
+}
+.dk-study h1 {
+  margin-top: var(--space-2);
+}
+.dk-studies .dk-study-link {
+  margin-top: 0;
+}
+.dk-study-link strong {
+  white-space: normal;
+}
+.dk-study .dk-study-row {
+  width: 100%;
+}

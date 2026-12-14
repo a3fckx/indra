@@ -1,5 +1,6 @@
 import React from 'react'
 import {
+  FlaskConical,
   ArrowRight,
   BookOpen,
   Search,
@@ -23,6 +24,7 @@ import {
 } from 'lucide-react'
 
 const commands = {
+  discover: ['New simulation study', FlaskConical],
   search: ['Search project', Search],
   sources: ['Project sources', BookOpen],
   notebook: ['Notebook', NotebookPen],

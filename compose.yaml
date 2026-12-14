@@ -49,6 +49,20 @@ services:
       interval: 10s
       start_period: 45s
       retries: 6
+  scientist:
+    <<: *runtime
+    image: indra-scientist:local
+    build:
+      context: .
+      target: scientist
+    networks: [research]
+    mem_limit: 192m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:7800/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 10s
+      start_period: 5s
+      retries: 3
   app:
     <<: *runtime
     image: indra-workspace:local
@@ -72,6 +86,7 @@ services:
       INDRA_PEERS: delta,cedar
     secrets: [delta, cedar, model, flash]
     networks:
+      research: {}
       edge: {interface_name: indra0, gw_priority: 1}
       delta: {}
       cedar: {}
@@ -85,6 +100,7 @@ services:
       - ./prototype/components:/opt/indra/prototype/components:ro
       - ./prototype/skills:/opt/indra/prototype/skills:ro
     depends_on:
+      scientist: { condition: service_healthy }
       model: { condition: service_healthy, required: false }
       delta: { condition: service_started }
       cedar: { condition: service_started }
@@ -93,6 +109,7 @@ services:
       interval: 15s
       retries: 3
 networks:
+  research: {internal: true}
   edge: {}
   delta: {internal: true}
   cedar: {internal: true}

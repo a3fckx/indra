@@ -162,6 +162,8 @@ export function Reply({ text }) {
 const labels = {
   orx: 'Replay',
   commons: 'Catalog',
+  scientist: 'Climate scientist',
+  skeptic: 'Reviewer',
   lens: 'Personal reviewer',
   librarian: 'Library',
   eerie: 'EERIE',

@@ -295,3 +295,12 @@ extend type Mutation {
   discussEntries(ids: [ID!]!, key: ID!): JSON!
   saveEntry(threadId: ID, turnId: ID, text: String, key: ID!): JSON!
 }
+
+extend type Query {
+  studies: JSON!
+  study(id: ID!): JSON!
+  researchMap(question: String!): JSON!
+}
+extend type Mutation {
+  rateStudy(id: ID!, useful: Boolean, key: ID!): Boolean!
+}

@@ -9,6 +9,12 @@ const stop = new Set(
   ),
 )
 const aliases = new Map([
+  ['forecasts', 'forecast'],
+  ['forecasting', 'forecast'],
+  ['predictions', 'forecast'],
+  ['prediction', 'forecast'],
+  ['differences', 'difference'],
+  ['anomalies', 'anomaly'],
   ['reproduced', 'replay'],
   ['reproduce', 'replay'],
   ['reproducibility', 'replay'],
@@ -256,6 +262,103 @@ export function documents(state, runs, network, question = '') {
       'Notebook · ' + note.id + ' · ' + note.text.slice(0, 64),
       note.text,
     )
+  for (const turn of state.turns || []) {
+    const s = turn.study
+    if (!s?.artifact) continue
+    const a = s.artifact
+    const meta = {
+      studyId: s.id,
+      plan: a.plan,
+      output: a.digest,
+      url: a.citations[0].url,
+    }
+    add(
+      s.id,
+      'evidence',
+      s.id +
+        ' · ' +
+        a.title +
+        (a.kind === 'eerie'
+          ? ' · Monthly temperature difference forecast and anomaly test'
+          : ' · Grid resolution and hot area test'),
+      a.finding + ' ' + a.caveat,
+      meta,
+    )
+    add(
+      s.id + ':plan',
+      'evidence',
+      s.id + ' · ' + a.kind.toUpperCase() + ' methods',
+      a.rules.observable + ' ' + a.hypothesis + ' ' + a.rules.decision,
+      meta,
+    )
+    if (a.kind === 'eerie')
+      for (const r of a.rows.filter((r) => r.split === 'test' && r.flag))
+        add(
+          s.id + ':' + r.date,
+          'evidence',
+          s.id + ' · EERIE anomaly screen ' + r.date,
+          'Simulated global monthly 2 m temperature, member 3 minus member 2, ' +
+            r.value +
+            ' K, robust score ' +
+            r.z +
+            '. ' +
+            a.caveat,
+          meta,
+        )
+    // Link each block to its complete, immutable row set in the notebook.
+    const width = a.kind === 'eerie' ? 6 : 4
+    for (let offset = 0; offset < a.rows.length; offset += width) {
+      const rows = a.rows.slice(offset, offset + width)
+      const title =
+        s.id +
+        ' · ' +
+        a.kind.toUpperCase() +
+        ' · ' +
+        rows[0].split +
+        ' · ' +
+        rows[0].date +
+        ' – ' +
+        rows.at(-1).date
+      const lines = rows.map((r) =>
+        a.kind === 'eerie'
+          ? r.date + ' member 3 minus 2 = ' + r.value + ' K, robust z ' + r.z
+          : r.date +
+            ' zoom ' +
+            a.metrics.selected +
+            ' area ' +
+            r.values[a.metrics.selected] +
+            '%, reference ' +
+            r.reference +
+            '%, error ' +
+            r.value +
+            ' pp',
+      )
+      add(s.id + ':rows:' + offset, 'evidence', title, lines.join('\n'), meta)
+    }
+    const task = state.discussions?.find((t) => t.id === s.task)
+    if (task)
+      add(
+        s.id + ':task',
+        'librarian',
+        s.id +
+          ' · Replication task ' +
+          task.id +
+          (task.resolved ? ' · Closed' : ' · Open'),
+        task.text,
+        { ...meta, url: undefined },
+      )
+    for (const review of s.reviews || [])
+      add(
+        s.id + ':' + review.agent,
+        'librarian',
+        s.id +
+          (review.agent === 'scientist'
+            ? ' · Untested scientist hypothesis'
+            : ' · Reviewer proposal for replication'),
+        review.review,
+        { ...meta, url: undefined },
+      )
+  }
   for (const doc of state.sources || []) index(doc.id, doc.title, doc.body)
   return docs
 }
@@ -352,6 +455,7 @@ export function searchPlan(docs, question, votes, wholeProject = true) {
     const named = terms(question).filter((t) => /^r\d+$/.test(t))
     const context = hits.filter(
       (h) =>
+        h.studyId ||
         named.includes(h.id.toLowerCase()) ||
         h.agent === 'librarian' ||
         h.agent === 'orx',
@@ -386,6 +490,7 @@ export function searchPlan(docs, question, votes, wholeProject = true) {
   return { ...plan, digest: hash(plan) }
 }
 function excerpt(hit, question) {
+  if (hit.studyId) return hit.quote
   if (hit.agent === 'eerie')
     return hit.id.startsWith('dkrz:')
       ? hit.title + ' · ' + hit.quote
@@ -434,7 +539,7 @@ export function answer(search, delegation) {
     .map((h, i) => excerpt(h, search.question) + ' [' + (i + 1) + ']')
     .join('\n\n')
   const prefix =
-    children.length && !selected.length
+    !search.study && children.length && !selected.length
       ? 'I found related passages, but no specialist selected a direct answer.\n\n'
       : ''
   return { text: prefix + text, citations }

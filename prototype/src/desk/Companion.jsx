@@ -424,10 +424,31 @@ function Goals({ ctx, review, close, data, busy, save, open, panel }) {
     </>
   )
 }
-function Find({ data, open, save, busy, panel }) {
+function Find({ ctx, close, data, open, save, busy, panel }) {
   const [q, type] = useState(panel.query || ''),
     [results, set] = useState(null),
     [selected, select] = useState(0)
+  const [semantic, update] = useState(null)
+  useEffect(() => {
+    if (!q.trim()) return
+    let stale = false
+    const query = q.trim()
+    const timer = setTimeout(async () => {
+      try {
+        const { researchMap } = await gql(
+          'query($q:String!){researchMap(question:$q)}',
+          { q: query },
+        )
+        if (!stale) update({ ...researchMap, question: query })
+      } catch {
+        if (!stale) update({ question: query, hits: [] })
+      }
+    }, 340)
+    return () => {
+      stale = true
+      clearTimeout(timer)
+    }
+  }, [q])
   const find = useMemo(() => chatIndex(data.threads), [data.threads])
   const question = q.trim()
   const matches = useMemo(() => find(question), [find, question])
@@ -458,8 +479,32 @@ function Find({ data, open, save, busy, panel }) {
     body: m.excerpt,
     go: () => open(m.thread + (m.target ? '/' + m.target : '')),
   }))
-  for (const h of result?.searchSources?.hits.slice(0, 5) || [])
-    rows.push({ Icon: BookOpen, label: h.title, body: h.quote })
+  const mapped = semantic?.question === question ? semantic : null
+  const shown = new Set(matches.map((m) => m.thread))
+  for (const h of [
+    ...(mapped?.hits || []),
+    ...(result?.searchSources?.hits.slice(0, 5) || []),
+  ]) {
+    const target = h.studyId || h.runId || (/^N\d+$/.test(h.id) ? h.id : null)
+    const key = h.thread || target || h.digest
+    if (shown.has(key)) continue
+    shown.add(key)
+    const go = target
+      ? () => {
+          close()
+          ctx.navigate('desk/notebook/' + target)
+        }
+      : h.thread
+        ? () => open(h.thread + (h.target ? '/' + h.target : ''))
+        : undefined
+    rows.push({
+      Icon: h.thread ? MessageCircle : BookOpen,
+      label: h.title,
+      body: h.quote,
+      go,
+      url: go ? undefined : h.url,
+    })
+  }
   if (catalog && (catalog.terms.length || /eerie|dkrz|dataset/i.test(question)))
     for (const d of catalog.items.slice(0, 4))
       rows.push({
@@ -509,6 +554,13 @@ function Find({ data, open, save, busy, panel }) {
         </p>
       ) : (
         <>
+          {mapped && (
+            <small>
+              {mapped.model
+                ? mapped.model + ' · ' + mapped.embedded + ' passages'
+                : 'Keyword search'}
+            </small>
+          )}
           {!result && <p>Searching project sources…</p>}
           {result?.error ? (
             <p>Source search is unavailable.</p>
