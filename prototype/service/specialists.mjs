@@ -1,3 +1,5 @@
+import { homedir } from 'node:os'
+import { route } from './inference.mjs'
 import { fileURLToPath } from 'node:url'
 // OpenCode owns child sessions. A one-turn, loopback OpenAI-compatible
 // dispatcher schedules a fixed plan. Only the child models perform inference.
@@ -235,11 +237,19 @@ export async function delegate(search, config, opencode, key, signal) {
         signal,
         env: {
           HOME: home,
+          ...(route.hosted
+            ? {
+                XDG_DATA_HOME: join(
+                  homedir(),
+                  '.local/share/opencode-clean/data',
+                ),
+              }
+            : {}),
           PATH: '/opt/homebrew/bin:/usr/bin:/bin',
           XDG_CONFIG_HOME: join(home, 'config'),
           OPENCODE_CONFIG_DIR: dir,
           INDRA_DISPATCH: nonce,
-          INDRA_LOCAL: key,
+          ...(key ? { INDRA_LOCAL: key } : {}),
         },
         stdio: ['ignore', 'pipe', 'ignore'],
       },
@@ -301,6 +311,7 @@ export async function delegate(search, config, opencode, key, signal) {
       )
     return {
       parent,
+      model,
       checks: [...toolsRun.values()],
       children: tasks.map(({ agent, ids }) => {
         const session = sessions.get('indra-' + agent)

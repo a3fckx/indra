@@ -1,3 +1,4 @@
+import { route } from './inference.mjs'
 import { hash, read } from './science.mjs'
 import { cloud } from './eerie.mjs'
 
@@ -61,6 +62,7 @@ export function contextFor(thread, state, bundle) {
     context,
     prompt,
     digest: hash([
+      route.model,
       revision,
       bundle.digest,
       cloud.hash,
@@ -145,7 +147,13 @@ export function actionService({ state, thread, bundle, executor, path, save }) {
       const t = thread(id)
       const { context, prompt, digest } = current(t)
       try {
-        const job = { role: 'actions', revision, prompt, threadId: id }
+        const job = {
+          model: route.model,
+          role: 'actions',
+          revision,
+          prompt,
+          threadId: id,
+        }
         const result = await executor(job, path, signal, bundle.current().roles)
         if (!result.session || !result.version || !result.link?.verified)
           throw Error('No verified action agent')
@@ -157,6 +165,7 @@ export function actionService({ state, thread, bundle, executor, path, save }) {
             digest,
             status: questions.length ? 'READY' : 'EMPTY',
             questions,
+            model: route.model,
             session: result.session,
             version: result.version,
             revision,

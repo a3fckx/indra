@@ -1,3 +1,4 @@
+import { route, local } from './inference.mjs'
 import { answer } from './retrieval.mjs'
 import { actionAgent } from './actions.mjs'
 import { hash } from './science.mjs'
@@ -38,12 +39,24 @@ const grounding = readFileSync(
   new URL('./grounding.mjs', import.meta.url),
   'utf8',
 )
-const engine = 'indra/qwen'
+const { model: engine, hosted } = route
 const deny = [{ action: '*', resource: '*', effect: 'deny' }]
 function config(port) {
+  if (hosted)
+    return {
+      share: 'disabled',
+      model: engine,
+      permissions: deny,
+      providers: {},
+    }
+  return localConfig(port)
+}
+// Keep the original offline profile stable for already approved bundle digests.
+// The selected inference model is recorded independently on each turn.
+function localConfig(port) {
   return {
     share: 'disabled',
-    model: engine,
+    model: local,
     permissions: deny,
     providers: {
       indra: {
@@ -84,7 +97,9 @@ export function compileRole(id, source) {
         ' needs a description, primary mode, deny-all permissions and a prompt',
     )
   const revision = createHash('sha256')
-    .update(JSON.stringify([source, config(0), weights, grounding, pluginHash]))
+    .update(
+      JSON.stringify([source, localConfig(0), weights, grounding, pluginHash]),
+    )
     .digest('hex')
   return {
     id,
@@ -97,14 +112,15 @@ export function compileRole(id, source) {
 export function runtime(roles = []) {
   const missing = [
     !existsSync(opencode) && 'OpenCode',
-    !docker && !existsSync(llama) && 'llama-server',
-    !existsSync(model) && 'Qwen weights',
+    !hosted && !docker && !existsSync(llama) && 'llama-server',
+    !hosted && !existsSync(model) && 'Qwen weights',
   ].filter(Boolean)
   return {
     ready: !missing.length,
     missing,
     roles,
-    model: 'Qwen2.5 1.5B · Q4_K_M',
+    model: route.label,
+    hosted,
     settings: JSON.stringify(config('<port>'), null, 2),
   }
 }
@@ -176,6 +192,12 @@ function client(child, signal) {
       return
     }
     if (!pending || pending.id !== m.id) return
+    if (m.error?.data?.status === 429)
+      return fail(
+        Error(
+          'OpenCode usage limit reached. Check the account or try again later.',
+        ),
+      )
     if (m.error)
       return fail(
         Error(
@@ -224,7 +246,7 @@ function client(child, signal) {
       selected.configOptions?.find((o) => o.id === 'model')?.currentValue !==
       engine
     )
-      throw Error('Local model unavailable')
+      throw Error('OpenCode could not select ' + engine)
     const link = verify()
     collect = true
     const done = await call('session/prompt', {
@@ -238,6 +260,7 @@ function client(child, signal) {
     return {
       link,
       session: sessionId,
+      model: engine,
       text: answer.trim(),
       version: info.agentInfo?.version,
       usage: done.usage,
@@ -266,7 +289,7 @@ function stage(home, port, roles, extra) {
   for (const role of roles) install('agents/' + role.file, role.source)
   if (extra) install(extra.file, extra.source)
   const settings = config(port)
-  if (extra?.source === chatAgent)
+  if (!hosted && extra?.source === chatAgent)
     settings.providers.indra.body.max_completion_tokens = 768
   install('plugins/indra-link.js', plugin)
   writeFileSync(join(configDir, 'opencode.json'), JSON.stringify(settings), {
@@ -309,7 +332,7 @@ export function connect(roles) {
     const { cwd, env, verify } = stage(home, 1, roles)
     const result = spawnSync(opencode, ['debug', 'agents', '--standalone'], {
       cwd,
-      env: { ...env, INDRA_LOCAL: 'local-check' },
+      env: hosted ? env : { ...env, INDRA_LOCAL: 'local-check' },
       encoding: 'utf8',
       timeout: 12000,
     })
@@ -332,6 +355,42 @@ export function connect(roles) {
     rmSync(home, { recursive: true, force: true })
   }
 }
+async function macTurn(job, store, signal) {
+  const { role, revision, conversation, threadId, prompt, session, search } =
+    job
+  const key = readFileSync('/run/secrets/flash', 'utf8').trim()
+  const response = await fetch('http://host.docker.internal:4336/turn', {
+    method: 'POST',
+    redirect: 'error',
+    signal,
+    headers: {
+      authorization: 'Bearer ' + key,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      project: hash(store),
+      job: {
+        role,
+        revision,
+        conversation,
+        threadId,
+        prompt,
+        session,
+        search,
+        model: engine,
+      },
+    }),
+  }).catch(() => {
+    throw Error('Indra cannot reach the Mac OpenCode service.')
+  })
+  const result = await response.json()
+  if (!response.ok)
+    throw Error(
+      result.error || 'The Mac OpenCode service could not start this request.',
+    )
+  if (result.model !== engine) throw Error('Unexpected inference model')
+  return result
+}
 export async function runAgent(job, store, signal, roles) {
   const extra = job.conversation
     ? { file: 'agents/indra-chat.md', source: chatAgent }
@@ -343,41 +402,51 @@ export async function runAgent(job, store, signal, roles) {
     : roles.find((r) => r.id === job.role)
   if (!profile || profile.revision !== job.revision)
     throw Error('Agent changed. Send a new request.')
-  if (!runtime().ready) throw Error('Missing local runtime')
-  await check()
-  const port = docker ? 8080 : await portNumber()
+  if (!runtime().ready) throw Error('OpenCode runtime unavailable')
+  if (job.model && job.model !== engine)
+    throw Error('Model changed. Send a new request.')
+  if (hosted && docker) return macTurn(job, store, signal)
+  if (!hosted) await check()
+  const port = hosted ? null : docker ? 8080 : await portNumber()
   const { cwd, env, verify } = stage(
     resolve(store + (extra ? '.' + job.role + '.runtime' : '.runtime')),
     port,
     roles,
     extra,
   )
-  const key = docker
-    ? readFileSync('/run/secrets/model', 'utf8').trim()
-    : randomBytes(32).toString('hex')
-  const worker = docker
-    ? null
-    : spawn(
-        llama,
-        [
-          '--offline',
-          '-m',
-          model,
-          '--host',
-          '127.0.0.1',
-          '--port',
-          String(port),
-          '--alias',
-          'qwen',
-          '-c',
-          '8192',
-          '-np',
-          '1',
-          '--no-ui',
-          '--no-warmup',
-        ],
-        { cwd, env: { ...env, LLAMA_API_KEY: key }, stdio: 'ignore' },
-      )
+  // Only actual hosted inference uses the Mac login. Profile verification
+  // stays in the temporary home, including in the read-only Docker app.
+  if (hosted)
+    env.XDG_DATA_HOME = join(homedir(), '.local/share/opencode-clean/data')
+  const key = hosted
+    ? undefined
+    : docker
+      ? readFileSync('/run/secrets/model', 'utf8').trim()
+      : randomBytes(32).toString('hex')
+  const worker =
+    hosted || docker
+      ? null
+      : spawn(
+          llama,
+          [
+            '--offline',
+            '-m',
+            model,
+            '--host',
+            '127.0.0.1',
+            '--port',
+            String(port),
+            '--alias',
+            'qwen',
+            '-c',
+            '8192',
+            '-np',
+            '1',
+            '--no-ui',
+            '--no-warmup',
+          ],
+          { cwd, env: { ...env, LLAMA_API_KEY: key }, stdio: 'ignore' },
+        )
   let child,
     failed = false
   worker?.on('error', () => {
@@ -389,7 +458,7 @@ export async function runAgent(job, store, signal, roles) {
   }
   signal.addEventListener('abort', stop, { once: true })
   try {
-    for (let i = 0; i < 150; i++) {
+    for (let i = 0; !hosted && i < 150; i++) {
       if (signal.aborted || (worker && worker.exitCode !== null) || failed)
         throw Error('Local inference stopped during startup')
       const health = await fetch(
@@ -423,7 +492,7 @@ export async function runAgent(job, store, signal, roles) {
       })
         .stdout?.trim()
         .replace(/^opencode v/, '')
-      return { delegation, version, session: delegation.parent }
+      return { delegation, version, session: delegation.parent, model: engine }
     }
     if (job.search) {
       const evidence = answer(job.search, delegation)
@@ -435,7 +504,7 @@ export async function runAgent(job, store, signal, roles) {
     }
     child = spawn(opencode, ['acp'], {
       cwd,
-      env: { ...env, INDRA_LOCAL: key },
+      env: hosted ? env : { ...env, INDRA_LOCAL: key },
       stdio: ['pipe', 'pipe', 'ignore'],
     })
     return { ...(await client(child, signal)(job, cwd, verify)), delegation }

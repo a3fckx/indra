@@ -1,0 +1,90 @@
+// The Mac's OpenCode process owns provider login. The app only gets an
+// Indra-specific bridge key. No user-supplied paths, models or tools.
+import { createServer } from 'node:http'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import { compile, load } from './bundle.mjs'
+import { runAgent } from './opencode.mjs'
+import { flash, route } from './inference.mjs'
+import { hash } from './science.mjs'
+
+const base = join(homedir(), '.local/share/indra/flash')
+const key = readFileSync(join(base, 'bridge.key'), 'utf8').trim()
+if (!/^[a-f0-9]{64}$/.test(key) || !route.hosted || process.env.INDRA_DOCKER)
+  throw Error('Check Indra Flash configuration')
+const roles = compile(load()).roles
+const allowed = new Set([...roles.map((r) => r.id), 'chat', 'actions'])
+const active = new Set()
+const server = createServer(async (req, res) => {
+  const reply = (status, data) => {
+    if (res.destroyed) return
+    res.writeHead(status, {
+      'content-type': 'application/json',
+      'cache-control': 'no-store',
+    })
+    res.end(JSON.stringify(data))
+  }
+  if (
+    req.headers.authorization !== 'Bearer ' + key ||
+    req.headers.origin ||
+    req.method !== 'POST' ||
+    req.url !== '/turn'
+  )
+    return reply(403, {})
+  let job, project
+  try {
+    let body = ''
+    req.setEncoding('utf8')
+    for await (const chunk of req) {
+      body += chunk
+      if (body.length > 1500000) return reply(413, {})
+    }
+    ;({ job, project } = JSON.parse(body))
+    if (
+      !/^[a-f0-9]{64}$/.test(project) ||
+      typeof project !== 'string' ||
+      !allowed.has(job.role) ||
+      job.model !== flash ||
+      !!job.conversation !== (job.role === 'chat') ||
+      typeof job.prompt !== 'string' ||
+      job.prompt.length > 30000 ||
+      !/^I\d+$/.test(job.threadId) ||
+      job.search?.hits?.some(
+        (h) => h.check && !['eerie_compare', 'orx_check'].includes(h.check),
+      )
+    )
+      return reply(400, {})
+  } catch {
+    return reply(400, {})
+  }
+  if (active.has(project)) return reply(409, {})
+  active.add(project)
+  const abort = new AbortController()
+  res.on('close', () => abort.abort())
+  try {
+    const dir = join(base, 'projects', project)
+    mkdirSync(dir, { recursive: true, mode: 0o700 })
+    // A session must have been created here for this exact chat and role.
+    const receipt = (id) => join(dir, hash([id, job.threadId, job.role]))
+    if (
+      job.session &&
+      (!/^ses_[a-zA-Z0-9]+$/.test(job.session) ||
+        !existsSync(receipt(job.session)))
+    )
+      return reply(400, { error: 'Unknown Indra session' })
+    const signal = AbortSignal.any([abort.signal, AbortSignal.timeout(115000)])
+    const result = await runAgent(job, join(dir, 'study'), signal, roles)
+    if (result.session)
+      writeFileSync(receipt(result.session), '', { mode: 0o600 })
+    reply(200, result)
+  } catch (err) {
+    const reason = err.message.startsWith('OpenCode')
+      ? err.message
+      : 'Indra could not complete the Flash turn.'
+    reply(502, { error: reason })
+  } finally {
+    active.delete(project)
+  }
+})
+server.listen(4336, '127.0.0.1')

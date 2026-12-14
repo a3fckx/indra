@@ -85,8 +85,7 @@ function ConsoleReport({ space }) {
       ) : (
         <>
           <p>
-            {space.name} uses local inference. Connect a Console workspace to
-            see hosted usage here.
+            Connect a Console workspace to see hosted usage for {space.name}.
           </p>
           <details>
             <summary>Connect usage reporting</summary>
@@ -100,7 +99,7 @@ function ConsoleReport({ space }) {
             </code>
             <p>
               Replace org_REPLACE_ME with the Console workspace ID. Refresh
-              after linking. This leaves inference local.
+              after linking. This connection only reads usage.
             </p>
           </details>
         </>
@@ -126,8 +125,8 @@ export function Usage({ data: { scope, turns } }) {
       <section className="dk-box">
         <h2>Agent usage</h2>
         <p>
-          Local OpenCode turns in this space. Only turns that report a token
-          count contribute to the total. Suggestions are excluded.
+          OpenCode turns in this space. Only turns that report a token count
+          contribute to the total. Suggestions are excluded.
         </p>
         {turns.length === 0 && <small>No agent turns yet.</small>}
         {localRows(turns).map((row) => (

@@ -115,9 +115,9 @@ export function Connect({ ctx }) {
         <pre>{'indra.screen ' + JSON.stringify({ route: 'tree' })}</pre>
         {grant !== 'Read only' && (
           <p>
-            <b>indra.decompose</b> can spend local inference time and create a
-            proposal in the project. Provide a run ID, the tree revision and a
-            fresh request UUID. Retries use the same UUID.
+            <b>indra.decompose</b> can use model tokens and create a proposal in
+            the project. Provide a run ID, the tree revision and a fresh request
+            UUID. Retries use the same UUID.
           </p>
         )}
         <button

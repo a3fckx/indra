@@ -35,6 +35,7 @@ services:
     networks: [cedar]
     volumes: ["./prototype/federation/cedar:/org:ro", "cedar-data:/work"]
   model:
+    profiles: [local]
     <<: *runtime
     image: ghcr.io/ggml-org/llama.cpp@sha256:5fc51507788384a3ff965ce5a9e970a26e6d2d8a869c10447834c320018f5f2a
     command: ["--offline", "-m", "/weights/qwen.gguf", "--alias", "qwen", "-c", "8192", "-np", "1", "-t", "4", "--no-ui", "--host", "0.0.0.0", "--port", "8080", "--api-key-file", "/run/secrets/model"]
@@ -67,8 +68,9 @@ services:
       INDRA_IMPORT: ${INDRA_IMPORT:-0}
       INDRA_OPENCODE: /opt/oc/opencode
       INDRA_DOCKER: "1"
+      INDRA_MODEL: ${INDRA_MODEL:-opencode/deepseek-v4.1-flash}
       INDRA_PEERS: delta,cedar
-    secrets: [delta, cedar, model]
+    secrets: [delta, cedar, model, flash]
     networks:
       edge: {interface_name: indra0, gw_priority: 1}
       delta: {}
@@ -83,7 +85,7 @@ services:
       - ./prototype/components:/opt/indra/prototype/components:ro
       - ./prototype/skills:/opt/indra/prototype/skills:ro
     depends_on:
-      model: { condition: service_healthy }
+      model: { condition: service_healthy, required: false }
       delta: { condition: service_started }
       cedar: { condition: service_started }
     healthcheck:
@@ -103,3 +105,4 @@ secrets:
   delta: {file: ./prototype/.indra/docker/keys/delta}
   cedar: {file: ./prototype/.indra/docker/keys/cedar}
   model: {file: ./prototype/.indra/docker/keys/model}
+  flash: {file: "${HOME}/.local/share/indra/flash/bridge.key"}

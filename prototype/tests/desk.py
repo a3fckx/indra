@@ -83,7 +83,7 @@ def test_desk(base):
         page.locator('summary').filter(has_text='ClimateClaw').click()
         page.get_by_text('The Freva client',exact=False).wait_for()
         button('Environment').click()
-        page.get_by_text('Local computation',exact=True).wait_for()
+        page.get_by_text('Model and computation',exact=True).wait_for()
         button('Toggle terminal').click()
         page.get_by_label('Indra command').fill('brief')
         page.get_by_label('Indra command').press('Enter')

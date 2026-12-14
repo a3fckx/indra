@@ -71,11 +71,28 @@ Network admission is separate. Give trusted people access to Indra on TCP 8443 t
 
 **Allow members to invite others** is off by default. Enabling it lets every member, including new invitees, add people to that workspace. Each invite records who granted access. Only the host changes this setting, removes members or creates spaces. Disabling invites or removing an inviter leaves their previous invitees in place. Review the list and remove unwanted members individually.
 
+### Inference on the Mac
+
+The default model is **DeepSeek V4.1 Flash** (`opencode/deepseek-v4.1-flash`). Chat, specialist source reviews, suggestions and panel selection use the same route. OpenCode sends prompts, relevant conversation history and selected evidence to hosted inference. Background jobs and invited members use the host’s OpenCode account. The project database and ICON calculations stay on the Mac. Provider failures surface as errors. There is no automatic fallback.
+
+This deployment uses the isolated OpenCode installation in `~/.local/share/opencode-clean`. Check the selected account with `opencode auth list --standalone`. When using the native app, set `INDRA_MODEL=indra/qwen` before starting to keep inference local.
+
+For the Docker Desktop deployment on this Mac, run these from the repository root after signing in with OpenCode. Reinstall the worker after changes to model routing, agent definitions or research tools.
+
+```sh
+python3 prototype/service/install-flash.py
+docker compose up -d --build --wait app
+```
+
+The installer adds the login agent `work.attri.indra.flash`. Docker sends bounded requests to the Mac worker on loopback port 4336 using its own bridge key. The OpenCode login stays outside Docker. The worker uses the host OpenCode account with a separate configuration and working directory per project. It checks session ownership before resuming. The host’s OpenCode history can contain Indra conversations. Keep the worker directory `~/.local/share/indra/flash`, OpenCode data and workspace volume together when migrating.
+
+For offline operation of this Docker installation use `INDRA_MODEL=indra/qwen docker compose --profile local up -d --wait app` after installing the pinned weights and local model secret. Changing models preserves the transcript and starts a new model session with recent context.
+
 ### OpenCode usage
 
 **Environment → Agent usage** counts saved turns in the current project, including incomplete turns. Indra records the authenticated requester on new interactive turns. Background reviews and older unattributed turns appear separately. Only reported OpenCode token counts are included. Suggestions are excluded. A specialist review can complete without a token count.
 
-[OpenCode Console](https://opencode.ai/docs/console/) manages hosted keys, [budgets and billing](https://opencode.ai/docs/console/billing/). The optional Mac relay connector reads the [usage export](https://opencode.ai/docs/console/api/usage-export/) for the selected workspace. Local inference stays on the Mac. Indra grants no Console roles, sends no invitations to Console, makes no purchases and forwards no chats.
+[OpenCode Console](https://opencode.ai/docs/console/) manages hosted keys, [budgets and billing](https://opencode.ai/docs/console/billing/). The optional Mac relay connector reads the [usage export](https://opencode.ai/docs/console/api/usage-export/) for the selected workspace. Usage reporting is independent of model selection. Indra grants no Console roles, sends no invitations to Console, makes no purchases and forwards no chats.
 
 1. In the Console workspace create a dedicated Custom key with only **Usage → Read**. Copy the organization ID.
 2. From the prototype folder on the Mac run `./indra.mjs console list` for Indra workspace IDs.
@@ -88,7 +105,7 @@ The Mac stores the credential in a mode 0600 file under `~/.local/share/indra/co
 ### Operation
 
 At login `work.attri.indra.docker` opens Docker Desktop. Compose restarts
-the app, model, Delta and Cedar with `unless-stopped`. The Mac must be awake
+the app, Delta and Cedar with `unless-stopped`. The Mac must be awake
 and signed in. Run these checks from the repository root.
 
 ```sh
@@ -121,16 +138,15 @@ Restore it with `tailscale serve --bg --https=8443 http://127.0.0.1:4318`.
 
 Choose **New chat** in the sidebar or the pencil on a phone. The first message creates a shared conversation in the current Space. Reopen it under **Space chats**. Expand the chat header to see the OpenCode session. **ICON example** opens the sample discussion.
 
-Chat and tasks use **Auto**. The [chat agent](agents/chat/indra-chat.md) answers directly through OpenCode ACP. Follow-ups and source reviews resume the same conversation. Near the local model’s context limit, Indra starts a fresh session with up to six recent messages. The full transcript stays in the Space. A profile change can also start a fresh session. New ICON runs still require approval.
+Chat and tasks use **Auto**. The [chat agent](agents/chat/indra-chat.md) answers directly through OpenCode ACP. Follow-ups and source reviews resume the same conversation. At the conversation context threshold, Indra starts a fresh session with up to six recent messages. The full transcript stays in the Space. A profile change can also start a fresh session. New ICON runs still require approval.
 
 Type `/help` in chat or use the terminal button. Try `/spaces`, `/members`, `/brief`, `/evidence R2`, `/thread new <question>` or `/auto <question>`. Browser commands use the Indra command set. Shell execution and arbitrary GraphQL are outside the command panel. In a terminal, use `INDRA_PROJECT=pilot ./indra.mjs brief` to target a specific project through port 4317.
 
 **Note** opens an editable browser-local copy. Edit to autosave or choose **View my notes**. The project service does not store it. Use **Artifact** or **Copy to project draft** and explicitly create the artifact to include a version in this local project's notebook. Update a draft and use **History** to recover prior text. The Markdown export includes links to local evidence.
 
-For a new machine use a real OpenCode v2 executable that respects XDG configuration paths and a recent llama.cpp server. Set `INDRA_OPENCODE` and `INDRA_LLAMA` to absolute executable paths if necessary. This Mac uses the underlying v2.4.5 binary at `~/.local/share/opencode-clean/bin/opencode` and `/opt/homebrew/bin/llama-server`. Keep the existing user profile separate. A clean install can fetch the pinned 1.12 GB Qwen file once using Python 3.11+ and curl.
+Use an OpenCode v2 executable that respects XDG configuration paths. Set `INDRA_OPENCODE` to the absolute executable path if needed. The optional offline route needs llama.cpp and the pinned Qwen file. Install the file with `uv run --python 3.12 service/model.py` from `prototype` and set `INDRA_LLAMA` if `llama-server` is outside Homebrew.
 
 ```sh
-uv run --python 3.12 service/model.py
 ./indra.mjs agent ls
 ./indra.mjs agent show reviewer
 ./indra.mjs agent ask reviewer I1 "Which substitution failed?"
@@ -146,7 +162,7 @@ The service watches [agent files](agents) and the [action manifest](components/i
 
 Each Space has its own chats, saved sources, reviews and current suggestions. Existing project links and membership continue to work. **Plugins** shows installed tools and research agents. **Environment** shows the runtime, queue and provider access. **Datasets** searches the climate catalogue.
 
-Only a verified [OpenCode agent](agents/actions/indra-actions.md) supplies the suggested questions. Indra sends a bounded summary of available runs, the latest question and source titles to the local model. A click submits a thread ID, context digest and index. The server resolves the saved question and routes it to cited source review. A changed context invalidates the old suggestions. Failed generation yields no buttons. No generated suggestion can grant access or approve a calculation.
+Only a verified [OpenCode agent](agents/actions/indra-actions.md) supplies the suggested questions. Indra sends a bounded summary of available runs, the latest question and source titles to the configured model. A click submits a thread ID, context digest and index. The server resolves the saved question and routes it to cited source review. A changed context invalidates the old suggestions. Failed generation yields no buttons. No generated suggestion can grant access or approve a calculation.
 
 ### Search a Space with Auto
 

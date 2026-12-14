@@ -561,7 +561,9 @@ export function Desk({ ctx, dark, toggleTheme }) {
                       <summary>
                         {space?.name || 'Space'} · Chat {t.id}
                       </summary>
-                      <span>Shared with space members</span>
+                      <span>
+                        Shared with space members · {data.runtime.model}
+                      </span>
                       {session && (
                         <div>
                           OpenCode {session.version} · {session.session}
@@ -577,6 +579,13 @@ export function Desk({ ctx, dark, toggleTheme }) {
                   <p>
                     Chats are shared with members of{' '}
                     {space?.name || 'this space'}.
+                    {data.runtime.hosted && (
+                      <>
+                        {' '}
+                        DeepSeek V4.1 Flash processes messages and selected
+                        sources through OpenCode.
+                      </>
+                    )}
                   </p>
                 </div>
               )}

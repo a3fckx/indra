@@ -55,10 +55,10 @@ export function SpacePanel({ ctx, tab, actions }) {
           <Cpu />
         </div>
         <section className="dk-box">
-          <h2>Local computation</h2>
+          <h2>Model and computation</h2>
           <p>
-            {runtime.ready ? 'OpenCode ready' : 'OpenCode unavailable'} ·{' '}
             {runtime.model}
+            {!runtime.ready && ' · Unavailable'}
           </p>
           <p>
             {data.paused ? 'Queue paused' : 'Queue active'} ·{' '}
@@ -69,8 +69,10 @@ export function SpacePanel({ ctx, tab, actions }) {
             active turns
           </p>
           <p>
-            New calculations require approval in chat. The local model reads
-            selected evidence and source excerpts.
+            New calculations run locally after approval in chat.{' '}
+            {runtime.hosted
+              ? 'OpenCode sends chat context and selected source excerpts to the hosted model. Usage counts toward the host account.'
+              : 'The local model reads selected evidence and source excerpts.'}
           </p>
           {runtime.missing?.length > 0 && (
             <p role="alert">{runtime.missing.join(', ')}</p>

@@ -96,10 +96,12 @@ type AgentRuntime {
   ready: Boolean!
   missing: [String!]!
   model: String!
+  hosted: Boolean!
   settings: String!
   roles: [AgentProfile!]!
 }
 type AgentTurn {
+  model: String
   requestedBy: String
   plan: Parameters
   id: ID!

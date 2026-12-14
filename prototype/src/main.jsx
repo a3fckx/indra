@@ -1510,8 +1510,10 @@ function Popup({
           </p>
           <p>
             The queue runs while the local server is on, even with the browser
-            closed. Pausing stops new queue steps. Your thread history stays on
-            this Mac.
+            closed. Pausing stops new queue steps. This Mac stores your thread
+            history.{' '}
+            {data.runtime.hosted &&
+              'OpenCode sends conversation context and selected evidence to the hosted model.'}
           </p>
           <Button
             primary
