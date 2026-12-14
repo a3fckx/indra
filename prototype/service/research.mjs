@@ -241,7 +241,7 @@ export function research({
             job.prompt
         }
       }
-      const hits = recall(state(), job)
+      const hits = job.briefDate ? [] : recall(state(), job)
       const request = withRecall(personalTurn(job, state()), hits)
       const links = hits.map(({ id, target, title }) => ({ id, target, title }))
       let agents = [],

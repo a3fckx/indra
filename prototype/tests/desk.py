@@ -69,6 +69,7 @@ def test_desk(base):
         button('Reset').click()
         button('Save profile').click()
         page.locator('dialog[open]').wait_for(state='hidden')
+        button('Tasks').click()
         button('Set a goal').click()
         expect(page.get_by_label('Repeat')).to_have_value('once')
         expect(button('Start goal')).to_be_disabled()
@@ -120,17 +121,20 @@ def test_desk(base):
         for width in [1440, 390, 320, 361, 375, 580, 581, 768, 1100]:
             page.set_viewport_size({"width": width, "height": 810})
             for tab in ['Notebook', 'Datasets', 'Chat']:
+                if width<=720: button('Research views').click()
                 button(tab).click()
                 page.wait_for_url('**/#desk/' + tab.lower())
                 assert page.locator('.dk-scroll').evaluate("e=>e.scrollWidth<=e.clientWidth+1"), (tab,width)
                 assert page.locator('.dk-header').evaluate("e=>e.scrollWidth<=e.clientWidth+1"), (tab,width)
                 expect(page.locator('.dk-header nav svg')).to_have_count(0)
                 if width <= 940:
+                    if width<=720: button('Research views').click()
                     expect(button(tab)).to_have_attribute('aria-current', 'page')
                     assert page.locator('.dk-header nav button').evaluate_all("""buttons =>
                         buttons.length === 3 && buttons.every(b => b.offsetHeight >= 44 &&
                         !b.querySelector('svg') && b.textContent.trim().length &&
                         b.scrollWidth <= b.clientWidth + 1)"""), (tab, width)
+                    if width<=720: button('Research views').click()
                     if width <= 580 and tab == 'Chat':
                         assert page.locator('.dk-masthead').evaluate('''e => {
                             const label = e.querySelector('span')
@@ -173,7 +177,15 @@ def test_desk(base):
                             e.offsetHeight <= 44 && e.scrollHeight <= e.clientHeight + 1"""), width
                         assert page.locator('.dk-comparison small').first.evaluate(
                             "e => e.offsetHeight <= parseFloat(getComputedStyle(e).lineHeight) + 1"), width
-                        for name in ['Project sources', 'Dictate message', 'Chat commands', 'Send', 'Toggle terminal', 'Show sidebar']:
+                        expect(button('Project sources')).not_to_be_visible()
+                        button('Chat commands').click()
+                        expect(button('Project sources')).to_be_visible()
+                        assert button('Project sources').bounding_box()['height']>=44
+                        page.keyboard.press('Escape')
+                        button('More options').click()
+                        assert button('Toggle terminal').bounding_box()['height']>=44
+                        page.keyboard.press('Escape')
+                        for name in ['Dictate message', 'Chat commands', 'Send', 'More options', 'Show sidebar']:
                             box = button(name).bounding_box()
                             assert box['width'] >= 44 and box['height'] >= 44, (width, name, box)
         button('Night theme').click()
@@ -197,6 +209,7 @@ def test_desk(base):
         button('Plugins').click()
         page.locator('summary').filter(has_text='ClimateClaw').click()
         page.get_by_text('The Freva client',exact=False).wait_for()
+        button('Settings').click()
         button('Environment').click()
         page.get_by_text('Model and computation',exact=True).wait_for()
         button('Toggle terminal').click()
@@ -209,10 +222,12 @@ def test_desk(base):
             page.get_by_label('Message Indra').fill('Show R2 as a table')
             page.get_by_label('Message Indra').press('Enter')
             page.locator('.dk-chat .dk-table').wait_for(timeout=125000)
-            button('Watch new runs').click()
-            button('Watching new runs').wait_for()
-            page.locator('[data-id=R3].dk-prompt').click()
-            button('Approve & run').click()
+            button('Settings').click()
+            button('Watch new runs in this chat').click()
+            button('Stop watching this chat').wait_for()
+            button('Close panel').click()
+            page.locator('[data-id=R3].dk-run-link').click()
+            button('Approve').click()
             page.get_by_text('Queued',exact=True).or_(page.get_by_text('Running',exact=True)).or_(
                 page.get_by_text('R3 · Threshold first',exact=True)).first.wait_for()
             page.close()

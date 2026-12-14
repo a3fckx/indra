@@ -1,10 +1,28 @@
+import {
+  House,
+  Sunrise,
+  Settings2,
+  PanelLeftClose,
+  ListChecks,
+  Search,
+  Sparkles,
+  ArrowUp,
+  ArrowUpRight,
+  ArrowRight,
+  MessageSquarePlus,
+  BookOpen,
+  ChevronRight,
+  GitBranch,
+  SquarePen,
+  Puzzle,
+} from 'lucide-react'
 import { useDictation } from './Voice.jsx'
 import { StudyLink } from './Discovery.jsx'
-import { FlaskConical } from 'lucide-react'
 import { Commands, ReplyContext } from './Commands.jsx'
 import { shortcut } from './intent.mjs'
-import { Plus } from 'lucide-react'
-import { CloseButton, Segments } from './Widgets.jsx'
+import { Header, AddMenu } from './Canvas.jsx'
+import { Signal, configure, RunDecision } from './Inbox.jsx'
+import { CloseButton } from './Widgets.jsx'
 import {
   branchChat,
   History,
@@ -13,36 +31,11 @@ import {
   locationOf,
 } from './Project.jsx'
 import { tasksFor } from './tasks.mjs'
-import { ListChecks } from 'lucide-react'
 import { Companion } from './Companion.jsx'
 import { Reply, LiveReply } from './Reply.jsx'
 import { Feedback } from './Feedback.jsx'
 import { Sources, Citations } from './Sources.jsx'
 import React, { useEffect, useRef, useState } from 'react'
-import {
-  Search,
-  CircleUserRound,
-  Sparkles,
-  ArrowUp,
-  ArrowUpRight,
-  ArrowRight,
-  MessageSquarePlus,
-  BookOpen,
-  PanelLeft,
-  Sun,
-  Moon,
-  Terminal,
-  ChevronRight,
-  Clock3,
-  GitBranch,
-  SquarePen,
-  Puzzle,
-  Pause,
-  Play,
-  Bell,
-  BellOff,
-  Cpu,
-} from 'lucide-react'
 import { auto, mutate, allRuns } from '../client.mjs'
 import { PlanCard, sorted } from '../controls.jsx'
 import { Evidence, repo, gap, Curve } from './Evidence.jsx'
@@ -53,6 +46,7 @@ import './companion.css'
 import './project.css'
 import './widgets.css'
 import './assistant.css'
+import './canvas.css'
 
 function Emblem() {
   return (
@@ -78,10 +72,21 @@ export function Desk({ ctx, dark, toggleTheme }) {
   const tab = route === 'commons' ? 'datasets' : route
   const [panel, show] = useState(null)
   const tasks = tasksFor(ctx)
-  const goals = data.goals || []
-  const ongoing = goals.filter((g) =>
-    ['Running', 'Scheduled'].includes(g.status),
-  ).length
+  const [collapsed, collapse] = useState(false)
+  const urgent = tasks.some((x) => x.status === 'Review plan' || x.idea)
+  const unread = data.dailyBrief?.unread
+  const initiated = useRef('')
+  useEffect(() => {
+    if (
+      preview ||
+      data.dailyBrief ||
+      !data.scope ||
+      initiated.current === data.scope.active
+    )
+      return
+    initiated.current = data.scope.active
+    act(() => configure('08:00', true, true))
+  }, [data.scope?.active, preview])
   const coach = data.myProfile?.coach
   useEffect(() => {
     if (preview) return
@@ -97,18 +102,28 @@ export function Desk({ ctx, dark, toggleTheme }) {
     [terminal, showTerm] = useState(false),
     [request, issue] = useState(null),
     [plan, setPlan] = useState(null)
+  useEffect(() => {
+    showRail(false)
+  }, [tab])
   const [selected, choose] = useState('R2'),
     [drafts, setDrafts] = useState({}),
     [busy, lock] = useState(false)
   const storageKey = 'indra.chat.' + data.scope?.active + '.' + data.scope?.user
   const [last, setLast] = useState(() => {
     const id = localStorage.getItem(storageKey)
-    return preview ? 'I1' : id && !data.archivedChats?.includes(id) ? id : 'new'
+    return preview
+      ? 'I1'
+      : id && !data.archivedChats?.includes(id)
+        ? id
+        : 'home'
   })
   const tid = preview
     ? 'I1'
     : (tab === 'chat' && ctx.page.split('/')[2]) || last
-  const t = data.threads.find((x) => x.id === tid) ?? {
+  const home = tid === 'home' || tid === data.homeThread
+  const t = data.threads.find(
+    (x) => x.id === (home ? data.homeThread : tid),
+  ) ?? {
     id: null,
     question: '',
     messages: [],
@@ -154,18 +169,14 @@ export function Desk({ ctx, dark, toggleTheme }) {
       Date.parse(t.messages.at(-1)?.at) || 0,
     )
   const history = data.threads
-    .filter((x) => x.id !== 'I1')
+    .filter((x) => x.id !== 'I1' && x.id !== data.homeThread)
     .sort((a, b) => lastActivity(b) - lastActivity(a))
   const completed = sorted(ctx.runs.filter((x) => x.receipt))
   const results = sorted(allRuns(t).filter((x) => x.receipt))
   const jobs = data.turns.filter((j) => j.threadId === t.id && !j.discussionId)
   const active = jobs.find(running)
-  const away = data.turns.find(
-    (j) => j.threadId !== t.id && j.state === 'RUNNING' && !j.discussionId,
-  )
-  const awayChat = away && data.threads.find((x) => x.id === away.threadId)
   const focus = ctx.runs.find((r) => r.id === plan)
-  const watching = data.watching.includes(t.id)
+
   const scroll = useRef(null)
   const end = useRef(null)
   const follow = useRef(true)
@@ -312,6 +323,11 @@ export function Desk({ ctx, dark, toggleTheme }) {
       case 'discover':
         open('notebook/discover')
         break
+      case 'settings':
+      case 'schedules':
+      case 'brief':
+        show({ kind: name, thread: t.id })
+        break
       case 'profile':
       case 'search':
         show({ kind: name, query: args })
@@ -380,7 +396,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
       else if (name === 'theme') toggleTheme()
       else if (name === 'goal' || name === 'watch')
         show({
-          kind: 'goals',
+          kind: 'schedules',
           offer: { text: args, cadence: name === 'watch' ? 'chats' : 'once' },
         })
       else if (name === 'learn' && lastReply)
@@ -459,9 +475,15 @@ export function Desk({ ctx, dark, toggleTheme }) {
               { threadId: t.id, runId: id, text: q },
               'id',
             )
-          : auto(t.id, q),
+          : home
+            ? mutate(
+                'askDesk',
+                { text: 'String!', home: 'Boolean!' },
+                { text: q, home: true },
+              )
+            : auto(t.id, q),
       (job) => {
-        if (!t.id) selectThread(job.threadId)
+        if (!t.id && !home) selectThread(job.threadId)
         else if (target) selectThread(t.id)
         type('')
         setPlan(null)
@@ -469,20 +491,12 @@ export function Desk({ ctx, dark, toggleTheme }) {
     )
     lock(false)
   }
-  const toggleWatch = () =>
-    act(() =>
-      mutate(
-        'watchResults',
-        { threadId: 'ID!', enabled: 'Boolean!' },
-        { threadId: t.id, enabled: !watching },
-      ),
-    )
   const wait = data.paused
     ? 'Queue paused'
-    : active
-      ? 'Working'
+    : data.turns.some(running)
+      ? 'Indra working'
       : ready
-        ? 'OpenCode ready'
+        ? 'Indra ready'
         : ctx.offline
           ? 'Reconnecting'
           : 'Setup needed'
@@ -493,7 +507,10 @@ export function Desk({ ctx, dark, toggleTheme }) {
   return (
     <div
       className={
-        'desk' + (rail ? ' dk-open' : '') + (terminal ? ' dk-console' : '')
+        'desk' +
+        (collapsed ? ' dk-collapsed' : '') +
+        (rail ? ' dk-open' : '') +
+        (terminal ? ' dk-console' : '')
       }
     >
       <div className="dk-scenery" aria-hidden="true" />
@@ -514,6 +531,13 @@ export function Desk({ ctx, dark, toggleTheme }) {
           >
             <Emblem />
             Indra
+          </button>
+          <button
+            className="dk-collapse dk-icon"
+            aria-label="Collapse sidebar"
+            onClick={() => collapse(true)}
+          >
+            <PanelLeftClose />
           </button>
           <CloseButton
             className="dk-mobile"
@@ -541,28 +565,46 @@ export function Desk({ ctx, dark, toggleTheme }) {
             >
               <Search />
             </button>
-            <button
-              className="dk-icon"
-              aria-label="Your profile"
-              title="Your profile"
-              onClick={() => show({ kind: 'profile' })}
-            >
-              <CircleUserRound />
-              {coach?.draft && <span className="dk-dot" />}
-            </button>
           </div>
         )}
         <div className="dk-railbody">
           {!preview && (
             <>
-              <button
-                className="dk-goals"
-                onClick={() => show({ kind: 'goals' })}
-              >
-                <ListChecks /> Tasks{' '}
-                {tasks.length > 0 && <small>{tasks.length} active</small>}
-                <ChevronRight />
-              </button>
+              <div className="dk-home">
+                <button
+                  className="dk-goals"
+                  aria-current={tab === 'chat' && home ? 'page' : undefined}
+                  onClick={() => selectThread('home')}
+                >
+                  <House />
+                  Home
+                </button>
+                <button
+                  className="dk-goals"
+                  aria-label="Daily brief"
+                  onClick={() => openControl('brief')}
+                >
+                  <Sunrise />
+                  Daily brief {unread && <Signal label="New brief" />}
+                </button>
+                <button
+                  className="dk-goals"
+                  aria-label="Tasks"
+                  onClick={() => openControl('tasks')}
+                >
+                  <ListChecks />
+                  Tasks
+                  {tasks.length > 0 && (
+                    <>
+                      <span className="dk-count">{tasks.length}</span>
+                      <Signal
+                        urgent={urgent}
+                        label={urgent ? 'Decision waiting' : 'Active work'}
+                      />
+                    </>
+                  )}
+                </button>
+              </div>
               <History
                 ctx={ctx}
                 selectThread={selectThread}
@@ -574,23 +616,6 @@ export function Desk({ ctx, dark, toggleTheme }) {
             </>
           )}
           {preview && <div className="dk-line dk-caption">Public preview</div>}
-          {queue.map((r) => (
-            <button
-              className="dk-prompt"
-              key={r.id}
-              data-id={r.id}
-              onClick={() => {
-                review(r.id)
-              }}
-            >
-              <span className="dk-action">
-                <Clock3 />
-                {running(r) ? 'Track run' : 'Review plan'}
-              </span>
-              {r.claim}
-              <ChevronRight />
-            </button>
-          ))}
           {!preview && (
             <div className="dk-sections">
               <button onClick={() => setFeedback({})}>
@@ -605,24 +630,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
                 Plugins
                 <ChevronRight />
               </button>
-              <button
-                aria-current={tab === 'environment' ? 'page' : undefined}
-                onClick={() => open('environment')}
-              >
-                <Cpu />
-                Environment
-                <ChevronRight />
-              </button>
             </div>
-          )}
-          {results.length > 0 && (
-            <button
-              className="dk-link dk-see-results"
-              onClick={() => inspect(results.at(-1).id)}
-            >
-              <BookOpen />
-              Notebook results · {results.length}
-            </button>
           )}
         </div>
         <div className="dk-foot">
@@ -632,35 +640,32 @@ export function Desk({ ctx, dark, toggleTheme }) {
             </a>
           ) : (
             <>
-              {t.id && (results.length || queue.length || watching) ? (
-                <button
-                  onClick={toggleWatch}
-                  aria-pressed={watching}
-                  title="Ask OpenCode for a panel after each new run in this chat"
-                >
-                  {watching ? <Bell /> : <BellOff />}
-                  {watching ? 'Watching new runs' : 'Watch new runs'}
-                </button>
-              ) : (
-                <span className="dk-presence">
-                  <span />
-                  {wait}
-                </span>
-              )}
               <button
-                title={data.paused ? 'Resume queue' : 'Pause queue'}
-                aria-label={data.paused ? 'Resume queue' : 'Pause queue'}
-                onClick={() =>
-                  act(() =>
-                    mutate(
-                      'pause',
-                      { value: 'Boolean!' },
-                      { value: !data.paused },
-                    ),
-                  )
-                }
+                data-ready={ready && !data.paused}
+                className="dk-person"
+                aria-label="Your profile"
+                onClick={() => openControl('profile')}
               >
-                {data.paused ? <Play /> : <Pause />}
+                <span className="dk-avatar">
+                  {(data.myProfile.displayName || data.scope.user)
+                    .slice(0, 1)
+                    .toUpperCase()}
+                  {coach?.draft && <Signal label="Suggested profile update" />}
+                </span>
+                <span>
+                  <strong>
+                    {data.myProfile.displayName ||
+                      data.scope.user.split('@')[0]}
+                  </strong>
+                  <small>{wait}</small>
+                </span>
+              </button>
+              <button
+                className="dk-icon"
+                aria-label="Settings"
+                onClick={() => openControl('settings')}
+              >
+                <Settings2 />
               </button>
             </>
           )}
@@ -668,60 +673,26 @@ export function Desk({ ctx, dark, toggleTheme }) {
       </aside>
       {!preview && <Projects ctx={ctx} dialog={projects} />}
       <main className="dk-main" data-screen="desk">
-        <header className="dk-header">
-          <button
-            className="dk-icon dk-mobile"
-            aria-label="Show sidebar"
-            onClick={() => showRail(true)}
-          >
-            <PanelLeft />
-          </button>
-          <div className="dk-masthead">
-            Indra
-            {space && (
-              <span>
-                {space.name === 'ICON investigation' || space.name === 'General'
-                  ? workspace.name
-                  : space.name}
-              </span>
-            )}
-          </div>
-          <Segments
-            navigation
-            label="Research views"
-            value={tab}
-            options={tabs}
-            choose={open}
-          />
-          <div className="dk-tools">
-            {!preview && (
-              <button
-                className="dk-icon dk-mobile dk-new-mobile"
-                aria-label="New chat"
-                title="New chat"
-                onClick={newChat}
-              >
-                <SquarePen />
-              </button>
-            )}
-            <button
-              className="dk-icon"
-              aria-label="Toggle terminal"
-              title="Commands (⌘ + `)"
-              aria-pressed={terminal}
-              onClick={() => showTerm(!terminal)}
-            >
-              <Terminal />
-            </button>
-            <button
-              className="dk-icon"
-              aria-label={dark ? 'Paper theme' : 'Night theme'}
-              onClick={toggleTheme}
-            >
-              {dark ? <Sun /> : <Moon />}
-            </button>
-          </div>
-        </header>
+        <Header
+          {...{
+            preview,
+            urgent,
+            unread,
+            tab,
+            tabs,
+            space,
+            open,
+            showRail,
+            newChat,
+            terminal,
+            showTerm,
+            toggleTheme,
+            dark,
+            collapsed,
+            collapse,
+          }}
+          control={openControl}
+        />
         <div
           className="dk-scroll"
           ref={scroll}
@@ -752,28 +723,6 @@ export function Desk({ ctx, dark, toggleTheme }) {
             />
           ) : (
             <section className="dk-chat">
-              {!t.id && tasks.some((x) => x.status === 'Review plan') && (
-                <button
-                  className="dk-away"
-                  onClick={() => show({ kind: 'goals' })}
-                >
-                  <ListChecks />
-                  Plans need your review <ArrowRight />
-                </button>
-              )}
-              {awayChat && (
-                <button
-                  className="dk-away"
-                  onClick={() => selectThread(awayChat.id)}
-                >
-                  <Clock3 />
-                  <span>
-                    {ctx.stream?.id === away.id ? ctx.stream.stage : 'Working'}{' '}
-                    · {awayChat.question}
-                  </span>
-                  <ArrowUpRight />
-                </button>
-              )}
               {t.id ? (
                 <div className="dk-thread">
                   {t.branchOf && (
@@ -822,40 +771,36 @@ export function Desk({ ctx, dark, toggleTheme }) {
               ) : (
                 <div className="dk-welcome">
                   <Emblem />
-                  <h1>What would you like to explore?</h1>
+                  <h1>What shall we investigate?</h1>
                   {!preview && (
-                    <div className="dk-starters">
-                      <button onClick={() => openControl('discover')}>
-                        <FlaskConical />
-                        New study
-                      </button>
-                      <button onClick={() => show({ kind: 'search' })}>
-                        <Search />
-                        Search project
-                      </button>
-                      <button onClick={() => show({ kind: 'goals' })}>
-                        <ListChecks />
-                        {ongoing
-                          ? ongoing +
-                            ' active ' +
-                            (ongoing === 1 ? 'goal' : 'goals')
-                          : 'Set a goal'}
-                      </button>
-                    </div>
+                    <button
+                      className="dk-brief-link"
+                      aria-label="Read daily brief"
+                      onClick={() => openControl('brief')}
+                    >
+                      <Sunrise />
+                      Daily brief{unread && <Signal label="New brief" />}
+                      <ChevronRight />
+                    </button>
                   )}
-                  <p>
-                    Shared with {workspace?.name || 'your workspace'}. The host
-                    and their AI assistant can review chats and feedback.{' '}
-                    {data.myProfile?.recall !== false &&
-                      'Indra can use related project chats.'}
-                    {data.runtime.hosted && (
-                      <>
-                        {' '}
-                        OpenCode sends messages and selected sources to DeepSeek
-                        V4.1 Flash.
-                      </>
-                    )}
-                  </p>
+                  <details className="dk-sharing">
+                    <summary>
+                      Shared with {workspace?.name || 'your workspace'}
+                    </summary>
+                    <p>
+                      Shared with {workspace?.name || 'your workspace'}. The
+                      host and their AI assistant can review chats and feedback.{' '}
+                      {data.myProfile?.recall !== false &&
+                        'Indra can use related project chats.'}
+                      {data.runtime.hosted && (
+                        <>
+                          {' '}
+                          OpenCode sends messages and selected sources to
+                          DeepSeek V4.1 Flash.
+                        </>
+                      )}
+                    </p>
+                  </details>
                 </div>
               )}
               {seeded && r1 && r2 && (
@@ -1130,6 +1075,22 @@ export function Desk({ ctx, dark, toggleTheme }) {
                   </button>
                 </LiveReply>
               )}
+              {!focus &&
+                queue.map((r) => (
+                  <button
+                    key={r.id}
+                    className="dk-run-link"
+                    data-id={r.id}
+                    onClick={() => review(r.id)}
+                  >
+                    <Signal
+                      urgent={!running(r)}
+                      label={running(r) ? 'Running' : 'Review plan'}
+                    />
+                    {r.h} · {r.claim}
+                    <ChevronRight />
+                  </button>
+                ))}
               {focus && (
                 <div className="dk-box">
                   <div className="dk-line">
@@ -1147,6 +1108,39 @@ export function Desk({ ctx, dark, toggleTheme }) {
                     </p>
                   ) : focus.receipt ? (
                     <Evidence run={focus} open={() => inspect(focus.id)} />
+                  ) : focus.state === 'NEEDS_APPROVAL' &&
+                    !focus.decision &&
+                    Date.parse(focus.estimate.expiresAt) > Date.now() ? (
+                    <>
+                      <RunDecision
+                        key={focus.id}
+                        r={focus}
+                        paused={data.paused}
+                        busy={busy}
+                        save={async (fn) => {
+                          if (busy) return
+                          lock(true)
+                          try {
+                            await act(fn)
+                          } finally {
+                            lock(false)
+                          }
+                        }}
+                      />
+                      <button
+                        className="dk-link"
+                        onClick={() =>
+                          ctx.pop({
+                            kind: 'test',
+                            thread: focus.tid,
+                            parentId: focus.h,
+                            settings: focus.parameters,
+                          })
+                        }
+                      >
+                        Edit plan
+                      </button>
+                    </>
                   ) : queue.includes(focus) ? (
                     <PlanCard
                       ctx={{ ...ctx, openRun: (r) => review(r.id) }}
@@ -1219,34 +1213,32 @@ export function Desk({ ctx, dark, toggleTheme }) {
                       }}
                     />
                   ) : (
-                    !text &&
                     !voice.active && (
-                      <button
-                        type="button"
-                        className="dk-icon dk-command-button"
-                        aria-label="Chat commands"
-                        title="Chat commands (/)"
-                        onClick={() => {
-                          type('/')
-                          field.current?.focus()
-                        }}
-                      >
-                        <Plus />
-                      </button>
+                      <AddMenu
+                        key={tid}
+                        {...{ data, tid, text, type, field }}
+                        control={openControl}
+                      />
                     )
                   )}
                   <textarea
                     ref={field}
                     rows="1"
                     placeholder="Ask Indra…"
-                    aria-description="Type / for commands"
+                    aria-description="Type / for commands and @ for a project study or chat"
                     title="Type / for commands"
                     aria-label="Message Indra"
                     value={text}
                     maxLength={1200}
                     onChange={(e) => type(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === 'ArrowDown' && choosing) {
+                      if (
+                        e.key === 'ArrowDown' &&
+                        (choosing ||
+                          field.current
+                            .closest('.dk-compose')
+                            .querySelector('.dk-popover'))
+                      ) {
                         e.preventDefault()
                         field.current
                           .closest('.dk-compose')
@@ -1284,7 +1276,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
           <Companion
             key={panel.kind}
             ctx={ctx}
-            panel={panel}
+            panel={{ ...panel, thread: t.id }}
             review={review}
             show={show}
             selectThread={selectThread}

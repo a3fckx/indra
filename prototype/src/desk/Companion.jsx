@@ -1,5 +1,5 @@
 import { CloseButton } from './Widgets.jsx'
-import { tasksFor } from './tasks.mjs'
+import { Tasks, Brief, Settings } from './Inbox.jsx'
 import { locationOf } from './Project.jsx'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -22,6 +22,9 @@ const titles = {
   search: 'Search project',
   profile: 'Your profile',
   goals: 'Tasks',
+  settings: 'Settings',
+  brief: 'Daily brief',
+  schedules: 'Goals and schedules',
   learn: 'Learn from this reply',
 }
 export function Companion({ panel, show, ctx, selectThread, review }) {
@@ -62,9 +65,15 @@ export function Companion({ panel, show, ctx, selectThread, review }) {
     show,
     panel,
   }
-  const View = { search: Find, profile: Profile, goals: Goals, learn: Learn }[
-    panel.kind
-  ]
+  const View = {
+    search: Find,
+    profile: Profile,
+    goals: panel.offer ? Goals : Tasks,
+    settings: Settings,
+    brief: Brief,
+    schedules: Goals,
+    learn: Learn,
+  }[panel.kind]
   return (
     <dialog
       ref={dialog}
@@ -126,8 +135,10 @@ function Learn({ panel, busy, save, show }) {
 }
 function Profile({ data, save, close, busy }) {
   const p = data.myProfile
-  const [{ depth, skill, specialist, version, recall = true }, edit] =
-    useState(p)
+  const [
+    { displayName = '', depth, skill, specialist, version, recall = true },
+    edit,
+  ] = useState(p)
   const update = (changes) => edit((old) => ({ ...old, ...changes }))
   const coach = p.coach
   const pending = ['RUNNING', 'QUEUED'].includes(coach?.state)
@@ -169,18 +180,27 @@ function Profile({ data, save, close, busy }) {
               mutate(
                 'setPreferences',
                 {
+                  displayName: 'String',
                   depth: 'String!',
                   recall: 'Boolean!',
                   skill: 'String!',
                   specialist: 'Boolean!',
                   version: 'Int!',
                 },
-                { depth, skill, specialist, version, recall },
+                { displayName, depth, skill, specialist, version, recall },
               ),
             close,
           )
         }}
       >
+        <label htmlFor="displayName">Display name</label>
+        <input
+          id="displayName"
+          maxLength={60}
+          value={displayName}
+          placeholder={data.scope.user.split('@')[0]}
+          onChange={(e) => update({ displayName: e.target.value })}
+        />
         <label htmlFor="depth">Answer length</label>
         <select
           id="depth"
@@ -251,7 +271,6 @@ function Profile({ data, save, close, busy }) {
   )
 }
 function Goals({ ctx, review, close, data, busy, save, open, panel }) {
-  const queue = tasksFor(ctx).filter((x) => !x.goal)
   const [text, write] = useState(panel.offer?.text || ''),
     [cadence, set] = useState(panel.offer?.cadence || 'once')
   return (
@@ -259,50 +278,6 @@ function Goals({ ctx, review, close, data, busy, save, open, panel }) {
       <small>
         {locationOf(data).label} · {data.paused ? 'Queue paused' : 'OpenCode'}
       </small>
-      <p>
-        Track a reply with the checklist icon. Plans wait for approval. Goals
-        keep running when the browser closes.
-      </p>
-      {queue.map((x) => (
-        <div className="dk-task-row" key={x.id}>
-          <button
-            className="dk-task"
-            onClick={() => {
-              if (x.run) {
-                close()
-                review(x.run)
-              } else open(x.thread)
-            }}
-          >
-            <span>{x.title}</span>
-            <small>
-              {x.status} · {x.id}
-            </small>
-            <ArrowUpRight />
-          </button>
-          {x.manual && (
-            <button
-              className="dk-link"
-              disabled={busy}
-              onClick={() =>
-                save(() =>
-                  mutate(
-                    'respond',
-                    { id: 'ID!', action: 'String!' },
-                    { id: x.id, action: 'resolve' },
-                  ),
-                )
-              }
-            >
-              <Check />
-              Done
-            </button>
-          )}
-        </div>
-      ))}
-      {!queue.length && !data.goals.length && (
-        <small>All caught up. Start a goal to track a research question.</small>
-      )}
       <details open={!!panel.offer || !data.goals.length}>
         <summary>New goal</summary>
         <form

@@ -476,7 +476,11 @@ export function federation({
     job.peerJobs = linked
     return { threadId: t.id, role, turn: job.id, peerJobs: linked }
   }
+  function home() {
+    return (state().homeThread ??= create('Home').id)
+  }
   return {
+    home,
     pump,
     view,
     sourcesView: () => ({ ...view(), proof: readProof(run('R2')) }),
@@ -492,6 +496,10 @@ export function federation({
         return chat({ id: threadId, text, sourceId, lookup: true })
       },
       askDesk(args) {
+        if (args.home) {
+          if (args.id) throw Error('Choose Home or a chat')
+          args = { ...args, id: home() }
+        }
         const job = chat(args)
         return { threadId: job.threadId, turn: job.id, role: job.role }
       },

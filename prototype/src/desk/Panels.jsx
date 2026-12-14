@@ -1,3 +1,4 @@
+import { Device } from './Device.jsx'
 import { CloseButton } from './Widgets.jsx'
 import { locationOf, branchChat } from './Project.jsx'
 import { tasksFor } from './tasks.mjs'
@@ -56,6 +57,7 @@ export function SpacePanel({ ctx, tab, actions, show }) {
           <h1>Environment</h1>
           <Cpu />
         </div>
+        {!preview && data.scope && <Device ctx={ctx} />}
         <section className="dk-box">
           <h2>Model and computation</h2>
           <p>

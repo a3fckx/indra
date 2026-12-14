@@ -1,3 +1,4 @@
+import { Idea } from './Inbox.jsx'
 import React, { useState, useEffect } from 'react'
 import {
   ArrowLeft,
@@ -238,37 +239,54 @@ function Review({ ctx, s, task }) {
       {!s.reviews?.length && (
         <p>There is no completed specialist review for this study.</p>
       )}
-      {s.reviews?.map((r) => (
-        <div key={r.agent} className="dk-box">
-          <small>
-            {r.agent === 'scientist'
-              ? 'Climate scientist · Untested'
-              : 'Reviewer · Proposed control'}
-          </small>
-          <h2>
-            {r.agent === 'scientist' ? 'Next hypothesis' : 'Replication task'}
-          </h2>
-          <p>{r.review}</p>
-          {r.agent === 'skeptic' && task && (
-            <button
-              className="dk-link"
-              disabled={busy}
-              onClick={() =>
-                submit(() =>
-                  mutate(
-                    'respond',
-                    { id: 'ID!', action: 'String!' },
-                    { id: task.id, action: 'resolve' },
-                  ),
-                )
-              }
-            >
-              <Check />
-              {task.resolved ? 'Reopen' : 'Complete'} task {task.id}
-            </button>
-          )}
-        </div>
-      ))}
+      {s.reviews
+        ?.filter((r) => r.agent === 'scientist')
+        .map((r) => (
+          <React.Fragment key={r.agent}>
+            {s.ideaDecision || s.replayOf ? (
+              <div className="dk-box">
+                <small>Untested hypothesis</small>
+                <p>{r.review}</p>
+                {s.ideaDecision && <Idea s={s} />}
+              </div>
+            ) : (
+              <Idea s={s} save={submit} busy={busy} />
+            )}
+          </React.Fragment>
+        ))}
+      {s.reviews
+        ?.filter((r) => r.agent !== 'scientist')
+        .map((r) => (
+          <div key={r.agent} className="dk-box">
+            <small>
+              {r.agent === 'scientist'
+                ? 'Climate scientist · Untested'
+                : 'Reviewer · Proposed control'}
+            </small>
+            <h2>
+              {r.agent === 'scientist' ? 'Next hypothesis' : 'Replication task'}
+            </h2>
+            <p>{r.review}</p>
+            {r.agent === 'skeptic' && task && (
+              <button
+                className="dk-link"
+                disabled={busy}
+                onClick={() =>
+                  submit(() =>
+                    mutate(
+                      'respond',
+                      { id: 'ID!', action: 'String!' },
+                      { id: task.id, action: 'resolve' },
+                    ),
+                  )
+                }
+              >
+                <Check />
+                {task.resolved ? 'Reopen' : 'Complete'} task {task.id}
+              </button>
+            )}
+          </div>
+        ))}
       <strong>Use this study in my searches</strong>
       <div className="dk-buttons">
         {[

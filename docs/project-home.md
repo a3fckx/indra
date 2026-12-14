@@ -1,0 +1,37 @@
+# Project Home
+
+**Home** is a shared conversation in one project. The first message creates it. Returning members use the same conversation, and a change of researcher starts a fresh model session with that researcher's preferences. **New chat** opens another stream. Branches appear under their parent while both are visible.
+
+On a phone, tap the project title for Chat, Notebook and Datasets. The corner menu opens the sidebar. The two controls on the other side start a new chat and open more options. The plus menu in the composer opens sources, studies and commands. Use @ to choose an indexed study or a related chat. The chat picker respects personal recall settings and archived chats.
+
+## Tasks
+
+Tasks are grouped by chat. The red dot signals a decision. Blue marks new brief content or active work. Open the linked chat to see the context.
+
+- A local experiment shows its method, scale, tolerance and maximum cost. Swipe right to approve, or left to decline. The same choices work as buttons. The server verifies the plan digest and estimate before it queues the run. A paused queue stays paused.
+- A scientist's proposal has no executable parameters. Swipe right to track it as a shared follow-up or left to pass. The notebook records the choice. A replication task from the reviewer remains separate.
+- Each scheduled goal has an owner. Open **Settings → Goals and schedules** to manage it. Only the owner can pause or resume it. Scheduled model work uses the configured provider.
+
+## Daily brief
+
+After a member opens a project, Indra prepares an in-app edition at 08:00 in the browser's time zone by default. Change the time or disable delivery under **Settings**. Saving a schedule uses the device's current time zone. The server checks once per minute. If it missed a delivery, it catches up on the next eligible check. A first edition covers up to a day. Later editions include changes since the previous edition. Each member gets seven editions per project, with up to 20 recent items each.
+
+The brief collects measured results, completed updates from the member's goals, new follow-ups and notebook entries. It skips archived chats and duplicate study outputs. It makes no provider calls on its own. **Discuss in shared Home** sends the selected edition's eligible excerpts to OpenCode and posts the conversation in the project. There are no email or push notifications.
+
+## Clients
+
+**Settings → Environment** shows the signed-in browser's connection to project events, including live specialist progress. The web app can be installed on supporting devices. The browser listens while it is open. The Mac runs the queue, schedules and brief delivery independently. Installation does not grant access to local files or shell commands.
+
+The bottom-left profile controls personal preferences and display name for this project. Authentication and attribution still use the signed-in account.
+
+## Checks
+
+From the prototype directory, run the following against disposable data.
+
+~~~sh
+npm test
+npm run build
+npm run preview:build
+uv run --with playwright python tests/desk.py
+uv run --with playwright python tests/swipes.py
+~~~

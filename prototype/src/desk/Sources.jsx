@@ -1,14 +1,13 @@
-import { CloseButton, ResultFrame } from './Widgets.jsx'
-import { SeriesCurve } from './Curve.jsx'
-import React, { useState, useRef } from 'react'
 import {
-  BookOpen,
   FilePlus2,
   ThumbsUp,
   ThumbsDown,
   ArrowUpRight,
   Search,
 } from 'lucide-react'
+import { CloseButton, ResultFrame } from './Widgets.jsx'
+import { SeriesCurve } from './Curve.jsx'
+import React, { useState, useRef } from 'react'
 import { gql, mutate } from '../client.mjs'
 import { scoped } from '../scope.mjs'
 
@@ -68,15 +67,6 @@ export function Sources({ ctx, thread, busy, selectThread, modal }) {
   }
   return (
     <>
-      <button
-        type="button"
-        className="dk-icon"
-        title="Search and add project sources"
-        aria-label="Project sources"
-        onClick={() => modal.current.showModal()}
-      >
-        <BookOpen />
-      </button>
       <dialog
         ref={modal}
         aria-label="Project sources"

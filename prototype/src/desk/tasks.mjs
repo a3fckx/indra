@@ -1,3 +1,9 @@
+export function chatTitle(t, data) {
+  if (t.id === 'I1') return 'ICON study'
+  if (t.question.startsWith('/discover'))
+    return data.studies?.find((s) => s.threadId === t.id)?.title || t.question
+  return t.question
+}
 export const activeState = (state) =>
   ['RUNNING', 'QUEUED', 'NEEDS_APPROVAL'].includes(state)
 export function tasksFor(ctx) {
@@ -25,6 +31,20 @@ export function tasksFor(ctx) {
       run: r.id,
     })
   }
+  for (const s of data.studies || [])
+    if (
+      s.ideaDigest &&
+      !s.ideaDecision &&
+      !s.replayOf &&
+      s.state === 'COMPLETE'
+    )
+      items.push({
+        id: s.id,
+        thread: s.threadId,
+        title: s.title,
+        idea: s,
+        status: 'Review idea',
+      })
   for (const j of data.turns) {
     if (!activeState(j.state) || j.goalId) continue
     items.push({
@@ -47,6 +67,7 @@ export function tasksFor(ctx) {
       run: d.runId,
       status: 'Follow up',
       manual: true,
+      anchor: d.anchor,
     })
   }
   for (const g of data.goals || []) {
@@ -56,7 +77,7 @@ export function tasksFor(ctx) {
       title: g.text,
       thread: g.threadId,
       status:
-        g.cadence === 'changes' && g.status === 'Scheduled'
+        ['chats', 'changes'].includes(g.cadence) && g.status === 'Scheduled'
           ? 'Watching'
           : g.status,
       goal: true,

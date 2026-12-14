@@ -285,6 +285,7 @@ function App() {
   const serial = useRef(0)
   const unsent = useRef(new Map())
   const inspections = useRef(new Map())
+  const [connected, setConnected] = useState(false)
   const [stream, setStream] = useState(null)
   const feedTarget = useRef(null)
   async function refresh() {
@@ -316,8 +317,14 @@ function App() {
     feed.addEventListener('revoked', () => location.replace('/'))
     feed.addEventListener('turn', (e) => setStream(JSON.parse(e.data)))
     feed.onmessage = refresh
-    feed.onopen = refresh
-    feed.onerror = () => setOffline(true)
+    feed.onopen = () => {
+      setConnected(true)
+      refresh()
+    }
+    feed.onerror = () => {
+      setConnected(false)
+      setOffline(true)
+    }
     const change = () => {
       setPage(location.hash.slice(1) || 'desk/chat')
       toggle(false)
@@ -382,6 +389,7 @@ function App() {
     )
   const value = {
     activeChat,
+    connected,
     stream,
     unsent,
     inspections,

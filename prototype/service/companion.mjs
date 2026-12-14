@@ -84,7 +84,10 @@ export function companion({
         ),
       ),
     )
-    return { sources: sources.length, notes: journal.length, runs }
+    const studies = db.turns
+      .filter((t) => t.study?.artifact && !t.study.replayOf)
+      .map((t) => t.study.id)
+    return { sources: sources.length, notes: journal.length, runs, studies }
   }
   function launch(g, question, updates) {
     if (!canRun(g.owner)) throw Error('Project access ended')
@@ -147,6 +150,19 @@ export function companion({
       after = inputs(g)
     const db = state()
     const updates = before && {
+      studies: db.turns
+        .filter(
+          (t) =>
+            t.study?.artifact &&
+            after.studies.includes(t.study.id) &&
+            !before.studies?.includes(t.study.id),
+        )
+        .slice(-3)
+        .map((t) => [
+          t.study.id,
+          t.study.artifact.finding,
+          t.study.artifact.caveat,
+        ]),
       runs: after.runs.filter((id) => !before.runs.includes(id)),
       notes: (db.journal || [])
         .slice(0, Math.min(5, after.notes - before.notes))
@@ -170,6 +186,11 @@ export function companion({
         Object.assign(g, { status: 'Paused', next: null })
         changed = true
         continue
+      }
+      // Extending a watch must not wake it just because its saved schema changed.
+      if (g.cadence === 'changes' && g.seen && !g.seen.studies) {
+        g.seen.studies = inputs(g).studies
+        changed = true
       }
       if (last && busy(last)) continue
       if (g.status === 'Scheduled' && g.next > clock()) continue
@@ -204,7 +225,10 @@ export function companion({
       myProfile: (_, ctx) => (ctx?.user ? profile(ctx.user) : blank()),
     },
     mutations: {
-      setPreferences({ depth, skill, specialist, version, recall }, ctx) {
+      setPreferences(
+        { displayName, depth, skill, specialist, version, recall },
+        ctx,
+      ) {
         const p = profile(person(ctx))
         if (version !== p.version)
           throw Error('Profile changed. Reopen your profile.')
@@ -213,6 +237,10 @@ export function companion({
           skill.length > 600
         )
           throw Error('Invalid preferences')
+        if (displayName != null) {
+          if (displayName.trim().length > 60) throw Error('Name is too long')
+          p.displayName = displayName.trim()
+        }
         Object.assign(p, {
           depth,
           skill: skill.trim(),

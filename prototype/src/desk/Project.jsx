@@ -1,3 +1,4 @@
+import { chatTitle } from './tasks.mjs'
 import { Discover, StudyList, StudyPage } from './Discovery.jsx'
 import React, { useState, useRef, useEffect } from 'react'
 import {
@@ -53,12 +54,32 @@ export function History({
     if (current && !archived.includes(current)) toggle(false)
   }, [current])
   const active = history.filter((t) => archived.includes(t.id) === archive)
+  const visible = new Set(active.map((t) => t.id))
+  const children = new Map()
+  const top = []
+  for (const t of active) {
+    const parent = t.branchOf?.threadId
+    if (!visible.has(parent)) top.push(t)
+    else {
+      if (!children.has(parent)) children.set(parent, [])
+      children.get(parent).push(t)
+    }
+  }
+  function tree(t) {
+    const nested = children.get(t.id)
+    return (
+      <React.Fragment key={t.id}>
+        {row(t)}
+        {nested && <div className="dk-subchats">{nested.map(tree)}</div>}
+      </React.Fragment>
+    )
+  }
   const example = data.threads.find((t) => t.id === 'I1')
   const study = example?.messages.length > 4 || data.watching.includes('I1')
   function row(t) {
     const hidden = archived.includes(t.id)
     const status = data.turns.some((j) => j.threadId === t.id && running(j))
-    const title = t.id === 'I1' ? 'ICON study' : t.question
+    const title = chatTitle(t, data)
     return (
       <div className="dk-chat-row" key={t.id} data-id={t.id}>
         <button
@@ -112,7 +133,7 @@ export function History({
             Personal archive. Shared chats and background tasks stay available.
           </small>
         )}
-        {active.map(row)}
+        {top.map(tree)}
         {study && archived.includes('I1') === archive && row(example)}
         {!archive && !study && !active.length && (
           <small>Your chats will appear here.</small>

@@ -1,5 +1,7 @@
 import React from 'react'
 import {
+  Sunrise,
+  Settings2,
   FlaskConical,
   ArrowRight,
   BookOpen,
@@ -29,6 +31,9 @@ const commands = {
   sources: ['Project sources', BookOpen],
   notebook: ['Notebook', NotebookPen],
   note: ['Write a note', NotebookPen],
+  brief: ['Daily brief', Sunrise],
+  settings: ['Settings', Settings2],
+  schedules: ['Goals and schedules', ListChecks],
   tasks: ['Tasks', ListChecks],
   goal: ['Set a goal', ListChecks],
   watch: ['Watch project chats', Bell],

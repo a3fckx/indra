@@ -235,7 +235,7 @@ extend type Query {
 extend type Mutation {
   watchResults(threadId: ID!, enabled: Boolean!, key: ID!): Boolean!
   reviewPanel(threadId: ID!, runId: ID!, layout: String!, text: String!, key: ID!): JSON!
-  askDesk(id: ID, text: String!, capability: String, key: ID!): JSON!
+  askDesk(home: Boolean,id: ID, text: String!, capability: String, key: ID!): JSON!
   askPanel(threadId: ID!, runId: ID!, text: String!, key: ID!): AgentTurn!
 }
 
@@ -276,7 +276,7 @@ extend type Query {
 }
 extend type AgentTurn { goalId: ID step: Int goalOffer: JSON recalled: JSON openOffer: String }
 extend type Mutation {
-  setPreferences(recall: Boolean, depth: String!, skill: String!, specialist: Boolean!, version: Int!, key: ID!): Boolean!
+  setPreferences(displayName:String, recall: Boolean, depth: String!, skill: String!, specialist: Boolean!, version: Int!, key: ID!): Boolean!
   learnReply(turnId: ID!, note: String!, key: ID!): Boolean!
   startGoal(text: String!, cadence: String!, key: ID!): JSON!
   manageGoal(id: ID!, action: String!, key: ID!): JSON!
@@ -303,4 +303,14 @@ extend type Query {
 }
 extend type Mutation {
   rateStudy(id: ID!, useful: Boolean, key: ID!): Boolean!
+}
+extend type Query {
+  homeThread: ID
+  dailyBrief: JSON
+}
+extend type Mutation {
+  configureBrief(time:String!, zone:String!, enabled:Boolean!, initialize:Boolean, key:ID!): Boolean!
+  discussBrief(date:String!,key:ID!): JSON!
+  readBrief(date:String!, key:ID!): Boolean!
+  reviewIdea(id:ID!, digest:String!, pursue:Boolean!, key:ID!): JSON!
 }

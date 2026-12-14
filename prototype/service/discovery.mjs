@@ -165,6 +165,13 @@ export function studies(db, user) {
       const { artifact, ...s } = j.study
       return {
         ...s,
+        ideaDigest: s.reviews?.some((r) => r.agent === 'scientist')
+          ? hash([
+              s.id,
+              artifact.digest,
+              s.reviews.find((r) => r.agent === 'scientist').review,
+            ])
+          : undefined,
         turn: j.id,
         threadId: j.threadId,
         state: j.state,
