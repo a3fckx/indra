@@ -1,3 +1,4 @@
+import { browserListener } from './browser.mjs'
 import { modelAccounts } from './model-account.mjs'
 import { demoLimit, reserveTurn } from './demo.mjs'
 import { readAudio, dictate, pcmType } from './voice.mjs'
@@ -166,7 +167,7 @@ const serve = async (req, res, remote = false, guest = null) => {
       !selected
     ) {
       res.writeHead(302, {
-        Location: '/?project=' + context.active,
+        Location: (guest ? '/app/' : '/') + '?project=' + context.active,
         'Cache-Control': 'no-store',
       })
       return res.end()
@@ -215,11 +216,13 @@ const serve = async (req, res, remote = false, guest = null) => {
     }
     if (pathname === '/directory' && req.method === 'GET') {
       if (guest) context.browserSession = true
-      context.shareOrigin = guest ? web.origin : process.env.INDRA_SHARE_ORIGIN
+      context.shareOrigin = guest
+        ? web.origin + '/app'
+        : process.env.INDRA_SHARE_ORIGIN
       if (web)
         context.workspaces = context.workspaces.map((s) =>
           s.id === web.workspace || s.sponsor === web.workspace
-            ? { ...s, browserOrigin: web.origin }
+            ? { ...s, browserOrigin: web.origin + '/app' }
             : s,
         )
       return send(context)
@@ -426,17 +429,21 @@ if (process.env.INDRA_DOCKER === '1') {
   if (!edge) throw Error('Missing dedicated workspace interface')
   createServer(serve).listen(port, edge.address)
   if (web)
-    createServer(async (req, res) => {
-      const guest = await web.authenticate(req)
-      if (!guest) {
-        res.writeHead(403, {
-          'Cache-Control': 'no-store',
-          'Content-Type': 'text/plain',
-        })
-        return res.end('Sign in to Indra with Cloudflare Access.')
-      }
-      return serve(req, res, false, guest)
-    }).listen(4328, edge.address)
+    createServer(
+      browserListener({
+        web,
+        registry,
+        syncProjects,
+        serve,
+        seats: Number(process.env.INDRA_PUBLIC_DEMOS || 0),
+        asset(file) {
+          return {
+            data: readFileSync(resolve(dist, file)),
+            type: types[extname(file)] || 'text/plain',
+          }
+        },
+      }),
+    ).listen(4328, edge.address)
 }
 createServer(serve).listen(port, '127.0.0.1', () =>
   console.log('Indra listening at http://127.0.0.1:' + port),

@@ -110,7 +110,7 @@ export function discoverPage(mode = 'offline') {
 <style>${typefaces}\n${read(root + 'design/tokens.css')}\n${components}\n${read('gallery.css')}\n.hero{--art:url(data:image/svg+xml;base64,${art})}</style></head>
 <body class="in-root" data-mode="${mode}"><header><div class="iv-bar"><a href="#discover" class="brand">${logo}Indra</a><nav class="iv-tabs primary-tabs" id="sections" aria-label="Indra"></nav>
 <button type="button" class="ix-plain" id="theme">Night</button>
-<a class="ix-ghost" id="workspace" href="https://indra.phi9.space/" target="_blank" rel="noopener noreferrer">Sign in ↗</a>
+<a class="ix-ghost" id="workspace" href="https://indra.phi9.space/app/" target="_blank" rel="noopener noreferrer">Sign in ↗</a>
 </div></header>
 <main id="app" class="iv-body"></main><dialog id="share"></dialog>
 <script id="snapshot" type="application/json">${JSON.stringify(assets).replaceAll('<', '\\u003c')}</script>
@@ -134,9 +134,33 @@ ${read('gallery.css')}</style></head>
 <span class="brand">${logo}Indra</span><span class="kicker">Signed in</span>
 <h1 class="iv-h1">${title}</h1>
 <p>${hasProject ? 'Choose a project you can access, or ask the person who shared this link to check your invitation.' : 'Ask a workspace member to invite the email you signed in with. Once they add you, try again.'}</p>
-<div class="actions">${hasProject ? '<a class="ix-primary" href="/">Open my workspace</a>' : '<a class="ix-primary" href="">Try again</a>'}
+<div class="actions">${hasProject ? '<a class="ix-primary" href="/app/">Open my workspace</a>' : '<a class="ix-primary" href="">Try again</a>'}
 <a class="ix-plain" href="https://a3fckx.github.io/indra/">Explore public examples ↗</a></div>
 <hr><small>Using a different email? <a href="/cdn-cgi/access/logout">Sign out</a> of all apps in this Cloudflare Access account, then reopen your invitation.</small>
+</main></body></html>`
+}
+function registrationPage(available) {
+  const title = available
+    ? 'Start your personal demo'
+    : 'Demo access is unavailable'
+  return `<!doctype html>
+<html lang="en" data-theme="paper"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title} · Indra</title>
+<style>${read(root + 'design/tokens.css')}
+${components}
+${read('gallery.css')}</style></head>
+<body class="in-root"><main class="iv-body entry stack">
+<a class="brand" href="/">${logo}Indra</a><span class="kicker">Email verified</span>
+<h1 class="iv-h1">${title}</h1>
+${
+  available
+    ? `<p>Explore the ICON example, ask questions about past runs and save your own projects. You can make up to 10 research requests a day while shared capacity lasts.</p>
+<p>Other visitors cannot see your work. The host and their AI assistant can review chats and feedback. Model providers process requests. Keep sensitive data out of this demo.</p>
+<form method="post" action="/app/signup"><button type="submit" class="ix-primary" name="accept" value="demo">Create my demo →</button></form>`
+    : '<p>New places may be full or your demo may be paused. Contact the host for access.</p>'
+}
+<a href="/">Explore public studies</a>
+<hr><small>Expecting a shared project? Use the email on your invitation. <a href="/cdn-cgi/access/logout">Sign out</a> of all apps in this Cloudflare Access account to switch email.</small>
 </main></body></html>`
 }
 export function discoverBuild() {
@@ -152,6 +176,9 @@ export function discoverBuild() {
         this.emitFile({ type: 'asset', fileName, source })
       emit('discover.html', discoverPage(preview ? 'preview' : 'workspace'))
       if (!preview) {
+        emit('discover-public.html', discoverPage('public'))
+        emit('signup.html', registrationPage(true))
+        emit('unavailable.html', registrationPage(false))
         emit('invite.html', accessPage(false))
         emit('choose-project.html', accessPage(true))
       }

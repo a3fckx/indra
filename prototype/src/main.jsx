@@ -1185,7 +1185,7 @@ function FileList() {
         'capability-profile.schema.json',
         'evidence.schema.json',
       ].map((name) => (
-        <a key={name} href={'/files/' + name} target="_blank" rel="noreferrer">
+        <a key={name} href={scoped('/files/' + name)} target="_blank" rel="noreferrer">
           <FileText />
           {name}
           <ArrowUpRight />
@@ -2626,7 +2626,7 @@ function Project({ initial }) {
                   fields and units. That rules out a simple index mismatch in
                   this comparison.
                 </p>
-                <a href="/files/check.py" target="_blank" rel="noreferrer">
+                <a href={scoped('/files/check.py')} target="_blank" rel="noreferrer">
                   Inspect preparation code ↗
                 </a>
               </div>
@@ -3045,7 +3045,7 @@ function Notebook({ runs }) {
             'ICON d3hp003 · daily mean 2 m air temperature · comparison to HEALPix zoom 3. Both levels are aggregated. This single simulation cannot establish observational accuracy. Thresholding first uses the reference data by construction.',
             '[Source and attribution](' +
               location.origin +
-              '/files/protocol.md) · [Catalogue](https://digital-earths-global-hackathon.github.io/catalog/) · CC BY 4.0',
+              scoped('/files/protocol.md') + ') · [Catalogue](https://digital-earths-global-hackathon.github.io/catalog/) · CC BY 4.0',
           ]
         : []),
       '## Project artifacts',

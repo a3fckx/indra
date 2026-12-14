@@ -93,7 +93,7 @@ export function useDictation(key, type, field) {
         audio: { channelCount: 1 },
       })
       if (current.current !== r) return release(r)
-      await r.audio.audioWorklet.addModule('/dictation.js')
+      await r.audio.audioWorklet.addModule('./dictation.js')
       if (current.current !== r) return
       r.node = new AudioWorkletNode(r.audio, 'indra-capture')
       r.node.port.onmessage = (e) => {

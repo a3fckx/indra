@@ -711,7 +711,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
         <div className="dk-foot">
           {preview ? (
             <a
-              href="https://indra.phi9.space/"
+              href="https://indra.phi9.space/app/"
               target="_blank"
               rel="noreferrer"
             >

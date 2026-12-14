@@ -58,6 +58,7 @@ services:
     environment:
       PORT: "4327"
       INDRA_STORE: /work/study.json
+      INDRA_PUBLIC_DEMOS: ${INDRA_PUBLIC_DEMOS:-0}
       INDRA_WEB_HOST: ${INDRA_WEB_HOST:-}
       INDRA_WEB_WORKSPACE: ${INDRA_WEB_WORKSPACE:-}
       INDRA_ACCESS_TEAM: ${INDRA_ACCESS_TEAM:-}

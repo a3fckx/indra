@@ -227,7 +227,7 @@ with ExitStack() as stack:
     snap('public-gallery')
     click('[data-id=forecast]')
     page.locator('#shareBtn').wait_for()
-    assert page.get_attribute('#workspace','href')=='https://indra.phi9.space/discover.html?study=forecast'
+    assert page.get_attribute('#workspace','href')=='https://indra.phi9.space/app/discover.html?study=forecast'
     click('#shareBtn')
     assert 'Sign in to Indra' in page.inner_text('#share')
     click('#close')
@@ -242,6 +242,15 @@ with ExitStack() as stack:
     assert 'invitation' in page.inner_text('h1')
     assert page.locator('a[href="/cdn-cgi/access/logout"]').count()==1
     snap('invite')
+    page.goto((root/'dist'/'signup.html').as_uri())
+    assert page.get_by_role('button',name='Create my demo',exact=False).count()==1
+    snap('signup')
+    page.goto((root/'dist'/'discover-public.html').as_uri())
+    page.locator('.join-demo a').wait_for()
+    assert page.get_attribute('.join-demo a','href')=='https://indra.phi9.space/app/'
+    snap('public-mobile')
+    click('#theme')
+    snap('public-night')
     page.goto((root/'dist'/'choose-project.html').as_uri())
     assert page.get_by_role('link', name='Open my workspace').count()==1
     assert not errors,errors

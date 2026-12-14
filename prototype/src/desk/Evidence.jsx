@@ -178,7 +178,7 @@ export function Notebook({ ctx, selected, choose, complete, ask }) {
             href={
               preview
                 ? repo + '/blob/main/research/icon/daily.csv'
-                : '/files/daily.csv'
+                : scoped('/files/daily.csv')
             }
           >
             <Download /> Pilot CSV

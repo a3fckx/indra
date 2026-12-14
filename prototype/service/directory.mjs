@@ -205,10 +205,13 @@ export function directory(store, owner, imported = false) {
         space.invitations = space.invitations?.filter((i) => i.login !== label)
       }
     } else throw Error('Unknown workspace action')
+    persist(next)
+    return { id }
+  }
+  function persist(next) {
     writeFileSync(file + '.tmp', JSON.stringify(next), { mode: 0o600 })
     renameSync(file + '.tmp', file)
     spaces = next
-    return { id }
   }
 
   const paths = () =>
@@ -233,5 +236,37 @@ export function directory(store, owner, imported = false) {
     )
     return space?.consoleRequests?.find((r) => r.login === user)?.id
   }
-  return { view, change, paths, consentFor }
+  // Only the dedicated registration handler supplies a verified login.
+  // A paused account keeps its seat and cannot register a replacement.
+  function canRegister(login, sponsor, seats) {
+    const parent = spaces.find(
+      (s) => s.id === sponsor && !s.sponsor && !s.disabled,
+    )
+    const demos = spaces.filter((s) => s.sponsor === sponsor)
+    return (
+      !!parent &&
+      login !== owner &&
+      login.length <= 80 &&
+      /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(login) &&
+      Number.isSafeInteger(seats) &&
+      seats > 0 &&
+      !parent.members.includes(login) &&
+      !demos.some((s) => s.members.includes(login)) &&
+      demos.filter((s) => s.selfRegistered).length < seats &&
+      spaces.flatMap((s) => s.projects).length < 24
+    )
+  }
+  function registerDemo(login, sponsor, seats) {
+    if (!canRegister(login, sponsor, seats)) return false
+    const demo = {
+      ...initial(randomUUID(), 'My research', 'ICON example'),
+      members: [login],
+      sponsor,
+      host: owner,
+      selfRegistered: true,
+    }
+    persist([...spaces, demo])
+    return true
+  }
+  return { view, change, paths, consentFor, canRegister, registerDemo }
 }

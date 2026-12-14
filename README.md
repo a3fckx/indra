@@ -2,7 +2,7 @@
 
 **Find the next question in climate simulations you already have.** Indra compares archived runs, proposes a falsifiable hypothesis and checks it against saved output. Follow the evidence from a surprising result to the exact program, competing forecasts and reviewer objections. In the local Notebook, [teach Indra which questions to surface first](docs/research-policy.md).
 
-[Explore the public prototype](https://a3fckx.github.io/indra/) · [Run the interactive notebook](https://molab.marimo.io/github/a3fckx/indra/blob/main/notebooks/icon.py/wasm) · [Scientist guide](docs/scientist.md) · [Simulation studies](docs/discovery.md) · [Project Home and daily briefs](docs/project-home.md) · [Review the study](https://github.com/a3fckx/indra/issues/new?template=scientific-review.md)
+[Explore Indra](https://indra.phi9.space/) · [Sign in or start a personal demo](https://indra.phi9.space/app/) · [Run the interactive notebook](https://molab.marimo.io/github/a3fckx/indra/blob/main/notebooks/icon.py/wasm) · [Scientist guide](docs/scientist.md) · [Simulation studies](docs/discovery.md) · [Project Home and daily briefs](docs/project-home.md) · [Review the study](https://github.com/a3fckx/indra/issues/new?template=scientific-review.md)
 
 [![Open in molab](https://marimo.io/molab-shield.svg)](https://molab.marimo.io/github/a3fckx/indra/blob/main/notebooks/icon.py)
 

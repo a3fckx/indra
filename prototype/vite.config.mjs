@@ -3,6 +3,7 @@ import { defineConfig } from 'vite'
 
 // The shared CSS references hosted fonts. Keep the pilot on its packaged fonts.
 export default defineConfig({
+  base: './',
   plugins: [
     discoverBuild(),
     {

@@ -14,7 +14,7 @@ import {
 import { directory } from '../scope.mjs'
 
 export function openProject(id) {
-  location.assign('/?project=' + encodeURIComponent(id) + '#desk/chat/new')
+  location.assign('./?project=' + encodeURIComponent(id) + '#desk/chat/new')
 }
 export function ProjectSwitch({ dialog, current, project, create }) {
   if (!project) return null

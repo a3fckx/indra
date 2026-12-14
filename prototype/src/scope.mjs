@@ -2,8 +2,14 @@ const project =
   typeof window === 'undefined'
     ? process.env.INDRA_PROJECT
     : new URLSearchParams(location.search).get('project')
+const mount =
+  typeof window !== 'undefined' && location.pathname.startsWith('/app/')
+    ? '/app'
+    : ''
 export const scoped = (path) =>
-  project ? path + '?project=' + encodeURIComponent(project) : path
+  (path.startsWith('/') ? mount : '') +
+  path +
+  (project ? '?project=' + encodeURIComponent(project) : '')
 export async function directory(input) {
   const response = await fetch(
     scoped('/directory'),

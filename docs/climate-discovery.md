@@ -4,7 +4,7 @@ Choose **Discover** in the sidebar or **Explore climate examples** in a new chat
 
 ## Signing in and sharing
 
-The public preview and downloaded HTML work without signing in. **Sign in** opens the hosted Indra workspace through Cloudflare Access. From a study, it carries only the study identifier so an invited researcher can review the same example. The project and workspace names shown in Discover come from the current authenticated project. **Workspace** takes you to its chat. If you signed in with an email that has no invitation, ask a member to add it and retry. A stale project link offers a way to open your available workspace.
+[Indra](https://indra.phi9.space/) opens public studies without signing in. **Start a personal demo** verifies your email and offers a personal ICON project while places are available. Confirm with **Create my demo**. The host and their AI assistant can review your work, so leave out sensitive data. Public forks stay in the browser. If someone has already invited you, choose **Sign in** and use the address on the invitation. Shared workspaces are visible only to members. **Workspace** returns you to the project chat. A stale project link offers a way to open your available workspace.
 
 **Share** exports an example independently of workspace access. Members with invitation privileges can also use **Workspaces and projects → Members and invites**. An invitation grants access to that workspace. Hosted members can sign out from **Your profile**. This ends sessions across the same Cloudflare Access account. The browser retains local forks and interests, stored separately by account and project on the hosted site. **Interests** controls the sample community feed, while **Your profile** controls the project assistant.
 
