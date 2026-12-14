@@ -214,7 +214,7 @@ export function AddMenu({ text, type, field, control, data, tid }) {
   const choices = [
     ...(data.studies || []).map((s) => [s.id, s.title, FlaskConical]),
     ...searchableChats(data)
-      .filter((t) => t.id !== tid && t.id !== 'I1')
+      .filter((t) => t.id !== tid)
       .map((t) => [t.id, t.question, MessageCircle]),
   ]
     .filter(

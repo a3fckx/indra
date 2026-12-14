@@ -2,6 +2,8 @@
 export function shortcut(input) {
   const q = input.trim()
   if (/^\/discover\s+(?:eerie|icon)\b/i.test(q)) return null
+  if (/^(?:\/home|go home|open home)$/i.test(q))
+    return { name: 'new', args: '' }
   if (q.startsWith('/')) {
     const [name, ...args] = q.slice(1).trim().split(/\s+/)
     return { name: name.toLowerCase(), args: args.join(' ') }

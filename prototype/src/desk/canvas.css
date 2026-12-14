@@ -55,7 +55,7 @@
 .dk-rail .dk-foot button:hover {
   background: var(--glass);
 }
-.dk-home {
+.dk-project-tools {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
@@ -611,13 +611,13 @@
   overflow-wrap: anywhere;
   min-width: 0;
 }
-.dk-home .dk-goals svg {
+.dk-rail .dk-goals svg {
   margin: 0;
 }
 .dk-inbox .dk-group .dk-swipe + .dk-swipe {
   margin-top: var(--space-2);
 }
-.dk-home .dk-goals > .dk-signal:last-child:not(.dk-count + .dk-signal) {
+.dk-project-tools .dk-goals > .dk-signal:last-child:not(.dk-count + .dk-signal) {
   margin-inline-start: auto;
 }
 .dk-workstream,
@@ -661,18 +661,20 @@
   }
 }
 
-.dk-start-actions {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0 var(--space-6);
-  margin-top: var(--space-3);
+.dk-project-switch {
+  border-top: 1px solid var(--stroke);
+  padding-top: var(--space-3);
 }
-.dk-start-actions .dk-link {
-  min-height: 44px;
+.dk-project-switch .dk-switch {
+  flex: 1;
+  min-width: 0;
 }
-.dk-start-actions svg {
-  width: 16px;
+.dk-project-switch .dk-icon {
+  flex: none;
+}
+.dk-rail .dk-shortcuts .dk-new[aria-current='page'] {
+  background: var(--glass);
+  color: var(--fern-text);
 }
 .dk-welcome h1,
 .dk-pin button,
@@ -692,19 +694,6 @@
 .dk-rail .dk-shortcuts .dk-new:hover {
   color: var(--fern-text);
   background: var(--fern-wash);
-}
-.dk-topics summary {
-  cursor: pointer;
-  color: var(--ink-muted);
-  font-size: 14px;
-  padding: var(--space-3);
-}
-.dk-topics button.dk-link {
-  display: block;
-  text-align: left;
-  padding-inline: var(--space-3);
-  min-height: 44px;
-  overflow-wrap: anywhere;
 }
 .dk-create h3 {
   margin: 0;

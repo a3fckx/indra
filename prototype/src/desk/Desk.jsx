@@ -1,11 +1,9 @@
 import { useSubmit } from './useSubmit.mjs'
 import {
   History as TimelineIcon,
-  House,
   Sunrise,
   Settings2,
   PanelLeftClose,
-  FolderPlus,
   ListChecks,
   Search,
   Sparkles,
@@ -34,7 +32,7 @@ import {
   ReplyTools,
   locationOf,
 } from './Project.jsx'
-import { tasksFor } from './tasks.mjs'
+import { tasksFor, chatTitle } from './tasks.mjs'
 import { Companion } from './Companion.jsx'
 import { Reply, LiveReply } from './Reply.jsx'
 import { Feedback } from './Feedback.jsx'
@@ -73,7 +71,6 @@ export function Desk({ ctx, dark, toggleTheme }) {
   const { data, preview, navigate, act } = ctx
   const { project: space, workspace } = locationOf(data)
   const demo = data.scope?.demo
-  const sample = data.threads.find((t) => t.id === 'I1')
   function startProject() {
     showRail(false)
     projects.current?.showModal()
@@ -122,26 +119,26 @@ export function Desk({ ctx, dark, toggleTheme }) {
   const storageKey = 'indra.chat.' + data.scope?.active + '.' + data.scope?.user
   const [last, setLast] = useState(() => {
     const id = localStorage.getItem(storageKey)
-    return preview
-      ? 'I1'
-      : id && !data.archivedChats?.includes(id)
-        ? id
-        : 'home'
+    if (preview) return 'I1'
+    return data.threads.some((t) => t.id === id) &&
+      !data.archivedChats?.includes(id)
+      ? id
+      : 'new'
   })
   const routeThread = preview
     ? 'I1'
     : (tab === 'chat' && ctx.page.split('/')[2]) || last
-  const tid = routeThread === data.homeThread ? 'home' : routeThread
-  const home = tid === 'home'
-  const cards = home && !preview ? data.homeCards || [] : []
-  const t = data.threads.find(
-    (x) => x.id === (home ? data.homeThread : tid),
-  ) ?? {
+  // Old Home links to specific replies still open their original conversation.
+  const selectedId =
+    routeThread === 'home' && target ? data.homeThread : routeThread
+  const t = data.threads.find((x) => x.id === selectedId) ?? {
     id: null,
     question: '',
     messages: [],
     hypotheses: [],
   }
+  const tid = t.id || 'new'
+  const cards = !t.id && !preview ? data.homeCards || [] : []
   const text = drafts[tid] || ''
   const choosing = /^\/[a-z]*$/i.test(text)
   const field = useRef(null),
@@ -181,9 +178,9 @@ export function Desk({ ctx, dark, toggleTheme }) {
       Date.parse(t.branchOf?.at) || 0,
       Date.parse(t.messages.at(-1)?.at) || 0,
     )
-  const history = data.threads
-    .filter((x) => x.id !== 'I1' && x.id !== data.homeThread)
-    .sort((a, b) => lastActivity(b) - lastActivity(a))
+  const history = [...data.threads].sort(
+    (a, b) => lastActivity(b) - lastActivity(a),
+  )
   const completed = sorted(ctx.runs.filter((x) => x.receipt))
   const results = sorted(allRuns(t).filter((x) => x.receipt))
   const jobs = data.turns.filter((j) => j.threadId === t.id && !j.discussionId)
@@ -492,17 +489,17 @@ export function Desk({ ctx, dark, toggleTheme }) {
             )
           : mutate(
               'askDesk',
-              { text: 'String!', home: 'Boolean', id: 'ID', resume: 'ID' },
+              { text: 'String!', id: 'ID', resume: 'ID' },
               {
                 text: q,
-                ...(home ? { home: true } : { id: t.id }),
+                id: t.id,
                 resume: jobs.find(
                   (j) => j.id === target && j.state === 'COMPLETE',
                 )?.id,
               },
             ),
       (job) => {
-        if (!t.id && !home) selectThread(job.threadId)
+        if (!t.id) selectThread(job.threadId)
         else if (target) selectThread(t.id)
         type('')
         setPlan(null)
@@ -521,11 +518,11 @@ export function Desk({ ctx, dark, toggleTheme }) {
   const seeded = t.id === 'I1' && t.messages.length >= 4
   const r1 = results.find((r) => r.id === 'R1'),
     r2 = results.find((r) => r.id === 'R2')
-  const [fullHistory, expandHistory] = useState(false)
+  const [expandedChat, expandHistory] = useState(null)
   // Keep the newest exchanges in view without changing original anchors.
   const start = seeded
     ? 4
-    : home && !fullHistory && !target && t.messages.length > 12
+    : expandedChat !== t.id && !target && t.messages.length > 12
       ? t.messages.findIndex(
           (m, i) => i >= t.messages.length - 8 && m.actor === 'Researcher',
         )
@@ -551,12 +548,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
       )}
       <aside className="dk-rail">
         <div className="dk-line">
-          <button
-            className="dk-brand"
-            onClick={() => {
-              selectThread('home')
-            }}
-          >
+          <button className="dk-brand" onClick={newChat}>
             <Emblem />
             Indra
           </button>
@@ -574,15 +566,12 @@ export function Desk({ ctx, dark, toggleTheme }) {
           />
         </div>
         {!preview && (
-          <ProjectSwitch
-            current={workspace}
-            project={space}
-            dialog={projects}
-          />
-        )}
-        {!preview && (
           <div className="dk-shortcuts">
-            <button className="dk-new" onClick={newChat}>
+            <button
+              className="dk-new"
+              aria-current={tab === 'chat' && !t.id ? 'page' : undefined}
+              onClick={newChat}
+            >
               <SquarePen /> New chat
             </button>
             <button
@@ -598,20 +587,17 @@ export function Desk({ ctx, dark, toggleTheme }) {
         <div className="dk-railbody">
           {!preview && (
             <>
-              <div className="dk-home">
-                {(data.scope.owner || workspace?.browserOrigin) && (
-                  <button className="dk-goals" onClick={startProject}>
-                    <FolderPlus /> New project
-                  </button>
-                )}
-                <button
-                  className="dk-goals"
-                  aria-current={tab === 'chat' && home ? 'page' : undefined}
-                  onClick={() => selectThread('home')}
-                >
-                  <House />
-                  Home
-                </button>
+              <ProjectSwitch
+                current={workspace}
+                project={space}
+                dialog={projects}
+                create={
+                  data.scope.owner || workspace?.browserOrigin
+                    ? startProject
+                    : null
+                }
+              />
+              <div className="dk-project-tools">
                 <button
                   className="dk-goals"
                   onClick={() => openControl('timeline')}
@@ -811,71 +797,32 @@ export function Desk({ ctx, dark, toggleTheme }) {
                       Archived · Restore chat
                     </button>
                   )}
-                  {seeded ? (
-                    'ICON example · ' + t.question
-                  ) : (
-                    <details key={t.id}>
-                      <summary>
-                        <span>{t.question}</span>
-                      </summary>
-                      <span>
-                        Chat {t.id} · {space?.name} · {data.runtime.model}
-                      </span>
-                      {session && (
-                        <div>
-                          OpenCode {session.version} · {session.session}
-                        </div>
-                      )}
-                    </details>
-                  )}
+                  <details key={t.id}>
+                    <summary>
+                      <span>{chatTitle(t, data)}</span>
+                    </summary>
+                    <span>
+                      Chat {t.id} · {space?.name} · {data.runtime.model}
+                    </span>
+                    {session && (
+                      <div>
+                        OpenCode {session.version} · {session.session}
+                      </div>
+                    )}
+                  </details>
                 </div>
               ) : (
                 <div className="dk-welcome">
                   <Emblem />
-                  <h1>{home ? space?.name || 'Indra' : 'New chat'}</h1>
-                  {home ? (
-                    <>
-                      <p>
-                        {demo
-                          ? 'Your own research space. Ask Indra a question or explore a study.'
-                          : 'What shall we investigate?'}
-                      </p>
-                      <div className="dk-start-actions">
-                        {sample && !data.archivedChats?.includes(sample.id) && (
-                          <button
-                            className="dk-link"
-                            onClick={() => selectThread(sample.id)}
-                          >
-                            Explore ICON <ArrowUpRight />
-                          </button>
-                        )}
-                        {!sample && (
-                          <button
-                            className="dk-link"
-                            onClick={() => open('datasets')}
-                          >
-                            Browse datasets <ArrowUpRight />
-                          </button>
-                        )}
-                        {(data.scope?.owner || workspace?.browserOrigin) && (
-                          <button className="dk-link" onClick={startProject}>
-                            Start a project <FolderPlus />
-                          </button>
-                        )}
-                        {!!data.dailyBrief?.history?.[0]?.total && (
-                          <button
-                            className="dk-link"
-                            aria-label="Read daily brief"
-                            onClick={() => openControl('brief')}
-                          >
-                            Daily brief{unread && <Signal label="New brief" />}
-                            <ChevronRight />
-                          </button>
-                        )}
-                      </div>
-                    </>
-                  ) : (
-                    <p>Start a separate conversation in {space?.name}.</p>
+                  <h1>What shall we investigate?</h1>
+                  {unread && !!data.dailyBrief?.history?.[0]?.total && (
+                    <button
+                      className="dk-link dk-brief-link"
+                      aria-label="Read daily brief"
+                      onClick={() => openControl('brief')}
+                    >
+                      <Sunrise /> Daily brief <Signal label="New brief" />
+                    </button>
                   )}
                   <details className="dk-sharing">
                     <summary>
@@ -887,6 +834,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
                           (workspace?.name || 'your workspace')}
                     </summary>
                     <p>
+                      {space?.name && <strong>{space.name} · </strong>}
                       {demo
                         ? 'Only you can access this space through Indra. The host operates the Mac and can inspect stored data. The daily limit resets at midnight UTC.'
                         : 'Workspace members can read this chat. The host can review chats and feedback.'}
@@ -911,7 +859,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
                   </div>
                   <div className="dk-speaker">
                     <Emblem />
-                    Indra <span>· ICON pilot</span>
+                    Indra
                   </div>
                   <div className="dk-reply dk-intro">
                     {t.messages[3].text}
@@ -972,8 +920,8 @@ export function Desk({ ctx, dark, toggleTheme }) {
                   </div>
                 </>
               )}
-              {home && offset > 0 && (
-                <button className="dk-link" onClick={() => expandHistory(true)}>
+              {!seeded && offset > 0 && (
+                <button className="dk-link" onClick={() => expandHistory(t.id)}>
                   Show {offset} earlier messages
                 </button>
               )}
@@ -1257,8 +1205,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
                   navigate={navigate}
                   tasks={() => openControl('tasks')}
                   draft={(card) => {
-                    const dest =
-                      card.thread === data.homeThread ? 'home' : card.thread
+                    const dest = card.thread
                     if (!drafts[dest]?.trim())
                       attach(card.question, dest, card.turn)
                     else selectThread(dest)

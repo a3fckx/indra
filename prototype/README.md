@@ -179,7 +179,7 @@ echo "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe  ggml-bas
 
 [Architecture, boundaries and upstream documentation](../research/agent-server.md) · [Agent definitions](http://127.0.0.1:4317/#library/code) · [Personal notes](http://127.0.0.1:4317/#library/notes) · [Artifacts](http://127.0.0.1:4317/#library/artifacts)
 
-Choose **New chat** in the sidebar or the pencil on a phone. The first message creates a shared conversation in the current Space. Reopen it under **Space chats**. Expand the chat header to see the OpenCode session. **ICON example** opens the sample discussion.
+Choose **New chat** in the sidebar or the pencil on a phone. The first message creates a conversation in the current project. Reopen it under **Chats**. Expand the chat header to see the OpenCode session. ICON projects include the sample discussion in **Chats** and its results in **Notebook**.
 
 Chat and tasks use **Auto**. The [chat agent](agents/chat/indra-chat.md) answers directly through OpenCode ACP. Follow-ups and source reviews resume the same conversation. At the conversation context threshold, Indra starts a fresh session with up to six recent messages. The full transcript stays in the Space. A profile change can also start a fresh session. New ICON runs still require approval.
 

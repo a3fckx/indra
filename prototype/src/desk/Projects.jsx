@@ -6,35 +6,47 @@ import {
   Check,
   Link2,
   UserPlus,
-  ChevronsUpDown,
+  ChevronDown,
   FolderOpen,
-  Layers,
   Plus,
   Users,
 } from 'lucide-react'
 import { directory } from '../scope.mjs'
 
 export function openProject(id) {
-  location.assign('/?project=' + encodeURIComponent(id) + '#desk/chat/home')
+  location.assign('/?project=' + encodeURIComponent(id) + '#desk/chat/new')
 }
-export function ProjectSwitch({ dialog, current, project }) {
+export function ProjectSwitch({ dialog, current, project, create }) {
   if (!project) return null
   return (
-    <button
-      className="dk-switch"
-      aria-label="Workspaces and projects"
-      onClick={() => dialog.current.showModal()}
-    >
-      <Layers />
-      <span>
-        <small>{current.name}</small>
-        <b>
-          {project.name}
-          {project.archived ? ' · Archived' : ''}
-        </b>
-      </span>
-      <ChevronsUpDown />
-    </button>
+    <div className="dk-shortcuts dk-project-switch">
+      <button
+        className="dk-switch"
+        aria-label="Workspaces and projects"
+        onClick={() => dialog.current.showModal()}
+      >
+        <FolderOpen />
+        <span>
+          <small>{current.name}</small>
+          <b>
+            {project.name}
+            {project.archived ? ' · Archived' : ''}
+          </b>
+        </span>
+        <ChevronDown />
+      </button>
+      {create && (
+        <button
+          type="button"
+          className="dk-icon"
+          aria-label="New project"
+          title="New project"
+          onClick={create}
+        >
+          <Plus />
+        </button>
+      )}
+    </div>
   )
 }
 
@@ -94,7 +106,7 @@ export function Projects({ ctx, dialog }) {
       (space.browserOrigin || scope.shareOrigin) +
       '/?project=' +
       encodeURIComponent(id) +
-      '#desk/chat'
+      '#desk/chat/new'
     try {
       await navigator.clipboard.writeText(url)
       setNotice({

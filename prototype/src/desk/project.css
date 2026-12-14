@@ -347,12 +347,6 @@
 .dk-reply-actions .dk-link:not(.dk-file, .dk-give-feedback) {
   margin-right: var(--space-2);
 }
-.dk-journal .dk-example-box {
-  width: 100%;
-}
-.dk-journal .dk-example-box summary {
-  color: var(--ink-muted);
-}
 @media (max-width: 940px) {
   .dk-reply-actions .dk-give-feedback,
   .dk-reply-actions .dk-file {

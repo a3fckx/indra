@@ -1,32 +1,32 @@
 # Project Home
 
-**Home** is the continuing conversation in one project. Its audience follows the project membership. The first message creates it. Returning members use the same conversation, and a change of researcher starts a fresh model session with that researcher's preferences. **New chat** opens another stream. Branches appear under their parent while both are visible.
+The site opens on **New chat** in the current project. The Indra logo and the old Home link lead to the same composer. Sending the first message creates a conversation. Its audience follows project membership. A change of researcher starts a fresh model session with that researcher’s preferences. Branches appear under their parent while both are visible.
 
 On a phone, tap the project title for Chat, Notebook and Datasets. The corner menu opens the sidebar. The two controls on the other side start a new chat and open more options. The plus menu in the composer opens sources, studies and commands. Use @ to choose an indexed study or a related chat. The chat picker respects personal recall settings and archived chats.
 
 ## Projects and history
 
-Use **New project** in the sidebar to start with an empty chat, notebook and task list. The host creates a project in the selected workspace. Browser members create their own projects in **My research**. The project switcher lists each workspace and its projects. **Explore ICON** opens a worked example where one is available.
+Use **New project** in the sidebar to start with an empty chat, notebook and task list. The host creates a project in the selected workspace. Browser members create their own projects in **My research**. The project switcher lists each workspace and its projects. In an ICON project, the sample question appears in **Chats** and its completed runs appear in **Notebook** alongside other results.
 
-Open **Chats** in the sidebar to return to separate conversations, branches and daily brief discussions. The topics under **In Home** link to replies in the continuing conversation. Indra derives titles from the agent's topic or the conversation itself.
+Open **Chats** in the sidebar to return to conversations, branches and daily brief discussions. Indra derives titles from the agent’s topic or the conversation itself. Earlier Home conversations appear in this history. Links to specific replies still open the original messages.
 
 **Datasets** shows the active workspace and project. Pin up to eight catalogue entries per person in each project. The agent uses the IDs to interpret ambiguous questions. A pin neither imports measurements nor establishes evidence. **Plugins** shows the current project alongside its connections.
 
 ## Continue research
 
-Opening the site takes you to Home. An explicit chat or study link still opens its destination. Expand **Continue research** to scroll through earlier work. Select a title to revisit that reply or **Open chat** to go to the latest message. Selecting a suggested question drafts it in the original conversation. Your unsent text takes precedence. Sending from a highlighted reply includes a quoted excerpt of up to 2,000 characters from that answer.
+An explicit chat or study link still opens its destination. Expand **Continue research** to scroll through earlier work. Select a title to revisit that reply or **Open chat** to go to the latest message. Selecting a suggested question drafts it in the original conversation. Your unsent text takes precedence. Sending from a highlighted reply includes a quoted excerpt of up to 2,000 characters from that answer.
 
-During a substantive answer, the chat agent can supply a topic, summary and question. It can also leave the card out. The project supplies the links to studies, notebook entries, runs, branches and related conversations. The stack retains one current card per conversation, with separate topics in Home. Following up replaces the previous card. Outstanding decisions and tasks stay accessible above recent work. Older chats use their saved text until new answers arrive.
+During a substantive answer, the chat agent can supply a topic, summary and question. It can also leave the card out. The project supplies the links to studies, notebook entries, runs, branches and related conversations. The stack retains one current card per conversation, with separate topics for the original Home conversation. Following up replaces the previous card. Outstanding decisions and tasks stay accessible above recent work. Older chats use their saved text until new answers arrive.
 
 Each project builds this view from its own records. The stack respects personal archives and disappears when project recall is disabled. Opening it requires no additional model inference.
 
 ## Timeline
 
-Open **Timeline** from the sidebar or Notebook, or type `/timeline`. Home folds older messages after twelve messages. Expand them in place or open an original reply from the timeline. The source messages stay intact.
+Open **Timeline** from the sidebar or Notebook, or type `/timeline`. Long conversations fold older messages after twelve messages. Expand them in place or open an original reply from the timeline. The source messages stay intact.
 
-Indra can attach a short summary, theme and topic while answering. A settled topic stays in the timeline and retires its suggestion. A follow-up can become a Home card. Related replies link back to prior turns in that topic, branches, explicit continuations and recalled evidence. Unannotated replies use excerpts. A measurement uses the recorded study finding. Verify summaries against their sources.
+Indra can attach a short summary, theme and topic while answering. A settled topic stays in the timeline and retires its suggestion. A follow-up can appear in Continue research. Related replies link back to prior turns in that topic, branches, explicit continuations and recalled evidence. Unannotated replies use excerpts. A measurement uses the recorded study finding. Verify summaries against their sources.
 
-Project search indexes summaries alongside the original text. When a conversation grows, Indra can include up to four earlier entries outside the recent seven messages. It matches the question to prior topics, follows related replies and can restore recent topics for a fresh session. Personal archives and project recall preferences apply to this view and its exports. Home itself remains shared within the project.
+Project search indexes summaries alongside the original text. When a conversation grows, Indra can include up to four earlier entries outside the recent seven messages. It matches the question to prior topics, follows related replies and can restore recent topics for a fresh session. Personal archives and project recall preferences apply to this view and its exports. Archiving a chat changes your own history. Other project members retain access.
 
 Filter by theme or search and choose **Markdown** to export all matches, including older pages. Keep private exports within the intended audience. The file records turn IDs, source hashes and links between entries. A saved study adds a replay step with its plan and expected output hash.
 
