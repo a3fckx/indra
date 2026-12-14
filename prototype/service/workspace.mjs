@@ -593,6 +593,33 @@ export function workspace(path, executor, options = {}) {
       db.profiles.push(p)
       return p
     },
+    shareFeedback({ turnId, text }, context) {
+      required(context?.user, 'Sign in to share feedback')
+      // Resolve the chat from the stored reply. Both author and project come
+      // from the authenticated request, never from the submission.
+      const chat =
+        turnId == null
+          ? null
+          : required(
+              db.threads.find((t) =>
+                t.messages.some(
+                  (m) => m.actor === 'Indra' && m.turn === turnId,
+                ),
+              ),
+              'Choose a reply in this space',
+            )
+      db.productFeedback ??= []
+      const note = {
+        id: 'F' + (db.productFeedback.length + 1),
+        author: context.user,
+        at: now(),
+        text: textOf(text),
+        threadId: chat?.id,
+        turnId,
+      }
+      db.productFeedback.unshift(note)
+      return note
+    },
     note({ subject, author, text }) {
       const n = {
         subject: textOf(subject, 150),
@@ -697,6 +724,7 @@ export function workspace(path, executor, options = {}) {
     threads: () => db.threads,
     profiles: () => db.profiles,
     notes: () => db.notes,
+    productFeedback: () => db.productFeedback ?? [],
     paused: () => db.paused,
     activity: () => db.events.slice(-80),
     investigation: ({ id }) => thread(id),
@@ -753,7 +781,7 @@ export function workspace(path, executor, options = {}) {
       }
       const old = structuredClone(db)
       try {
-        const result = fn(args)
+        const result = fn(args, context)
         if (context?.user) {
           for (const job of db.turns.slice(old.turns.length)) {
             job.requestedBy = context.user

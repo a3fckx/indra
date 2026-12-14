@@ -1,3 +1,4 @@
+import { Feedback } from './Feedback.jsx'
 import { Sources, Citations } from './Sources.jsx'
 import React, { useEffect, useRef, useState } from 'react'
 import {
@@ -6,6 +7,7 @@ import {
   ArrowRight,
   Database,
   MessageCircle,
+  MessageSquarePlus,
   NotebookText,
   PanelLeft,
   Sun,
@@ -59,6 +61,8 @@ export function Desk({ ctx, dark, toggleTheme }) {
     .find((p) => p.id === data.scope.active)
   const route = ctx.page.split('/')[1] || 'chat'
   const tab = route === 'commons' ? 'datasets' : route
+  const [feedback, setFeedback] = useState(null)
+  const target = tab === 'chat' ? ctx.page.split('/')[3] : null
   const [rail, showRail] = useState(false),
     [terminal, showTerm] = useState(false),
     [request, issue] = useState(null),
@@ -146,6 +150,12 @@ export function Desk({ ctx, dark, toggleTheme }) {
     showRail(false)
   }, [tab])
   useEffect(() => {
+    if (target && document.getElementById('reply-' + target)) {
+      document
+        .getElementById('reply-' + target)
+        .scrollIntoView({ block: 'center' })
+      return
+    }
     if (
       tab === 'chat' &&
       ((msgCount > 0 && (tid !== 'I1' || msgCount > 4)) || active || plan)
@@ -154,6 +164,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
   }, [
     tab,
     tid,
+    target,
     msgCount,
     active?.state,
     plan,
@@ -263,6 +274,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
           : auto(t.id, q),
       (job) => {
         if (!t.id) selectThread(job.threadId)
+        else if (target) selectThread(t.id)
         type('')
         setPlan(null)
       },
@@ -385,6 +397,10 @@ export function Desk({ ctx, dark, toggleTheme }) {
           ))}
           {!preview && (
             <div className="dk-sections">
+              <button onClick={() => setFeedback({})}>
+                <MessageSquarePlus /> Feedback
+                <ChevronRight />
+              </button>
               <button
                 aria-current={tab === 'plugins' ? 'page' : undefined}
                 onClick={() => open('plugins')}
@@ -578,7 +594,8 @@ export function Desk({ ctx, dark, toggleTheme }) {
                   <h1>What would you like to explore?</h1>
                   <p>
                     Chats are shared with members of{' '}
-                    {space?.name || 'this space'}.
+                    {space?.name || 'this space'}. The host and their AI
+                    assistant can review chats and feedback to improve Indra.
                     {data.runtime.hosted && (
                       <>
                         {' '}
@@ -662,7 +679,13 @@ export function Desk({ ctx, dark, toggleTheme }) {
                 return (
                   <React.Fragment key={i}>
                     <div
-                      className={m.actor === 'Indra' ? 'dk-reply' : 'dk-user'}
+                      id={turn ? 'reply-' + turn.id : undefined}
+                      className={
+                        m.actor === 'Indra'
+                          ? 'dk-reply' +
+                            (turn && target === turn.id ? ' dk-highlight' : '')
+                          : 'dk-user'
+                      }
                     >
                       {m.author && <div className="dk-meta">{m.author}</div>}
                       {turn?.automatic && (
@@ -676,6 +699,16 @@ export function Desk({ ctx, dark, toggleTheme }) {
                           inspect={inspect}
                           ask={attach}
                         />
+                      )}
+                      {!preview && turn && (
+                        <button
+                          className="dk-link dk-give-feedback"
+                          onClick={() =>
+                            setFeedback({ turnId: turn.id, quote: m.text })
+                          }
+                        >
+                          <MessageSquarePlus /> Give feedback
+                        </button>
                       )}
                       {turn?.child && turn.child !== 'REVIEW' && (
                         <button
@@ -835,6 +868,22 @@ export function Desk({ ctx, dark, toggleTheme }) {
               </div>
             </div>
           ))}
+        {feedback && (
+          <Feedback
+            ctx={ctx}
+            target={feedback}
+            close={() => setFeedback(null)}
+            openReply={(note) => {
+              setFeedback(null)
+              showRail(false)
+              selectThread(note.threadId + '/' + note.turnId)
+              if (target === note.turnId)
+                document
+                  .getElementById('reply-' + target)
+                  ?.scrollIntoView({ block: 'center' })
+            }}
+          />
+        )}
         <TerminalDock
           ctx={ctx}
           shown={terminal}

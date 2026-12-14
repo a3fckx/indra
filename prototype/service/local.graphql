@@ -256,3 +256,16 @@ extend type Mutation {
   prepareActions(threadId: ID!, key: ID!): Boolean!
   takeAction(threadId: ID!, digest: String!, index: Int!, key: ID!): AgentTurn!
 }
+
+type ProductFeedback {
+  id: ID!
+  author: String!
+  at: DateTime!
+  threadId: ID
+  turnId: ID
+  text: String!
+}
+extend type Query { productFeedback: [ProductFeedback!]! }
+extend type Mutation {
+  shareFeedback(turnId: ID, text: String!, key: ID!): ProductFeedback!
+}

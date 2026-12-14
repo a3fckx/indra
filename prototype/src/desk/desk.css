@@ -1547,3 +1547,44 @@ button.dk-railcard:hover {
   color: var(--fern-ink);
   box-shadow: 0 0 0 var(--space-1) var(--glass);
 }
+.dk-reply.dk-highlight {
+  outline: 2px solid var(--fern);
+}
+.dk-reply .dk-give-feedback {
+  margin-top: var(--space-1);
+  min-height: 34px;
+  color: var(--ink-muted);
+}
+.dk-directory.dk-feedback form {
+  display: grid;
+  margin-top: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+.dk-feedback textarea {
+  width: 100%;
+  resize: vertical;
+}
+.dk-feedback form .dk-new {
+  color: var(--fern-ink);
+}
+.dk-feedback blockquote {
+  margin: var(--space-3) 0;
+  border-left: 2px solid var(--fern);
+  padding-left: var(--space-3);
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+.dk-feedback h3 {
+  margin-top: var(--space-6);
+}
+.dk-feedback section div {
+  white-space: pre-wrap;
+}
+.dk-feedback section .dk-link {
+  min-height: 44px;
+}
+@media (max-width: 940px) {
+  .dk-reply .dk-give-feedback {
+    min-height: 44px;
+  }
+}
