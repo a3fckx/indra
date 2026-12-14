@@ -5,6 +5,7 @@ import {
   Sunrise,
   Settings2,
   PanelLeftClose,
+  FolderPlus,
   ListChecks,
   Search,
   Sparkles,
@@ -21,10 +22,10 @@ import {
 import { useDictation } from './Voice.jsx'
 import { HomeStack } from './Home.jsx'
 import { StudyLink } from './Discovery.jsx'
-import { Commands, ReplyContext } from './Commands.jsx'
+import { Commands, ReplyContext, availableInDemo } from './Commands.jsx'
 import { shortcut } from './intent.mjs'
 import { Header, AddMenu } from './Canvas.jsx'
-import { Signal, configure, RunDecision } from './Inbox.jsx'
+import { Brief, Signal, configure, RunDecision } from './Inbox.jsx'
 import { CloseButton } from './Widgets.jsx'
 import {
   branchChat,
@@ -71,6 +72,13 @@ const running = (j) => ['RUNNING', 'QUEUED'].includes(j.state)
 export function Desk({ ctx, dark, toggleTheme }) {
   const { data, preview, navigate, act } = ctx
   const { project: space, workspace } = locationOf(data)
+  const demo = data.scope?.demo
+  const sample = data.threads.find((t) => t.id === 'I1')
+  function startProject() {
+    showRail(false)
+    projects.current?.showModal()
+    projects.current?.querySelector('[aria-label="Project name"]')?.focus()
+  }
   const route = ctx.page.split('/')[1] || 'chat'
   const tab = route === 'commons' ? 'datasets' : route
   const [panel, show] = useState(null)
@@ -267,6 +275,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
   const requested = useRef('')
   const canSuggest =
     !preview &&
+    !demo &&
     !cards.length &&
     !target &&
     (results.length > 0 || latest?.report?.citations?.length > 0) &&
@@ -331,7 +340,6 @@ export function Desk({ ctx, dark, toggleTheme }) {
       case 'timeline':
       case 'settings':
       case 'schedules':
-      case 'brief':
         show({ kind: name, thread: t.id })
         break
       case 'profile':
@@ -347,6 +355,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
       case 'sources':
         sources.current?.showModal()
         break
+      case 'brief':
       case 'datasets':
       case 'notebook':
       case 'plugins':
@@ -370,6 +379,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
     const command = shortcut(q)
     if (command) {
       const { name, args } = command
+      if (demo && !availableInDemo(name)) return show({ kind: 'settings' })
       if ((!args || name === 'search') && openControl(name, args))
         return type('')
       if (name === 'note' && args)
@@ -544,7 +554,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
           <button
             className="dk-brand"
             onClick={() => {
-              open('chat')
+              selectThread('home')
             }}
           >
             <Emblem />
@@ -589,6 +599,11 @@ export function Desk({ ctx, dark, toggleTheme }) {
           {!preview && (
             <>
               <div className="dk-home">
+                {(data.scope.owner || workspace?.browserOrigin) && (
+                  <button className="dk-goals" onClick={startProject}>
+                    <FolderPlus /> New project
+                  </button>
+                )}
                 <button
                   className="dk-goals"
                   aria-current={tab === 'chat' && home ? 'page' : undefined}
@@ -606,6 +621,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
                 </button>
                 <button
                   className="dk-goals"
+                  aria-current={tab === 'brief' ? 'page' : undefined}
                   aria-label="Daily brief"
                   onClick={() => openControl('brief')}
                 >
@@ -727,7 +743,25 @@ export function Desk({ ctx, dark, toggleTheme }) {
               box.scrollHeight - box.scrollTop - box.clientHeight < 90
           }}
         >
-          {tab === 'notebook' ? (
+          {tab === 'brief' && !preview ? (
+            <section className="dk-doc dk-brief-page">
+              <div>
+                <small>
+                  {workspace?.name} / {space?.name}
+                </small>
+                <h1>Daily brief</h1>
+              </div>
+              <Brief
+                ctx={ctx}
+                data={data}
+                open={selectThread}
+                show={show}
+                review={review}
+                save={submit}
+                busy={busy}
+              />
+            </section>
+          ) : tab === 'notebook' ? (
             <ProjectNotebook
               thread={t}
               timeline={() => openControl('timeline')}
@@ -751,6 +785,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
             <section className="dk-chat">
               {t.id ? (
                 <div className="dk-thread">
+                  {demo && <small>{demo.remaining} requests left today</small>}
                   {t.branchOf && (
                     <button
                       className="dk-link dk-parent"
@@ -797,34 +832,70 @@ export function Desk({ ctx, dark, toggleTheme }) {
               ) : (
                 <div className="dk-welcome">
                   <Emblem />
-                  <h1>What shall we investigate?</h1>
-                  {!preview && (
-                    <button
-                      className="dk-brief-link"
-                      aria-label="Read daily brief"
-                      onClick={() => openControl('brief')}
-                    >
-                      <Sunrise />
-                      Daily brief{unread && <Signal label="New brief" />}
-                      <ChevronRight />
-                    </button>
+                  <h1>{home ? space?.name || 'Indra' : 'New chat'}</h1>
+                  {home ? (
+                    <>
+                      <p>
+                        {demo
+                          ? 'Your own research space. Ask Indra a question or explore a study.'
+                          : 'What shall we investigate?'}
+                      </p>
+                      <div className="dk-start-actions">
+                        {sample && !data.archivedChats?.includes(sample.id) && (
+                          <button
+                            className="dk-link"
+                            onClick={() => selectThread(sample.id)}
+                          >
+                            Explore ICON <ArrowUpRight />
+                          </button>
+                        )}
+                        {!sample && (
+                          <button
+                            className="dk-link"
+                            onClick={() => open('datasets')}
+                          >
+                            Browse datasets <ArrowUpRight />
+                          </button>
+                        )}
+                        {(data.scope?.owner || workspace?.browserOrigin) && (
+                          <button className="dk-link" onClick={startProject}>
+                            Start a project <FolderPlus />
+                          </button>
+                        )}
+                        {!!data.dailyBrief?.history?.[0]?.total && (
+                          <button
+                            className="dk-link"
+                            aria-label="Read daily brief"
+                            onClick={() => openControl('brief')}
+                          >
+                            Daily brief{unread && <Signal label="New brief" />}
+                            <ChevronRight />
+                          </button>
+                        )}
+                      </div>
+                    </>
+                  ) : (
+                    <p>Start a separate conversation in {space?.name}.</p>
                   )}
                   <details className="dk-sharing">
                     <summary>
-                      Shared with {workspace?.name || 'your workspace'}
+                      {demo
+                        ? 'Personal · ' +
+                          demo.remaining +
+                          ' requests left today'
+                        : 'Shared with ' +
+                          (workspace?.name || 'your workspace')}
                     </summary>
                     <p>
-                      Shared with {workspace?.name || 'your workspace'}. The
-                      host and their AI assistant can review chats and feedback.{' '}
+                      {demo
+                        ? 'Only you can access this space through Indra. The host operates the Mac and can inspect stored data. The daily limit resets at midnight UTC.'
+                        : 'Workspace members can read this chat. The host can review chats and feedback.'}
                       {data.myProfile?.recall !== false &&
-                        'Indra can use related project chats.'}
-                      {data.runtime.hosted && (
-                        <>
-                          {' '}
-                          OpenCode sends messages and selected sources to
-                          DeepSeek V4.1 Flash.
-                        </>
-                      )}
+                        ' Indra can use related project chats.'}
+                      {data.runtime.hosted &&
+                        ' OpenCode sends messages and selected sources to ' +
+                          data.runtime.model +
+                          '.'}
                     </p>
                   </details>
                 </div>
@@ -843,9 +914,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
                     Indra <span>· ICON pilot</span>
                   </div>
                   <div className="dk-reply dk-intro">
-                    Use the smaller grid for the global mean. Keep the finer
-                    grid for hot area. On the first day, averaging hid all 82
-                    cells above 300 K.
+                    {t.messages[3].text}
                     {!preview && (
                       <div className="dk-reply-actions">
                         <ReplyTools
@@ -860,7 +929,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
                   <div className="dk-box dk-compare">
                     <div className="dk-line">
                       <strong>Does the smaller grid hold up?</strong>
-                      <span>64 days</span>
+                      <span>{r1.total} days</span>
                     </div>
                     {[r1, r2].map((r) => (
                       <button
@@ -870,11 +939,13 @@ export function Desk({ ctx, dark, toggleTheme }) {
                       >
                         <span>
                           <b>
-                            {r.id === 'R1' ? 'Global mean' : 'Area above 300 K'}
+                            {r.parameters.metric === 'mean'
+                              ? 'Global mean'
+                              : 'Area above ' + r.parameters.threshold + ' K'}
                           </b>
                           <small>
                             Max gap{' '}
-                            {r.id === 'R1'
+                            {r.parameters.metric === 'mean'
                               ? gap(r)
                               : r.evidence[0].maxAbsDifference.toFixed(2) +
                                 ' pp'}
@@ -893,7 +964,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
                       </button>
                     ))}
                     <div className="dk-line dk-meta">
-                      <span>Zoom 0 vs 3 · One simulation</span>
+                      <span>Zoom {r1.parameters.zoom} · One simulation</span>
                       <button className="dk-link" onClick={() => inspect('R2')}>
                         Open notebook <ArrowUpRight />
                       </button>
@@ -943,6 +1014,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
                       {turn?.role === 'chat' ? <Reply text={m.text} /> : m.text}
                       {!preview && turn && (
                         <ReplyContext
+                          demo={demo}
                           turn={turn}
                           choose={openControl}
                           selectThread={selectThread}
@@ -954,7 +1026,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
                           s={data.studies?.find((s) => s.turn === turn.id)}
                         />
                       )}
-                      {turn?.goalOffer && !preview && (
+                      {turn?.goalOffer && !demo && !preview && (
                         <button
                           className="dk-bookmark dk-offer"
                           onClick={() =>
@@ -1019,40 +1091,42 @@ export function Desk({ ctx, dark, toggleTheme }) {
                                 >
                                   <MessageSquarePlus />
                                 </button>
-                                <button
-                                  className="dk-link dk-give-feedback"
-                                  aria-label={
-                                    coach?.draft
+                                {!demo && (
+                                  <button
+                                    className="dk-link dk-give-feedback"
+                                    aria-label={
+                                      coach?.draft
+                                        ? 'Review skill'
+                                        : 'Learn from reply'
+                                    }
+                                    title={
+                                      coach?.draft
+                                        ? 'Review skill'
+                                        : 'Learn from reply'
+                                    }
+                                    onClick={() =>
+                                      show(
+                                        coach?.draft ||
+                                          ['RUNNING', 'QUEUED'].includes(
+                                            coach?.state,
+                                          )
+                                          ? { kind: 'profile' }
+                                          : {
+                                              kind: 'learn',
+                                              id: turn.id,
+                                              text: m.text,
+                                            },
+                                      )
+                                    }
+                                  >
+                                    <Sparkles />
+                                    {coach?.draft
                                       ? 'Review skill'
-                                      : 'Learn from reply'
-                                  }
-                                  title={
-                                    coach?.draft
-                                      ? 'Review skill'
-                                      : 'Learn from reply'
-                                  }
-                                  onClick={() =>
-                                    show(
-                                      coach?.draft ||
-                                        ['RUNNING', 'QUEUED'].includes(
-                                          coach?.state,
-                                        )
-                                        ? { kind: 'profile' }
-                                        : {
-                                            kind: 'learn',
-                                            id: turn.id,
-                                            text: m.text,
-                                          },
-                                    )
-                                  }
-                                >
-                                  <Sparkles />
-                                  {coach?.draft
-                                    ? 'Review skill'
-                                    : coach?.state === 'RUNNING'
-                                      ? 'Drafting skill'
-                                      : null}
-                                </button>
+                                      : coach?.state === 'RUNNING'
+                                        ? 'Drafting skill'
+                                        : null}
+                                  </button>
+                                )}
                               </>
                             )}
                           </div>
@@ -1218,6 +1292,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
               {voice.notice}
               {!voice.active && (
                 <Commands
+                  demo={demo}
                   text={text}
                   choose={ask}
                   dismiss={() => {

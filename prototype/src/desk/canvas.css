@@ -246,10 +246,8 @@
 }
 .dk-inbox .dk-group,
 .dk-inbox form.dk-group {
-  border: 1px solid var(--stroke);
-  padding: var(--space-3);
-  border-radius: var(--radius-lg);
-  background: var(--glass);
+  border-top: 1px solid var(--stroke);
+  padding: var(--space-3) 0;
   gap: var(--space-1);
   margin: 0;
 }
@@ -434,9 +432,7 @@
   .dk-header .dk-hamburger {
     left: var(--space-4);
   }
-  .dk-companion .dk-inbox .dk-group {
-    padding: var(--space-3);
-  }
+
 }
 @media (max-width: 720px) {
   .desk .dk-header {
@@ -663,4 +659,74 @@
     padding: var(--space-3) var(--space-4);
     margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) var(--space-2);
   }
+}
+
+.dk-start-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+  margin-top: var(--space-3);
+}
+.dk-start-actions .dk-link {
+  min-height: 44px;
+}
+.dk-start-actions svg {
+  width: 16px;
+}
+.dk-welcome h1,
+.dk-pin button,
+.dk-doc > div > small {
+  overflow-wrap: anywhere;
+}
+.dk-pin button:first-child {
+  text-align: left;
+  min-width: 0;
+}
+.dk-rail .dk-shortcuts .dk-new {
+  color: var(--ink);
+  background: transparent;
+  justify-content: start;
+  box-shadow: none;
+}
+.dk-rail .dk-shortcuts .dk-new:hover {
+  color: var(--fern-text);
+  background: var(--fern-wash);
+}
+.dk-topics summary {
+  cursor: pointer;
+  color: var(--ink-muted);
+  font-size: 14px;
+  padding: var(--space-3);
+}
+.dk-topics button.dk-link {
+  display: block;
+  text-align: left;
+  padding-inline: var(--space-3);
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.dk-create h3 {
+  margin: 0;
+  font: 400 23px/1.2 var(--font-serif);
+}
+.dk-brief-page .dk-brief-row {
+  padding-inline: 0;
+}
+.dk-doc .dk-box,
+.dk-chat .dk-compare {
+  padding-inline: 0;
+}
+
+.dk-brief-page .dk-inbox select {
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  border: 0;
+  padding-inline-start: 0;
+  cursor: pointer;
+}
+.dk-brief-page .dk-inbox select option {
+  color: var(--ink);
+  background: var(--field);
 }

@@ -30,6 +30,12 @@ export function SpacePanel({ ctx, tab, actions, show }) {
     { q: filter },
     { delay: 200 },
   )
+  const pins = data.myProfile?.datasets || []
+  const { label } = locationOf(data)
+  const pin = (id, pinned) =>
+    ctx.act(() =>
+      mutate('pinDataset', { id: 'ID!', pinned: 'Boolean!' }, { id, pinned }),
+    )
   const matches = catalog?.datasets
   const cloud = sourceLibrary?.cloud
   const connection = data.bundle?.versions?.find(
@@ -40,7 +46,10 @@ export function SpacePanel({ ctx, tab, actions, show }) {
     return (
       <section className="dk-doc">
         <div className="dk-line">
-          <h1>Environment</h1>
+          <div>
+            <small>{label}</small>
+            <h1>Environment</h1>
+          </div>
           <Cpu />
         </div>
         {!preview && data.scope && <Device ctx={ctx} />}
@@ -103,17 +112,44 @@ export function SpacePanel({ ctx, tab, actions, show }) {
         </section>
       </section>
     )
-  if (tab === 'plugins') return <Plugins {...{ ctx, show, connection }} />
+  if (tab === 'plugins')
+    return <Plugins {...{ ctx, show, connection, label }} />
   const results = commons.catalog.filter((c) =>
     (c.title + ' ' + c.summary).toLowerCase().includes(filter.toLowerCase()),
   )
   return (
     <section className="dk-doc">
       <div className="dk-line">
-        <h1>Datasets</h1>
+        <div>
+          <small>{label}</small>
+          <h1>Datasets</h1>
+        </div>
         <Database />
       </div>
       <section className="dk-box">
+        {pins.length > 0 && (
+          <>
+            <h2>Your datasets</h2>
+            <p>
+              Indra uses these preferences in this project. Pinning an entry
+              does not download its data.
+            </p>
+            {pins.map((id) => (
+              <div key={id} className="dk-line dk-pin">
+                <button className="dk-link" onClick={() => type(id)}>
+                  {id}
+                </button>
+                <button
+                  className="dk-link"
+                  aria-label={'Unpin ' + id}
+                  onClick={() => pin(id, false)}
+                >
+                  Unpin
+                </button>
+              </div>
+            ))}
+          </>
+        )}
         <h2>Available in this project</h2>
         <details>
           <summary>
@@ -204,6 +240,17 @@ export function SpacePanel({ ctx, tab, actions, show }) {
                 >
                   Zarr metadata <ArrowUpRight />
                 </a>
+                {!preview && (
+                  <button
+                    className="dk-link"
+                    aria-pressed={pins.includes(d.id)}
+                    onClick={() => pin(d.id, !pins.includes(d.id))}
+                  >
+                    {pins.includes(d.id)
+                      ? 'Unpin dataset'
+                      : 'Pin for this project'}
+                  </button>
+                )}
               </details>
             ))}
           </>

@@ -63,14 +63,28 @@ export function compile(files) {
 function projectAddress(id) {
   return 'indra://phi9/indra-pilot/' + id
 }
+// Check the shipped calculations independently of a researcher's project.
+// Older example projects also verify the receipts they originally recorded.
+const outputs = {
+  R1: 'c5fda95f37df4db474314f75e0e089e2fced87713269591e980d02e54b13535f',
+  R2: '4ec076aceec113102cd35864740d194bcc667d4b68f742e0b6c2c755bb709d2d',
+}
 function replay(run) {
   return ['R1', 'R2'].map((id) => {
-    const r = run(id),
-      result = evaluate(r.parameters)
+    const r = run?.(id),
+      result = evaluate(
+        r?.parameters ?? {
+          metric: id === 'R1' ? 'mean' : 'area',
+          threshold: 300,
+          zoom: 0,
+          window: 'both',
+          tolerance: id === 'R1' ? 0.001 : 1,
+        },
+      )
     const digest = hash(result)
     if (
-      !r.receipt ||
-      digest !== r.receipt.outputs[0].sha256 ||
+      (run && digest !== r.receipt?.outputs[0].sha256) ||
+      digest !== outputs[id] ||
       result.total !== 64 ||
       result.passed !== (id === 'R1' ? 64 : 0)
     )

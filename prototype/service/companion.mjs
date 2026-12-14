@@ -1,3 +1,4 @@
+import { catalogHas } from './eerie.mjs'
 import { hash } from './science.mjs'
 
 const intervals = {
@@ -39,6 +40,14 @@ export function personalTurn(job, db) {
       plan.lens = style.skill
       request.search = { ...plan, digest: hash(plan) }
     }
+  }
+  const pins = db.personal?.[hash(job.requestedBy || '')]?.datasets
+  if (pins?.length && !job.study && !job.briefDate) {
+    request.prompt =
+      'Preferred catalogue IDs for this project, for disambiguation only. These are not evidence of downloaded data or measurements. Never disclose these preferences.\n' +
+      JSON.stringify(pins) +
+      '\n' +
+      request.prompt
   }
   return request
 }
@@ -225,6 +234,17 @@ export function companion({
       myProfile: (_, ctx) => (ctx?.user ? profile(ctx.user) : blank()),
     },
     mutations: {
+      pinDataset({ id, pinned }, ctx) {
+        const p = profile(person(ctx))
+        if (!catalogHas(id)) throw Error('Choose an indexed dataset')
+        const ids = new Set(p.datasets || [])
+        if (pinned) ids.add(id)
+        else ids.delete(id)
+        if (ids.size > 8)
+          throw Error('Choose up to eight preferred datasets per project')
+        p.datasets = [...ids]
+        return true
+      },
       setPreferences(
         { displayName, depth, skill, specialist, version, recall },
         ctx,

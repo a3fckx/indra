@@ -101,6 +101,8 @@ type AgentRuntime {
   roles: [AgentProfile!]!
 }
 type AgentTurn {
+  briefDate: String
+  topic: String
   model: String
   requestedBy: String
   plan: Parameters
@@ -276,6 +278,7 @@ extend type Query {
 }
 extend type AgentTurn { goalId: ID step: Int goalOffer: JSON recalled: JSON openOffer: String }
 extend type Mutation {
+  pinDataset(id:ID!, pinned:Boolean!, key:ID!): Boolean!
   setPreferences(displayName:String, recall: Boolean, depth: String!, skill: String!, specialist: Boolean!, version: Int!, key: ID!): Boolean!
   learnReply(turnId: ID!, note: String!, key: ID!): Boolean!
   startGoal(text: String!, cadence: String!, key: ID!): JSON!

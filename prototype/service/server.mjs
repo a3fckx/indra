@@ -1,3 +1,4 @@
+import { demoLimit, reserveTurn } from './demo.mjs'
 import { readAudio, dictate, pcmType } from './voice.mjs'
 import { browserAccess } from './guest.mjs'
 import { directory } from './directory.mjs'
@@ -20,9 +21,12 @@ const registry = directory(store, owner, process.env.INDRA_IMPORT === '1')
 const web = browserAccess(process.env)
 const sessions = new Map()
 function syncProjects() {
-  for (const [id, path] of registry.paths()) {
+  for (const [id, path, options] of registry.paths()) {
     if (sessions.has(id)) continue
     const db = workspace(path, undefined, {
+      ...options,
+      projectId: id,
+      reserveTurn: (login) => reserveTurn(sessions, login),
       canRun: (user) => !!registry.view(user, id),
     })
     const clients = new Map()
@@ -48,6 +52,7 @@ function syncProjects() {
       }
     }
     sessions.set(id, {
+      demo: options.demo,
       db,
       clients,
       stream: () => current,
@@ -145,19 +150,26 @@ const serve = async (req, res, remote = false, guest = null) => {
     if (!context) return send('No access to this project', 403)
     context.home =
       relayed || guest ? context.workspaces[0].projects[0].id : 'pilot'
-    if (relayed && user !== owner && pathname === '/' && !selected) {
+    if (
+      (guest || (relayed && user !== owner)) &&
+      pathname === '/' &&
+      !selected
+    ) {
       res.writeHead(302, {
         Location: '/?project=' + context.active,
         'Cache-Control': 'no-store',
       })
       return res.end()
     }
-    const { db, replay, clients, inform } = sessions.get(context.active)
+    const { db, replay, clients, inform, demo } = sessions.get(context.active)
+    if (demo) context.demo = demoLimit(sessions, user)
     if (pathname === '/directory' && req.method === 'GET') {
       context.shareOrigin = guest ? web.origin : process.env.INDRA_SHARE_ORIGIN
       if (web)
         context.workspaces = context.workspaces.map((s) =>
-          s.id === web.workspace ? { ...s, browserOrigin: web.origin } : s,
+          s.id === web.workspace || s.sponsor === web.workspace
+            ? { ...s, browserOrigin: web.origin }
+            : s,
         )
       return send(context)
     }
@@ -213,16 +225,26 @@ const serve = async (req, res, remote = false, guest = null) => {
         if (req.headers.origin !== origin)
           return send('Use the workspace controls', 403)
         const input = JSON.parse(body)
+        const target = context.workspaces.find((w) => w.id === input.workspace)
         if (
           guest &&
-          (input.workspace !== guest.workspace ||
-            !['add', 'archive', 'restore'].includes(input.action))
+          (!target ||
+            !['add', 'demo', 'personal', 'archive', 'restore'].includes(
+              input.action,
+            ))
         )
-          return send('Host access required', 403)
+          return send('Choose an available project action', 403)
+        if (
+          ['demo', 'personal', 'suspendDemo', 'restoreDemo'].includes(
+            input.action,
+          ) &&
+          (!web || (target?.sponsor || target?.id) !== web.workspace)
+        )
+          return send('Choose the browser workspace', 403)
         if (
           web &&
           input.workspace === web.workspace &&
-          input.action === 'add'
+          ['demo', 'add'].includes(input.action)
         ) {
           if (
             typeof input.name !== 'string' ||

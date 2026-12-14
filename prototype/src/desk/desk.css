@@ -177,7 +177,6 @@
 }
 .dk-prompt,
 .dk-railcard,
-.dk-box,
 .dk-user,
 .dk-reply {
   border: 1px solid var(--edge);
@@ -352,9 +351,8 @@ button.dk-railcard:hover {
 }
 .dk-box {
   width: 100%;
-  padding: var(--space-4) var(--space-6);
-  background: var(--pane);
-  box-shadow: 0 2px 4px var(--stroke);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--stroke);
 }
 .desk :is(strong, b) {
   font-weight: 560;
@@ -490,7 +488,7 @@ button.dk-railcard:hover {
   grid-template-columns: minmax(0, 1fr);
 }
 .dk-doc .dk-box {
-  padding: var(--space-6);
+  padding: var(--space-4) 0;
 }
 .dk-doc summary {
   display: flex;
@@ -714,10 +712,7 @@ button.dk-railcard:hover {
   border-radius: var(--radius-control);
   font-size: 14px;
 }
-.dk-switch {
-  background: var(--glass);
-  border: 1px solid var(--edge);
-}
+
 .dk-switch span {
   flex: 1;
   min-width: 0;

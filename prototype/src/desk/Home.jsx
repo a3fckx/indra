@@ -35,7 +35,6 @@ export function HomeStack({ cards, selectThread, navigate, draft, tasks }) {
       className="dk-stack"
       aria-label="Continue research"
       data-expanded={expanded}
-      data-stacked={cards.length > 1}
       onKeyDown={(e) => {
         if (expanded && e.key === 'Escape') {
           e.stopPropagation()

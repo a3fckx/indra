@@ -28,7 +28,7 @@ function File({ file, source, revision }) {
     </Row>
   )
 }
-export function Plugins({ ctx, show, connection }) {
+export function Plugins({ ctx, show, connection, label: scopeLabel }) {
   const { data, preview } = ctx
   const { runtime, federation, myProfile, sourceLibrary } = data
   const [tab, choose] = useState('connections')
@@ -50,7 +50,10 @@ export function Plugins({ ctx, show, connection }) {
   }))
   return (
     <section className="dk-doc dk-config">
-      <h1>Plugins</h1>
+      <div>
+        <small>{scopeLabel}</small>
+        <h1>Plugins</h1>
+      </div>
       <Segments
         label="Plugin sections"
         options={{
@@ -137,6 +140,9 @@ export function Plugins({ ctx, show, connection }) {
           </section>
           <section className="dk-box">
             <h2>Project resources</h2>
+            {!!myProfile?.datasets?.length && (
+              <small>{myProfile.datasets.length} pinned by you</small>
+            )}
             {sourceLibrary?.cloud && (
               <Row
                 title="DKRZ catalogue"

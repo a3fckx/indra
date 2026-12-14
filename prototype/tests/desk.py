@@ -286,6 +286,27 @@ def test_desk(base):
             assert page.url.endswith('/'+one['threadId']+'/'+one['id'])
             print('Mobile chat, session reload and feedback passed')
         assert not errors, errors
+        # Use a fresh browser context so prior mobile drawer state cannot carry over.
+        page=browser.new_page(viewport={'width':1280,'height':800})
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.goto(base)
+        page.get_by_role('button', name='New project', exact=True).click()
+        page.get_by_label('Project name', exact=True).fill('Monsoon onset')
+        page.locator('.dk-create button').click()
+        expect(page.get_by_role('heading', name='Monsoon onset')).to_be_visible(timeout=20000)
+        assert 'ICON study' not in page.locator('body').inner_text()
+        page.get_by_role('button', name='Browse datasets').click()
+        datasets=page.locator('details').filter(has_text='Pin for this project')
+        datasets.first.locator('summary').first.click()
+        datasets.first.get_by_role('button',name='Pin for this project').click()
+        expect(page.locator('.dk-pin')).to_have_count(1)
+        page.reload()
+        expect(page.locator('.dk-pin')).to_have_count(1)
+        page.get_by_role('button', name='Daily brief', exact=True).click()
+        expect(page.locator('.dk-brief-page h1')).to_have_text('Daily brief')
+        page.get_by_role('button', name='New chat', exact=True).click()
+        expect(page.get_by_role('heading',name='New chat')).to_be_visible()
+        assert not errors,errors
         print('Desk checks passed')
         browser.close()
 

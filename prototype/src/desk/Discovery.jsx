@@ -18,11 +18,11 @@ import { Segments, ResultFrame } from './Widgets.jsx'
 import { SeriesCurve } from './Curve.jsx'
 import './discovery.css'
 
-const labels = { eerie: 'EERIE', icon: 'ICON' }
-const titles = {
-  eerie: 'Can one month predict the next?',
-  icon: 'Does a finer grid preserve hot area?',
-}
+const labels = Object.fromEntries(
+  Object.entries(plans)
+    .filter(([, plan]) => plan.hypothesis)
+    .map(([kind]) => [kind, kind.toUpperCase()]),
+)
 const path = 'desk/notebook'
 export function SourceChat({ onClick }) {
   return (
@@ -84,18 +84,12 @@ function Method({ rules: r }) {
   )
 }
 export function Discover({ ctx, label, selectThread }) {
-  const [kind, set] = useState('eerie')
+  const [kind, set] = useState(Object.keys(labels)[0])
   const [busy, submit] = useSubmit(ctx.act)
   const r = plans[kind]
   function start() {
     return submit(
-      () =>
-        auto(
-          null,
-          kind === 'eerie'
-            ? 'Discover EERIE temperature anomalies'
-            : 'Test ICON hot area',
-        ),
+      () => auto(null, '/discover ' + kind),
       (job) => selectThread(job.threadId),
     )
   }
@@ -107,18 +101,12 @@ export function Discover({ ctx, label, selectThread }) {
       </div>
       <Segments label="Simulation" options={labels} value={kind} choose={set} />
       <div className="dk-box">
-        <small>
-          {kind === 'eerie'
-            ? '192 monthly pairs · 120 calibration · 72 test'
-            : '64 daily grids · 32 calibration · 32 test'}
-        </small>
-        <h2>{titles[kind]}</h2>
-        <p>{r.hypothesis}</p>
+        <h2>{r.hypothesis}</h2>
         <Method rules={r} />
         <p>
           Indra will run a retrospective test on a saved simulation, then ask a
-          scientist and a reviewer to assess the result. The chat and study are
-          shared in this project. You decide which ideas become tasks.
+          scientist and a reviewer to assess the result. The chat and study stay
+          in this project. You decide which ideas become tasks.
         </p>
         <button
           className="dk-primary"

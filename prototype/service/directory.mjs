@@ -13,7 +13,7 @@ export function directory(store, owner, imported = false) {
   let spaces = existsSync(file)
     ? JSON.parse(readFileSync(file, 'utf8'))
     : [initial('pilot', 'Climate lab', 'ICON pilot')]
-  if (spaces.some((s) => s.members[0] !== owner))
+  if (spaces.some((s) => (s.host ?? s.members[0]) !== owner))
     throw Error('Workspace owner changed. Check INDRA_OWNER.')
   if (imported && !spaces.some((s) => s.id === 'scientist'))
     spaces.unshift(initial('scientist', 'Personal', 'ICON investigation'))
@@ -21,18 +21,35 @@ export function directory(store, owner, imported = false) {
   function view(user, project, onlyWorkspace) {
     const workspaces = spaces.filter(
       (s) =>
-        (!onlyWorkspace || s.id === onlyWorkspace) && s.members.includes(user),
+        (!onlyWorkspace ||
+          s.id === onlyWorkspace ||
+          s.sponsor === onlyWorkspace) &&
+        !s.disabled &&
+        s.members.includes(user),
     )
-    const active = project ?? workspaces[0]?.projects[0]?.id
+    const active =
+      project ??
+      workspaces
+        .flatMap((s) => s.projects)
+        .find((p) => !p.hiddenFor?.includes(user))?.id ??
+      workspaces[0]?.projects[0]?.id
     if (!workspaces.some((s) => s.projects.some((p) => p.id === active)))
       return null
     return {
       user,
       owner: user === owner,
       active,
-      workspaces: workspaces.map((w) => ({
+      workspaces: workspaces.map(({ host, invitedBy, ...w }) => ({
         ...w,
+        ...(user === owner && !w.sponsor
+          ? {
+              demos: spaces
+                .filter((s) => s.sponsor === w.id)
+                .map((s) => ({ login: s.members[0], disabled: !!s.disabled })),
+            }
+          : {}),
         projects: w.projects.map(({ hiddenFor, ...project }) => ({
+          template: 'icon',
           ...project,
           archived: !!hiddenFor?.includes(user),
         })),
@@ -44,11 +61,20 @@ export function directory(store, owner, imported = false) {
     const next = structuredClone(spaces)
     const { action, workspace, name } = input
     const space = next.find((s) => s.id === workspace)
+    if (space?.sponsor && !['archive', 'restore', 'personal'].includes(action))
+      throw Error('Personal projects cannot be shared')
     const canInvite =
       space?.memberInvites === true && space.members.includes(user)
     const personal =
       ['archive', 'restore'].includes(action) && space?.members.includes(user)
-    if (user !== owner && !personal && !(action === 'add' && canInvite))
+    const self =
+      space?.members.includes(user) && !space.disabled && action === 'personal'
+    if (
+      user !== owner &&
+      !personal &&
+      !self &&
+      !(['add', 'demo'].includes(action) && canInvite)
+    )
       throw Error('Only the host can manage workspaces')
     let id
     if (
@@ -63,7 +89,47 @@ export function directory(store, owner, imported = false) {
       if (list.some((x) => x.name.toLowerCase() === label.toLowerCase()))
         throw Error('That name is already in use')
     }
-    if (personal) {
+    const capacity = (count = 1) => {
+      if (next.flatMap((s) => s.projects).length + count > 24)
+        throw Error('This host supports 24 projects')
+    }
+    if (['demo', 'personal', 'suspendDemo', 'restoreDemo'].includes(action)) {
+      if (!space || space.disabled) throw Error('Choose a workspace')
+      const sponsor = space.sponsor || space.id
+      const login = action === 'personal' ? user : label.toLowerCase()
+      if (login === owner || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(login))
+        throw Error('Enter a sign-in email address')
+      let demo = next.find(
+        (w) => w.sponsor === sponsor && w.members[0] === login,
+      )
+      if (action === 'suspendDemo' || action === 'restoreDemo') {
+        if (!demo) throw Error('Unknown demo')
+        demo.disabled = action === 'suspendDemo'
+      } else {
+        if (demo?.disabled) throw Error('Ask the host to restore this demo')
+        if (!demo) {
+          capacity(action === 'personal' ? 2 : 1)
+          demo = {
+            ...initial(randomUUID(), 'My research', 'ICON example'),
+            members: [login],
+            sponsor,
+            host: owner,
+            invitedBy: user,
+          }
+          next.push(demo)
+        }
+        if (action === 'personal') {
+          if (demo.projects.length >= 3)
+            throw Error(
+              'Each demo includes two new projects and the ICON example.',
+            )
+          capacity()
+          unique(demo.projects)
+          id = randomUUID()
+          demo.projects.push({ id, name: label, template: 'blank' })
+        }
+      }
+    } else if (personal) {
       const project = space.projects.find((p) => p.id === label)
       if (!project) throw Error('Choose a project in this workspace')
       const list = (project.hiddenFor ??= [])
@@ -71,16 +137,17 @@ export function directory(store, owner, imported = false) {
       if (action === 'restore')
         project.hiddenFor = list.filter((x) => x !== user)
     } else if (action === 'workspace' || action === 'project') {
-      if (next.flatMap((s) => s.projects).length >= 24)
-        throw Error('This host supports 24 active projects')
+      capacity()
       id = randomUUID()
       if (action === 'workspace') {
         unique(next)
-        next.push(initial(id, label, 'General'))
+        const created = initial(id, label, 'General')
+        created.projects[0].template = 'blank'
+        next.push(created)
       } else {
         if (!space) throw Error('Choose a workspace')
         unique(space.projects)
-        space.projects.push({ id, name: label })
+        space.projects.push({ id, name: label, template: 'blank' })
       }
     } else if (space && action === 'invites' && ['on', 'off'].includes(label)) {
       space.memberInvites = label === 'on'
@@ -112,6 +179,10 @@ export function directory(store, owner, imported = false) {
       s.projects.map((p) => [
         p.id,
         p.id === 'pilot' ? store : store + '.' + p.id,
+        {
+          blank: p.template === 'blank',
+          demo: s.sponsor ? s.members[0] : null,
+        },
       ]),
     )
   return { view, change, paths }

@@ -183,6 +183,34 @@ reduction.access = {
 reduction.constraints.permissions[0].tool = 'compare'
 checkProfile(reduction)
 
+// Personal trials use foreground chat and bounded study tools only. Scheduled
+// work, provider changes and background suggestion jobs require membership.
+const demoActions = new Set([
+  'pinDataset',
+  'decide',
+  'submit',
+  'cancel',
+  'askDesk',
+  'askSources',
+  'askPanel',
+  'stopAgent',
+  'branchChat',
+  'archiveChat',
+  'saveEntry',
+  'discussEntries',
+  'setPreferences',
+  'trackReply',
+  'respond',
+  'reviewIdea',
+  'reviewPanel',
+  'rateSource',
+  'rateStudy',
+  'configureBrief',
+  'readBrief',
+  'discussBrief',
+  'shareFeedback',
+  'addSource',
+])
 export function workspace(path, executor, options = {}) {
   let db = path && existsSync(path) ? JSON.parse(readFileSync(path)) : null
   const save = () => {
@@ -236,7 +264,7 @@ export function workspace(path, executor, options = {}) {
       t = db.threads.find((t) =>
         t.hypotheses.some((h) => h.tests.includes(test)),
       )
-    const number = runs().length + 1
+    const number = runs().length + (db.blank ? 4 : 1)
     const estimate = {
       runId: 'R' + number,
       id: 'P' + number,
@@ -375,38 +403,41 @@ export function workspace(path, executor, options = {}) {
     db = {
       skills: [],
       proposals: [],
-      threads: [t],
+      blank: !!options.blank,
+      threads: options.blank ? [] : [t],
       profiles: [base, reduction],
       paused: false,
       notes: [],
       events: [],
       keys: {},
     }
-    message(
-      t,
-      'Researcher',
-      'Can we use the smaller ICON grid for global temperature and the area above 300 K?',
-    )
-    for (const [claim, p] of [
-      [
-        'The global mean stays within 0.001 K',
-        { ...defaults, metric: 'mean', tolerance: 0.001 },
-      ],
-      ['Hot area stays within one percentage point', defaults],
-    ]) {
-      complete(plan(add(t, null, claim, 'CONFIRMATORY', p).tests[0].id, true))
+    if (!db.blank) {
+      message(
+        t,
+        'Researcher',
+        'Can we use the smaller ICON grid for global temperature and the area above 300 K?',
+      )
+      for (const [claim, p] of [
+        [
+          'The global mean stays within 0.001 K',
+          { ...defaults, metric: 'mean', tolerance: 0.001 },
+        ],
+        ['Hot area stays within one percentage point', defaults],
+      ]) {
+        complete(plan(add(t, null, claim, 'CONFIRMATORY', p).tests[0].id, true))
+      }
+      message(
+        t,
+        'Indra',
+        'The mean holds, but averaging hides hot cells. On the first day, 82 of 768 cells exceeded 300 K. None of the 12 coarse averages did. I suggest counting hot cells before averaging.',
+      )
+      plan(
+        add(t, 'H2', 'Count hot cells before averaging', 'EXPLORATORY', {
+          ...defaults,
+          metric: 'first',
+        }).tests[0].id,
+      )
     }
-    message(
-      t,
-      'Indra',
-      'The mean holds, but averaging hides hot cells. On the first day, 82 of 768 cells exceeded 300 K. None of the 12 coarse averages did. I suggest counting hot cells before averaging.',
-    )
-    plan(
-      add(t, 'H2', 'Count hot cells before averaging', 'EXPLORATORY', {
-        ...defaults,
-        metric: 'first',
-      }).tests[0].id,
-    )
     save()
   }
   db.skills ??= []
@@ -459,7 +490,7 @@ export function workspace(path, executor, options = {}) {
   function create(question, capability) {
     if (capability) required(db.profiles.find((p) => p.id === capability))
     const t = newThread(
-      'I' + (db.threads.length + 1),
+      'I' + (db.threads.length + (db.blank ? 2 : 1)),
       textOf(question, 320),
       capability,
     )
@@ -469,7 +500,7 @@ export function workspace(path, executor, options = {}) {
   }
   const bundle = registry({
     state: () => db,
-    run,
+    run: db.blank ? null : run,
     save,
     dir: options.dir,
     probe: options.probe,
@@ -520,7 +551,7 @@ export function workspace(path, executor, options = {}) {
     reply,
     create,
     textOf,
-    peerIds: options.peerIds,
+    peerIds: db.blank || options.demo ? [] : options.peerIds,
     exchange: options.exchange,
   })
   const inbox = briefs({
@@ -550,8 +581,21 @@ export function workspace(path, executor, options = {}) {
       required(entries.length, 'No current items to discuss')
       // The edition itself is the evidence. A date identifies its delivery,
       // not a simulation timestamp to look up in the catalogue.
+      const previous = db.turns.findLast(
+        (j) =>
+          j.briefDate === date &&
+          j.requestedBy === user &&
+          !hidden.has(j.threadId) &&
+          ['QUEUED', 'RUNNING', 'COMPLETE'].includes(j.state),
+      )
+      if (previous)
+        return {
+          threadId: previous.threadId,
+          turn: previous.id,
+          role: previous.role,
+        }
       const turn = lab.mutations.askAgent({
-        id: network.home(),
+        id: create('Daily brief · ' + date).id,
         role: 'chat',
         conversation: true,
         fresh: true,
@@ -958,7 +1002,7 @@ export function workspace(path, executor, options = {}) {
     bundle: bundle.view,
     federation: network.view,
     ...shared.queries,
-    workTree: () => tree(db),
+    workTree: () => tree(db, options.projectId),
     threads: () => db.threads,
     profiles: () => db.profiles,
     notes: () => db.notes,
@@ -1017,9 +1061,21 @@ export function workspace(path, executor, options = {}) {
         required(db.keys[k].signature === signature, 'Request key already used')
         return db.keys[k].result
       }
+      if (options.demo && !demoActions.has(name))
+        throw new GraphQLError(
+          'This action requires a shared research workspace.',
+        )
       const old = structuredClone(db)
       try {
         const result = fn(args, context)
+        if (options.demo && db.turns.length > old.turns.length) {
+          required(
+            context?.user === options.demo &&
+              db.turns.length === old.turns.length + 1,
+            'Choose your own project',
+          )
+          db.turns.at(-1).demoDay = options.reserveTurn(options.demo)
+        }
         if (context?.user) {
           for (const job of db.turns.slice(old.turns.length)) {
             job.requestedBy = context.user

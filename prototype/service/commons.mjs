@@ -26,12 +26,14 @@ export function commons({ state, lab, run, thread, add, plan, bundle, event }) {
       throw Error('Review this version of the resource')
     db().pins = db().pins.filter((c) => c.id !== id)
     if (enabled) db().pins.push({ id, revision, at: now() })
-    event(
-      thread('I1'),
-      enabled ? 'RESOURCE_PINNED' : 'RESOURCE_UNPINNED',
-      id,
-      revision,
-    )
+    const target = db().threads.find((t) => t.id === (db().homeThread || 'I1'))
+    if (target)
+      event(
+        target,
+        enabled ? 'RESOURCE_PINNED' : 'RESOURCE_UNPINNED',
+        id,
+        revision,
+      )
     return { id, enabled }
   }
   function decompose({ runId, digest }) {
@@ -106,11 +108,11 @@ export function commons({ state, lab, run, thread, add, plan, bundle, event }) {
   }
 }
 // Stable public tree for the sidebar, MCP and CLI. Titles and private text stay in the app.
-export function tree(db) {
+export function tree(db, project = 'pilot') {
   const nodes = []
   const add = (id, parent, kind, state, route, actions = []) =>
     nodes.push({ id, parent, kind, state, route, actions })
-  add('pilot', null, 'project', db.paused ? 'PAUSED' : 'OPEN', 'project')
+  add(project, null, 'project', db.paused ? 'PAUSED' : 'OPEN', 'project')
   for (const t of db.threads) {
     const route = 'thread/' + t.id
     const jobs = db.turns.filter((j) => j.threadId === t.id)
@@ -120,7 +122,7 @@ export function tree(db) {
     const gate = runs.some((r) => r.state === 'NEEDS_APPROVAL')
     add(
       t.id,
-      'pilot',
+      project,
       'chat',
       active?.state || busy?.state || (gate ? 'NEEDS_APPROVAL' : 'OPEN'),
       route,
@@ -164,6 +166,6 @@ export function tree(db) {
       add(d.id, d.sourceRun || t.id, 'artifact', 'DRAFT', 'library/artifacts')
   }
   for (const p of db.pins || [])
-    add(p.id, 'pilot', 'reference', 'PINNED', 'hub/' + p.id)
+    add(p.id, project, 'reference', 'PINNED', 'hub/' + p.id)
   return nodes
 }

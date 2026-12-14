@@ -75,8 +75,23 @@ export function History({
       </React.Fragment>
     )
   }
+  const home = data.homeThread
+  const topics =
+    !archive &&
+    home &&
+    !archived.includes(home) &&
+    data.myProfile?.recall !== false
+      ? data.turns
+          .filter(
+            (j) =>
+              j.threadId === home &&
+              j.state === 'COMPLETE' &&
+              (j.topic || j.briefDate),
+          )
+          .reverse()
+      : []
   const example = data.threads.find((t) => t.id === 'I1')
-  const study = example?.messages.length > 4 || data.watching.includes('I1')
+  const study = !!example
   function row(t) {
     const hidden = archived.includes(t.id)
     const status = data.turns.some((j) => j.threadId === t.id && running(j))
@@ -134,9 +149,23 @@ export function History({
             Personal archive. Shared chats and background tasks stay available.
           </small>
         )}
+        {topics.length > 0 && (
+          <details className="dk-topics">
+            <summary>In Home · {topics.length}</summary>
+            {topics.map((j) => (
+              <button
+                key={j.id}
+                className="dk-link"
+                onClick={() => selectThread(home + '/' + j.id)}
+              >
+                {j.briefDate ? 'Daily brief · ' + j.briefDate : j.topic}
+              </button>
+            ))}
+          </details>
+        )}
         {top.map(tree)}
         {study && archived.includes('I1') === archive && row(example)}
-        {!archive && !study && !active.length && (
+        {!archive && !topics.length && !study && !active.length && (
           <small>Your chats will appear here.</small>
         )}
         {archive && !archived.length && <small>No archived chats.</small>}
@@ -296,7 +325,7 @@ export function ProjectNotebook({
         <button className="dk-link" onClick={timeline}>
           <Clock3 /> Timeline
         </button>
-        <p>Shared notes, saved replies and results from this project.</p>
+        <p>Notes, saved replies and results from this project.</p>
       </div>
       <StudyList ctx={ctx} />
       <form
@@ -428,7 +457,7 @@ export function ProjectNotebook({
           ))}
         </div>
       )}
-      {!example && (
+      {!example && data.threads.some((t) => t.id === 'I1') && (
         <details className="dk-example-box">
           <summary>Examples</summary>
           <button className="dk-link" onClick={() => selectThread('I1')}>

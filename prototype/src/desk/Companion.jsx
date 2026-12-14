@@ -1,7 +1,7 @@
 import { useQuery } from './useQuery.mjs'
 import { Timeline } from './Timeline.jsx'
 import { PanelDialog } from './Widgets.jsx'
-import { Tasks, Brief, Settings } from './Inbox.jsx'
+import { Tasks, Settings } from './Inbox.jsx'
 import { locationOf } from './Project.jsx'
 import React, { useMemo, useRef, useState } from 'react'
 import {
@@ -26,7 +26,6 @@ const titles = {
   profile: 'Your profile',
   goals: 'Tasks',
   settings: 'Settings',
-  brief: 'Daily brief',
   schedules: 'Goals and schedules',
   learn: 'Learn from this reply',
 }
@@ -70,7 +69,6 @@ export function Companion({ panel, show, ctx, selectThread, review }) {
     profile: Profile,
     goals: panel.offer ? Goals : Tasks,
     settings: Settings,
-    brief: Brief,
     schedules: Goals,
     learn: Learn,
   }[panel.kind]
@@ -217,7 +215,7 @@ function Profile({ data, save, close, busy }) {
           Use related chats in this project
         </label>
         <small>
-          Indra can quote shared chats in replies. Archived chats are excluded
+          Indra can quote project chats in replies. Archived chats are excluded
           from new searches.
         </small>
         <label htmlFor="skill">Personal skill</label>
@@ -240,8 +238,8 @@ function Profile({ data, save, close, busy }) {
         </label>
         <p>
           This adds an OpenCode subagent to source searches and uses extra
-          credits. Preferences go to the model. Replies are shared with your
-          project, so leave out sensitive details.
+          credits. Preferences go to the model. Anyone with access to this
+          project can read replies.
         </p>
         <div className="dk-line">
           <button disabled={busy || pending} className="dk-new">

@@ -1,8 +1,16 @@
 # Project Home
 
-**Home** is a shared conversation in one project. The first message creates it. Returning members use the same conversation, and a change of researcher starts a fresh model session with that researcher's preferences. **New chat** opens another stream. Branches appear under their parent while both are visible.
+**Home** is the continuing conversation in one project. Its audience follows the project membership. The first message creates it. Returning members use the same conversation, and a change of researcher starts a fresh model session with that researcher's preferences. **New chat** opens another stream. Branches appear under their parent while both are visible.
 
 On a phone, tap the project title for Chat, Notebook and Datasets. The corner menu opens the sidebar. The two controls on the other side start a new chat and open more options. The plus menu in the composer opens sources, studies and commands. Use @ to choose an indexed study or a related chat. The chat picker respects personal recall settings and archived chats.
+
+## Projects and history
+
+Use **New project** in the sidebar to start with an empty chat, notebook and task list. The host creates a project in the selected workspace. Browser members create their own projects in **My research**. The project switcher lists each workspace and its projects. **Explore ICON** opens a worked example where one is available.
+
+Open **Chats** in the sidebar to return to separate conversations, branches and daily brief discussions. The topics under **In Home** link to replies in the continuing conversation. Indra derives titles from the agent's topic or the conversation itself.
+
+**Datasets** shows the active workspace and project. Pin up to eight catalogue entries per person in each project. The agent uses the IDs to interpret ambiguous questions. A pin neither imports measurements nor establishes evidence. **Plugins** shows the current project alongside its connections.
 
 ## Continue research
 
@@ -34,7 +42,7 @@ Tasks are grouped by chat. The red dot signals a decision. Blue marks new brief 
 
 After a member opens a project, Indra prepares an in-app edition at 08:00 in the browser's time zone by default. Change the time or disable delivery under **Settings**. Saving a schedule uses the device's current time zone. The server checks once per minute. If it missed a delivery, it catches up on the next eligible check. A first edition covers up to a day. Later editions include changes since the previous edition. Each member gets seven editions per project, with up to 20 recent items each.
 
-The brief collects measured results, completed updates from the member's goals, new follow-ups and notebook entries. It skips archived chats and duplicate study outputs. It makes no provider calls on its own. **Discuss in shared Home** sends the selected edition's eligible excerpts to OpenCode and posts the conversation in the project. There are no email or push notifications.
+The brief collects measured results, completed updates from the member's goals, new follow-ups and notebook entries. It skips archived chats and duplicate study outputs. It makes no provider calls on its own. **Discuss this brief** sends eligible excerpts to OpenCode and starts a dated chat in the project, visible to its members. **Continue discussion** returns to that chat. Each member can start one discussion per edition. There are no email or push notifications.
 
 ## Clients
 

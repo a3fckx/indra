@@ -129,9 +129,9 @@ export function federation({
   const available = (id) => ids.includes(id) && !db().off.includes(id)
   const status = {}
   let router = readRouter(),
-    proof = readProof(run('R2')),
-    climateClaw = readClimateClaw(run),
-    ssh = readSSH(),
+    proof = state().blank ? null : readProof(run('R2')),
+    climateClaw = state().blank ? null : readClimateClaw(run),
+    ssh = state().blank ? null : readSSH(),
     routerError = null
   const view = () => ({
     peers: ids.map((id) => ({
@@ -204,9 +204,9 @@ export function federation({
       } catch {
         routerError = 'Invalid local skill. Keeping last valid definition.'
       }
-      proof = readProof(run('R2'))
-      climateClaw = readClimateClaw(run)
-      ssh = readSSH()
+      proof = state().blank ? null : readProof(run('R2'))
+      climateClaw = state().blank ? null : readClimateClaw(run)
+      ssh = state().blank ? null : readSSH()
       await Promise.all(
         ids.filter(available).map(async (id) => {
           try {
@@ -400,7 +400,7 @@ export function federation({
   function askAuto({ id, text }) {
     const request = textOf(text, id ? 1200 : 320)
     const role = route(request, router)
-    if (!id && /\bR[12]\b/i.test(request)) id = 'I1'
+    if (!state().blank && !id && /\bR[12]\b/i.test(request)) id = 'I1'
     const t = id ? thread(id) : create(request)
     const explicit = wantsSources(request)
     if (role === 'icon' && !explicit) {
@@ -483,7 +483,10 @@ export function federation({
     home,
     pump,
     view,
-    sourcesView: () => ({ ...view(), proof: readProof(run('R2')) }),
+    sourcesView: () => ({
+      ...view(),
+      proof: state().blank ? null : readProof(run('R2')),
+    }),
     mutations: {
       takeAction(args) {
         return chat({

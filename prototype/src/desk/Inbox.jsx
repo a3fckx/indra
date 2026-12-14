@@ -261,13 +261,15 @@ export function Tasks({ ctx, data, close, open, review, show, save, busy }) {
   return (
     <div className="dk-inbox">
       <div className="dk-line">
-        <button
-          className="dk-link"
-          onClick={() => show({ kind: 'schedules', offer: {} })}
-        >
-          <CalendarClock />
-          Set a goal
-        </button>
+        {!data.scope?.demo && (
+          <button
+            className="dk-link"
+            onClick={() => show({ kind: 'schedules', offer: {} })}
+          >
+            <CalendarClock />
+            Set a goal
+          </button>
+        )}
         <button className="dk-link" onClick={() => show({ kind: 'settings' })}>
           <Settings2 />
           Settings
@@ -395,11 +397,20 @@ export function Tasks({ ctx, data, close, open, review, show, save, busy }) {
     </div>
   )
 }
-export function Brief({ ctx, data, open, show, close, review, save, busy }) {
+export function Brief({ ctx, data, open, show, review, save, busy }) {
   const box = data.dailyBrief
   const [index, select] = useState(0)
   const edition = box?.history[index]
   const date = edition?.date
+  const discussion =
+    date &&
+    data.turns.findLast(
+      (j) =>
+        j.briefDate === date &&
+        j.requestedBy === data.scope?.user &&
+        !data.archivedChats?.includes(j.threadId) &&
+        ['COMPLETE', 'QUEUED', 'RUNNING'].includes(j.state),
+    )
   useEffect(() => {
     if (box?.unread && index === 0)
       save(() => mutate('readBrief', { date: 'String!' }, { date }))
@@ -407,7 +418,6 @@ export function Brief({ ctx, data, open, show, close, review, save, busy }) {
   function go(i) {
     if (i.kind === 'task') return show({ kind: 'goals' })
     if (i.kind === 'goal') return open(i.thread + '/' + i.id)
-    close()
     if (i.kind === 'run') review(i.id)
     else ctx.navigate('desk/notebook/' + i.id)
   }
@@ -465,16 +475,19 @@ export function Brief({ ctx, data, open, show, close, review, save, busy }) {
       {edition?.total > 0 && (
         <button
           className="dk-link"
-          disabled={busy || !data.runtime.ready}
+          disabled={busy || (!discussion && !data.runtime.ready)}
           onClick={() =>
-            save(
-              () => mutate('discussBrief', { date: 'String!' }, { date }),
-              () => open('home'),
-            )
+            discussion
+              ? open(discussion.threadId + '/' + discussion.id)
+              : save(
+                  () => mutate('discussBrief', { date: 'String!' }, { date }),
+                  ({ threadId }) => open(threadId),
+                )
           }
         >
           <MessageCircle />
-          Discuss in shared Home <ArrowUpRight />
+          {discussion ? 'Continue discussion' : 'Discuss this brief'}{' '}
+          <ArrowUpRight />
         </button>
       )}
       {sections.map(([kind, title]) => {
@@ -526,14 +539,16 @@ export function Settings({ ctx, data, show, close, save, busy, panel }) {
           <strong>Your profile</strong>
           <ChevronRight />
         </button>
-        <button
-          className="dk-group-title"
-          onClick={() => show({ kind: 'schedules' })}
-        >
-          <CalendarClock />
-          <strong>Goals and schedules</strong>
-          <ChevronRight />
-        </button>
+        {!data.scope?.demo && (
+          <button
+            className="dk-group-title"
+            onClick={() => show({ kind: 'schedules' })}
+          >
+            <CalendarClock />
+            <strong>Goals and schedules</strong>
+            <ChevronRight />
+          </button>
+        )}
         <button
           className="dk-group-title"
           onClick={() => {
@@ -600,43 +615,49 @@ export function Settings({ ctx, data, show, close, save, busy, panel }) {
           {done ? 'Saved' : 'Save schedule'}
         </button>
       </form>
-      <section className="dk-group">
-        <div className="dk-line">
-          <strong>Project queue</strong>
-          <button
-            className="dk-link"
-            disabled={busy}
-            onClick={() =>
-              save(() =>
-                mutate('pause', { value: 'Boolean!' }, { value: !data.paused }),
-              )
-            }
-          >
-            {data.paused ? <Play /> : <Pause />}
-            {data.paused ? 'Resume queue' : 'Pause queue'}
-          </button>
-        </div>
-        {t && (
-          <button
-            className="dk-link"
-            disabled={busy}
-            aria-pressed={watching}
-            onClick={() =>
-              save(() =>
-                mutate(
-                  'watchResults',
-                  { threadId: 'ID!', enabled: 'Boolean!' },
-                  { threadId: t, enabled: !watching },
-                ),
-              )
-            }
-          >
-            {watching
-              ? 'Stop watching this chat'
-              : 'Watch new runs in this chat'}
-          </button>
-        )}
-      </section>
+      {!data.scope?.demo && (
+        <section className="dk-group">
+          <div className="dk-line">
+            <strong>Project queue</strong>
+            <button
+              className="dk-link"
+              disabled={busy}
+              onClick={() =>
+                save(() =>
+                  mutate(
+                    'pause',
+                    { value: 'Boolean!' },
+                    { value: !data.paused },
+                  ),
+                )
+              }
+            >
+              {data.paused ? <Play /> : <Pause />}
+              {data.paused ? 'Resume queue' : 'Pause queue'}
+            </button>
+          </div>
+          {t && (
+            <button
+              className="dk-link"
+              disabled={busy}
+              aria-pressed={watching}
+              onClick={() =>
+                save(() =>
+                  mutate(
+                    'watchResults',
+                    { threadId: 'ID!', enabled: 'Boolean!' },
+                    { threadId: t, enabled: !watching },
+                  ),
+                )
+              }
+            >
+              {watching
+                ? 'Stop watching this chat'
+                : 'Watch new runs in this chat'}
+            </button>
+          )}
+        </section>
+      )}
     </div>
   )
 }

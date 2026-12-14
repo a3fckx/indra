@@ -129,10 +129,8 @@
 }
 .dk-studies .dk-bookmark,
 .dk-answer .dk-bookmark {
-  padding: var(--space-3);
-  background: var(--glass);
-  border: 1px solid var(--stroke);
-  border-radius: var(--radius-md);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--stroke);
   text-decoration: none;
   margin-top: var(--space-3);
   gap: var(--space-3);

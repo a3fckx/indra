@@ -384,9 +384,10 @@ function App() {
   const openRun = (r) => navigate('thread/' + r.tid + '/evidence/' + r.id)
   const activeChat =
     data.threads.find((thread) => thread.id === feedTarget.current) ??
-    data.threads.reduce((a, b) =>
-      (a.messages.at(-1)?.at ?? '') >= (b.messages.at(-1)?.at ?? '') ? a : b,
-    )
+    (data.threads.length > 0 &&
+      data.threads.reduce((a, b) =>
+        (a.messages.at(-1)?.at ?? '') >= (b.messages.at(-1)?.at ?? '') ? a : b,
+      ))
   const value = {
     activeChat,
     connected,
@@ -428,7 +429,7 @@ function App() {
       </button>
     )
   }
-  if (section === 'desk')
+  if (section === 'desk' || !t || data.scope?.demo)
     return (
       <C.Provider value={value}>
         <WorkspaceAccess ctx={value} pages={pages} busy={!!popup} desk />

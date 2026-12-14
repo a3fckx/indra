@@ -216,6 +216,7 @@ export function research({
           ? hash([
               job.requestedBy,
               style,
+              state().personal?.[hash(job.requestedBy)]?.datasets || [],
               state().personal?.[hash(job.requestedBy)]?.recall !== false,
               state().archives?.[hash(job.requestedBy)] || [],
             ])
@@ -388,6 +389,7 @@ export function research({
         const reply = continuation(text)
         text = reply.text
         live.card = reply.card
+        live.topic = (reply.card || reply.memory)?.title
         if (reply.memory) live.memory = reply.memory
         if (earlier.length) live.remembered = earlier.map((e) => e.id)
       }

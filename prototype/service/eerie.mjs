@@ -3,6 +3,7 @@ import { compareEerie } from './research-tools.mjs'
 const source = JSON.parse(read('dkrz.json'))
 const { catalog, plan, series, guide, catalogueHash, at } = source
 const { points, ...comparison } = compareEerie(source)
+export const catalogHas = (id) => catalog.includes(id)
 const lookup = new Map(series.map((s) => [s.id, s]))
 export const cloud = {
   guide,

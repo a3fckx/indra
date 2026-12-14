@@ -35,26 +35,30 @@ The Mac account and local processes are trusted. The relay checks the
 remote identity and origin, builds a fresh upstream request and streams
 responses and events to the browser. The relay also forwards project-scoped dictation to the Mac worker and supports the owner's approved, fixed ORX replay.
 
-**Choose Spaces under Indra in the sidebar.** Each Space represents one project. Personal opens the
+**Choose the workspace and project name in the sidebar.** Personal opens the
 original Mac investigation. Climate lab opens the earlier Docker pilot.
 The host can create workspaces and projects. Under Members and invites, use
 the sign-in email for the browser workspace or the exact Tailscale login
 for private workspaces. Members can read and edit all projects
-in that workspace and approve computations. Only the host manages access.
+in that workspace and approve computations. The host can allow members to invite others.
 Removing a member closes their event streams. Copies they downloaded remain
 on their devices. Project members share visible chat history. OpenCode resumes a conversation only for the same user and compatible settings.
 Personal browser notes stay in that browser profile and origin.
 
 The [directory](service/directory.mjs) resolves the signed-in user's memberships
-and the selected project before serving GraphQL, events or downloads. Each
-project starts with a fresh ICON example, has separate state and OpenCode
-session storage, and keeps processing its queue when the browser closes.
+and the selected project before serving GraphQL, events or downloads. New projects start empty. Each project has separate state and OpenCode
+session storage and keeps processing its queue when the browser closes.
 There is a 24-project limit on this pilot. Projects share one container,
 model and two simulated providers. Use trusted collaborators.
 
 ### Browser invitations
 
-The host opens **Spaces → Friends → Members and invites** on the Mac or through Tailscale. Enter the email the friend will use, choose **Invite**, then **Copy private link** and share the link separately. No invitation email is sent. The member signs in through Cloudflare Access using the invited email. Only an address on the Friends list can enter. Tailscale is optional for these members. The public address grants no host or Console privileges. Use a separate email for browser membership if the host already uses an email as their Tailscale identity.
+The browser gateway requires an invitation and a matching email code. Google sign-in and public self-service demos are pending. Share links separately. Indra sends no invitation email.
+
+- **Personal demo**. Open **Workspaces and projects → Friends → Invite to a personal demo**, enter the sign-in email and share the site root. The invite grants a private copy of the ICON example. The recipient can create two blank projects in **My research**. Other members have no access to these projects. The Mac operator controls the underlying storage and can pause or restore a demo. Removing someone from Friends does not revoke a separate demo.
+- **Shared research**. Use **Friends → Members and invites → Invite** and **Copy private link**. This grants access to existing chats and results in Friends. Members can use **New project** to start their own private work. Enabling member invitations allows members to issue either kind of invitation. Demo access alone grants no invitation rights.
+
+Personal demos allow ten accepted research requests per account per UTC day across projects, with a combined limit of 100 per UTC day across demos. A failed or cancelled request counts. A retry with the same request key does not count twice. A turn may use multiple model calls. The limits apply to requests, not spending. The personal demo supports foreground research, local experiment decisions and in-app briefs. Scheduled model jobs, skill coaching and automatic suggestions require a regular workspace.
 
 Use **Feedback** in the sidebar for a product note or **Give feedback** on a reply. **Open reply** returns to the original conversation. Everyone in the space can see chats, sign-in names and feedback. The host and their AI assistant can review them to improve Indra. Feedback stays out of model prompts and the source index. It never changes the model or initiates a job.
 

@@ -55,9 +55,13 @@ const commands = {
   feedback: ['Feedback', MessageSquarePlus],
 }
 
-export function Commands({ text, choose, thread, reply, dismiss }) {
+export const availableInDemo = (key) =>
+  !['schedules', 'goal', 'watch', 'learn'].includes(key)
+
+export function Commands({ demo, text, choose, thread, reply, dismiss }) {
   if (!/^\/[a-z]*$/i.test(text)) return null
   const choices = Object.entries(commands).filter(([key, [label]]) => {
+    if (demo && !availableInDemo(key)) return false
     if (!thread && ['archive', 'branch'].includes(key)) return false
     if (!reply && ['save', 'track', 'learn'].includes(key)) return false
     return (key + ' ' + label)
@@ -92,8 +96,9 @@ export function Commands({ text, choose, thread, reply, dismiss }) {
     </div>
   )
 }
-export function ReplyContext({ turn, choose, selectThread }) {
-  const action = commands[turn?.openOffer]
+export function ReplyContext({ demo, turn, choose, selectThread }) {
+  const action =
+    (!demo || availableInDemo(turn?.openOffer)) && commands[turn?.openOffer]
   const Icon = action?.[1]
   return (
     <>

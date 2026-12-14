@@ -155,7 +155,12 @@ test('A hypothesis can be tracked once without launching an experiment. Passing 
   const date = act(db, 'dailyBrief').history[0].date
   assert.throws(() => act(db, 'discussBrief', { date }, 'Neil'))
   const brief = act(db, 'discussBrief', { date })
-  assert.equal(brief.threadId, db.root.homeThread())
+  assert.notEqual(brief.threadId, db.root.homeThread())
+  assert.equal(
+    db.root.threads().find((t) => t.id === brief.threadId).question,
+    'Daily brief · ' + date,
+  )
+  assert.deepEqual(act(db, 'discussBrief', { date }), brief)
   const turn = db.root.turns().at(-1)
   assert.equal(turn.search, undefined)
   assert.equal(turn.briefDate, date)

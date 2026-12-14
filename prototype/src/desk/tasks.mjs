@@ -1,5 +1,10 @@
 export function chatTitle(t, data) {
   if (t.id === 'I1') return 'ICON study'
+  const turn = data.turns?.find(
+    (j) => j.threadId === t.id && (j.briefDate || j.topic),
+  )
+  if (turn?.briefDate) return 'Daily brief · ' + turn.briefDate
+  if (turn?.topic && !t.branchOf) return turn.topic
   if (t.question.startsWith('/discover'))
     return data.studies?.find((s) => s.threadId === t.id)?.title || t.question
   return t.question
