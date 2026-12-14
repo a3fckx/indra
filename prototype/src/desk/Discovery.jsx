@@ -1,7 +1,6 @@
 import { Idea } from './Inbox.jsx'
 import React, { useState, useEffect } from 'react'
 import {
-  ArrowLeft,
   ArrowUpRight,
   Check,
   Download,
@@ -22,19 +21,12 @@ const titles = {
   icon: 'Does a finer grid preserve hot area?',
 }
 const path = 'desk/notebook'
-function Back({ ctx, chat }) {
+export function SourceChat({ onClick }) {
   return (
-    <div className="dk-back">
-      <button className="dk-link" onClick={() => ctx.navigate(path)}>
-        <ArrowLeft /> Project notebook
-      </button>
-      {chat && (
-        <button className="dk-link" onClick={chat}>
-          <MessageCircle />
-          Source chat
-        </button>
-      )}
-    </div>
+    <button className="dk-link dk-source-chat" onClick={onClick}>
+      <MessageCircle />
+      Source chat
+    </button>
   )
 }
 export function StudyLink({ ctx, s }) {
@@ -111,7 +103,6 @@ export function Discover({ ctx, label, selectThread }) {
   }
   return (
     <section className="dk-doc dk-study">
-      <Back ctx={ctx} />
       <div>
         <small>{label}</small>
         <h1>New simulation study</h1>
@@ -378,13 +369,13 @@ export function StudyPage({ ctx, s, label, selectThread }) {
   const a = record?.artifact
   return (
     <section className="dk-doc dk-study">
-      <Back ctx={ctx} chat={() => selectThread(s.threadId)} />
-      <div>
+      <div className="dk-line dk-study-meta">
         <small>
           {label} · {s.id} · {s.owner}
         </small>
-        <h1>{s.title}</h1>
+        <SourceChat onClick={() => selectThread(s.threadId)} />
       </div>
+      <h1>{s.title}</h1>
       <small>
         {a
           ? (a.supported ? 'Test passed' : 'Test did not pass') +

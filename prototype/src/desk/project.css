@@ -53,7 +53,7 @@
 .dk-chat-row,
 .dk-project-row,
 .dk-task,
-.dk-back,
+.dk-run-source,
 .dk-terminal-tools,
 .dk-terminal strong,
 .dk-workspace > summary,
@@ -169,10 +169,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.dk-back {
+.dk-run-source {
   width: min(100% - var(--space-8), 720px);
   margin: var(--space-3) auto 0;
-  justify-content: space-between;
+  justify-content: flex-end;
 }
 .dk-journal small,
 .dk-doc > div > small {
@@ -197,7 +197,7 @@
   font: inherit;
 }
 .dk-journal .dk-new,
-.dk-back .dk-link,
+.dk-link.dk-source-chat,
 .dk-journal .dk-link {
   min-height: 44px;
   flex-shrink: 0;

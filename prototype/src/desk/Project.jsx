@@ -1,5 +1,5 @@
 import { chatTitle } from './tasks.mjs'
-import { Discover, StudyList, StudyPage } from './Discovery.jsx'
+import { Discover, SourceChat, StudyList, StudyPage } from './Discovery.jsx'
 import React, { useState, useRef, useEffect } from 'react'
 import {
   Archive,
@@ -278,15 +278,8 @@ export function ProjectNotebook({
   if (explicit)
     return (
       <>
-        <div className="dk-back">
-          <button className="dk-link" onClick={() => navigate('desk/notebook')}>
-            <ArrowLeft />
-            Project notebook
-          </button>
-          <button className="dk-link" onClick={() => selectThread(origin.id)}>
-            <MessageCircle />
-            Source chat
-          </button>
+        <div className="dk-run-source">
+          <SourceChat onClick={() => selectThread(origin.id)} />
         </div>
         <Notebook
           key={target}
