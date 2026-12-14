@@ -56,6 +56,7 @@ export function research({
   path,
   executor = runAgent,
   workspaceId,
+  consentFor,
   searchResearch,
   canRun = () => true,
 }) {
@@ -115,6 +116,8 @@ export function research({
             actor: hash([workspaceId, job.requestedBy]),
           }
         : undefined
+    const consent = identity && consentFor?.(workspaceId, job.requestedBy)
+    if (consent) identity.consent = consent
     return executor({ ...job, identity }, ...args)
   }
   const actions = actionService({

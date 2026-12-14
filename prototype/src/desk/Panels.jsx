@@ -70,7 +70,7 @@ export function SpacePanel({ ctx, tab, actions, show }) {
           <p>
             New calculations run locally after approval in chat.{' '}
             {runtime.hosted
-              ? 'OpenCode sends chat context and selected source excerpts to the hosted model. Usage counts toward your linked Console account or the host account if unlinked.'
+              ? 'OpenCode sends chat context and selected source excerpts to the hosted model.'
               : 'The local model reads selected evidence and source excerpts.'}
           </p>
           {runtime.missing?.length > 0 && (
@@ -80,7 +80,7 @@ export function SpacePanel({ ctx, tab, actions, show }) {
             Plugins and agent files <ArrowUpRight />
           </a>
         </section>
-        {!preview && data.scope && <Usage data={data} />}
+        {!preview && data.scope && <Usage data={data} act={ctx.act} />}
         <section className="dk-box">
           <h2>Compute providers</h2>
           <p>

@@ -1,4 +1,4 @@
-import { resolveAccount } from './console-accounts.mjs'
+import { accounts, routeFor, resolveAccount } from './console-accounts.mjs'
 import { localVectors } from './encoder.mjs'
 import { readAudio, transcribe, pcmType } from './voice.mjs'
 // The Mac's OpenCode process owns provider login. The app only gets an
@@ -46,9 +46,26 @@ const server = createServer(async (req, res) => {
     req.headers.authorization !== 'Bearer ' + key ||
     req.headers.origin ||
     req.method !== 'POST' ||
-    !['/turn', '/dictate', '/embed'].includes(req.url)
+    !['/turn', '/dictate', '/embed', '/account'].includes(req.url)
   )
     return reply(403, {})
+  if (req.url === '/account') {
+    try {
+      let body = ''
+      req.setEncoding('utf8')
+      for await (const chunk of req) {
+        body += chunk
+        if (body.length > 512) return reply(413, {})
+      }
+      const { workspace, actor, consent } = JSON.parse(body)
+      if (!/^[a-f0-9]{64}$/.test(actor)) return reply(400, {})
+      return reply(200, {
+        route: routeFor(accounts(workspace).users[actor], consent),
+      })
+    } catch {
+      return reply(503, {})
+    }
+  }
   if (req.url === '/embed') {
     try {
       const abort = new AbortController()

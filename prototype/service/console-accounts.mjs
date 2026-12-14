@@ -56,10 +56,11 @@ export async function verifyAccount(org, login, key, request = fetch) {
 }
 
 export async function bindMember(
-  { workspace, org, login, key },
+  { workspace, org, login, key, consent },
   folder = consoleFolder,
   request = fetch,
 ) {
+  if (!consent) throw Error('OpenCode membership requires an active opt-in')
   const id = await verifyAccount(org, login, key, request)
   const data = accounts(workspace, folder)
   if (data.org && data.org !== org) throw Error('OpenCode workspace mismatch')
@@ -69,7 +70,7 @@ export async function bindMember(
   if (data.users[actor] && data.users[actor].id !== id)
     throw Error('OpenCode member changed')
   data.org = org
-  data.users[actor] = { id, key }
+  data.users[actor] = { id, key, consent }
   saveAccounts(workspace, data, folder)
   return { workspace, org, login, id }
 }
@@ -91,6 +92,13 @@ function saveAccounts(workspace, data, folder) {
   renameSync(tmp, path)
 }
 
+export function routeFor(binding, consent) {
+  if (!binding) return 'host'
+  return binding.key && binding.id && consent && binding.consent === consent
+    ? 'member'
+    : 'paused'
+}
+
 export function resolveAccount(identity, folder) {
   if (!identity) return null
   const { workspace, actor } = identity
@@ -98,6 +106,7 @@ export function resolveAccount(identity, folder) {
   const { users, org } = accounts(workspace, folder)
   if (!Object.hasOwn(users, actor)) return null
   const binding = users[actor]
-  if (!binding?.key || !binding.id) throw Error('OpenCode account unavailable')
+  if (routeFor(binding, identity.consent) !== 'member')
+    throw Error('OpenCode account paused. Ask the host to reconnect it.')
   return { key: binding.key, scope: hash([org, binding.id]) }
 }

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { ArrowUpRight, RefreshCw } from 'lucide-react'
-import { scoped } from '../scope.mjs'
+import { useSubmit } from './useSubmit.mjs'
+import { directory, scoped } from '../scope.mjs'
 
 function localRows(turns) {
   const totals = new Map()
@@ -17,6 +18,92 @@ function localRows(turns) {
     totals.set(name, row)
   }
   return [...totals.values()]
+}
+
+function ConsoleMembership({ space, act }) {
+  const [busy, submit] = useSubmit(act)
+  const [route, setRoute] = useState(null)
+  const requested = space.consoleRequested
+  const [attempt, refresh] = useState(0)
+  useEffect(() => {
+    const controller = new AbortController()
+    setRoute(null)
+    fetch(scoped('/console/account'), {
+      signal: controller.signal,
+      cache: 'no-store',
+    })
+      .then(async (r) => {
+        if (!r.ok) throw Error()
+        const data = await r.json()
+        if (!controller.signal.aborted) setRoute(data.route)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setRoute('unknown')
+      })
+    return () => controller.abort()
+  }, [space.id, requested, attempt])
+  const linked = route === 'member'
+  return (
+    <section className="dk-box">
+      <div className="dk-line">
+        <h2>OpenCode Console</h2>
+        <button
+          type="button"
+          className="dk-icon"
+          aria-label="Refresh model account"
+          disabled={!route}
+          onClick={() => refresh((n) => n + 1)}
+        >
+          <RefreshCw />
+        </button>
+      </div>
+      <p role="status">
+        {linked
+          ? 'Your Console account is linked. Its limits apply to your research in ' +
+            space.name +
+            '.'
+          : route === 'paused'
+            ? 'Model access is paused. The host must reconnect your account.'
+            : route === 'unknown'
+              ? 'Account status is unavailable.'
+              : route === 'host'
+                ? 'Your research in ' + space.name + ' uses the host account.'
+                : 'Checking model account…'}
+      </p>
+      {requested ? (
+        <p>
+          {linked || route === 'unknown'
+            ? 'Disconnecting pauses new model requests here. Your Console membership stays active until you leave it separately.'
+            : 'The host can see your membership request. You’ll need a separate Console invitation and account setup.'}
+        </p>
+      ) : (
+        <p>
+          Ask the host for an invitation to track your usage and get individual
+          limits. Your projects and demo stay separate.
+        </p>
+      )}
+      <button
+        className="dk-link"
+        type="button"
+        disabled={busy || !route}
+        onClick={() =>
+          submit(() =>
+            directory({
+              action: 'console',
+              workspace: space.id,
+              name: requested ? 'withdraw' : 'request',
+            }),
+          )
+        }
+      >
+        {linked || (requested && route === 'unknown')
+          ? 'Disconnect and pause access'
+          : requested
+            ? 'Withdraw request'
+            : 'Request Console membership'}
+      </button>
+    </section>
+  )
 }
 
 function ConsoleReport({ space }) {
@@ -38,7 +125,14 @@ function ConsoleReport({ space }) {
         if (!controller.signal.aborted) set({ error: true })
       })
     return () => controller.abort()
-  }, [attempt])
+  }, [attempt, JSON.stringify(space.consoleRequests)])
+  const requests =
+    space.consoleRequests?.filter(
+      (request) =>
+        !result?.members?.some(
+          (m) => m.login === request.login && m.route === 'member',
+        ),
+    ) || []
   return (
     <section className="dk-box">
       <div className="dk-line">
@@ -53,6 +147,21 @@ function ConsoleReport({ space }) {
           <RefreshCw />
         </button>
       </div>
+      {result && requests.length > 0 && (
+        <div>
+          <strong>Membership requests · {requests.length}</strong>
+          {requests.map((r) => (
+            <div key={r.id} className="dk-usage">
+              <span>{r.login}</span>
+              <small>{new Date(r.at).toLocaleDateString()}</small>
+            </div>
+          ))}
+          <p>
+            Review membership in OpenCode Console before inviting anyone. Check
+            the plan and set limits before linking accounts.
+          </p>
+        </div>
+      )}
       {result?.members?.length > 0 && (
         <details>
           <summary>Model accounts · {result.members.length}</summary>
@@ -137,7 +246,7 @@ function ConsoleReport({ space }) {
   )
 }
 
-export function Usage({ data: { scope, turns } }) {
+export function Usage({ data: { scope, turns, runtime }, act }) {
   const space = scope.workspaces.find((w) =>
     w.projects.some((p) => p.id === scope.active),
   )
@@ -145,6 +254,13 @@ export function Usage({ data: { scope, turns } }) {
     <>
       <section className="dk-box">
         <h2>Agent usage</h2>
+        {scope.demo && (
+          <p>
+            Personal demo · {scope.demo.remaining} of {scope.demo.limit}{' '}
+            requests available across your projects today. Resets at midnight
+            UTC.
+          </p>
+        )}
         <p>
           OpenCode turns in this project. Only turns that report a token count
           contribute to the total. Suggestions are excluded.
@@ -170,6 +286,13 @@ export function Usage({ data: { scope, turns } }) {
           </div>
         ))}
       </section>
+      {!scope.owner &&
+        !scope.demo &&
+        !space.sponsor &&
+        runtime.hosted &&
+        /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(scope.user) && (
+          <ConsoleMembership key={space.id} space={space} act={act} />
+        )}
       {scope.owner && <ConsoleReport key={space.id} space={space} />}
     </>
   )

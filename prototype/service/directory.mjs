@@ -39,21 +39,34 @@ export function directory(store, owner, imported = false) {
       user,
       owner: user === owner,
       active,
-      workspaces: workspaces.map(({ host, invitedBy, ...w }) => ({
-        ...w,
-        ...(user === owner && !w.sponsor
-          ? {
-              demos: spaces
-                .filter((s) => s.sponsor === w.id)
-                .map((s) => ({ login: s.members[0], disabled: !!s.disabled })),
-            }
-          : {}),
-        projects: w.projects.map(({ hiddenFor, ...project }) => ({
-          template: 'icon',
-          ...project,
-          archived: !!hiddenFor?.includes(user),
-        })),
-      })),
+      workspaces: workspaces.map(
+        ({ host, invitedBy, consoleRequests = [], ...w }) => ({
+          ...w,
+          ...(!w.sponsor &&
+            (user === owner
+              ? { consoleRequests }
+              : {
+                  consoleRequested: consoleRequests.some(
+                    (r) => r.login === user,
+                  ),
+                })),
+          ...(user === owner && !w.sponsor
+            ? {
+                demos: spaces
+                  .filter((s) => s.sponsor === w.id)
+                  .map((s) => ({
+                    login: s.members[0],
+                    disabled: !!s.disabled,
+                  })),
+              }
+            : {}),
+          projects: w.projects.map(({ hiddenFor, ...project }) => ({
+            template: 'icon',
+            ...project,
+            archived: !!hiddenFor?.includes(user),
+          })),
+        }),
+      ),
     }
   }
 
@@ -63,6 +76,12 @@ export function directory(store, owner, imported = false) {
     const space = next.find((s) => s.id === workspace)
     if (space?.sponsor && !['archive', 'restore', 'personal'].includes(action))
       throw Error('Personal projects cannot be shared')
+    const consent =
+      action === 'console' &&
+      space?.members.includes(user) &&
+      !space.disabled &&
+      user !== owner &&
+      /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(user)
     const canInvite =
       space?.memberInvites === true && space.members.includes(user)
     const personal =
@@ -72,6 +91,7 @@ export function directory(store, owner, imported = false) {
     if (
       user !== owner &&
       !personal &&
+      !consent &&
       !self &&
       !(['add', 'demo'].includes(action) && canInvite)
     )
@@ -93,7 +113,21 @@ export function directory(store, owner, imported = false) {
       if (next.flatMap((s) => s.projects).length + count > 24)
         throw Error('This host supports 24 projects')
     }
-    if (['demo', 'personal', 'suspendDemo', 'restoreDemo'].includes(action)) {
+    if (action === 'console') {
+      if (!consent || !['request', 'withdraw'].includes(label))
+        throw Error('Only a collaborator can change their own Console request')
+      const requests = (space.consoleRequests ??= [])
+      if (label === 'withdraw')
+        space.consoleRequests = requests.filter((r) => r.login !== user)
+      else if (!requests.some((r) => r.login === user))
+        requests.push({
+          login: user,
+          id: randomUUID(),
+          at: new Date().toISOString(),
+        })
+    } else if (
+      ['demo', 'personal', 'suspendDemo', 'restoreDemo'].includes(action)
+    ) {
       if (!space || space.disabled) throw Error('Choose a workspace')
       const sponsor = space.sponsor || space.id
       const login = action === 'personal' ? user : label.toLowerCase()
@@ -164,6 +198,9 @@ export function directory(store, owner, imported = false) {
         })
       }
       if (action === 'remove') {
+        space.consoleRequests = space.consoleRequests?.filter(
+          (r) => r.login !== label,
+        )
         space.members = space.members.filter((m) => m !== label)
         space.invitations = space.invitations?.filter((i) => i.login !== label)
       }
@@ -186,5 +223,15 @@ export function directory(store, owner, imported = false) {
         },
       ]),
     )
-  return { view, change, paths }
+  function consentFor(workspace, user) {
+    const space = spaces.find(
+      (s) =>
+        s.id === workspace &&
+        !s.disabled &&
+        !s.sponsor &&
+        s.members.includes(user),
+    )
+    return space?.consoleRequests?.find((r) => r.login === user)?.id
+  }
+  return { view, change, paths, consentFor }
 }

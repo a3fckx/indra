@@ -10,7 +10,7 @@ import { resolve, extname } from 'node:path'
 import { readFileSync } from 'node:fs'
 import { portable } from './portable.mjs'
 import { workspace } from './workspace.mjs'
-import { read } from './science.mjs'
+import { read, hash } from './science.mjs'
 import { tailnetAccess } from './tailnet.mjs'
 
 const dir = fileURLToPath(new URL('../', import.meta.url))
@@ -26,6 +26,8 @@ function syncProjects() {
     const db = workspace(path, undefined, {
       ...options,
       projectId: id,
+      workspaceId: options.demo ? undefined : options.workspaceId,
+      consentFor: registry.consentFor,
       reserveTurn: (login) => reserveTurn(sessions, login),
       canRun: (user) => !!registry.view(user, id),
     })
@@ -173,6 +175,32 @@ const serve = async (req, res, remote = false, guest = null) => {
         )
       return send(context)
     }
+    if (pathname === '/console/account' && req.method === 'GET') {
+      if (demo || user === owner)
+        return send('Choose a shared workspace as a collaborator', 403)
+      if (process.env.INDRA_DOCKER !== '1') return send({ route: 'host' })
+      const workspace = context.workspaces.find((w) =>
+        w.projects.some((p) => p.id === context.active),
+      ).id
+      const result = await fetch('http://host.docker.internal:4336/account', {
+        method: 'POST',
+        redirect: 'error',
+        signal: AbortSignal.timeout(4000),
+        headers: {
+          authorization:
+            'Bearer ' + readFileSync('/run/secrets/flash', 'utf8').trim(),
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          workspace,
+          actor: hash([workspace, user]),
+          consent: registry.consentFor(workspace, user),
+        }),
+      })
+      if (!result.ok) return send('Account status unavailable', 503)
+      const { route } = await result.json()
+      return send({ route })
+    }
     if (pathname === '/console/usage') return send({ connected: false })
     if (pathname === '/orx/replay') {
       if (user !== owner) return send('Host access required', 403)
@@ -227,11 +255,21 @@ const serve = async (req, res, remote = false, guest = null) => {
         const input = JSON.parse(body)
         const target = context.workspaces.find((w) => w.id === input.workspace)
         if (
+          input.action === 'console' &&
+          (!target?.projects.some((p) => p.id === context.active) || demo)
+        )
+          return send('Choose the shared workspace', 403)
+        if (
           guest &&
           (!target ||
-            !['add', 'demo', 'personal', 'archive', 'restore'].includes(
-              input.action,
-            ))
+            ![
+              'add',
+              'demo',
+              'personal',
+              'archive',
+              'restore',
+              'console',
+            ].includes(input.action))
         )
           return send('Choose an available project action', 403)
         if (

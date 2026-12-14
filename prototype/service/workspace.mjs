@@ -523,6 +523,7 @@ export function workspace(path, executor, options = {}) {
     path,
     executor,
     workspaceId: options.workspaceId,
+    consentFor: options.consentFor,
     canRun: options.canRun,
   })
   const shared = commons({

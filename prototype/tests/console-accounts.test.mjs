@@ -58,12 +58,26 @@ test('Console member must match the workspace, person and restricted model scope
 test('A linked account stays isolated, rotates without changing its scope and fails closed when paused', async (t) => {
   const folder = mkdtempSync(join(tmpdir(), 'indra-accounts-'))
   t.after(() => rmSync(folder, { recursive: true, force: true }))
+  const consent = crypto.randomUUID()
+  await assert.rejects(
+    bindMember({ workspace: lab, org, login, key: 'fixture' }, folder, mock),
+    /opt-in/,
+  )
   const bind = (key) =>
-    bindMember({ workspace: lab, org, login, key }, folder, mock)
+    bindMember({ workspace: lab, org, login, key, consent }, folder, mock)
   const result = await bind('fixture-one')
   assert.ok(!JSON.stringify(result).includes('fixture-one'))
   assert.equal(statSync(accountPath(lab, folder)).mode & 0o777, 0o600)
-  const route = () => resolveAccount(identity(login), folder)
+  const route = () => resolveAccount({ ...identity(login), consent }, folder)
+  assert.throws(() => resolveAccount(identity(login), folder), /paused/)
+  assert.throws(
+    () =>
+      resolveAccount(
+        { ...identity(login), consent: crypto.randomUUID() },
+        folder,
+      ),
+    /paused/,
+  )
   const account = route()
   assert.equal(account.key, 'fixture-one')
   assert.equal(resolveAccount(identity('second@example.org'), folder), null)
@@ -80,7 +94,7 @@ test('A linked account stays isolated, rotates without changing its scope and fa
     undefined,
   )
   pauseMember(lab, login, folder)
-  assert.throws(route, /unavailable/)
+  assert.throws(route, /paused/)
 })
 
 test('Console exports never attribute another member ID to a linked address', () => {
@@ -98,6 +112,7 @@ test('Console exports never attribute another member ID to a linked address', ()
 
 test('Server selects researcher for chat, suggestion, and scheduled work inside the shared workspace', async (t) => {
   const jobs = []
+  const request = crypto.randomUUID()
   const db = workspace(
     undefined,
     async (job) => {
@@ -109,7 +124,12 @@ test('Server selects researcher for chat, suggestion, and scheduled work inside 
         session: crypto.randomUUID(),
       }
     },
-    { workspaceId: lab, probe: () => ({ verified: true }) },
+    {
+      workspaceId: lab,
+      consentFor: (id, user) =>
+        id === lab && user === login ? request : undefined,
+      probe: () => ({ verified: true }),
+    },
   )
   t.after(() => db.stop())
   const first = { user: login },
@@ -118,13 +138,19 @@ test('Server selects researcher for chat, suggestion, and scheduled work inside 
   await db.pump()
   db.root.askDesk({ home: true, text: 'Start over', key: 'h' }, second)
   await db.pump()
-  assert.deepEqual(jobs[0].identity, identity(first.user))
+  assert.deepEqual(jobs[0].identity, {
+    ...identity(first.user),
+    consent: request,
+  })
   assert.deepEqual(jobs[1].identity, identity(second.user))
   assert.equal(jobs[1].session, null)
   db.root.prepareActions({ threadId: ref.threadId, key: 's' }, first)
   await db.pump()
   assert.equal(jobs[2].role, 'actions')
-  assert.deepEqual(jobs[2].identity, identity(first.user))
+  assert.deepEqual(jobs[2].identity, {
+    ...identity(first.user),
+    consent: request,
+  })
   db.root.startGoal(
     { text: 'Review new work', cadence: 'once', key: 'g' },
     second,
@@ -136,16 +162,21 @@ test('Server selects researcher for chat, suggestion, and scheduled work inside 
 
 test('Host view limits routing to current members and keeps credentials on the Mac', async () => {
   const { routesFor } = await import('../service/console.mjs')
+  const consent = crypto.randomUUID()
   const bindings = {
     org,
     users: {
-      [researcher(lab, login)]: { key: 'do-not-send', id: 'user_1' },
+      [researcher(lab, login)]: { consent, key: 'do-not-send', id: 'user_1' },
       [researcher(lab, 'former')]: { key: 'do-not-send', id: 'user_2' },
       [researcher(lab, 'paused')]: { id: 'user_3' },
     },
   }
   const result = routesFor(
-    { id: lab, members: ['owner', login, 'paused'] },
+    {
+      id: lab,
+      members: ['owner', login, 'paused'],
+      consoleRequests: [{ login, id: consent }],
+    },
     bindings,
   )
   assert.deepEqual(

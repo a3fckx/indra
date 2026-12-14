@@ -8,6 +8,7 @@ import {
   researcher,
   bindMember,
   pauseMember,
+  routeFor,
 } from './console-accounts.mjs'
 import { join } from 'node:path'
 import {
@@ -126,9 +127,11 @@ export function routesFor(space, { org, users } = accounts(space.id)) {
     org: org || null,
     members: space.members.map((login) => {
       const account = users[researcher(space.id, login)]
+      const request = space.consoleRequests?.find((r) => r.login === login)
       return {
         login,
-        route: !account ? 'host' : account.key ? 'member' : 'paused',
+        route: routeFor(account, request?.id),
+        requestedAt: request?.at,
         id: account?.id,
       }
     }),
@@ -169,8 +172,14 @@ export async function manageConsole([action, id, org, login]) {
       existsSync(file(id)) && JSON.parse(readFileSync(file(id), 'utf8')).org
     if (action === 'members')
       return routesFor(space, { ...bindings, org: bindings.org || linked })
-    if (action === 'bind' && !space.members.includes(login))
-      throw Error('Choose an existing member by exact sign-in email')
+    const consent = space.consoleRequests?.find((r) => r.login === login)?.id
+    if (
+      action === 'bind' &&
+      (!space.members.includes(login) || !consent || space.sponsor)
+    )
+      throw Error(
+        'The collaborator must request Console membership in Environment first',
+      )
     if (
       (linked && linked !== org && action === 'bind') ||
       (bindings.org && bindings.org !== org)
@@ -209,7 +218,8 @@ export async function manageConsole([action, id, org, login]) {
     }
     const key = input.trim()
     if (!key || /\s/.test(key)) throw Error('Missing or invalid key')
-    if (action === 'bind') return bindMember({ workspace: id, org, login, key })
+    if (action === 'bind')
+      return bindMember({ workspace: id, org, login, key, consent })
     const live = await consoleUsage({ org, key }, [])
     mkdirSync(folder, { recursive: true, mode: 0o700 })
     const path = file(id)
