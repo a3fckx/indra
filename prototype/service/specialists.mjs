@@ -29,12 +29,18 @@ const agents = [
   'scientist',
   'skeptic',
 ]
+const rubric = readFileSync(
+  new URL('../agents/study-review.md', import.meta.url),
+  'utf8',
+)
 const files = new Map(
   agents.map((id) => {
-    const body = readFileSync(
+    let body = readFileSync(
       new URL('../agents/specialists/indra-' + id + '.md', import.meta.url),
       'utf8',
     )
+    if (id === 'scientist' || id === 'skeptic')
+      body = body.replace('\n---\n', () => '\n---\n' + rubric + '\n')
     if (
       !/^---\ndescription: [^\n]+\nmode: subagent\npermissions:\n  - action: "\*"\n    resource: "\*"\n    effect: deny\n---\n/.test(
         body,
@@ -67,6 +73,9 @@ export function tasksFor(search) {
 function taskCall(task, search, index) {
   const prompt = JSON.stringify({
     question: search.question,
+    ...(search.study
+      ? { observations: Object.fromEntries(search.observations.entries()) }
+      : {}),
     ...(task.agent === 'lens' ? { preference: search.lens } : {}),
     passages: task.ids.map((n) => ({
       label: n,
@@ -356,7 +365,9 @@ export async function delegate(
           agent,
           session,
           revision: hash(files.get(agent)),
-          ...(search.study ? { review: report.trim().slice(0, 720) } : {}),
+          ...(search.study
+            ? { review: report.length <= 2400 ? report.trim() : '' }
+            : {}),
           selected: ids.includes(label) ? label : null,
           abstained: label === 0,
         }

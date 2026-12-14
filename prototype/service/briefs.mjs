@@ -19,7 +19,11 @@ function collect(db, user, since, until) {
         'study',
         s.id,
         s.artifact.title,
-        s.artifact.finding,
+        s.assessment?.requestReview && !s.ideaDecision
+          ? s.artifact.finding +
+              ' Follow-up proposed. ' +
+              s.reviews.find((r) => r.agent === 'scientist').stakes
+          : s.artifact.finding,
         measured.at,
         turn.threadId,
       )

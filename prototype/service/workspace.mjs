@@ -1,4 +1,5 @@
 import { briefs } from './briefs.mjs'
+import { ideaDigest } from './assessment.mjs'
 import { studies, studyArtifact } from './discovery.mjs'
 import { researchIndex } from './research-index.mjs'
 import { companion } from './companion.mjs'
@@ -584,7 +585,7 @@ export function workspace(path, executor, options = {}) {
       )
       required(!s.ideaDecision, 'A researcher already reviewed this hypothesis')
       required(
-        hash([s.id, s.artifact.digest, idea]) === digest,
+        !s.replayOf && ideaDigest(s) === digest,
         'Hypothesis changed. Refresh the study.',
       )
       const t = thread(turn.threadId)
@@ -597,8 +598,14 @@ export function workspace(path, executor, options = {}) {
           threadId: t.id,
           sourceIndex,
           anchor: s.id + ' · Hypothesis',
-          text: idea,
+          text: [idea, s.reviews.find((r) => r.agent === 'skeptic')?.check]
+            .filter(Boolean)
+            .join(' '),
         })
+        if (!s.task) {
+          s.task = d.id
+          d.turnId = turn.id
+        }
         d.task = true
         d.studyId = s.id
         decision.task = d.id

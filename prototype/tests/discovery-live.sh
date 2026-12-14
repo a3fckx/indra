@@ -36,11 +36,13 @@ try {
   console.log(
     s?.map?.model,
     s?.reviews?.map((x) => x.agent),
-    s?.task,
+    s?.assessment,
     s?.finding,
   )
-  assert.equal(s.reviews.length, 2)
-  assert.ok(s.task && s.map.model)
+  assert.notEqual(s.assessment.reason, 'incomplete')
+  assert.ok(s.map.model)
+  assert.equal(s.task, undefined)
+  assert.ok(s.reviews.every(r => r.claim && r.check && r.stakes))
   const r = await db.root.researchMap({ question: s.id }, ctx)
   assert.equal(r.hits[0].id, s.id)
   console.log(r.embedded, 'passages')

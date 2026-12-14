@@ -33,6 +33,7 @@ export function tasksFor(ctx) {
   }
   for (const s of data.studies || [])
     if (
+      s.assessment?.requestReview &&
       s.ideaDigest &&
       !s.ideaDecision &&
       !s.replayOf &&

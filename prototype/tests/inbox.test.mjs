@@ -1,3 +1,4 @@
+import { report } from './study-fixture.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { tmpdir } from 'node:os'
@@ -13,10 +14,8 @@ const model = async (job) => ({
   delegation: {
     children: job.search?.study
       ? [
-          {
-            agent: 'scientist',
-            review: 'Forecast drift weakens after detrending.',
-          },
+          report('scientist', { priority: 'basic' }),
+          report('skeptic', { priority: 'basic' }),
         ]
       : [],
   },
@@ -118,6 +117,8 @@ test('A hypothesis can be tracked once without launching an experiment. Passing 
     const study = act(db, 'studies')[0]
     const args = { id: study.id, digest: study.ideaDigest, pursue }
     assert.ok(args.digest)
+    assert.equal(study.assessment.reason, 'routine')
+    assert.equal(study.task, undefined)
     assert.throws(() => act(db, 'reviewIdea', { ...args, digest: 'wrong' }))
     const decision = act(db, 'reviewIdea', args)
     assert.throws(() => act(db, 'reviewIdea', args, 'Jo'), /already reviewed/)

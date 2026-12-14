@@ -9,7 +9,7 @@ On a phone, tap the project title for Chat, Notebook and Datasets. The corner me
 Tasks are grouped by chat. The red dot signals a decision. Blue marks new brief content or active work. Open the linked chat to see the context.
 
 - A local experiment shows its method, scale, tolerance and maximum cost. Swipe right to approve, or left to decline. The same choices work as buttons. The server verifies the plan digest and estimate before it queues the run. A paused queue stays paused.
-- A scientist's proposal has no executable parameters. Swipe right to track it as a shared follow-up or left to pass. The notebook records the choice. A replication task from the reviewer remains separate.
+- When both specialists flag the same consequential decision, open **What would change this?** to see the proposed test. Swipe right to track one shared follow-up or left to pass. Neither choice runs an experiment. Other ideas remain available under **Notebook → Review**.
 - Each scheduled goal has an owner. Open **Settings → Goals and schedules** to manage it. Only the owner can pause or resume it. Scheduled model work uses the configured provider.
 
 ## Daily brief

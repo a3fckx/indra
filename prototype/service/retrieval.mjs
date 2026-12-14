@@ -341,7 +341,7 @@ export function documents(state, runs, network, question = '') {
         s.id + ':task',
         'librarian',
         s.id +
-          ' · Replication task ' +
+          (task.studyId ? ' · Hypothesis follow-up ' : ' · Replication task ') +
           task.id +
           (task.resolved ? ' · Closed' : ' · Open'),
         task.text,
@@ -353,7 +353,8 @@ export function documents(state, runs, network, question = '') {
         'librarian',
         s.id +
           (review.agent === 'scientist'
-            ? ' · Untested scientist hypothesis'
+            ? ' · Untested scientist hypothesis' +
+              (s.ideaDecision?.pursue === false ? ' · Set aside' : '')
             : ' · Reviewer proposal for replication'),
         review.review,
         { ...meta, url: undefined },

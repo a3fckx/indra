@@ -1,3 +1,4 @@
+import { report } from './study-fixture.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -11,7 +12,7 @@ import {
   forecast,
   grid,
 } from '../service/experiment.mjs'
-import { protocolFor, compute } from '../service/discovery.mjs'
+import { protocolFor, compute, studyPlan } from '../service/discovery.mjs'
 import { tasksFor } from '../service/specialists.mjs'
 import { shortcut } from '../src/desk/intent.mjs'
 
@@ -25,12 +26,7 @@ const run = async (job) => ({
   version: 'test',
   session: crypto.randomUUID(),
   delegation: {
-    children: job.search?.study
-      ? [
-          { agent: 'scientist', review: 'Prediction to test.' },
-          { agent: 'skeptic', review: 'Compare with independent data.' },
-        ]
-      : [],
+    children: job.search?.study ? [report('scientist'), report('skeptic')] : [],
   },
 })
 test('Protocols register before measurement and reject changed plans', async () => {
@@ -90,6 +86,31 @@ test('ICON chooses from calibration, exposes the failed fallback and the thresho
   assert.ok(m.mae < m.baseline)
   assert.ok(rows.every((r) => r.value === Math.abs(r.values[2] - r.reference)))
 })
+test('Study interpretation keeps unrelated windows and calibration counts out of the test evidence', () => {
+  const a = experiment('icon')
+  const plan = studyPlan(
+    { request: '/discover icon', study: { id: 'S1' } },
+    a,
+    {
+      model: 'test',
+      hits: [
+        {
+          id: 'prior',
+          agent: 'evidence',
+          literal: 1,
+          quote: 'Different window',
+        },
+      ],
+    },
+  )
+  assert.deepEqual(
+    plan.hits.map((h) => h.id),
+    ['S1', 'S1:test'],
+  )
+  assert.ok(plan.hits[0].quote.includes(a.finding))
+  assert.ok(plan.observations.includes('6 of 32 later days passed.'))
+  assert.ok(!plan.hits[1].quote.includes(JSON.stringify(a.metrics.candidates)))
+})
 test('Chat routing keeps ordinary questions and unsupported variables in conversation', () => {
   assert.equal(shortcut('/discover').name, 'discover')
   assert.equal(shortcut('/discover icon'), null)
@@ -120,8 +141,17 @@ test('Registration, citations, shared notebook, follow-up task and private ranki
   const s = call(db, 'studies')[0]
   assert.equal(s.state, 'COMPLETE', db.root.turns().at(-1).error)
   const before = call(db, 'study', { id: s.id })
-  assert.equal(before.task.task, true)
-  assert.equal(before.task.turnId, s.turn)
+  assert.equal(before.task, undefined)
+  assert.equal(s.assessment.requestReview, true)
+  const decision = call(db, 'reviewIdea', {
+    id: s.id,
+    digest: s.ideaDigest,
+    pursue: true,
+  })
+  const tracked = call(db, 'study', { id: s.id }).task
+  assert.equal(tracked.task, true)
+  assert.equal(tracked.turnId, s.turn)
+  assert.match(tracked.text, /another member/)
   assert.equal(before.interpretation, 'Test result [1].')
   assert.equal(before.references[0].output, s.digest)
   assert.equal(before.study.log.length, 4)
@@ -130,7 +160,7 @@ test('Registration, citations, shared notebook, follow-up task and private ranki
     ['scientist', 'skeptic'],
   )
   call(db, 'rateStudy', { id: s.id, useful: true })
-  call(db, 'respond', { id: s.task, action: 'resolve' })
+  call(db, 'respond', { id: decision.task, action: 'resolve' })
   db.stop()
   db = workspace(path, run, { encode })
   assert.equal(call(db, 'study', { id: s.id }).task.resolved, true)
@@ -156,7 +186,17 @@ test('Registration, citations, shared notebook, follow-up task and private ranki
   assert.equal(cited.weight, undefined)
   call(db, 'askDesk', { text: '/discover eerie' })
   await db.pump()
-  assert.equal(call(db, 'studies')[0].replayOf, s.id)
+  const replay = call(db, 'studies')[0]
+  assert.equal(replay.replayOf, s.id)
+  assert.equal(replay.assessment.requestReview, false)
+  assert.equal(replay.ideaDigest, undefined)
+  assert.throws(() =>
+    call(db, 'reviewIdea', {
+      id: replay.id,
+      digest: s.ideaDigest,
+      pursue: true,
+    }),
+  )
   assert.equal(
     call(db, 'study', { id: s.id }).artifact.digest,
     before.artifact.digest,

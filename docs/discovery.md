@@ -19,7 +19,11 @@ ICON used the stored 12-cell grid at zoom 0 and constructed zooms 1 and 2 by ave
 
 A study belongs to a project and points back to its source chat. The server registers the [decision rules](../prototype/service/discovery-plan.json), input hashes and analysis revision before it requests either calculation. The Docker researcher receives only the protocol name. It runs read-only with resource limits on an internal network. The app verifies the returned plan and result digest, then saves the measurements before asking OpenCode to interpret them.
 
-Two specialists see bounded evidence excerpts. The scientist proposes a falsifiable mechanism. The reviewer proposes a replication or negative control. The main assistant synthesizes their responses and cites the measurements. The reviewer’s proposal becomes a project task. Closing a task records a workflow decision. A new experiment needs its own measurements and criteria.
+The OpenCode scientist and skeptic read the same evidence in parallel. They share a [review guide](../prototype/agents/study-review.md). One can propose a falsifiable mechanism. The other can identify a confounder and a control. Either can abstain. They use the same model, so agreement supplies a second perspective only. It cannot establish novelty, statistical confidence or replication.
+
+The notebook keeps routine ideas. For a red dot in Tasks both agents must flag a consequential decision, select the same observation and decision category, and have at least medium confidence that the check matters. These are qualitative judgments about the need for review. The decision card shows what is at stake, the measurement, a tentative explanation and what would change it. The run record retains the internal ratings. Incomplete reviews and replays never trigger a decision.
+
+Track adds one shared task with the proposed check. Pass sets the idea aside. Either choice binds the measurement and reviews, and leaves the registered outcome unchanged. Running an experiment needs a separate plan and approval. Older notebook entries keep their original reviews and existing tasks.
 
 A candidate raised in the ICON review is that hot-area errors concentrate in cells with high internal variance and mean temperature near 300 K. A useful next test would compare errors by variance at matched distances from 300 K on an unopened simulation, accounting for spatial and temporal dependence. The present study has not tested that hypothesis.
 
@@ -45,4 +49,4 @@ node --test tests/discovery.test.mjs
 
 For the Apple Silicon deployment, run **service/install-embeddings.sh** as the Mac worker user with uv installed. The installer checks the pinned tokenizer and ONNX file digests. Install the updated Mac worker with **python3 service/install-flash.py** when queues are idle and rebuild the app and scientist services together. Keep the local worker and Docker agent revisions aligned.
 
-For a live integration check, run **sh tests/discovery-live.sh** from the prototype directory. It makes hosted provider calls in a disposable project and checks the two specialist responses, replication task, embedding service and a dated follow-up.
+For a live integration check, run **sh tests/discovery-live.sh** from the prototype directory. It makes hosted provider calls in a disposable project and checks the specialist review, absence of automatic tasks, embedding service and a dated follow-up.

@@ -339,6 +339,12 @@
   color: var(--ink-muted);
   font-size: 13px;
 }
+.desk .dk-choice summary {
+  color: var(--ai);
+}
+.desk .dk-choice details p {
+  margin-top: var(--space-2);
+}
 .dk-choice .dk-line .dk-link {
   font-size: 13px;
   min-height: 36px;

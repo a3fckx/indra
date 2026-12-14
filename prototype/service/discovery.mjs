@@ -1,3 +1,4 @@
+import { ideaDigest } from './assessment.mjs'
 import { hash, now } from './science.mjs'
 import { experiment, register } from './experiment.mjs'
 import { specialistVersion } from './specialists.mjs'
@@ -93,8 +94,7 @@ export function studyPlan(job, artifact, mapping) {
         m.spread +
         ' K. Block MAE in K (start, persistence, median) ' +
         JSON.stringify(m.blocks.map((b) => [b.start, b.mae, b.baseline]))
-      : ' Calibration by zoom (mean absolute error in percentage points, days within tolerance) ' +
-        JSON.stringify(m.candidates)
+      : ' Calibration used the first 32 days to select the fallback grid. All errors and pass counts in [1] refer to the separate 32 later days.'
   const hits = [
     make(
       id,
@@ -130,26 +130,13 @@ export function studyPlan(job, artifact, mapping) {
       90,
     ),
   ]
-  // Project context helps formulate proposals. It never replaces a measurement.
-  const prior = mapping.hits.find(
-    (h) =>
-      !h.thread &&
-      h.id !== id &&
-      h.studyId !== id &&
-      h.output !== a.digest &&
-      h.agent !== 'orx' &&
-      h.agent !== 'commons' &&
-      (h.literal > 0 || h.similarity > 0.48),
-  )
-  if (prior)
-    hits.push({
-      ...citation(prior),
-      score: 30,
-      title: 'Earlier context · ' + prior.title,
-    })
+  // Keep other experiments linked in the notebook. Their denominators
+  // and test windows cannot be substituted into this registered result.
   const plan = {
     question: job.request,
     study: id,
+    observations: a.finding.split(/(?<=\.)\s+/),
+    ...(job.study.replayOf ? { replayOf: job.study.replayOf } : {}),
     hits,
     version: specialistVersion,
     policy: hash([mapping.model, hits.map((h) => h.digest)]),
@@ -165,13 +152,7 @@ export function studies(db, user) {
       const { artifact, ...s } = j.study
       return {
         ...s,
-        ideaDigest: s.reviews?.some((r) => r.agent === 'scientist')
-          ? hash([
-              s.id,
-              artifact.digest,
-              s.reviews.find((r) => r.agent === 'scientist').review,
-            ])
-          : undefined,
+        ideaDigest: ideaDigest(j.study),
         turn: j.id,
         threadId: j.threadId,
         state: j.state,

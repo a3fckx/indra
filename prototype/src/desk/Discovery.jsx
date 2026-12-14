@@ -128,8 +128,8 @@ export function Discover({ ctx, label, selectThread }) {
         <Method rules={r} />
         <p>
           Indra will run a retrospective test on a saved simulation, then ask a
-          scientist and a reviewer to propose a follow-up. The new chat, results
-          and task are shared in this project.
+          scientist and a reviewer to assess the result. The chat and study are
+          shared in this project. You decide which ideas become tasks.
         </p>
         <button
           className="dk-primary"
@@ -236,8 +236,16 @@ function Review({ ctx, s, task }) {
   }
   return (
     <>
-      {!s.reviews?.length && (
-        <p>There is no completed specialist review for this study.</p>
+      {s.assessment?.reason === 'incomplete' ? (
+        <p>Specialist review is incomplete. The measurements are saved.</p>
+      ) : (
+        !s.reviews?.length && (
+          <p>
+            {s.assessment
+              ? 'Neither specialist proposed a follow-up.'
+              : 'There is no completed specialist review for this study.'}
+          </p>
+        )
       )}
       {s.reviews
         ?.filter((r) => r.agent === 'scientist')
@@ -246,6 +254,7 @@ function Review({ ctx, s, task }) {
             {s.ideaDecision || s.replayOf ? (
               <div className="dk-box">
                 <small>Untested hypothesis</small>
+                {r.evidence && <small>{r.evidence}</small>}
                 <p>{r.review}</p>
                 {s.ideaDecision && <Idea s={s} />}
               </div>
@@ -258,35 +267,31 @@ function Review({ ctx, s, task }) {
         ?.filter((r) => r.agent !== 'scientist')
         .map((r) => (
           <div key={r.agent} className="dk-box">
-            <small>
-              {r.agent === 'scientist'
-                ? 'Climate scientist · Untested'
-                : 'Reviewer · Proposed control'}
-            </small>
-            <h2>
-              {r.agent === 'scientist' ? 'Next hypothesis' : 'Replication task'}
-            </h2>
-            <p>{r.review}</p>
-            {r.agent === 'skeptic' && task && (
-              <button
-                className="dk-link"
-                disabled={busy}
-                onClick={() =>
-                  submit(() =>
-                    mutate(
-                      'respond',
-                      { id: 'ID!', action: 'String!' },
-                      { id: task.id, action: 'resolve' },
-                    ),
-                  )
-                }
-              >
-                <Check />
-                {task.resolved ? 'Reopen' : 'Complete'} task {task.id}
-              </button>
+            <small>Reviewer · Proposed control</small>
+            {r.evidence && r.evidence !== s.assessment?.observation && (
+              <small>{r.evidence}</small>
             )}
+            <p>{r.review}</p>
           </div>
         ))}
+      {task && (
+        <button
+          className="dk-link"
+          disabled={busy}
+          onClick={() =>
+            submit(() =>
+              mutate(
+                'respond',
+                { id: 'ID!', action: 'String!' },
+                { id: task.id, action: 'resolve' },
+              ),
+            )
+          }
+        >
+          <Check />
+          {task.resolved ? 'Reopen' : 'Complete'} task {task.id}
+        </button>
+      )}
       <strong>Use this study in my searches</strong>
       <div className="dk-buttons">
         {[
@@ -369,7 +374,7 @@ export function StudyPage({ ctx, s, label, selectThread }) {
     return () => {
       active = false
     }
-  }, [s.id, s.state, s.digest, task?.resolved])
+  }, [s.id, s.state, s.digest, s.ideaDecision?.at, task?.resolved])
   const a = record?.artifact
   return (
     <section className="dk-doc dk-study">

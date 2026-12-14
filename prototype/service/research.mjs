@@ -1,3 +1,4 @@
+import { assess } from './assessment.mjs'
 import { compute, studyPlan, priorPlan } from './discovery.mjs'
 import { recall, withRecall } from './recall.mjs'
 import { coachReply, personalTurn, styleFor } from './companion.mjs'
@@ -241,7 +242,7 @@ export function research({
             job.prompt
         }
       }
-      const hits = job.briefDate ? [] : recall(state(), job)
+      const hits = job.briefDate || job.study ? [] : recall(state(), job)
       const request = withRecall(personalTurn(job, state()), hits)
       const links = hits.map(({ id, target, title }) => ({ id, target, title }))
       let agents = [],
@@ -326,7 +327,11 @@ export function research({
               runId,
             })),
         }
-        request.search = current().search = studyPlan(job, artifact, mapping)
+        request.search = current().search = studyPlan(
+          { ...job, study: saved },
+          artifact,
+          mapping,
+        )
         saved.log.push({
           step: 'Evidence linked',
           at: now(),
@@ -400,6 +405,14 @@ export function research({
       const rows = records(t).filter((r) => live.evidence.includes(r.id))
       if (live.designPanel) live.panel = composePanel(live, rows[0], text)
       if (live.search) {
+        if (live.study) {
+          const { assessment, reviews, reports } = assess(
+            live.search,
+            result.delegation?.children,
+          )
+          Object.assign(live.study, { assessment, reviews })
+          if (result.delegation) result.delegation.children = reports
+        }
         const summary = answer(live.search, result.delegation)
         live.report = {
           ...summary,
@@ -426,28 +439,18 @@ export function research({
       })
       if (live.study) {
         const study = live.study
-        const reviews =
-          result.delegation?.children?.filter((x) => x.review) || []
-        study.reviews = reviews
         study.log.push({
-          step: reviews.length
-            ? 'Specialists reviewed'
-            : 'Interpretation recorded',
+          step: study.assessment.requestReview
+            ? 'Decision requested'
+            : 'Notebook review',
           at: now(),
-          digest: hash([reviews, output.text]),
+          digest: hash([
+            study.artifact.digest,
+            study.assessment,
+            study.reviews,
+            output.text,
+          ]),
         })
-        const challenge = reviews.find((x) => x.agent === 'skeptic')
-        if (challenge) {
-          const d = mutations.discuss({
-            threadId: t.id,
-            sourceIndex: replies.length - 1,
-            anchor: study.id + ' · Replication',
-            text: challenge.review.slice(0, 1200),
-          })
-          d.turnId = live.id
-          d.task = true
-          study.task = d.id
-        }
       }
       mark(
         live,

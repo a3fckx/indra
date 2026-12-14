@@ -46,7 +46,19 @@ export function Signal({ urgent = false, label }) {
 
 // Commit only on release after deliberate horizontal travel. Scrolling,
 // pointer cancellation and a changing plan all leave the decision untouched.
-function Swipe({ id, title, body, detail, inspect, yes, no, commit, busy }) {
+function Swipe({
+  id,
+  title,
+  body,
+  detail,
+  inspect,
+  yes,
+  no,
+  commit,
+  busy,
+  urgent = true,
+  children,
+}) {
   const drag = useRef(null)
   const [dx, move] = useState(0)
   const threshold = (el) => Math.max(74, el.clientWidth * 0.31)
@@ -116,7 +128,7 @@ function Swipe({ id, title, body, detail, inspect, yes, no, commit, busy }) {
       >
         <div className="dk-line">
           <small>
-            <Signal urgent label="Decision" /> {title}
+            {urgent && <Signal urgent label="Decision" />} {title}
           </small>
           {inspect && (
             <button className="dk-link" onClick={inspect}>
@@ -125,6 +137,7 @@ function Swipe({ id, title, body, detail, inspect, yes, no, commit, busy }) {
           )}
         </div>
         <p>{body}</p>
+        {children}
         <small>{detail}</small>
         <div className="dk-directions">
           <button disabled={busy} onClick={() => commit(false)}>
@@ -145,6 +158,8 @@ export function Idea({ s, save, busy, inspect }) {
   const idea = s.reviews?.find((r) => r.agent === 'scientist')
   if (!idea) return null
   const choice = s.ideaDecision
+  const urgent = !!s.assessment?.requestReview
+  const critique = s.reviews.find((r) => r.agent === 'skeptic')
   if (choice)
     return (
       <small>
@@ -156,10 +171,13 @@ export function Idea({ s, save, busy, inspect }) {
     <Swipe
       key={s.ideaDigest}
       id={s.id}
-      title={s.id + ' · Proposed hypothesis'}
-      body={idea.review}
+      urgent={urgent}
+      title={
+        s.id + (urgent ? ' · Track this check?' : ' · Untested hypothesis')
+      }
+      body={urgent ? idea.stakes : idea.claim || idea.review}
       inspect={inspect}
-      detail="Track adds a project task. This idea has no executable plan yet."
+      detail="Track adds a shared task. No experiment runs."
       yes="Track"
       no="Pass"
       busy={busy}
@@ -172,7 +190,20 @@ export function Idea({ s, save, busy, inspect }) {
           ),
         )
       }
-    />
+    >
+      {idea.claim && (
+        <>
+          {idea.evidence && <small>{idea.evidence}</small>}
+          {urgent && <p>{idea.claim}</p>}
+          <details>
+            <summary>What would change this?</summary>
+            {!urgent && <p>{idea.stakes}</p>}
+            <p>{idea.check}</p>
+            {inspect && critique && <p>{critique.review}</p>}
+          </details>
+        </>
+      )}
+    </Swipe>
   )
 }
 export function RunDecision({ r, busy, save, inspect, paused }) {
