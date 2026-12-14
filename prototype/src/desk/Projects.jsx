@@ -198,7 +198,7 @@ export function Projects({ ctx }) {
                 <>
                   <p>
                     {space.browserOrigin
-                      ? 'Add their email, then share the link. They sign in with a code sent to that address.'
+                      ? 'Add the email they’ll use to sign in, then share the link. Each person needs their own invitation.'
                       : 'Invite by exact Tailscale login. They also need private network access to Indra.'}{' '}
                     Members can read, edit and approve work in all spaces in{' '}
                     {space.name}.

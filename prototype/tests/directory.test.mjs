@@ -145,3 +145,18 @@ test('browser membership stays within the designated workspace even for a multi-
   registry.change(owner, { action: 'remove', workspace: id, name: member })
   assert.equal(registry.view(member, undefined, id), null)
 })
+
+test('Workspace membership matches only the invited email, even within one organization', (t) => {
+  const registry = directory(temp(t), owner, true)
+  const { id } = registry.change(owner, {
+    action: 'workspace',
+    name: 'Friends',
+  })
+  const invited = 'sam@lab.example.org'
+  registry.change(owner, { action: 'add', workspace: id, name: invited })
+  assert.equal(registry.view(invited, undefined, id).owner, false)
+  assert.equal(registry.view('colleague@lab.example.org', undefined, id), null)
+  assert.equal(registry.view('sam@gmail.com', undefined, id), null)
+  registry.change(owner, { action: 'remove', workspace: id, name: invited })
+  assert.equal(registry.view(invited, undefined, id), null)
+})
