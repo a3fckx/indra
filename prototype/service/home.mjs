@@ -27,17 +27,32 @@ export function continuation(text) {
     parts.some((s) => !s || /https?:|^\//i.test(s))
   )
     return { text: body, card: null }
-  const [title, detail, question] = parts
+  const [heading, detail, question] = parts
+  const split = heading.indexOf(' / ')
+  const title = split > 0 ? heading.slice(split + 3).trim() : heading
+  const theme = split > 0 ? heading.slice(0, split).trim() : undefined
   if (
+    !title ||
     title.length > 80 ||
+    (theme && theme.length > 50) ||
     detail.length > 200 ||
-    !/^\p{L}.{6,158}[?？]$/u.test(question)
+    (question !== '-' && !/^\p{L}.{6,158}[?？]$/u.test(question))
   )
     return { text: body, card: null }
-  return { text: body, card: { title, detail, question } }
+  if (question === '-')
+    return { text: body, card: null, memory: { theme, title, detail } }
+  return { text: body, card: { theme, title, detail, question } }
 }
 
-function excerpt(text) {
+// The same topic may appear under different themes in a long Home thread.
+export function topicKey(summary) {
+  if (summary?.title)
+    return JSON.stringify([summary.theme || '', summary.title])
+      .normalize('NFC')
+      .toLowerCase()
+}
+
+export function excerpt(text) {
   const prose =
     text.split('\n').find((line) => line.trim() && !/^\s*[#|]/.test(line)) ||
     text
@@ -97,7 +112,7 @@ export function homeCards(db, user) {
       if (j.briefDate || study?.replayOf) continue
       // Home can hold several research topics. A reply replaces its parent
       // even when the agent revises the title. Decisions stay until reviewed.
-      const topic = j.card?.title.toLowerCase()
+      const topic = topicKey(j.card || j.memory)
       const candidate =
         !resumed.has(j.id) && (home && topic ? !topics.has(topic) : latest)
       latest = false

@@ -10,6 +10,8 @@ The Docker pilot and the native workspace below use separate storage and ports. 
 
 [Design handoff and agent actions](../research/components.md) · [Tasks](http://127.0.0.1:4317/#tasks) · [Skills & bundles](http://127.0.0.1:4317/#library/bundles)
 
+See [Project Home](../docs/project-home.md) for the research timeline, study replay, and local ACP and MCP setup.
+
 ## Start locally
 
 Keep the parent project's design, research and schema folders in place. Tested with Node 22.22.2 and OpenCode 2.4.5. Use Python 3 for the shared design checker. The initial install and verification of the research bundle require a local OpenCode v2 binary. Set `INDRA_OPENCODE` to its absolute path if it is outside the location below. From this folder, use `npm ci` on a clean install, then run the following commands.

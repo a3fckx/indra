@@ -1,3 +1,6 @@
+import { setupFiles } from './setup.mjs'
+import { example } from './workflow.mjs'
+import { timeline, exportNotes } from './memory.mjs'
 import { homeCards } from './home.mjs'
 import { briefs } from './briefs.mjs'
 import { ideaDigest } from './assessment.mjs'
@@ -937,6 +940,10 @@ export function workspace(path, executor, options = {}) {
     ...assistant.queries,
     ...inbox.queries,
     homeThread: () => db.homeThread,
+    exportNotes: ({ ids }, ctx) => exportNotes(db, ctx?.user, ids),
+    setupFiles,
+    workflowExample: example,
+    timeline: (_, ctx) => timeline(db, ctx?.user),
     homeCards: (_, ctx) => homeCards(db, ctx?.user),
     studies: (_, ctx) => studies(db, ctx?.user),
     study: ({ id }, ctx) => studyArtifact(db, id, ctx?.user),

@@ -231,6 +231,7 @@ export function ReplyTools({ ctx, thread, turn, through, selectThread }) {
   )
 }
 export function ProjectNotebook({
+  timeline,
   ctx,
   thread,
   complete,
@@ -303,6 +304,9 @@ export function ProjectNotebook({
       <div>
         <small>{label}</small>
         <h1>Notebook</h1>
+        <button className="dk-link" onClick={timeline}>
+          <Clock3 /> Timeline
+        </button>
         <p>Shared notes, saved replies and results from this project.</p>
       </div>
       <StudyList ctx={ctx} />

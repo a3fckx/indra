@@ -103,6 +103,29 @@ def test_inbox(base):
         expect(page.get_by_label('Brief time')).to_have_value('07:15')
         click('Environment')
         expect(page.get_by_text('Connected',exact=True)).to_be_visible()
+        page.goto(base+'/#desk/chat/home')
+        expect(page.locator('#reply-A8')).to_have_count(0)
+        click('Show 6 earlier messages')
+        expect(page.locator('#reply-A8')).to_be_visible()
+        page.reload()
+        click('Show sidebar')
+        click('Timeline')
+        page.get_by_label('Filter by topic').select_option(label='Oceans')
+        expect(page.locator('.dk-timeline details')).to_have_count(7)
+        page.get_by_label('Search timeline').fill('Layer 0')
+        expect(page.locator('.dk-timeline details')).to_have_count(1)
+        page.locator('.dk-timeline summary').click()
+        click('Original reply · A8')
+        expect(page.locator('#reply-A8')).to_be_in_viewport()
+        click('More options')
+        click('Settings')
+        click('Plugins and agents')
+        click('Files')
+        page.locator('summary').filter(has_text='indra-chat.md').click()
+        click('Workflows')
+        with page.expect_download() as download:
+            click('Download workflow.md')
+        assert '~~~indra' in download.value.path().read_text()
         assert not errors,errors
         browser.close()
         print('Swipe, cancellation, scheduling, profile and environment checks passed')
@@ -114,11 +137,17 @@ if __name__=='__main__':
         subprocess.run(['node','--input-type=module','-e',"""
           import {workspace} from './service/workspace.mjs'
           const db=workspace(process.argv[1],async job=>({
-            text:'The comparison is open.\\n[[resume: '+job.request+' | We need a baseline. | What would change the estimate?]]',
+            text:job.request.startsWith('Layer ') ?
+              'A settled answer.\\n[[resume: Oceans / '+job.request+' | A baseline. | -]]' :
+              'The comparison is open.\\n[[resume: '+job.request+' | We need a baseline. | What would change the estimate?]]',
             session:crypto.randomUUID()
           }))
           for(const text of ['Rainfall','Snowfall','Temperature','Salinity','Winds','Clouds','Pressure']){
             db.root.askDesk({text,key:crypto.randomUUID()},{user:'Researcher'})
+            await db.pump()
+          }
+          for (let i=0;i<7;i++) {
+            db.root.askDesk({text:'Layer '+i,home:true,key:crypto.randomUUID()},{user:'Researcher'})
             await db.pump()
           }
           for (const runId of ['R1','R2'])db.root.replay({runId,key:crypto.randomUUID()})

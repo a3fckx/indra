@@ -1,3 +1,4 @@
+import { Timeline } from './Timeline.jsx'
 import { CloseButton } from './Widgets.jsx'
 import { Tasks, Brief, Settings } from './Inbox.jsx'
 import { locationOf } from './Project.jsx'
@@ -19,6 +20,7 @@ import { gql, mutate } from '../client.mjs'
 import { chatIndex } from './search.mjs'
 
 const titles = {
+  timeline: 'Timeline',
   search: 'Search project',
   profile: 'Your profile',
   goals: 'Tasks',
@@ -66,6 +68,7 @@ export function Companion({ panel, show, ctx, selectThread, review }) {
     panel,
   }
   const View = {
+    timeline: Timeline,
     search: Find,
     profile: Profile,
     goals: panel.offer ? Goals : Tasks,

@@ -1,3 +1,4 @@
+import { Plugins } from './Plugins.jsx'
 import { Device } from './Device.jsx'
 import { CloseButton } from './Widgets.jsx'
 import { locationOf, branchChat } from './Project.jsx'
@@ -9,7 +10,6 @@ import {
   Database,
   Layers,
   Cpu,
-  Puzzle,
   BookOpen,
   Check,
 } from 'lucide-react'
@@ -81,10 +81,9 @@ export function SpacePanel({ ctx, tab, actions, show }) {
           {runtime.missing?.length > 0 && (
             <p role="alert">{runtime.missing.join(', ')}</p>
           )}
-          <details>
-            <summary>Agent configuration</summary>
-            <code>{runtime.settings}</code>
-          </details>
+          <a href="#desk/plugins">
+            Plugins and agent files <ArrowUpRight />
+          </a>
         </section>
         {!preview && data.scope && <Usage data={data} />}
         <section className="dk-box">
@@ -118,104 +117,7 @@ export function SpacePanel({ ctx, tab, actions, show }) {
         </section>
       </section>
     )
-  if (tab === 'plugins')
-    return (
-      <section className="dk-doc">
-        <div className="dk-line">
-          <h1>Plugins</h1>
-          <Puzzle />
-        </div>
-        <section className="dk-box">
-          <h2>Connected tools</h2>
-          {!preview && data.myProfile && (
-            <details>
-              <summary>
-                <BookOpen />
-                Personal reviewer
-                <span>{data.myProfile.specialist ? 'Enabled' : 'Off'}</span>
-              </summary>
-              <p>
-                OpenCode can add a reviewer to compare sources using the skill
-                you approve. It can nominate one relevant passage or abstain.
-              </p>
-              <button
-                className="dk-link"
-                onClick={() => show({ kind: 'profile' })}
-              >
-                Manage skill <ArrowUpRight />
-              </button>
-            </details>
-          )}
-          <details>
-            <summary>
-              <Puzzle />
-              Indra Link
-              <span>{connection?.verified ? 'Verified' : 'Local'}</span>
-            </summary>
-            <p>
-              Checks the installed research agents before a prompt reaches the
-              model.
-            </p>
-            {data.actionSets?.find((s) => s.version) && (
-              <p>
-                Latest suggestion agent · OpenCode{' '}
-                {data.actionSets.find((s) => s.version).version}
-              </p>
-            )}
-          </details>
-          <details>
-            <summary>
-              <Database />
-              DKRZ catalogue<span>{cloud?.count} datasets</span>
-            </summary>
-            <p>
-              Search the local index and compare monthly EERIE temperatures.
-              Other fields link to their provider.
-            </p>
-            <a href="#desk/datasets">
-              Datasets <ArrowUpRight />
-            </a>
-          </details>
-          <details>
-            <summary>
-              <Layers />
-              ClimateClaw
-              <span>
-                {federation.climateClaw ? 'Client verified' : 'Unverified'}
-              </span>
-            </summary>
-            <p>
-              The Freva client reads local simulation results. Verification
-              covers the client and two output hashes.
-            </p>
-            {federation.climateClaw && (
-              <code>{federation.climateClaw.revision}</code>
-            )}
-          </details>
-          {data.connectors?.map((c) => (
-            <details key={c.id}>
-              <summary>
-                {c.kind}
-                <span>{c.status}</span>
-              </summary>
-              <code>{c.id}</code>
-            </details>
-          ))}
-        </section>
-        <section className="dk-box">
-          <h2>Research agents</h2>
-          {runtime.roles.map((r) => (
-            <details key={r.id}>
-              <summary>
-                {r.id}
-                <span>{r.revision.slice(0, 10)}</span>
-              </summary>
-              <p>{r.description}</p>
-            </details>
-          ))}
-        </section>
-      </section>
-    )
+  if (tab === 'plugins') return <Plugins {...{ ctx, show, connection }} />
   const results = commons.catalog.filter((c) =>
     (c.title + ' ' + c.summary).toLowerCase().includes(filter.toLowerCase()),
   )

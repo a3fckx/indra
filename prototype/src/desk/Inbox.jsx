@@ -14,6 +14,7 @@ import {
   Pause,
   Play,
   Activity,
+  Puzzle,
 } from 'lucide-react'
 import React, { useRef, useState, useEffect } from 'react'
 import { mutate, decide } from '../client.mjs'
@@ -531,6 +532,17 @@ export function Settings({ ctx, data, show, close, save, busy, panel }) {
         >
           <CalendarClock />
           <strong>Goals and schedules</strong>
+          <ChevronRight />
+        </button>
+        <button
+          className="dk-group-title"
+          onClick={() => {
+            close()
+            ctx.navigate('desk/plugins')
+          }}
+        >
+          <Puzzle />
+          <strong>Plugins and agents</strong>
           <ChevronRight />
         </button>
         <button

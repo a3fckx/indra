@@ -131,7 +131,9 @@ export function Header({
         onClick={() => toggle('views')}
       >
         <span>
-          {tab === 'chat' ? space?.name || 'Indra' : tabs[tab] || tab}
+          {tab === 'chat'
+            ? space?.name || 'Indra'
+            : tabs[tab] || tab.charAt(0).toUpperCase() + tab.slice(1)}
         </span>
         <ChevronDown />
       </button>

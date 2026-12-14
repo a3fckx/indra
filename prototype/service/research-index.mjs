@@ -1,3 +1,4 @@
+import { timeline } from './memory.mjs'
 import { hash } from './science.mjs'
 import { model, vectors } from './encoder.mjs'
 import { documents, rank } from './retrieval.mjs'
@@ -16,6 +17,15 @@ function corpus(db, runs, network, user, question, exclude) {
     docs.push({ id, title, quote, agent: 'librarian', digest, ...link })
   }
   if (db.personal?.[hash(user)]?.recall !== false) {
+    for (const item of timeline(db, user)) {
+      if (item.thread === exclude || item.kind !== 'Summary') continue
+      add(
+        'memory:' + item.id,
+        item.theme + ' · ' + item.title,
+        'Conversation summary · ' + item.at.slice(0, 10) + ' · ' + item.detail,
+        { thread: item.thread, target: item.id },
+      )
+    }
     for (const t of db.threads) {
       if (t.id === exclude || archived.has(t.id)) continue
       for (const [i, m] of t.messages.entries()) {

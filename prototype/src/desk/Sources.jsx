@@ -216,7 +216,7 @@ export function Citations({ ctx, turn, inspect, ask }) {
   const sourceId = React.useId()
   const sourceButton = useRef(null)
   const hit = citations[show]
-  const comparison = citations.find((c) => c.id === 'eerie:comparison')
+  const comparison = citations.find((c) => c.id === 'eerie:comparison' && c.points?.length)
   if (!citations.length) return null
   const rate = (useful) =>
     ctx.act(() =>

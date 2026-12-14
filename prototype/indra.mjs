@@ -11,15 +11,25 @@ if (args[0] === 'up') {
   )
 } else {
   try {
-    const result =
-      args[0] === 'console'
-        ? await (
-            await import('./service/console.mjs')
-          ).manageConsole(args.slice(1))
-        : args[0] === 'connect'
-          ? await (await import('./service/connect.mjs')).connectClient(args[1])
-          : await command(args.join(' '), true)
-    console.log(JSON.stringify(result, null, 2))
+    if (args[0] === 'workflow' || args[0] === 'setup') {
+      const out =
+        args[0] === 'workflow'
+          ? (await import('./service/workflow.mjs')).runFile(args[1])
+          : (await import('./service/setup.mjs')).setup(args[1])
+      console.log(JSON.stringify(out, null, 2))
+    } else {
+      const result =
+        args[0] === 'console'
+          ? await (
+              await import('./service/console.mjs')
+            ).manageConsole(args.slice(1))
+          : args[0] === 'connect'
+            ? await (
+                await import('./service/connect.mjs')
+              ).connectClient(args[1])
+            : await command(args.join(' '), true)
+      console.log(JSON.stringify(result, null, 2))
+    }
   } catch (e) {
     console.error(
       e.message === 'fetch failed'

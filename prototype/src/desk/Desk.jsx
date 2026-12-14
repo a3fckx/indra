@@ -1,4 +1,5 @@
 import {
+  History as TimelineIcon,
   House,
   Sunrise,
   Settings2,
@@ -328,6 +329,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
       case 'discover':
         open('notebook/discover')
         break
+      case 'timeline':
       case 'settings':
       case 'schedules':
       case 'brief':
@@ -512,7 +514,17 @@ export function Desk({ ctx, dark, toggleTheme }) {
   const seeded = t.id === 'I1' && t.messages.length >= 4
   const r1 = results.find((r) => r.id === 'R1'),
     r2 = results.find((r) => r.id === 'R2')
-  const log = t.messages.slice(seeded ? 4 : 0)
+  const [fullHistory, expandHistory] = useState(false)
+  // Keep the newest exchanges in view without changing original anchors.
+  const start = seeded
+    ? 4
+    : home && !fullHistory && !target && t.messages.length > 12
+      ? t.messages.findIndex(
+          (m, i) => i >= t.messages.length - 8 && m.actor === 'Researcher',
+        )
+      : 0
+  const offset = Math.max(0, start)
+  const log = t.messages.slice(offset)
   return (
     <div
       className={
@@ -587,6 +599,13 @@ export function Desk({ ctx, dark, toggleTheme }) {
                 >
                   <House />
                   Home
+                </button>
+                <button
+                  className="dk-goals"
+                  onClick={() => openControl('timeline')}
+                >
+                  <TimelineIcon />
+                  Timeline
                 </button>
                 <button
                   className="dk-goals"
@@ -714,6 +733,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
           {tab === 'notebook' ? (
             <ProjectNotebook
               thread={t}
+              timeline={() => openControl('timeline')}
               inspect={inspect}
               selectThread={selectThread}
               ctx={ctx}
@@ -884,6 +904,11 @@ export function Desk({ ctx, dark, toggleTheme }) {
                   </div>
                 </>
               )}
+              {home && offset > 0 && (
+                <button className="dk-link" onClick={() => expandHistory(true)}>
+                  Show {offset} earlier messages
+                </button>
+              )}
               {log.map((m, i) => {
                 const turn = jobs.find((j) => j.id === m.turn),
                   p = turn?.panel,
@@ -892,9 +917,9 @@ export function Desk({ ctx, dark, toggleTheme }) {
                       v.id === p?.runId &&
                       v.receipt.outputs[0].sha256 === p.output,
                   )
-                const anchor = turn?.id || 'm' + (i + (seeded ? 4 : 0))
+                const anchor = turn?.id || 'm' + (i + offset)
                 return (
-                  <React.Fragment key={i}>
+                  <React.Fragment key={anchor}>
                     <div
                       id={'reply-' + anchor}
                       className={
@@ -979,7 +1004,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
                               ctx={ctx}
                               thread={t}
                               turn={turn}
-                              through={i + (seeded ? 4 : 0)}
+                              through={i + offset}
                               selectThread={selectThread}
                             />
                             {turn && (

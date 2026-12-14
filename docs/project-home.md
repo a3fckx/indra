@@ -12,6 +12,16 @@ During a substantive answer, the chat agent can supply a topic, summary and ques
 
 Each project builds this view from its own records. The stack respects personal archives and disappears when project recall is disabled. Opening it requires no additional model inference.
 
+## Timeline
+
+Open **Timeline** from the sidebar or Notebook, or type `/timeline`. Home folds older messages after twelve messages. Expand them in place or open an original reply from the timeline. The source messages stay intact.
+
+Indra can attach a short summary, theme and topic while answering. A settled topic stays in the timeline and retires its suggestion. A follow-up can become a Home card. Related replies link back to prior turns in that topic, branches, explicit continuations and recalled evidence. Unannotated replies use excerpts. A measurement uses the recorded study finding. Verify summaries against their sources.
+
+Project search indexes summaries alongside the original text. When a conversation grows, Indra can include up to four earlier entries outside the recent seven messages. It matches the question to prior topics, follows related replies and can restore recent topics for a fresh session. Personal archives and project recall preferences apply to this view and its exports. Home itself remains shared within the project.
+
+Filter by theme or search and choose **Markdown** to export all matches, including older pages. Keep private exports within the intended audience. The file records turn IDs, source hashes and links between entries. A saved study adds a replay step with its plan and expected output hash.
+
 ## Tasks
 
 Tasks are grouped by chat. The red dot signals a decision. Blue marks new brief content or active work. Open the linked chat to see the context.
@@ -31,6 +41,22 @@ The brief collects measured results, completed updates from the member's goals, 
 **Settings → Environment** shows the signed-in browser's connection to project events, including live specialist progress. The web app can be installed on supporting devices. The browser listens while it is open. The Mac runs the queue, schedules and brief delivery independently. Installation does not grant access to local files or shell commands.
 
 The bottom-left profile controls personal preferences and display name for this project. Authentication and attribution still use the signed-in account.
+
+## Plugins and agents
+
+In **Settings → Plugins and agents**, Connections separates available tools and datasets from directory listings. Files shows agent instructions, versions and skills. Workflows offers an editable example and a link to the timeline.
+
+From the prototype directory in an installed checkout, run
+
+~~~sh
+node indra.mjs setup my-indra
+node indra.mjs workflow my-indra/workflow.md
+node indra.mjs workflow timeline.md
+~~~
+
+The last command expects a downloaded timeline with a simulation study. The runner reads one version 1 Indra block with 1–16 steps. Each step names a registered EERIE or ICON test and pins its plan. Exported steps also check the result digest. Replay recomputes the measurements locally. It skips narrative text, model interpretation and proposed experiments.
+
+Setup creates a new directory. Merge the Indra entry from `my-indra/client.json` into an [OpenCode ACP client](https://opencode.ai/docs/cli/acp/) that supports agent_servers. Use your own provider sign-in and select the indra agent. Its editable instructions live in `profile/agents/indra.md`. The local MCP definition lives in `profile/opencode.json`. Review both files before adding a server. Paths depend on the checkout. Generate a fresh folder after moving it. No project chats or provider keys are included.
 
 ## Checks
 

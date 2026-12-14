@@ -307,6 +307,10 @@ extend type Mutation {
 extend type Query {
   homeThread: ID
   homeCards: JSON!
+  timeline: JSON!
+  exportNotes(ids:[ID!]!): String!
+  setupFiles: JSON!
+  workflowExample: String!
   dailyBrief: JSON
 }
 extend type Mutation {

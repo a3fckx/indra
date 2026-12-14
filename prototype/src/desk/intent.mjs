@@ -11,7 +11,7 @@ export function shortcut(input) {
     .replace(/^(?:(?:can|could|would) you |please )+/i, '')
     .replace(/[.!?]+$/, '')
   const open = text.match(
-    /^(?:go to|show|open|bring up)(?: me)?(?: the| my| project)? (daily brief|settings|schedules|notebook|datasets|tasks|goals|profile|plugins|environment|terminal|projects|workspaces|sources|feedback|search)$/i,
+    /^(?:go to|show|open|bring up)(?: me)?(?: the| my| project)? (timeline|daily brief|settings|schedules|notebook|datasets|tasks|goals|profile|plugins|environment|terminal|projects|workspaces|sources|feedback|search)$/i,
   )
   if (open) {
     const name = open[1].toLowerCase()

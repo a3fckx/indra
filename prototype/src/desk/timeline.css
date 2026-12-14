@@ -1,0 +1,57 @@
+.dk-inbox.dk-timeline select {
+  min-width: 0;
+  flex: 1;
+}
+.dk-timeline .dk-line button {
+  flex: none;
+}
+.dk-timeline summary span {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.dk-timeline summary strong {
+  font-weight: 520;
+}
+.dk-timeline .dk-group details {
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--stroke);
+  overflow-wrap: anywhere;
+}
+.dk-timeline .dk-group summary small {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+.dk-timeline .dk-group p {
+  margin-block: var(--space-3);
+}
+.dk-timeline button.dk-link {
+  text-align: left;
+  min-height: 44px;
+}
+.dk-config .dk-segments {
+  max-width: 100%;
+  align-self: stretch;
+}
+.dk-config .dk-segments button {
+  min-width: 0;
+  flex: 1;
+  padding-inline: var(--space-1);
+}
+.dk-config .dk-box,
+.dk-config details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dk-config .dk-box pre {
+  max-height: 40dvh;
+  overflow: auto;
+  white-space: pre-wrap;
+  background: var(--glass);
+  border-radius: var(--radius-control);
+  font: 13px/1.55 var(--font-mono);
+  padding: var(--space-3);
+}
+.dk-config .dk-box .dk-link {
+  min-height: 44px;
+}
