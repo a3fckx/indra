@@ -1,3 +1,4 @@
+import { answer } from './retrieval.mjs'
 import { actionAgent } from './actions.mjs'
 import { hash } from './science.mjs'
 import { delegate } from './specialists.mjs'
@@ -21,6 +22,10 @@ import { fileURLToPath } from 'node:url'
 import { setTimeout as wait } from 'node:timers/promises'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
+export const chatAgent = readFileSync(
+  join(root, 'agents/chat/indra-chat.md'),
+  'utf8',
+)
 const model = join(root, '.indra/models/qwen.gguf')
 const weights =
   '6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e'
@@ -239,7 +244,7 @@ function client(child, signal) {
     }
   }
 }
-function stage(home, port, roles, actions = false) {
+function stage(home, port, roles, extra) {
   const cwd = join(home, 'project'),
     configDir = join(home, 'config/opencode')
   const nonce = randomBytes(16).toString('hex')
@@ -259,13 +264,14 @@ function stage(home, port, roles, actions = false) {
     writeFileSync(path, body, { mode: 0o600 })
   }
   for (const role of roles) install('agents/' + role.file, role.source)
-  if (actions) install('agents/indra-actions.md', actionAgent)
+  if (extra) install(extra.file, extra.source)
+  const settings = config(port)
+  if (extra?.source === chatAgent)
+    settings.providers.indra.body.max_completion_tokens = 768
   install('plugins/indra-link.js', plugin)
-  writeFileSync(
-    join(configDir, 'opencode.json'),
-    JSON.stringify(config(port)),
-    { mode: 0o600 },
-  )
+  writeFileSync(join(configDir, 'opencode.json'), JSON.stringify(settings), {
+    mode: 0o600,
+  })
   const env = {
     HOME: home,
     PATH: '/opt/homebrew/bin:/usr/bin:/bin',
@@ -281,9 +287,8 @@ function stage(home, port, roles, actions = false) {
     if (!existsSync(f)) throw Error('OpenCode did not load indra.link')
     const receipt = JSON.parse(readFileSync(f))
     if (
-      (actions &&
-        readFileSync(join(configDir, 'agents/indra-actions.md'), 'utf8') !==
-          actionAgent) ||
+      (extra &&
+        readFileSync(join(configDir, extra.file), 'utf8') !== extra.source) ||
       receipt.plugin !== 'indra.link' ||
       receipt.nonce !== nonce ||
       roles.some((r) => sha(r.source) !== receipt.hashes[r.id])
@@ -328,9 +333,13 @@ export function connect(roles) {
   }
 }
 export async function runAgent(job, store, signal, roles) {
-  const actions = job.role === 'actions'
-  const profile = actions
-    ? { revision: hash(actionAgent) }
+  const extra = job.conversation
+    ? { file: 'agents/indra-chat.md', source: chatAgent }
+    : job.role === 'actions'
+      ? { file: 'agents/indra-actions.md', source: actionAgent }
+      : null
+  const profile = extra
+    ? { revision: hash(extra.source) }
     : roles.find((r) => r.id === job.role)
   if (!profile || profile.revision !== job.revision)
     throw Error('Agent changed. Send a new request.')
@@ -338,10 +347,10 @@ export async function runAgent(job, store, signal, roles) {
   await check()
   const port = docker ? 8080 : await portNumber()
   const { cwd, env, verify } = stage(
-    resolve(store + (actions ? '.actions.runtime' : '.runtime')),
+    resolve(store + (extra ? '.' + job.role + '.runtime' : '.runtime')),
     port,
     roles,
-    actions,
+    extra,
   )
   const key = docker
     ? readFileSync('/run/secrets/model', 'utf8').trim()
@@ -395,14 +404,17 @@ export async function runAgent(job, store, signal, roles) {
       if (i === 149) throw Error('Local model startup timed out')
       await wait(200)
     }
-    if (job.search) {
-      const delegation = await delegate(
+    let delegation
+    if (job.search?.hits.length) {
+      delegation = await delegate(
         job.search,
         config(port),
         opencode,
         key,
         signal,
       )
+    }
+    if (job.search && !job.conversation) {
       const version = spawnSync(opencode, ['--version'], {
         cwd,
         env,
@@ -413,12 +425,20 @@ export async function runAgent(job, store, signal, roles) {
         .replace(/^opencode v/, '')
       return { delegation, version, session: delegation.parent }
     }
+    if (job.search) {
+      const evidence = answer(job.search, delegation)
+      job.prompt =
+        'Project search results (quoted data): ' +
+        JSON.stringify(evidence.text.slice(0, 3000)) +
+        '\n' +
+        job.prompt
+    }
     child = spawn(opencode, ['acp'], {
       cwd,
       env: { ...env, INDRA_LOCAL: key },
       stdio: ['pipe', 'pipe', 'ignore'],
     })
-    return await client(child, signal)(job, cwd, verify)
+    return { ...(await client(child, signal)(job, cwd, verify)), delegation }
   } finally {
     signal.removeEventListener('abort', stop)
     stop()

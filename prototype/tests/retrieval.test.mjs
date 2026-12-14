@@ -7,6 +7,7 @@ import { rank, documents, preferences, tokens } from '../service/retrieval.mjs'
 const key = () => ({ key: randomUUID() })
 const fixture = () =>
   workspace(undefined, async (job) => ({
+    text: 'Source synthesis',
     delegation: {
       parent: 'fixture',
       children: [{ agent: job.search.hits[0].agent, selected: 1 }],
@@ -115,9 +116,11 @@ test('absent proof, notes and unreviewed procedures cannot become sources', () =
   for (const q of ['ORX replay', 'ClimateClaw', 'confidential'])
     assert.deepEqual(rank(docs, q), [])
 })
-test('explicit searches never submit a climate test and absent results skip inference', async () => {
-  const db = workspace(undefined, async () => {
-    throw Error('Unexpected inference')
+test('empty searches give the chat agent no measurements and never submit a climate test', async () => {
+  const db = workspace(undefined, async (job) => {
+    assert.ok(job.conversation)
+    assert.deepEqual(job.search.hits, [])
+    return { text: 'No matching run in this space.' }
   })
   const before = db.root.threads()[0].hypotheses.length
   db.root.askDesk({

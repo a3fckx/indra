@@ -94,9 +94,62 @@ test('a precise desk request keeps the requested settings and still calls OpenCo
   await db.pump()
   const job = db.root.turns().find((j) => j.id === x.turn)
   assert.equal(job.state, 'COMPLETE')
-  assert.equal(job.role, 'explainer')
+  assert.equal(job.role, 'chat')
   assert.equal(
     db.root.threads()[0].messages.filter((m) => m.text === question).length,
     1,
   )
+})
+
+test('Desk saves model replies and resumes the correct conversation after search, failure and restart', async () => {
+  const dir = mkdtempSync(tmpdir() + '/chat-')
+  const execute = async (job) => {
+    if (job.request === 'failed request') throw Error('inference unavailable')
+    return {
+      text: 'Actual reply to ' + job.request,
+      session: job.session || key(),
+      delegation: job.search ? { children: [] } : undefined,
+    }
+  }
+  try {
+    const path = dir + '/state'
+    let db = workspace(path, execute)
+    async function send(text, id) {
+      const result = db.root.askDesk({ id, text, key: key() })
+      await db.pump()
+      return db.root.turns().find((j) => j.id === result.turn)
+    }
+    const first = await send('Tell me a story')
+    assert.equal(first.prompt, 'Tell me a story')
+    assert.equal(
+      db.root.threads()[0].messages.at(-1).text,
+      'Actual reply to Tell me a story',
+    )
+    const other = await send('A separate conversation')
+    assert.notEqual(first.threadId, other.threadId)
+    assert.notEqual(first.session, other.session)
+    const evidence = await send('Search for ICON sources', first.threadId)
+    assert.equal(evidence.session, first.session)
+    assert.ok(evidence.report.citations.length)
+    assert.equal(
+      db.root
+        .threads()
+        .find((t) => t.id === first.threadId)
+        .messages.at(-1).text,
+      'Actual reply to Search for ICON sources',
+    )
+    db.stop()
+    db = workspace(path, execute)
+    assert.equal((await send('failed request', first.threadId)).state, 'FAILED')
+    const next = await send('Continue', first.threadId)
+    assert.equal(next.session, first.session)
+    assert.equal(next.prompt, 'Continue')
+    assert.equal(
+      (await send('Continue', other.threadId)).session,
+      other.session,
+    )
+    db.stop()
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

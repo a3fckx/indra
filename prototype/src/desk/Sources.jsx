@@ -12,7 +12,7 @@ import {
 import { gql, mutate } from '../client.mjs'
 import { scoped } from '../scope.mjs'
 
-export function Sources({ ctx, thread, busy }) {
+export function Sources({ ctx, thread, busy, selectThread }) {
   const modal = useRef(null)
   const [query, type] = useState(''),
     [body, write] = useState(''),
@@ -35,13 +35,17 @@ export function Sources({ ctx, thread, busy }) {
         )
         results(data.searchSources.hits)
       } else if (task === 'ask') {
-        await mutate(
+        const job = await mutate(
           'askSources',
-          { threadId: 'ID!', text: 'String!', sourceId: 'ID' },
+          { threadId: 'ID', text: 'String!', sourceId: 'ID' },
           { threadId: thread, text: input.question, sourceId: input.sourceId },
-          'id',
+          'threadId',
         )
         modal.current.close()
+        await ctx.act(
+          async () => {},
+          () => selectThread(job.threadId),
+        )
         type('')
         results(null)
       } else {

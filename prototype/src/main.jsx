@@ -648,22 +648,7 @@ function Composer({
     if (!input.trim() || busy || blocked) return
     lock(true)
     await act(
-      () =>
-        !capability && data.runtime.ready
-          ? auto(thread?.id, input)
-          : thread
-            ? mutate(
-                'message',
-                { id: 'ID!', text: 'String!' },
-                { id: thread.id, text: input },
-                'text',
-              )
-            : mutate(
-                'create',
-                { question: 'String!', capability: 'String' },
-                { question: input, capability },
-                'id',
-              ),
+      () => auto(thread?.id, input, capability),
       (r) => {
         set('')
         if (!stay) navigate('thread/' + (thread?.id || r.threadId || r.id))

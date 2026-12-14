@@ -383,12 +383,16 @@ export function TerminalDock({
         result = ctx.data.scope.workspaces.find((w) =>
           w.projects.some((p) => p.id === ctx.data.scope.active),
         ).members
-      else if (/^auto\s+\S/.test(cmd))
-        result = await auto(thread, cmd.slice(5).trim())
-      else if (/^thread new\s+\S/.test(cmd)) {
-        result = await command(cmd, true)
-        selectThread(result.id)
-        ctx.navigate('desk/chat')
+      else if (/^(auto|thread new)\s+\S/.test(cmd)) {
+        const fresh = cmd.startsWith('thread new')
+        result = await auto(
+          fresh ? null : thread,
+          cmd.replace(/^(auto|thread new)\s+/, ''),
+        )
+        await ctx.act(
+          async () => {},
+          () => selectThread(result.threadId),
+        )
       } else result = await command(cmd)
     } catch (e) {
       result = e.message
@@ -405,7 +409,7 @@ export function TerminalDock({
       <div className="dk-line">
         <strong>
           <Terminal /> Indra CLI ·{' '}
-          {ctx.preview ? 'public snapshot' : 'Auto · ' + thread}
+          {ctx.preview ? 'public snapshot' : 'Auto · ' + (thread || 'New chat')}
         </strong>
         <button onClick={close} aria-label="Close terminal">
           <X />

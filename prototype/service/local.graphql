@@ -233,7 +233,7 @@ extend type Query {
 extend type Mutation {
   watchResults(threadId: ID!, enabled: Boolean!, key: ID!): Boolean!
   reviewPanel(threadId: ID!, runId: ID!, layout: String!, text: String!, key: ID!): JSON!
-  askDesk(id: ID!, text: String!, key: ID!): JSON!
+  askDesk(id: ID, text: String!, capability: String, key: ID!): JSON!
   askPanel(threadId: ID!, runId: ID!, text: String!, key: ID!): AgentTurn!
 }
 
@@ -244,7 +244,7 @@ extend type Query {
   datasets(question: String!): JSON!
 }
 extend type Mutation {
-  askSources(threadId: ID!, text: String!, sourceId: ID, key: ID!): AgentTurn!
+  askSources(threadId: ID, text: String!, sourceId: ID, key: ID!): AgentTurn!
   addSource(title: String!, body: String!, key: ID!): ID!
   rateSource(turn: ID!, digest: String!, useful: Boolean, key: ID!): JSON!
 }

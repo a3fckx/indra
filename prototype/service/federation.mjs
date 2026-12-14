@@ -96,6 +96,7 @@ export function federation({
   run,
   lab,
   reply,
+  propose,
   create,
   textOf,
   peerIds = (process.env.INDRA_PEERS || '').split(',').filter(Boolean),
@@ -299,17 +300,64 @@ export function federation({
     event(thread('I1'), 'PEER_ACCESS', id, enabled ? 'Resumed' : 'Paused')
     return { id, enabled }
   }
-  function askAuto({ id, text }) {
-    const request = textOf(text, id ? 1200 : 320)
-    const role = route(request, router)
-    if (!id && /\bR[12]\b/i.test(request)) id = 'I1'
-    const t = id ? thread(id) : create(request)
-    const explicit =
+  function wantsSources(request) {
+    return (
       cloudQuestion(request) ||
       /\b\d{4}-\d{2}-\d{2}\b/.test(request) ||
       /\b(search|find|sources?|citations?|cite|documents?|papers?|library|orx|openresearch|climateclaw|freva|receipts?|protocol|reproduce|replay|reproducibility)\b/i.test(
         request,
       )
+    )
+  }
+  function chat({ id, text, sourceId, capability, lookup = false }) {
+    const question = textOf(text, 1200)
+    const t = id
+      ? thread(id)
+      : create(question.replace(/\s+/g, ' ').slice(0, 90), capability)
+    let proposal, search
+    if (
+      lookup ||
+      wantsSources(question) ||
+      (/\bR\d+\b/i.test(question) && !/\b(simplify|rewrite)\b/i.test(question))
+    ) {
+      search = sources.search({ question, sourceId })
+    } else if (
+      /^(?:please\s+)?(?:test|run|try|branch)\b/i.test(question) &&
+      route(question, router) === 'icon'
+    ) {
+      const { run } = propose(t, question)
+      proposal = {
+        id: run.id,
+        state: run.state,
+        parameters: run.parameters,
+        reusedFrom: run.reusedFrom,
+      }
+    }
+    // Direct questions about indexed documents need no explicit search command.
+    if (!proposal && !search && state().sources?.length) {
+      const candidate = sources.search({ question })
+      const best = candidate.hits[0]
+      if (
+        best?.agent === 'librarian' &&
+        (best.matched.length >= 2 || best.adjusted)
+      )
+        search = candidate
+    }
+    return lab.mutations.askAgent({
+      id: t.id,
+      role: 'chat',
+      conversation: true,
+      text: question,
+      search,
+      proposal,
+    })
+  }
+  function askAuto({ id, text }) {
+    const request = textOf(text, id ? 1200 : 320)
+    const role = route(request, router)
+    if (!id && /\bR[12]\b/i.test(request)) id = 'I1'
+    const t = id ? thread(id) : create(request)
+    const explicit = wantsSources(request)
     if (role === 'icon' && !explicit) {
       reply(t, request)
       return { threadId: t.id, role }
@@ -389,42 +437,18 @@ export function federation({
     sourcesView: () => ({ ...view(), proof: readProof(run('R2')) }),
     mutations: {
       takeAction(args) {
-        const text = lab.resolveAction(args)
-        return lab.mutations.askAgent({
+        return chat({
           id: args.threadId,
-          role: 'reviewer',
-          text,
-          fresh: true,
-          search: sources.search({ question: text }),
+          text: lab.resolveAction(args),
+          lookup: true,
         })
       },
       askSources({ threadId, text, sourceId }) {
-        const question = textOf(text)
-        const search = sources.search({ question, sourceId })
-        return lab.mutations.askAgent({
-          id: threadId,
-          role: 'reviewer',
-          text: question,
-          fresh: true,
-          search,
-        })
+        return chat({ id: threadId, text, sourceId, lookup: true })
       },
-      askDesk({ id, text }) {
-        const result = askAuto({ id, text })
-        if (result.role !== 'icon') return result
-        // Keep explicit experiment settings deterministic. OpenCode explains the plan.
-        const t = thread(id)
-        const job = lab.mutations.askAgent({
-          id,
-          role: 'explainer',
-          fresh: true,
-          hideRequest: true,
-          sourceIndex: t.messages.length - 1,
-          text:
-            'Explain the proposed ICON method in one sentence. No new results or approvals. Request: ' +
-            text.slice(0, 800),
-        })
-        return { ...result, turn: job.id }
+      askDesk(args) {
+        const job = chat(args)
+        return { threadId: job.threadId, turn: job.id, role: job.role }
       },
       askAuto,
       peerAccess: access,

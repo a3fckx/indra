@@ -119,7 +119,9 @@ Restore it with `tailscale serve --bg --https=8443 http://127.0.0.1:4318`.
 
 [Architecture, boundaries and upstream documentation](../research/agent-server.md) · [Agent definitions](http://127.0.0.1:4317/#library/code) · [Personal notes](http://127.0.0.1:4317/#library/notes) · [Artifacts](http://127.0.0.1:4317/#library/artifacts)
 
-Chat and tasks use **Auto**. Ask “Based on R1 and R2, can I use the smaller grid for both quantities?” Indra routes questions to the appropriate internal role. Explicit ICON test settings use deterministic parsing. New runs still require approval.
+Choose **New chat** in the sidebar or the pencil on a phone. The first message creates a shared conversation in the current Space. Reopen it under **Space chats**. Expand the chat header to see the OpenCode session. **ICON example** opens the sample discussion.
+
+Chat and tasks use **Auto**. The [chat agent](agents/chat/indra-chat.md) answers directly through OpenCode ACP. Follow-ups and source reviews resume the same conversation. Near the local model’s context limit, Indra starts a fresh session with up to six recent messages. The full transcript stays in the Space. A profile change can also start a fresh session. New ICON runs still require approval.
 
 Type `/help` in chat or use the terminal button. Try `/spaces`, `/members`, `/brief`, `/evidence R2`, `/thread new <question>` or `/auto <question>`. Browser commands use the Indra command set. Shell execution and arbitrary GraphQL are outside the command panel. In a terminal, use `INDRA_PROJECT=pilot ./indra.mjs brief` to target a specific project through port 4317.
 
@@ -142,7 +144,7 @@ The service watches [agent files](agents) and the [action manifest](components/i
 
 ### Agent suggestions and Spaces
 
-Each Space has its own chat, saved sources, reviews and current suggestions. Existing project links and membership continue to work. **Plugins** shows installed tools and research agents. **Environment** shows the runtime, queue and provider access. **Datasets** searches the climate catalogue.
+Each Space has its own chats, saved sources, reviews and current suggestions. Existing project links and membership continue to work. **Plugins** shows installed tools and research agents. **Environment** shows the runtime, queue and provider access. **Datasets** searches the climate catalogue.
 
 Only a verified [OpenCode agent](agents/actions/indra-actions.md) supplies the suggested questions. Indra sends a bounded summary of available runs, the latest question and source titles to the local model. A click submits a thread ID, context digest and index. The server resolves the saved question and routes it to cited source review. A changed context invalidates the old suggestions. Failed generation yields no buttons. No generated suggestion can grant access or approve a calculation.
 
@@ -152,7 +154,7 @@ Open the book beside the chat box. Search immediately, or choose **Ask Indra wit
 
 Try “Find the R2 gap on 2020-01-06” or “What did ClimateClaw verify?”. Click a numbered source to see the stored passage, digest and available inspection actions. The terminal accepts `/search <question>` for direct results and `/learning` for project preferences. ORX questions read the checked replay report. Starting a new replay still requires the owner's explicit action on the Mac relay.
 
-Auto uses a deterministic dispatch plan with up to three [OpenCode subagents](https://opencode.ai/docs/agents/) per question. The ORX, EERIE, evidence, commons and librarian definitions live in [agents/specialists](agents/specialists). Each local child can select a numbered passage or abstain. The reply uses source excerpts and structured records. Document contents cannot grant tools. The project retains the plan digest, cited text, specialist revisions and session IDs. The temporary standalone child profiles are removed after the turn. Ordinary drafting still uses ACP.
+Source searches use a deterministic dispatch plan with up to three [OpenCode subagents](https://opencode.ai/docs/agents/) per question. The ORX, EERIE, evidence, commons and librarian definitions live in [agents/specialists](agents/specialists). Each local child can select a numbered passage or abstain. The chat agent receives the selected evidence. Check generated claims against the original numbered passages and structured records. Document contents cannot grant tools. The project retains the plan digest, cited text, specialist revisions and session IDs. The temporary standalone child profiles are removed after the turn. Ordinary drafting still uses ACP.
 
 **Useful** and **Not relevant** update this project's ranking. Click the active vote again to undo it. A vote applies to one source family per turn. A difference of at least two votes across distinct normalized questions can change that family's score by up to 35% for related queries. It can only adjust existing matches. Open **Search feedback** for the active rules. No weights, measurements, approvals or other projects change. This is local passage retrieval with a small synonym dictionary. It does not fetch web pages, parse PDFs or search private notes.
 

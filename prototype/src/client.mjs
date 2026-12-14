@@ -188,13 +188,11 @@ export async function command(input, write = false) {
   }
   if (a === 'agent' && b === 'stop' && write)
     return mutate('stopAgent', { id: 'ID!' }, { id: c }, 'id state')
-  if (a === 'thread' && b === 'new' && write)
-    return mutate(
-      'create',
-      { question: 'String!' },
-      { question: [c, ...rest].join(' ') },
-      'id question',
-    )
+  if (a === 'thread' && b === 'new' && write) {
+    const question = [c, ...rest].join(' ')
+    const { threadId } = await auto(null, question)
+    return { id: threadId, question }
+  }
   if (a === 'plan' && write) return plan(b)
   if (a === 'replay' && write) return replay(b)
   if (a === 'hub' && b === 'search')
@@ -334,7 +332,11 @@ export const invoke = (bundle, id, threadId, input) =>
     'id role state threadId component bundleDigest',
   )
 
-export const auto = (id, text) =>
-  mutate('askAuto', { id: 'ID', text: 'String!' }, { id, text })
+export const auto = (id, text, capability) =>
+  mutate(
+    'askDesk',
+    { id: 'ID', text: 'String!', capability: 'String' },
+    { id, text, capability },
+  )
 export const decompose = (runId, digest) =>
   mutate('decompose', { runId: 'ID!', digest: 'String!' }, { runId, digest })

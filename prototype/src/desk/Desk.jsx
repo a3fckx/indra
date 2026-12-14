@@ -15,7 +15,7 @@ import {
   ChevronRight,
   Clock3,
   GitBranch,
-  Layers,
+  SquarePen,
   Puzzle,
   Pause,
   Play,
@@ -24,7 +24,7 @@ import {
   Cpu,
   FlaskConical,
 } from 'lucide-react'
-import { mutate, allRuns } from '../client.mjs'
+import { auto, mutate, allRuns } from '../client.mjs'
 import { PlanCard, sorted } from '../controls.jsx'
 import { Evidence, Notebook, repo, gap, Curve } from './Evidence.jsx'
 import { SpacePanel, TerminalDock } from './Panels.jsx'
@@ -64,10 +64,51 @@ export function Desk({ ctx, dark, toggleTheme }) {
     [request, issue] = useState(null),
     [plan, setPlan] = useState(null)
   const [selected, choose] = useState('R2'),
-    [text, type] = useState(''),
+    [drafts, setDrafts] = useState({}),
     [busy, lock] = useState(false)
-  const [tid, selectThread] = useState('I1')
-  const t = data.threads.find((x) => x.id === tid) ?? data.threads[0]
+  const storageKey = 'indra.chat.' + data.scope?.active + '.' + data.scope?.user
+  const [last, setLast] = useState(() =>
+    preview ? 'I1' : localStorage.getItem(storageKey) || 'new',
+  )
+  const tid = preview
+    ? 'I1'
+    : (tab === 'chat' && ctx.page.split('/')[2]) || last
+  const t = data.threads.find((x) => x.id === tid) ?? {
+    id: null,
+    question: '',
+    messages: [],
+    hypotheses: [],
+  }
+  const text = drafts[tid] || ''
+  function type(value) {
+    setDrafts((d) => ({
+      ...d,
+      [tid]: typeof value === 'function' ? value(d[tid] || '') : value,
+    }))
+  }
+  useEffect(() => {
+    if (preview || tab !== 'chat') return
+    setLast(tid)
+    localStorage.setItem(storageKey, tid)
+    showRail(false)
+  }, [tid, storageKey, tab, preview])
+  function selectThread(id) {
+    showRail(false)
+    setPlan(null)
+    navigate('desk/chat/' + id)
+  }
+  function newChat() {
+    selectThread('new')
+    showTerm(false)
+    requestAnimationFrame(() =>
+      document.querySelector('[aria-label="Message Indra"]')?.focus(),
+    )
+  }
+  const history = data.threads
+    .filter((x) => x.id !== 'I1')
+    .sort((a, b) =>
+      (b.messages.at(-1)?.at || '').localeCompare(a.messages.at(-1)?.at || ''),
+    )
   const completed = sorted(ctx.runs.filter((x) => x.receipt))
   const results = sorted(allRuns(t).filter((x) => x.receipt))
   const jobs = data.turns.filter((j) => j.threadId === t.id && !j.discussionId)
@@ -78,7 +119,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
   const end = useRef(null)
   const ready = data.runtime.ready && !ctx.offline
   const queue = ctx.runs.filter(
-    (r) => r.state === 'NEEDS_APPROVAL' || running(r),
+    (r) => r.tid === t.id && (r.state === 'NEEDS_APPROVAL' || running(r)),
   )
   const open = (next) => {
     showRail(false)
@@ -95,6 +136,9 @@ export function Desk({ ctx, dark, toggleTheme }) {
   }
 
   const latest = jobs.at(-1)
+  const session = jobs.findLast(
+    (j) => j.role === 'chat' && j.session && j.state === 'COMPLETE',
+  )
 
   const msgCount = t.messages.length
   useEffect(() => {
@@ -102,7 +146,10 @@ export function Desk({ ctx, dark, toggleTheme }) {
     showRail(false)
   }, [tab])
   useEffect(() => {
-    if (tab === 'chat' && (msgCount > 4 || active || plan))
+    if (
+      tab === 'chat' &&
+      ((msgCount > 0 && (tid !== 'I1' || msgCount > 4)) || active || plan)
+    )
       end.current?.scrollIntoView({ block: 'end' })
   }, [
     tab,
@@ -130,7 +177,12 @@ export function Desk({ ctx, dark, toggleTheme }) {
   }, [])
   const actions = data.actionSets?.find((a) => a.threadId === t.id)
   const requested = useRef('')
-  const canSuggest = !preview && ready && !active && !data.paused
+  const canSuggest =
+    !preview &&
+    (results.length > 0 || latest?.report?.citations?.length > 0) &&
+    ready &&
+    !active &&
+    !data.paused
   useEffect(() => {
     if (
       !canSuggest ||
@@ -190,9 +242,14 @@ export function Desk({ ctx, dark, toggleTheme }) {
     if (!q || busy || active || !ready) return
     const id = q.match(/\bR\d+\b/i)?.[0]?.toUpperCase() || results[0]?.id
     const panel =
+      results.some((r) => r.id === id) &&
+      /^(?:(?:can|could|would) you |please )?(?:show|build|make|create|plot|graph|draw|display|visuali[sz]e|chart|render|give)\b/i.test(
+        q,
+      ) &&
       !/\b(orx|climateclaw|eerie|tas_gmean|dkrz|ssp245|datasets?|source|sources|search|find|cite)\b/i.test(
         q,
-      ) && /\b(panel|plot|table|chart|visuali[sz]e|graph)\b/i.test(q)
+      ) &&
+      /\b(panel|plot|table|chart|visuali[sz]e|graph)\b/i.test(q)
     lock(true)
     await act(
       () =>
@@ -203,12 +260,9 @@ export function Desk({ ctx, dark, toggleTheme }) {
               { threadId: t.id, runId: id, text: q },
               'id',
             )
-          : mutate(
-              'askDesk',
-              { id: 'ID!', text: 'String!' },
-              { id: t.id, text: q },
-            ),
-      () => {
+          : auto(t.id, q),
+      (job) => {
+        if (!t.id) selectThread(job.threadId)
         type('')
         setPlan(null)
       },
@@ -255,7 +309,6 @@ export function Desk({ ctx, dark, toggleTheme }) {
           <button
             className="dk-brand"
             onClick={() => {
-              selectThread('I1')
               open('chat')
             }}
           >
@@ -269,19 +322,47 @@ export function Desk({ ctx, dark, toggleTheme }) {
           >
             <X />
           </button>
-          {!preview && (
-            <button
-              className="dk-icon dk-desktop"
-              aria-label="All investigations"
-              title="All investigations"
-              onClick={() => navigate('threads')}
-            >
-              <Layers />
-            </button>
-          )}
         </div>
         {!preview && <Projects ctx={ctx} />}
+        {!preview && (
+          <button className="dk-new" onClick={newChat}>
+            <SquarePen /> New chat
+          </button>
+        )}
         <div className="dk-railbody">
+          {!preview && (
+            <>
+              <div className="dk-caption">Space chats</div>
+              <div className="dk-history">
+                {history.map((x) => (
+                  <button
+                    key={x.id}
+                    title={x.question}
+                    aria-current={
+                      tab === 'chat' && t.id === x.id ? 'page' : undefined
+                    }
+                    onClick={() => selectThread(x.id)}
+                  >
+                    {data.turns.some(
+                      (j) => j.threadId === x.id && running(j),
+                    ) ? (
+                      <Clock3 />
+                    ) : (
+                      <MessageCircle />
+                    )}
+                    <span>{x.question}</span>
+                  </button>
+                ))}
+                <button
+                  aria-current={t.id === 'I1' ? 'page' : undefined}
+                  onClick={() => selectThread('I1')}
+                >
+                  <FlaskConical />
+                  <span>ICON example</span>
+                </button>
+              </div>
+            </>
+          )}
           <div className="dk-line dk-caption">
             Now <span>{preview ? 'Public preview' : wait}</span>
           </div>
@@ -291,7 +372,6 @@ export function Desk({ ctx, dark, toggleTheme }) {
               key={r.id}
               data-id={r.id}
               onClick={() => {
-                selectThread(r.tid)
                 review(r.id)
               }}
             >
@@ -323,59 +403,50 @@ export function Desk({ ctx, dark, toggleTheme }) {
               </button>
             </div>
           )}
-          <div className="dk-caption">Investigation</div>
-          <section className="dk-railcard">
-            <div className="dk-line">
-              <b>ICON · d3hp003</b>
-              <FlaskConical />
-            </div>
-            <p>Daily air temperature at 2 m</p>
-            {completed
-              .filter((r) => r.tid === t.id)
-              .slice(0, 4)
-              .reverse()
-              .map((r) => (
-                <button
-                  className="dk-run"
-                  key={r.id}
-                  onClick={() => inspect(r.id)}
-                >
-                  <span>
-                    {r.id} ·{' '}
-                    {r.parameters.metric === 'mean'
-                      ? 'Global mean'
-                      : r.parameters.metric === 'first'
-                        ? 'Threshold first'
-                        : 'Hot area'}
-                  </span>
-                  <b className={r.passed === r.total ? '' : 'dk-error'}>
-                    {r.passed}/{r.total}
-                  </b>
-                </button>
-              ))}
-            {!preview && (
-              <button className="dk-link" onClick={() => navigate('tree')}>
-                Space tree <GitBranch />
-              </button>
-            )}
-          </section>
-          {data.threads.length > 1 && (
-            <label className="dk-caption">
-              Chat
-              <select
-                value={t.id}
-                onChange={(e) => {
-                  selectThread(e.target.value)
-                  open('chat')
-                }}
-              >
-                {data.threads.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.question}
-                  </option>
-                ))}
-              </select>
-            </label>
+          {results.length > 0 && (
+            <>
+              <div className="dk-caption">Investigation</div>
+              <section className="dk-railcard">
+                <div className="dk-line">
+                  <b>ICON · d3hp003</b>
+                  <FlaskConical />
+                </div>
+                <p>Daily air temperature at 2 m</p>
+                {completed
+                  .filter((r) => r.tid === t.id)
+                  .slice(0, 4)
+                  .reverse()
+                  .map((r) => (
+                    <button
+                      className="dk-run"
+                      key={r.id}
+                      onClick={() => inspect(r.id)}
+                    >
+                      <span>
+                        {r.id} ·{' '}
+                        {r.parameters.metric === 'mean'
+                          ? 'Global mean'
+                          : r.parameters.metric === 'first'
+                            ? 'Threshold first'
+                            : 'Hot area'}
+                      </span>
+                      <b className={r.passed === r.total ? '' : 'dk-error'}>
+                        {r.passed}/{r.total}
+                      </b>
+                    </button>
+                  ))}
+                {!preview && (
+                  <button className="dk-link" onClick={() => navigate('tree')}>
+                    Space tree <GitBranch />
+                  </button>
+                )}
+              </section>
+            </>
+          )}
+          {!preview && (
+            <button className="dk-link" onClick={() => navigate('threads')}>
+              All investigations <ArrowUpRight />
+            </button>
           )}
         </div>
         <div className="dk-foot">
@@ -386,6 +457,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
           ) : (
             <>
               <button
+                disabled={!t.id}
                 onClick={toggleWatch}
                 aria-pressed={watching}
                 title="Ask OpenCode for a panel after each new run in this chat"
@@ -438,6 +510,16 @@ export function Desk({ ctx, dark, toggleTheme }) {
             ))}
           </nav>
           <div className="dk-tools">
+            {!preview && (
+              <button
+                className="dk-icon dk-mobile dk-new-mobile"
+                aria-label="New chat"
+                title="New chat"
+                onClick={newChat}
+              >
+                <SquarePen />
+              </button>
+            )}
             <button
               className="dk-icon"
               aria-label="Toggle terminal"
@@ -470,7 +552,34 @@ export function Desk({ ctx, dark, toggleTheme }) {
             <SpacePanel key={tab} ctx={ctx} tab={tab} actions={suggestions} />
           ) : (
             <section className="dk-chat">
-              <div className="dk-thread">{t.question}</div>
+              {t.id ? (
+                <div className="dk-thread">
+                  {seeded ? (
+                    'ICON example · ' + t.question
+                  ) : (
+                    <details key={t.id}>
+                      <summary>
+                        {space?.name || 'Space'} · Chat {t.id}
+                      </summary>
+                      <span>Shared with space members</span>
+                      {session && (
+                        <div>
+                          OpenCode {session.version} · {session.session}
+                        </div>
+                      )}
+                    </details>
+                  )}
+                </div>
+              ) : (
+                <div className="dk-welcome">
+                  <Emblem />
+                  <h1>What would you like to explore?</h1>
+                  <p>
+                    Chats are shared with members of{' '}
+                    {space?.name || 'this space'}.
+                  </p>
+                </div>
+              )}
               {seeded && r1 && r2 && (
                 <>
                   <div
@@ -665,7 +774,9 @@ export function Desk({ ctx, dark, toggleTheme }) {
               <div className="dk-compose-row">
                 <Sources
                   ctx={ctx}
+                  key={tid}
                   thread={t.id}
+                  selectThread={selectThread}
                   busy={busy || !!active || !ready}
                 />
                 <form

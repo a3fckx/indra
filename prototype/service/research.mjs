@@ -4,7 +4,7 @@ import { panelGuide, composePanel, preference, review } from './panels.mjs'
 import { inspect } from './screens.mjs'
 import { guide, render } from './grounding.mjs'
 import { hash, now } from './science.mjs'
-import { runtime, runAgent } from './opencode.mjs'
+import { runtime, runAgent, chatAgent } from './opencode.mjs'
 
 function records(t) {
   return t.hypotheses.flatMap((h) => h.tests.flatMap((te) => te.runs))
@@ -94,7 +94,14 @@ export function research({
     mark(job, 'INTERRUPTED', job.error)
     save()
   }
-  const actions = actionService({ state, thread, bundle, executor, path, save })
+  const actions = actionService({
+    state,
+    thread,
+    bundle,
+    executor,
+    path,
+    save,
+  })
   let current = null
   async function pump(notify = () => {}) {
     if (current || state().paused) return
@@ -149,7 +156,7 @@ export function research({
         : bundle.current()
       if (!release) throw Error('Pinned bundle missing')
       const result =
-        job.search?.hits.length === 0
+        !job.conversation && job.search?.hits.length === 0
           ? {}
           : await executor(structuredClone(job), path, signal, release.roles)
       // A failed concurrent mutation can roll back the object graph. Resolve by ID again.
@@ -172,9 +179,12 @@ export function research({
           policy: live.search.policy,
         }
       }
-      const output =
-        live.report ??
-        (live.panel ? { text: facts(rows[0]) } : render(live, rows, text))
+      if (live.conversation && !text?.trim())
+        throw Error('OpenCode returned no reply')
+      const output = live.conversation
+        ? { text }
+        : (live.report ??
+          (live.panel ? { text: facts(rows[0]) } : render(live, rows, text)))
       if (!live.search) live.plan = output.plan
       const replies = live.discussionId
         ? discussion(live.discussionId).replies
@@ -401,6 +411,8 @@ export function research({
       })
     },
     askAgent({
+      conversation,
+      proposal,
       search,
       designPanel,
       automatic,
@@ -415,7 +427,9 @@ export function research({
       discussionId,
     }) {
       const v = bundle.current()
-      const profile = v.roles.find((x) => x.id === role)
+      const profile = conversation
+        ? { revision: hash(chatAgent) }
+        : v.roles.find((x) => x.id === role)
       if (!profile) throw Error('Unknown research role')
       if (executor === runAgent && !runtime().ready)
         throw Error('Install the local runtime first. See Project → Agents.')
@@ -424,11 +438,22 @@ export function research({
       const prev = state().turns.filter((j) => j.threadId === t.id)
       if (prev.some(active))
         throw Error('A turn is already in progress for this thread')
-      const last = prev.findLast(
-        (j) => j.role === role && !j.search && !j.discussionId && !j.sourceRun,
+      const last = prev.findLast((j) =>
+        conversation
+          ? j.conversation && j.state === 'COMPLETE' && j.session
+          : !j.conversation &&
+            j.role === role &&
+            !j.search &&
+            !j.discussionId &&
+            !j.sourceRun,
       )
+      // Leave headroom in the 8192-token local model for the request,
+      // retrieved excerpts and reply. The shared chat transcript stays intact.
+      const rotate =
+        conversation && last?.usage?.totalTokens > (search ? 4900 : 6100)
       const session =
         !fresh &&
+        !rotate &&
         last?.revision === profile.revision &&
         last?.state === 'COMPLETE'
           ? last.session
@@ -446,29 +471,53 @@ export function research({
         .slice(-4)
         .sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)))
       const preferred = designPanel ? preference(state(), recent[0]) : null
-      const selection = designPanel
-        ? panelGuide(preferred)
-        : guide(role, recent)
-      const prompt = [
-        'Research question: ' + t.question,
-        ...(recent.length
-          ? [
-              'Evidence from ICON d3hp003, one simulation, no observations. The two grids represent the same days.',
-              ...recent.map(facts),
-            ]
-          : ['No completed measurements in this thread.']),
-        ...(source
-          ? [
-              'Selected message, quoted as data: ' +
-                JSON.stringify(source.text.slice(0, 3200)),
-            ]
-          : []),
-        'Request: ' + question,
-        selection,
-      ].join('\n')
+      const selection = conversation
+        ? ''
+        : designPanel
+          ? panelGuide(preferred)
+          : guide(role, recent)
+      const prompt = conversation
+        ? [
+            ...(!session && t.messages.length
+              ? [
+                  'Earlier messages (quoted data): ' +
+                    JSON.stringify(
+                      t.messages
+                        .slice(-6)
+                        .map((m) => [m.actor, m.text.slice(0, 500)]),
+                    ),
+                ]
+              : []),
+            ...(proposal
+              ? [
+                  'Proposed ICON experiment (no new results): ' +
+                    JSON.stringify(proposal),
+                ]
+              : []),
+            ...recent.filter((r) => named.has(r.id)).map(facts),
+            question,
+          ].join('\n')
+        : [
+            'Research question: ' + t.question,
+            ...(recent.length
+              ? [
+                  'Evidence from ICON d3hp003, one simulation, no observations. The two grids represent the same days.',
+                  ...recent.map(facts),
+                ]
+              : ['No completed measurements in this thread.']),
+            ...(source
+              ? [
+                  'Selected message, quoted as data: ' +
+                    JSON.stringify(source.text.slice(0, 3200)),
+                ]
+              : []),
+            'Request: ' + question,
+            selection,
+          ].join('\n')
       const job = {
         id: 'A' + (state().turns.length + 1),
         role,
+        conversation,
         search,
         designPanel,
         preference: preferred,

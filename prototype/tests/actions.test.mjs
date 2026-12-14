@@ -16,7 +16,7 @@ test('only valid agent questions for the current space can become source reviews
   const db = workspace(undefined, async (job) =>
     job.role === 'actions'
       ? { ...result, text }
-      : { delegation: { children: [] } },
+      : { text: 'Agent response', delegation: { children: [] } },
   )
   assert.deepEqual(db.root.actionSets()[0].questions, [])
   db.root.prepareActions(args())

@@ -499,6 +499,7 @@ export function workspace(path, executor, options = {}) {
     event,
     run,
     lab,
+    propose,
     reply,
     create,
     textOf,
@@ -607,6 +608,31 @@ export function workspace(path, executor, options = {}) {
       return value
     },
   }
+  function propose(t, text) {
+    const q = text.toLowerCase()
+    const threshold = Number(q.match(/(\d+(?:\.\d+)?)\s*k\b/)?.[1] ?? 300)
+    const zoom = Number(q.match(/(?:zoom\s*|z)([012])\b/)?.[1] ?? 0)
+    const metric = /before|first/.test(q)
+      ? 'first'
+      : /mean/.test(q) && !/hot|above|threshold/.test(q)
+        ? 'mean'
+        : 'area'
+    const h = add(
+      t,
+      t.hypotheses.at(-1)?.id,
+      text.slice(0, 320),
+      'EXPLORATORY',
+      {
+        ...defaults,
+        threshold,
+        zoom,
+        metric,
+        tolerance: metric === 'mean' ? 0.001 : 1,
+      },
+    )
+    const run = plan(h.tests[0].id)
+    return { run, h }
+  }
   function reply(t, text) {
     message(t, 'Researcher', text)
     const finished = t.hypotheses
@@ -629,27 +655,7 @@ export function workspace(path, executor, options = {}) {
       /run|test|branch|try|compare|threshold/.test(q) &&
       /grid|temperature|hot|\d+\s*k|threshold|mean|icon/.test(q)
     ) {
-      const threshold = Number(q.match(/(\d+(?:\.\d+)?)\s*k\b/)?.[1] ?? 300)
-      const zoom = Number(q.match(/(?:zoom\s*|z)([012])\b/)?.[1] ?? 0)
-      const metric = /before|first/.test(q)
-        ? 'first'
-        : /mean/.test(q) && !/hot|above|threshold/.test(q)
-          ? 'mean'
-          : 'area'
-      const h = add(
-        t,
-        t.hypotheses.at(-1)?.id,
-        text.slice(0, 320),
-        'EXPLORATORY',
-        {
-          ...defaults,
-          threshold,
-          zoom,
-          metric,
-          tolerance: metric === 'mean' ? 0.001 : 1,
-        },
-      )
-      const run = plan(h.tests[0].id)
+      const { run, h } = propose(t, text)
       answer = run.reusedFrom
         ? 'Open the prior run in Evidence, or select Plan replay to repeat it.'
         : 'I drafted ' +

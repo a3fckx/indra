@@ -14,7 +14,7 @@ from playwright.sync_api import expect, sync_playwright
 def test_desk(base):
     def query():
         request = Request(base + '/graphql', data=json.dumps({
-            "query": "{turns {id automatic state panel error} watching panelReviews}"
+            "query": "{turns {id automatic state panel error session threadId role} watching panelReviews}"
         }).encode(), headers={"Content-Type": "application/json"})
         return json.load(urlopen(request, timeout=4))["data"]
 
@@ -29,6 +29,10 @@ def test_desk(base):
         def button(name):
             return page.get_by_role("button", name=name, exact=True)
 
+        page.locator('.dk-welcome').wait_for()
+        assert not page.locator('.dk-reply').count()
+        button('ICON example').click()
+        page.locator('.dk-comparison').first.wait_for()
         for width in [1440, 390, 320, 361, 375, 580, 581, 768, 1100]:
             page.set_viewport_size({"width": width, "height": 810})
             for tab in ['Notebook', 'Datasets', 'Chat']:
@@ -106,7 +110,39 @@ def test_desk(base):
             print('Closed-browser review',turns[-1])
             page=browser.new_page()
             page.goto(base)
+            page.locator('.dk-welcome').wait_for()
+            button('ICON example').click()
             page.get_by_text('New result · Watched run').wait_for()
+
+            page.set_viewport_size({"width":390,"height":844})
+            def send(message, count):
+                field = page.get_by_label('Message Indra')
+                field.fill(message)
+                field.press('Enter')
+                page.locator('.dk-reply:not([role=status])').nth(count-1).wait_for(timeout=125000)
+                job = query()['turns'][-1]
+                assert job['state']=='COMPLETE' and job['session'],job
+                return job
+
+            first = 'Remember the name Juniper. Reply briefly.'
+            button('New chat').click()
+            page.locator('.dk-welcome').wait_for()
+            one = send(first, 1)
+            url = page.url
+            button('New chat').click()
+            page.locator('.dk-welcome').wait_for()
+            two = send('Remember the name Coconut. Reply briefly.', 1)
+            assert one['session']!=two['session'] and one['threadId']!=two['threadId']
+            page.reload()
+            button('Show sidebar').click()
+            button(first).click()
+            page.wait_for_url(url)
+            page.reload()
+            page.locator('.dk-user').first.wait_for()
+            resumed = send('Which name did I give you?', 2)
+            assert resumed['session']==one['session']
+            assert 'Coconut' not in page.locator('.dk-chat').inner_text()
+            print('Separate mobile chats and session reload passed')
         assert not errors, errors
         print('Desk checks passed')
         browser.close()
