@@ -19,6 +19,7 @@ function read(child, observations) {
     data
   if (
     !Number.isInteger(observation) ||
+    claim === check ||
     !observations[observation] ||
     // The application quotes the observation. A proposed explanation must
     // not supply a second, possibly inverted pass count.
@@ -30,6 +31,7 @@ function read(child, observations) {
       (s) =>
         typeof s === 'string' &&
         s.trim().length >= 10 &&
+        !/\s{5}|(.{2,16})\1{4}/u.test(s) &&
         s.length <= 240 &&
         !/[<>\r\n]|\[\[/.test(s),
     )
@@ -37,6 +39,11 @@ function read(child, observations) {
     return
   return {
     ...meta,
+    ...(Number.isInteger(data.delta) &&
+    data.delta !== 0 &&
+    Math.abs(data.delta) <= (agent === 'scientist' ? 10 : 2)
+      ? { delta: data.delta }
+      : {}),
     observation,
     evidence: observations[observation],
     priority,

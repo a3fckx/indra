@@ -1,12 +1,20 @@
 # Indra
 
-**Can we use a smaller climate grid and still trust the answer?** Indra lets a scientist ask the question in chat, check individual dates in a notebook and hand a reproducible calculation to another lab.
+**Find the next question in climate simulations you already have.** Indra compares archived runs, proposes a falsifiable hypothesis and checks it against saved output. Follow the evidence from a surprising result to the exact program, competing forecasts and reviewer objections. In the local Notebook, [teach Indra which questions to surface first](docs/research-policy.md).
 
 [Explore the public prototype](https://a3fckx.github.io/indra/) · [Run the interactive notebook](https://molab.marimo.io/github/a3fckx/indra/blob/main/notebooks/icon.py/wasm) · [Scientist guide](docs/scientist.md) · [Simulation studies](docs/discovery.md) · [Project Home and daily briefs](docs/project-home.md) · [Review the study](https://github.com/a3fckx/indra/issues/new?template=scientific-review.md)
 
 [![Open in molab](https://marimo.io/molab-shield.svg)](https://molab.marimo.io/github/a3fckx/indra/blob/main/notebooks/icon.py)
 
 [![Indra chat alongside the open decisions and checks for the ICON study](prototype/previews/desk-spaces.png)](https://a3fckx.github.io/indra/)
+
+## Discover climate studies
+
+Choose **Discover** in the sidebar to inspect daily ICON maps, export a grid cell's time series, compare EERIE ensemble forecasts or search the DKRZ catalogue. The [Discover guide](docs/climate-discovery.md) covers study handoff, local forks and workspace access.
+
+## Write a climate study
+
+In the local Notebook, choose **New simulation study → Program** to compose a test against archived ICON or EERIE data. [The study language guide](docs/study-language.md) walks through the overlap example, local execution and optional agent review. For a model-free replay, run `node indra.mjs dsl run overlap` from `prototype/`. Open **[Interpret](docs/study-language.md#interpret-a-result-with-the-literature)** to compare dates, trace the calculation and attach a paper to an exact step. Open **Library** on a completed program to inspect learned templates, prediction errors, equation checks and paper assessments. [See how the feedback loop works](docs/study-language.md#learn-from-a-series-of-studies).
 
 ## Try the investigation
 
@@ -41,7 +49,7 @@ npm test
 npm start
 ```
 
-Open [Indra on this machine](http://127.0.0.1:4317/). Indra uses [DeepSeek V4.1 Flash via OpenCode](https://opencode.ai/docs/console/models/) for live chat, source reviews and suggestions. Sign in with OpenCode on the Mac first. Messages and selected evidence go to the hosted model and count toward the host’s usage. See [Mac setup and offline operation](prototype/README.md#inference-on-the-mac) for Docker setup and the optional local model.
+Open [Indra on this machine](http://127.0.0.1:4317/). Use the model picker under chat to [connect your own OpenCode Console key](prototype/README.md#connect-a-personal-opencode-model). By default Indra uses [DeepSeek V4.1 Flash via OpenCode](https://opencode.ai/docs/console/models/) for live chat, source reviews and suggestions. Sign in with OpenCode on the Mac first. Messages and selected evidence go to the chosen hosted model and count toward its configured account. See [Mac setup](prototype/README.md#inference-on-the-mac) for Docker setup. Typed studies run locally without a model.
 
 Enable **Watch new runs** to have Indra review newly completed calculations while the browser is closed. The host and service must remain awake. New calculations require approval. The native pilot is designed for one trusted local researcher.
 

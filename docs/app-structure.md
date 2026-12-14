@@ -53,7 +53,7 @@ The benchmark follows AstaBench's grouping (literature understanding, coding and
 | Reviewer | Claude Sonnet 5.5 | critique, ranking, mini-reviews |
 | Embeddings | institute-hosted (to choose) | similar work, memory recall |
 | Reranker | to choose | ordering retrieved passages |
-| Local fallback | open-weight model via Ollama | offline or sensitive projects |
+| Local measurement | typed study interpreter | check an archive without sending a prompt |
 
 ## Memory and context flow
 

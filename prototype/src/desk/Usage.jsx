@@ -290,6 +290,7 @@ export function Usage({ data: { scope, turns, runtime }, act }) {
         !scope.demo &&
         !space.sponsor &&
         runtime.hosted &&
+        !runtime.personal &&
         /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(scope.user) && (
           <ConsoleMembership key={space.id} space={space} act={act} />
         )}

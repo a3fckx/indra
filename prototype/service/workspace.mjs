@@ -1,3 +1,5 @@
+import { researchAgenda } from './dsl/agenda.mjs'
+import { researchLibrary } from './dsl/library.mjs'
 import { setupFiles } from './setup.mjs'
 import { example } from './workflow.mjs'
 import { timeline, exportNotes } from './memory.mjs'
@@ -191,6 +193,7 @@ const demoActions = new Set([
   'submit',
   'cancel',
   'askDesk',
+  'studyProgram',
   'askSources',
   'askPanel',
   'stopAgent',
@@ -205,6 +208,10 @@ const demoActions = new Set([
   'reviewPanel',
   'rateSource',
   'rateStudy',
+  'rateResearch',
+  'setResearchFocus',
+  'resetResearch',
+  'researchLog',
   'configureBrief',
   'readBrief',
   'discussBrief',
@@ -511,7 +518,12 @@ export function workspace(path, executor, options = {}) {
     network: () => network.sourcesView(),
     encode: options.encode,
   })
+  // Mutations run synchronously inside the existing transaction. Only a
+  // signed-in foreground request can opt into a personal model.
+  let requester
   const lab = research({
+    models: options.models,
+    requester: () => requester,
     searchResearch,
     bundle,
     state: () => db,
@@ -536,6 +548,7 @@ export function workspace(path, executor, options = {}) {
     bundle,
     event,
   })
+  const researchShelf = researchLibrary(() => db)
   const sources = library(
     () => db,
     runs,
@@ -569,7 +582,10 @@ export function workspace(path, executor, options = {}) {
     canRun: options.canRun,
     clock: options.clock,
   })
+  const agenda = researchAgenda(() => db)
   const mutations = {
+    ...agenda.mutations,
+    reviewResearch: researchShelf.review,
     ...assistant.mutations,
     ...inbox.mutations,
     discussBrief({ date }, ctx) {
@@ -992,6 +1008,9 @@ export function workspace(path, executor, options = {}) {
     timeline: (_, ctx) => timeline(db, ctx?.user),
     homeCards: (_, ctx) => homeCards(db, ctx?.user),
     studies: (_, ctx) => studies(db, ctx?.user),
+    studyLibrary: researchShelf.view,
+    researchAgenda: agenda.view,
+    literatureSearch: researchShelf.search,
     study: ({ id }, ctx) => studyArtifact(db, id, ctx?.user),
     researchMap: ({ question }, ctx) => searchResearch(question, ctx?.user),
     journal: () => db.journal || [],
@@ -1069,7 +1088,15 @@ export function workspace(path, executor, options = {}) {
         )
       const old = structuredClone(db)
       try {
-        const result = fn(args, context)
+        let result
+        try {
+          requester = ['startGoal', 'manageGoal'].includes(name)
+            ? undefined
+            : context?.user
+          result = fn(args, context)
+        } finally {
+          requester = undefined
+        }
         if (options.demo && db.turns.length > old.turns.length) {
           required(
             context?.user === options.demo &&

@@ -1,7 +1,7 @@
 // Direct, user-entered shortcuts. Model offers can only open a reviewed UI.
 export function shortcut(input) {
   const q = input.trim()
-  if (/^\/discover\s+(?:eerie|icon)\b/i.test(q)) return null
+  if (/^\/discover\s+(?:eerie|icon|overlap|dsl|measure)\b/i.test(q)) return null
   if (/^(?:\/home|go home|open home)$/i.test(q))
     return { name: 'new', args: '' }
   if (q.startsWith('/')) {

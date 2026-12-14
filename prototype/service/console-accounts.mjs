@@ -38,6 +38,12 @@ export async function verifyAccount(org, login, key, request = fetch) {
   if (!response.ok) throw Error('OpenCode could not verify the account')
   const me = await response.json()
   if (me.workspace?.id !== org) throw Error('OpenCode workspace mismatch')
+  const member = personalMember(me)
+  if (member.email?.toLowerCase() === login.toLowerCase()) return member.id
+  throw Error('OpenCode member must match the Indra sign-in address')
+}
+
+export function personalMember(me) {
   if (
     me.permissions !== 'restricted' ||
     !Array.isArray(me.scopes) ||
@@ -46,13 +52,9 @@ export async function verifyAccount(org, login, key, request = fetch) {
   )
     throw Error('OpenCode requires a Models only key')
   const c = me.credential
-  if (
-    c?.kind === 'personal_key' &&
-    /^user_[a-z0-9]+$/i.test(c.user?.id) &&
-    c.user.email?.toLowerCase() === login.toLowerCase()
-  )
-    return c.user.id
-  throw Error('OpenCode member must match the Indra sign-in address')
+  if (c?.kind === 'personal_key' && /^user_[a-z0-9]+$/i.test(c.user?.id))
+    return c.user
+  throw Error('Use a personal OpenCode Console key with Models only access.')
 }
 
 export async function bindMember(

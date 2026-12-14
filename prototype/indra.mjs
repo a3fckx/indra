@@ -11,7 +11,12 @@ if (args[0] === 'up') {
   )
 } else {
   try {
-    if (args[0] === 'workflow' || args[0] === 'setup') {
+    if (args[0] === 'dsl') {
+      const out = await (
+        await import('./service/dsl/cli.mjs')
+      ).studyCommand(args.slice(1))
+      console.log(typeof out === 'string' ? out : JSON.stringify(out, null, 2))
+    } else if (args[0] === 'workflow' || args[0] === 'setup') {
       const out =
         args[0] === 'workflow'
           ? (await import('./service/workflow.mjs')).runFile(args[1])

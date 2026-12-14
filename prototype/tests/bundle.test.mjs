@@ -191,3 +191,22 @@ test('summary feedback is independent from approval and each screen returns a li
   assert.throws(() => root.screen({ route: 'other' }), /Unknown/)
   assert.throws(() => root.screen({ route: 'tasks', threadId: 'I1' }), /Choose/)
 })
+
+test('A runtime revision recompiles the approved role and keeps pending edits staged', (t) => {
+  const { db, open, options, reviewer, current } = fixture(t)
+  const approved = current().digest
+  db.stop()
+  const file = options.dir + '/data.json'
+  const state = JSON.parse(readFileSync(file))
+  const old = '0'.repeat(64)
+  state.registry.versions.find((v) => v.digest === approved).digest = old
+  state.registry.active = old
+  writeFileSync(file, JSON.stringify(state))
+  appendFileSync(reviewer, '\nA pending change.\n')
+  const restarted = open()
+  t.after(() => restarted.stop())
+  const bundle = restarted.root.bundle()
+  assert.equal(bundle.digest, approved)
+  assert.ok(bundle.versions.some((v) => v.digest === old))
+  assert.match(bundle.candidate.changes[0].after, /pending change/)
+})

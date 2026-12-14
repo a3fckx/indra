@@ -2,6 +2,8 @@
 
 In the signed-in app, open **Notebook → New simulation study** or type **/discover**. Choose a study, read its criteria and start it. In an existing chat, use **/discover eerie** or **/discover icon**. “Discover EERIE temperature anomalies” and “Test ICON hot area” invoke the same tests. Ordinary conversation can continue alongside studies.
 
+For a custom test, choose **Program**. [The study language guide](study-language.md) covers typed operations, local measurement, optional review and replay. Use **/discover overlap** for the registered ICON spatial comparison with agent review.
+
 ## What was tested
 
 Both studies analyze previously inspected simulations. The later intervals test fixed decisions within those snapshots. They do not establish independent replication, physical novelty, statistical significance or observed weather.
@@ -17,7 +19,7 @@ ICON used the stored 12-cell grid at zoom 0 and constructed zooms 1 and 2 by ave
 
 ## From a measurement to a question
 
-A study belongs to a project and points back to its source chat. The server registers the [decision rules](../prototype/service/discovery-plan.json), input hashes and analysis revision before it requests either calculation. The Docker researcher receives only the protocol name. It runs read-only with resource limits on an internal network. The app verifies the returned plan and result digest, then saves the measurements before asking OpenCode to interpret them.
+A study belongs to a project and points back to its source chat. The server registers the [decision rules](../prototype/service/discovery-plan.json), input hashes and analysis revision before it requests either calculation. For fixed tests the Docker researcher receives only the protocol name. For custom tests it receives the normalized study program and plan digest, then checks both again. It runs read-only with resource limits on an internal network. The app verifies the returned plan and result digest, then saves the measurements before asking OpenCode to interpret them.
 
 The OpenCode scientist and skeptic read the same evidence in parallel. They share a [review guide](../prototype/agents/study-review.md). One can propose a falsifiable mechanism. The other can identify a confounder and a control. Either can abstain. They use the same model, so agreement supplies a second perspective only. It cannot establish novelty, statistical confidence or replication.
 

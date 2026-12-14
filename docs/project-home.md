@@ -62,7 +62,7 @@ node indra.mjs workflow my-indra/workflow.md
 node indra.mjs workflow timeline.md
 ~~~
 
-The last command expects a downloaded timeline with a simulation study. The runner reads one version 1 Indra block with 1–16 steps. Each step names a registered EERIE or ICON test and pins its plan. Exported steps also check the result digest. Replay recomputes the measurements locally. It skips narrative text, model interpretation and proposed experiments.
+The last command expects a downloaded timeline with a simulation study. The runner reads one version 1 Indra block with 1–16 steps. Each step names a fixed EERIE or ICON test or carries a checked [study program](study-language.md). All steps pin their plans. Exported steps also check the result digest. Replay recomputes the measurements locally. It skips narrative text, model interpretation and proposed experiments.
 
 Setup creates a new directory. Merge the Indra entry from `my-indra/client.json` into an [OpenCode ACP client](https://opencode.ai/docs/cli/acp/) that supports agent_servers. Use your own provider sign-in and select the indra agent. Its editable instructions live in `profile/agents/indra.md`. The local MCP definition lives in `profile/opencode.json`. Review both files before adding a server. Paths depend on the checkout. Generate a fresh folder after moving it. No project chats or provider keys are included.
 

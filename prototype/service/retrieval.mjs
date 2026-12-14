@@ -1,3 +1,5 @@
+import { templateDocuments } from './dsl/library.mjs'
+import { reviewDocuments } from './dsl/literature.mjs'
 import { cloudDocs, cloudQuestion, datasets, cloud } from './eerie.mjs'
 import { hash, read } from './science.mjs'
 import { catalog } from './commons.mjs'
@@ -278,9 +280,11 @@ export function documents(state, runs, network, question = '') {
       s.id +
         ' · ' +
         a.title +
-        (a.kind === 'eerie'
-          ? ' · Monthly temperature difference forecast and anomaly test'
-          : ' · Grid resolution and hot area test'),
+        (a.kind === 'dsl'
+          ? ' · ' + a.dataset.toUpperCase() + ' study'
+          : a.kind === 'eerie'
+            ? ' · Monthly temperature difference forecast and anomaly test'
+            : ' · Grid resolution and hot area test'),
       a.finding + ' ' + a.caveat,
       meta,
     )
@@ -288,7 +292,12 @@ export function documents(state, runs, network, question = '') {
       s.id + ':plan',
       'evidence',
       s.id + ' · ' + a.kind.toUpperCase() + ' methods',
-      a.rules.observable + ' ' + a.hypothesis + ' ' + a.rules.decision,
+      a.rules.observable +
+        ' ' +
+        a.hypothesis +
+        ' ' +
+        a.rules.decision +
+        (a.program ? ' ' + a.program : ''),
       meta,
     )
     if (a.kind === 'eerie')
@@ -320,18 +329,34 @@ export function documents(state, runs, network, question = '') {
         ' – ' +
         rows.at(-1).date
       const lines = rows.map((r) =>
-        a.kind === 'eerie'
-          ? r.date + ' member 3 minus 2 = ' + r.value + ' K, robust z ' + r.z
-          : r.date +
-            ' zoom ' +
-            a.metrics.selected +
-            ' area ' +
-            r.values[a.metrics.selected] +
-            '%, reference ' +
-            r.reference +
-            '%, error ' +
+        a.kind === 'dsl'
+          ? r.date +
+            ' ' +
+            a.ylabel +
+            ' ' +
             r.value +
-            ' pp',
+            ' ' +
+            a.unit +
+            ' ' +
+            (r.selected
+              ? r.pass
+                ? 'passed'
+                : 'failed'
+              : 'outside selection') +
+            ' ' +
+            JSON.stringify(r.trace)
+          : a.kind === 'eerie'
+            ? r.date + ' member 3 minus 2 = ' + r.value + ' K, robust z ' + r.z
+            : r.date +
+              ' zoom ' +
+              a.metrics.selected +
+              ' area ' +
+              r.values[a.metrics.selected] +
+              '%, reference ' +
+              r.reference +
+              '%, error ' +
+              r.value +
+              ' pp',
       )
       add(s.id + ':rows:' + offset, 'evidence', title, lines.join('\n'), meta)
     }
@@ -360,6 +385,7 @@ export function documents(state, runs, network, question = '') {
         { ...meta, url: undefined },
       )
   }
+  docs.push(...reviewDocuments(state), ...templateDocuments(state, question))
   for (const doc of state.sources || []) index(doc.id, doc.title, doc.body)
   return docs
 }

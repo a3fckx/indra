@@ -1,6 +1,8 @@
+import { ModelPicker } from './ModelPicker.jsx'
 import { useSubmit } from './useSubmit.mjs'
 import {
   History as TimelineIcon,
+  Compass,
   Sunrise,
   Settings2,
   PanelLeftClose,
@@ -71,6 +73,12 @@ export function Desk({ ctx, dark, toggleTheme }) {
   const { data, preview, navigate, act } = ctx
   const { project: space, workspace } = locationOf(data)
   const demo = data.scope?.demo
+  function discover() {
+    const page = new URL('./discover.html', location.href)
+    if (data.scope?.active) page.searchParams.set('project', data.scope.active)
+    if (preview) location.assign(page.href)
+    else window.open(page.href, '_blank', 'noopener')
+  }
   function startProject() {
     showRail(false)
     projects.current?.showModal()
@@ -585,6 +593,13 @@ export function Desk({ ctx, dark, toggleTheme }) {
           </div>
         )}
         <div className="dk-railbody">
+          <button
+            className="dk-goals"
+            aria-label="Discover climate studies"
+            onClick={discover}
+          >
+            <Compass /> Discover
+          </button>
           {!preview && (
             <>
               <ProjectSwitch
@@ -662,8 +677,12 @@ export function Desk({ ctx, dark, toggleTheme }) {
         </div>
         <div className="dk-foot">
           {preview ? (
-            <a href={repo} target="_blank" rel="noreferrer">
-              Run Indra locally <ArrowUpRight />
+            <a
+              href="https://indra.phi9.space/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Sign in to Indra <ArrowUpRight />
             </a>
           ) : (
             <>
@@ -815,6 +834,22 @@ export function Desk({ ctx, dark, toggleTheme }) {
                 <div className="dk-welcome">
                   <Emblem />
                   <h1>What shall we investigate?</h1>
+                  <p>
+                    Turn archived climate simulations into testable questions.
+                    Indra compares earlier results, proposes a check and records
+                    what would change the answer.
+                  </p>
+                  {!preview && (
+                    <button
+                      className="dk-link dk-brief-link"
+                      onClick={() => navigate('desk/notebook')}
+                    >
+                      Find my next question <ArrowUpRight />
+                    </button>
+                  )}
+                  <button className="dk-link dk-brief-link" onClick={discover}>
+                    <Compass /> Explore climate examples <ArrowUpRight />
+                  </button>
                   {unread && !!data.dailyBrief?.history?.[0]?.total && (
                     <button
                       className="dk-link dk-brief-link"
@@ -1227,7 +1262,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
             </div>
           ) : (
             <div className="dk-compose">
-              {!ready && (
+              {!ready && !data.runtime.personal && (
                 <button className="dk-link" onClick={() => open('environment')}>
                   {ctx.offline
                     ? 'Waiting for the local service'
@@ -1331,6 +1366,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
                   </button>
                 </form>
               </div>
+              <ModelPicker ctx={ctx} />
             </div>
           ))}
         {panel && (

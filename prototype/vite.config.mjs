@@ -1,8 +1,10 @@
+import { discoverBuild } from './src/discover/build.mjs'
 import { defineConfig } from 'vite'
 
 // The shared CSS references hosted fonts. Keep the pilot on its packaged fonts.
 export default defineConfig({
   plugins: [
+    discoverBuild(),
     {
       name: 'indra-local-type',
       enforce: 'pre',

@@ -1,3 +1,4 @@
+import { ModelPicker } from './ModelPicker.jsx'
 import { useQuery } from './useQuery.mjs'
 import { Plugins } from './Plugins.jsx'
 import { Device } from './Device.jsx'
@@ -22,7 +23,9 @@ import { repo } from './Evidence.jsx'
 export function SpacePanel({ ctx, tab, actions, show }) {
   const { data, preview } = ctx
   const { runtime, federation, commons, sourceLibrary } = data
-  const [filter, type] = useState('')
+  const requested = tab === 'datasets' ? ctx.page.split('/')[2] : ''
+  const initial = /^[a-z0-9_.-]{1,300}$/i.test(requested || '') ? requested : ''
+  const [filter, type] = useState(initial)
   const { data: catalog, error } = useQuery(
     tab === 'datasets' && !preview
       ? 'query($q:String!){datasets(question:$q)}'
@@ -55,10 +58,10 @@ export function SpacePanel({ ctx, tab, actions, show }) {
         {!preview && data.scope && <Device ctx={ctx} />}
         <section className="dk-box">
           <h2>Model and computation</h2>
-          <p>
-            {runtime.model}
+          <div>
+            {preview || !data.scope ? runtime.model : <ModelPicker ctx={ctx} />}
             {!runtime.ready && ' · Unavailable'}
-          </p>
+          </div>
           <p>
             {data.paused ? 'Queue paused' : 'Queue active'} ·{' '}
             {
@@ -68,10 +71,8 @@ export function SpacePanel({ ctx, tab, actions, show }) {
             active turns
           </p>
           <p>
-            New calculations run locally after approval in chat.{' '}
-            {runtime.hosted
-              ? 'OpenCode sends chat context and selected source excerpts to the hosted model.'
-              : 'The local model reads selected evidence and source excerpts.'}
+            New calculations run locally after approval in chat. OpenCode sends
+            chat context and selected source excerpts to the hosted model.
           </p>
           {runtime.missing?.length > 0 && (
             <p role="alert">{runtime.missing.join(', ')}</p>
@@ -223,7 +224,7 @@ export function SpacePanel({ ctx, tab, actions, show }) {
               {matches.items.length} shown
             </p>
             {matches.items.map((d) => (
-              <details key={d.id}>
+              <details key={d.id} open={initial === d.id || undefined}>
                 <summary>
                   {d.id}
                   {d.loaded && <Check aria-label="Available locally" />}

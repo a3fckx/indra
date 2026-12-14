@@ -171,7 +171,17 @@ export function registry({ state, run, save, dir = base, probe = connect }) {
       roles: old.roles.map((r) => r.source),
     })
     if (checked.digest === old.digest) Object.assign(old, checked)
-    else data().active = null
+    else {
+      // A runtime update changes the revision. Keep the approved source,
+      // even when the files on disk contain pending edits.
+      const checks = replay(run)
+      const connection = probe(checked.roles)
+      if (!connection?.verified) throw Error('Agent handshake failed')
+      Object.assign(checked, { verifiedAt: now(), checks, connection })
+      if (!get(checked.digest)) data().versions.push(checked)
+      else Object.assign(get(checked.digest), checked)
+      activate(checked.digest, 'Recompiled')
+    }
   }
   scan()
   function view() {

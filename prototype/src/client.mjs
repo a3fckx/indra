@@ -25,7 +25,7 @@ export const snapshot = () =>
   gql(
     '{threads {' +
       THREAD +
-      '} workTree commons federation bundle feedback productFeedback {id author at threadId turnId text} discussions runtime {ready missing model hosted settings roles {id description revision source file}} watching sourceLibrary journal studies homeThread homeCards dailyBrief archivedChats myProfile goals actionSets panelReviews turns {briefDate topic entries goalId step goalOffer recalled openOffer id model requestedBy report panel automatic child routerRevision peerJobs bundleDigest component sourceIndex sourceRun discussionId link plan {metric zoom window tolerance threshold} threadId role revision state session version evidence error usage} drafts {id title threadId sourceIndex sourceRun turn versions {number at digest text}} profiles notes paused skills {id runId version description trigger autoLoad lastTest {verdict scope}} proposals {id state skill} connectors {id kind status fiveAnswers} findings(query:"",first:100) {id claim scope limits evidence {runId}} activity {id at subjectId kind summary}}',
+      '} workTree commons federation bundle feedback productFeedback {id author at threadId turnId text} discussions runtime {ready missing model hosted personal settings roles {id description revision source file}} watching sourceLibrary journal studies homeThread homeCards dailyBrief archivedChats myProfile goals actionSets panelReviews turns {briefDate topic entries goalId step goalOffer recalled openOffer id model requestedBy report panel automatic child routerRevision peerJobs bundleDigest component sourceIndex sourceRun discussionId link plan {metric zoom window tolerance threshold} threadId role revision state session version evidence error usage} drafts {id title threadId sourceIndex sourceRun turn versions {number at digest text}} profiles notes paused skills {id runId version description trigger autoLoad lastTest {verdict scope}} proposals {id state skill} connectors {id kind status fiveAnswers} findings(query:"",first:100) {id claim scope limits evidence {runId}} activity {id at subjectId kind summary}}',
   )
 export const allRuns = (t) =>
   t.hypotheses.flatMap((h) =>
@@ -94,6 +94,25 @@ export async function decide(r, allow) {
   return decision
 }
 
+export const runAgentRound = (parent, p) =>
+  mutate(
+    'studyProgram',
+    {
+      parent: 'ID!',
+      program: 'String!',
+      proposal: 'String!',
+      review: 'Boolean!',
+      agents: 'Boolean!',
+    },
+    {
+      parent,
+      program: p.program,
+      proposal: p.digest,
+      review: true,
+      agents: true,
+    },
+  )
+
 export async function command(input, write = false) {
   const [a, b, c, ...rest] = input
     .trim()
@@ -105,6 +124,10 @@ export async function command(input, write = false) {
       'search <question>',
       'datasets <model or grid>',
       'learning',
+      'agenda',
+      'library <study ID>',
+      'interpret <study ID>',
+
       'climateclaw status',
       'screen I1',
       'screen tree',
@@ -123,6 +146,8 @@ export async function command(input, write = false) {
       'evidence R2',
       ...(write
         ? [
+            'papers <masks|mean|members> (queries Crossref)',
+            'round <study ID> <proposal digest> (uses hosted agents)',
             'agent ask reviewer I1 <question>',
             'auto I1 Review R2',
             'decompose R2',
@@ -156,6 +181,25 @@ export async function command(input, write = false) {
         q: [b, c, ...rest].filter(Boolean).join(' '),
       })
     ).searchSources
+  if (a === 'agenda' && !b)
+    return (await gql('{researchAgenda}')).researchAgenda
+  if (a === 'interpret' && b && !c)
+    return (await command('library ' + b)).interpretation
+  if (a === 'library' && b && !c)
+    return (await gql('query($id:ID!){studyLibrary(id:$id)}', { id: b }))
+      .studyLibrary
+  if (a === 'round' && write && b && c && !rest.length) {
+    const p = (await command('library ' + b)).family.proposal
+    if (!p?.prediction || p.digest !== c)
+      throw Error('Choose the current forecast digest from library ' + b)
+    return runAgentRound(b, p)
+  }
+  if (a === 'papers' && b && !c && write)
+    return (
+      await gql('query($topic:String!){literatureSearch(topic:$topic)}', {
+        topic: b,
+      })
+    ).literatureSearch
   if (a === 'learning') return (await gql('{sourceLibrary}')).sourceLibrary
   if (a === 'decompose' && write && b)
     return decompose(b, (await screen('tree')).revision)

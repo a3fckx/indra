@@ -34,7 +34,7 @@ For a stronger check, [replay the raw inputs](../research/icon/README.md). Recom
 | Ask or select | Look for |
 |---|---|
 | Show R2 as a table | An inline component with dates, the two grids and the daily gap. Inspect its source in Notebook. |
-| Explain why R2 failed | A local model response. Treat explanations as drafts. Check numerical claims against receipts. |
+| Explain why R2 failed | A hosted model response. Treat explanations as drafts. Check numerical claims against receipts. |
 | Plan a follow-up for R2 | A linked child plan or an existing equivalent plan. New work waits for approval. |
 | Test hot area above 298 K at zoom 2 | A new proposal. Read its exact settings in Now and edit or decline if needed. |
 | Watch new runs | A review after a new calculation completes in this chat. Close the browser after approval and reopen it later. |

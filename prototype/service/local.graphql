@@ -93,6 +93,7 @@ type AgentProfile {
   revision: String!
 }
 type AgentRuntime {
+  personal: Boolean
   ready: Boolean!
   missing: [String!]!
   model: String!
@@ -101,6 +102,7 @@ type AgentRuntime {
   roles: [AgentProfile!]!
 }
 type AgentTurn {
+  assignment: JSON
   briefDate: String
   topic: String
   model: String
@@ -237,6 +239,7 @@ extend type Query {
 extend type Mutation {
   watchResults(threadId: ID!, enabled: Boolean!, key: ID!): Boolean!
   reviewPanel(threadId: ID!, runId: ID!, layout: String!, text: String!, key: ID!): JSON!
+  studyProgram(program: String!, parent: ID, proposal: String, agents: Boolean, review: Boolean!, key: ID!): JSON!
   askDesk(home: Boolean,id: ID, resume: ID, text: String!, capability: String, key: ID!): JSON!
   askPanel(threadId: ID!, runId: ID!, text: String!, key: ID!): AgentTurn!
 }
@@ -302,9 +305,17 @@ extend type Mutation {
 extend type Query {
   studies: JSON!
   study(id: ID!): JSON!
+  researchAgenda: JSON!
+  studyLibrary(id: ID!): JSON!
+  literatureSearch(topic: String!): JSON!
   researchMap(question: String!): JSON!
 }
 extend type Mutation {
+  reviewResearch(id: ID!, version: String!, head: String!, action: String!, note: String!, paper: String, locator: String, binding: String, key: ID!): String!
+  rateResearch(id: ID!, useful: Boolean, key: ID!): Boolean!
+  setResearchFocus(focus: String, key: ID!): Boolean!
+  resetResearch(key: ID!): Boolean!
+  researchLog(digest: String!, hits: JSON, key: ID!): Boolean!
   rateStudy(id: ID!, useful: Boolean, key: ID!): Boolean!
 }
 extend type Query {

@@ -1488,3 +1488,40 @@ button.dk-railcard:hover {
     min-height: 44px;
   }
 }
+.desk .dk-model-trigger {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  color: var(--ink-muted);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  font-size: 13px;
+}
+.dk-compose > .dk-model-trigger {
+  display: flex;
+  margin-inline: auto;
+}
+.desk .dk-model-trigger:hover {
+  background: var(--fern-wash);
+  color: var(--fern-text);
+}
+.dk-directory.dk-models form,
+.dk-directory.dk-models label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  font-size: 14px;
+}
+.dk-directory.dk-models form {
+  gap: var(--space-3);
+}
+.desk .dk-directory.dk-models :is(select, input) {
+  width: 100%;
+  background: var(--field);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-control);
+}
+.dk-models :is(.dk-new, .dk-link) {
+  justify-self: start;
+}

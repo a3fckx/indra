@@ -52,9 +52,9 @@ The two live views follow the Hub's [Dataset Viewer](https://huggingface.co/docs
 ## How agents work
 
 1. [The routing skill](../prototype/skills/route/SKILL.md) chooses a role using explicit rules. The service reads the local definitions and watches for changes. [The component manifest](../prototype/components/icon.json) binds four operations to the three Markdown roles. The bundle pins their revisions. A changed bundle is checked before activation.
-2. The [OpenCode ACP adapter](../prototype/service/opencode.mjs) starts or resumes a role session and supplies relevant evidence. The model is local Qwen2.5 1.5B. Roles have general tools denied. Measurement summaries are rendered from receipts. Free-form explanations remain drafts. See [OpenCode ACP](https://opencode.ai/docs/acp/) and [ACP session setup](https://agentclientprotocol.com/protocol/v1/session-setup).
+2. The [OpenCode ACP adapter](../prototype/service/opencode.mjs) starts or resumes a role session and supplies relevant evidence. OpenCode routes requests to the selected hosted model. Roles have general tools denied. Measurement summaries are rendered from receipts. Free-form explanations remain drafts. See [OpenCode ACP](https://opencode.ai/docs/acp/) and [ACP session setup](https://agentclientprotocol.com/protocol/v1/session-setup).
 3. “Plan a follow-up for R2” or Plan follow-up creates one planning turn. A supported change may adjust resolution, window or the order of operations. Matching children are reused. A different plan adds a hypothesis with an approval gate. A completed child can be decomposed again. There is no unbounded background expansion.
-4. External clients use [MCP over stdio](../prototype/service/mcp.mjs). The default profile exposes only `indra.screen`. The opt-in planning profile also exposes `indra.decompose`. The external tool asks the workspace to call ACP. The local model cannot call a shell, grant itself access or approve an experiment.
+4. External clients use [MCP over stdio](../prototype/service/mcp.mjs). The default profile exposes only `indra.screen`. The opt-in planning profile also exposes `indra.decompose`. The external tool asks the workspace to call ACP. The model cannot call a shell, grant itself access or approve an experiment.
 
 From the prototype directory, with Node 22 on the host, run these independently as needed.
 
@@ -66,7 +66,7 @@ PORT=4327 ./indra.mjs connect config
 PORT=4327 ./indra.mjs connect plan
 ```
 
-The connection test needs a local OpenCode executable. It uses a temporary profile. The last two commands print alternative configurations. Only give the planning profile to a trusted client. It can consume local inference and add proposals. Request `indra.screen` with `{"route":"tree"}`, then call `indra.decompose` with a completed `runId`, the returned `revision` as `digest` and a new UUID as `requestId`. Repeat the UUID only for retries of that request. The server checks the binding revision and source run. The state can also be read with GraphQL.
+The connection test needs a local OpenCode executable. It uses a temporary profile. The last two commands print alternative configurations. Only give the planning profile to a trusted client. It can use the hosted account and add proposals. Request `indra.screen` with `{"route":"tree"}`, then call `indra.decompose` with a completed `runId`, the returned `revision` as `digest` and a new UUID as `requestId`. Repeat the UUID only for retries of that request. The server checks the binding revision and source run. The state can also be read with GraphQL.
 
 ```graphql
 query Investigation {

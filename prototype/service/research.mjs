@@ -1,10 +1,15 @@
+import { forecastPlan, registerAgents } from './dsl/agent-round.mjs'
+import { agentEvidence } from './dsl/library.mjs'
+import { specialistVersion } from './specialists.mjs'
+import { auditStudy, checkForecast } from './dsl/work.mjs'
+import { planTeam, handoff, validSelections, primaryWork } from './team.mjs'
 import { olderContext } from './memory.mjs'
 import { visibleReply, continuation } from './home.mjs'
 import { assess } from './assessment.mjs'
 import { compute, studyPlan, priorPlan } from './discovery.mjs'
 import { recall, withRecall } from './recall.mjs'
 import { coachReply, personalTurn, styleFor } from './companion.mjs'
-import { route, local } from './inference.mjs'
+import { route } from './inference.mjs'
 import { actionService } from './actions.mjs'
 import { answer } from './retrieval.mjs'
 import { panelGuide, composePanel, preference, review } from './panels.mjs'
@@ -55,6 +60,8 @@ export function research({
   save,
   path,
   executor = runAgent,
+  models,
+  requester,
   workspaceId,
   consentFor,
   searchResearch,
@@ -109,6 +116,21 @@ export function research({
   function dispatch(job, ...args) {
     if (job.requestedBy && !canRun(job.requestedBy))
       throw Error('Project access ended')
+    if (job.modelRevision) {
+      if (!models) throw Error('Personal model unavailable.')
+      const [path, signal, roles, progress] = args
+      return models.run(job, signal, (personal, key) =>
+        executor(
+          { ...job, assignment: primaryWork(job) },
+          path,
+          personal.signal,
+          roles,
+          progress,
+          key,
+          personal,
+        ),
+      )
+    }
     const identity =
       workspaceId && job.requestedBy
         ? {
@@ -118,7 +140,7 @@ export function research({
         : undefined
     const consent = identity && consentFor?.(workspaceId, job.requestedBy)
     if (consent) identity.consent = consent
-    return executor({ ...job, identity }, ...args)
+    return executor({ ...job, identity, assignment: primaryWork(job) }, ...args)
   }
   const actions = actionService({
     state,
@@ -211,12 +233,16 @@ export function research({
     current = new AbortController()
     const signal = AbortSignal.any([
       current.signal,
-      AbortSignal.timeout(120000),
+      AbortSignal.timeout(job.study?.agentRound ? 210000 : 120000),
     ])
     mark(
       job,
       'RUNNING',
-      job.search ? 'Searching project sources' : 'OpenCode · ' + job.role,
+      job.study
+        ? 'Running the registered test'
+        : job.search
+          ? 'Searching project sources'
+          : 'OpenCode · ' + job.role,
     )
     save()
     notify()
@@ -310,9 +336,79 @@ export function research({
           }
         : undefined
       if (job.study) {
+        const current = () => state().turns.find((t) => t.id === job.id)
+        let registered = job.study.induction
+        if (job.study.agentRound) {
+          const family = agentEvidence(state(), current())
+          const search = forecastPlan(job.study, family, specialistVersion)
+          const planner = release.roles.find((r) => r.id === 'planner')
+          const { id, threadId, model, modelRevision, requestedBy } = job
+          progress({
+            stage: 'Proposing independent hypotheses',
+            agents: ['scientist', 'skeptic'],
+          })
+          const result = await dispatch(
+            {
+              id,
+              threadId,
+              model,
+              modelRevision,
+              requestedBy,
+              role: 'planner',
+              revision: planner.revision,
+              conversation: false,
+              session: null,
+              prompt: search.question,
+              search,
+            },
+            path,
+            signal,
+            release.roles,
+            progress,
+          )
+          if (current().state !== 'RUNNING') return
+          signal.throwIfAborted()
+          if (requestedBy && !canRun(requestedBy))
+            throw Error('Project access ended')
+          registered = registerAgents(
+            registered,
+            search,
+            result.delegation?.children,
+            model,
+          )
+          current().study.forecastRequest = search
+        }
+        if (
+          registered?.prediction?.challenge ||
+          registered?.prediction?.policy
+        ) {
+          progress({ stage: 'Checking registered hypotheses' })
+          const forecast = await checkForecast(
+            { ...job.study, induction: registered },
+            signal,
+          )
+          if (current().state !== 'RUNNING' || signal.aborted) return
+          if (job.study.agentRound) {
+            agentEvidence(state(), current())
+            current().study.induction = registered
+            current().study.log.push({
+              at: now(),
+              step: 'Agent hypotheses registered',
+              digest: registered.digest,
+            })
+          }
+          current().study.forecast = forecast
+          current().study.log.push({
+            step: forecast.revision
+              ? 'Shunya predictions verified'
+              : 'Predictions registered',
+            at: now(),
+            digest: forecast.digest,
+          })
+          save()
+        }
         progress({ stage: 'Running the registered test' })
         const artifact = await compute(job.study, signal)
-        const current = () => state().turns.find((t) => t.id === job.id)
         if (current().state !== 'RUNNING' || signal.aborted) return
         const study = current().study
         const replay = state().turns.find(
@@ -328,14 +424,39 @@ export function research({
         })
         save()
         notify()
+        if (artifact.kind === 'dsl') {
+          progress({ stage: 'Checking study dependencies and arithmetic' })
+          const history = state()
+            .turns.filter((t) => t.state === 'COMPLETE' && t.study?.work)
+            .slice(-64)
+            .reverse()
+            .map((t) => t.study)
+          const work = await auditStudy(artifact, history, {
+            signal,
+            replayOf: study.replayOf,
+          })
+          if (current().state !== 'RUNNING' || signal.aborted) return
+          if (job.requestedBy && !canRun(job.requestedBy))
+            throw Error('Project access ended')
+          if (study.graph && study.graph !== work.graph.digest)
+            throw Error('Study decomposition changed')
+          current().study.work = work
+          current().study.log.push({
+            at: now(),
+            step: 'Study dependencies checked',
+            digest: work.digest,
+          })
+          save()
+        }
         progress({ stage: 'Matching project evidence' })
-        const mapping = job.requestedBy
-          ? await searchResearch(
-              (artifact.rules.observable + ' ' + job.request).slice(0, 1200),
-              job.requestedBy,
-              { exclude: job.threadId, signal },
-            )
-          : { model: null, count: 0, embedded: 0, hits: [] }
+        const mapping =
+          !job.measureOnly && job.requestedBy
+            ? await searchResearch(
+                (artifact.rules.observable + ' ' + job.request).slice(0, 1200),
+                job.requestedBy,
+                { exclude: job.threadId, signal },
+              )
+            : { model: null, count: 0, embedded: 0, hits: [] }
         if (current().state !== 'RUNNING' || signal.aborted) return
         if (job.requestedBy && !canRun(job.requestedBy))
           throw Error('Project access ended')
@@ -367,6 +488,12 @@ export function research({
           artifact,
           mapping,
         )
+        if (!job.measureOnly)
+          request.search = current().search = planTeam(
+            state(),
+            current(),
+            request.search,
+          )
         saved.log.push({
           step: 'Evidence linked',
           at: now(),
@@ -394,14 +521,49 @@ export function research({
           '\nAnswer from the linked project evidence. Distinguish observations from proposals. A closed task is not a replication. If no study matches, say so.'
         save()
       } else if (links.length) progress?.({ stage: 'Reading related chats' })
-      const result =
-        !job.conversation && job.search?.hits.length === 0
-          ? {}
-          : await dispatch(request, path, signal, release.roles, progress)
+      if (request.search?.hits?.length && !job.study)
+        request.search = planTeam(state(), job, request.search)
+      const measurement = () => {
+        const { artifact } = state().turns.find((t) => t.id === job.id).study
+        return {
+          version: artifact.protocol,
+          text: artifact.finding + ' [1] ' + artifact.caveat + ' [2]',
+        }
+      }
+      let result
+      if (job.measureOnly) result = measurement()
+      else if (!job.conversation && job.search?.hits.length === 0) result = {}
+      else if (job.study?.agentRound) {
+        // The forecasts and measurement are durable. If the later hosted
+        // review is unavailable, score the study and mark review incomplete.
+        try {
+          const reviewSignal = AbortSignal.any([
+            signal,
+            AbortSignal.timeout(115000),
+          ])
+          result = await dispatch(
+            request,
+            path,
+            reviewSignal,
+            release.roles,
+            progress,
+          )
+          if (!result?.text?.trim()) throw Error('Empty review')
+        } catch (error) {
+          if (signal.aborted || (job.requestedBy && !canRun(job.requestedBy)))
+            throw error
+          result = measurement()
+          result.text +=
+            ' Agent review unavailable. The measurement and registered forecasts are saved.'
+          result.reviewUnavailable = true
+        }
+      } else
+        result = await dispatch(request, path, signal, release.roles, progress)
       // A failed concurrent mutation can roll back the object graph. Resolve by ID again.
       const live = state().turns.find((x) => x.id === job.id)
       if (live.state !== 'RUNNING') return
       if (signal.aborted) throw Error('OpenCode turn timed out')
+      if (!live.measureOnly) live.assignment = primaryWork(request)
       const { version, usage, session } = result
       let text = result.text
       if (live.conversation && text) {
@@ -448,7 +610,7 @@ export function research({
       const rows = records(t).filter((r) => live.evidence.includes(r.id))
       if (live.designPanel) live.panel = composePanel(live, rows[0], text)
       if (live.search) {
-        if (live.study) {
+        if (live.study && !live.measureOnly) {
           const { assessment, reviews, reports } = assess(
             live.search,
             result.delegation?.children,
@@ -456,10 +618,18 @@ export function research({
           Object.assign(live.study, { assessment, reviews })
           if (result.delegation) result.delegation.children = reports
         }
+        if (!live.study && result.delegation)
+          result.delegation.children = validSelections(
+            request.search,
+            result.delegation.children,
+          )
         const summary = answer(live.search, result.delegation)
         live.report = {
           ...summary,
           delegation: result.delegation,
+          ...(!live.measureOnly && request.search.hits.length
+            ? { handoff: handoff(request.search, result.delegation?.children) }
+            : {}),
           plan: request.search.digest,
           policy: live.search.policy,
         }
@@ -483,9 +653,13 @@ export function research({
       if (live.study) {
         const study = live.study
         study.log.push({
-          step: study.assessment.requestReview
-            ? 'Decision requested'
-            : 'Notebook review',
+          step: result.reviewUnavailable
+            ? 'Measurement saved without agent review'
+            : live.measureOnly
+              ? 'Local measurement saved'
+              : study.assessment.requestReview
+                ? 'Decision requested'
+                : 'Notebook review',
           at: now(),
           digest: hash([
             study.artifact.digest,
@@ -712,6 +886,7 @@ export function research({
       })
     },
     askAgent({
+      measureOnly,
       conversation,
       proposal,
       search,
@@ -732,7 +907,14 @@ export function research({
         ? { revision: hash(chatAgent) }
         : v.roles.find((x) => x.id === role)
       if (!profile) throw Error('Unknown research role')
-      if (executor === runAgent && !runtime().ready)
+      const choice =
+        !measureOnly && !automatic
+          ? models?.preference(requester?.())
+          : undefined
+      if (choice && !choice.connected)
+        throw Error('Reconnect your API key or switch to the project default.')
+      const selected = choice || route
+      if (!measureOnly && executor === runAgent && !runtime([], choice).ready)
         throw Error('Set up OpenCode first. See Project → Agents.')
       const question = textOf(text, id ? 1200 : 320)
       const t = id ? thread(id) : create(question)
@@ -749,11 +931,13 @@ export function research({
             !j.sourceRun,
       )
       // Before changing model, start a new ACP session with bounded recent
-      // context. Old turns without model metadata were generated by Qwen.
-      const limit = route.hosted ? 64000 : search ? 4900 : 6100
+      // context. Never resume a session with unknown model provenance.
+      const limit = 64000
       const session =
         !fresh &&
-        (last?.model ?? local) === route.model &&
+        !choice &&
+        !last?.modelRevision &&
+        last?.model === selected.model &&
         !(conversation && last?.usage?.totalTokens > limit) &&
         last?.revision === profile.revision &&
         last?.state === 'COMPLETE'
@@ -818,7 +1002,9 @@ export function research({
       const job = {
         id: 'A' + (state().turns.length + 1),
         role,
-        model: route.model,
+        model: measureOnly ? 'Indra DSL' : selected.model,
+        ...(choice ? { modelRevision: choice.revision } : {}),
+        ...(measureOnly ? { measureOnly: true } : {}),
         conversation,
         search,
         designPanel,
@@ -885,7 +1071,10 @@ export function research({
     stop: () => current?.abort(),
     queries: {
       actionSets: actions.list,
-      runtime: bundle.info,
+      runtime: (_, ctx) => {
+        const choice = models?.preference(ctx?.user)
+        return choice ? runtime(bundle.current().roles, choice) : bundle.info()
+      },
       screen: (args) => inspect(args, state(), bundle.current(), investigation),
       discussions: () => state().discussions,
       feedback: () => state().feedback,

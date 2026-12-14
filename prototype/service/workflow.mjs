@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { registerStudy, runStudy } from './dsl/study.mjs'
 import { experiment, register } from './experiment.mjs'
 
 // Only the delimited, versioned data block is executable. Ignore prose, links,
@@ -38,16 +39,21 @@ export function replayWorkflow(input) {
   )
     throw Error('Choose 1–16 steps in workflow version 1')
   const specs = steps.map((step) => {
-    const spec = register(step.kind)
+    const dsl = step.kind === 'dsl'
+    const spec = dsl ? registerStudy(step.program) : register(step.kind)
     if (
       step.plan !== spec.plan ||
-      Object.keys(step).some((k) => !['kind', 'plan', 'digest'].includes(k))
+      Object.keys(step).some(
+        (k) =>
+          !['kind', 'plan', 'digest'].includes(k) && !(dsl && k === 'program'),
+      )
     )
       throw Error('Workflow plan or fields changed')
     return spec
   })
   return specs.map(({ kind, plan }, i) => {
-    const result = experiment(kind)
+    const result =
+      kind === 'dsl' ? runStudy(steps[i].program, plan) : experiment(kind)
     if (
       result.plan !== plan ||
       (Object.hasOwn(steps[i], 'digest') && steps[i].digest !== result.digest)

@@ -88,3 +88,21 @@ test('Planning stays opt-in and the two screen selectors remain exclusive', () =
     assert.equal(invalid.error.code, -32602)
   }
 })
+
+test('Research agents can check a proposed study without running it', () => {
+  const [, guide, checked, invalid] = exchange('research-tools', [
+    ['study_check', { program: '' }],
+    ['study_check', { program: 'a = eerie.r3\ntest a > 290K' }],
+    ['study_check', { program: 'a = eerie.r3\ntest a > 1pp' }],
+  ])
+  assert.match(
+    JSON.parse(guide.result.content[0].text).examples.overlap,
+    /disagreement/,
+  )
+  const spec = JSON.parse(checked.result.content[0].text)
+  assert.equal(spec.kind, 'dsl')
+  assert.equal(spec.plan.length, 64)
+  assert.equal(spec.rows, undefined)
+  assert.equal(invalid.result.isError, true)
+  assert.match(invalid.result.content[0].text, /followed by K/)
+})

@@ -82,7 +82,7 @@ Network admission is separate. Give trusted people access to Indra on TCP 8443 t
 
 The default model is **DeepSeek V4.1 Flash** (`opencode/deepseek-v4.1-flash`). Chat, specialist source reviews, suggestions and panel selection use the same route. OpenCode sends prompts, relevant conversation history and selected evidence to hosted inference. Background jobs and invited members use the host’s OpenCode account. The project database and ICON calculations stay on the Mac. Provider failures surface as errors. There is no automatic fallback.
 
-This deployment uses the isolated OpenCode installation in `~/.local/share/opencode-clean`. Check the selected account with `opencode auth list --standalone`. When using the native app, set `INDRA_MODEL=indra/qwen` before starting to keep inference local.
+This deployment uses the isolated OpenCode installation in `~/.local/share/opencode-clean`. Check the selected account with `opencode auth list --standalone`.
 
 For the Docker Desktop deployment on this Mac, run these from the repository root after signing in with OpenCode. Reinstall the worker after changes to model routing, agent definitions or research tools.
 
@@ -93,13 +93,29 @@ docker compose up -d --build --wait app
 
 The installer adds the login agent `work.attri.indra.flash`. Docker sends bounded requests to the Mac worker on loopback port 4336 using its own bridge key. The OpenCode login stays outside Docker. By default the worker uses the host OpenCode account with a separate configuration and working directory per project. Linked members get their own model identity and data directory. It checks session ownership before resuming. The host’s OpenCode history can contain Indra conversations. Keep the worker directory `~/.local/share/indra/flash`, OpenCode data and workspace volume together when migrating.
 
-For offline operation of this Docker installation use `INDRA_MODEL=indra/qwen docker compose --profile local up -d --wait app` after installing the pinned weights and local model secret. Changing models preserves the transcript and starts a new model session with recent context.
+Changing models preserves the transcript and starts a new model session with recent context.
+
+### Test a research question locally
+
+Open a completed **Hot area** study in Notebook and select **Library**. Inspect the proposed program, then choose **Run locally** to measure on the pinned ICON archive. The [question selection and scoring guide](../docs/study-language.md#ask-a-question-that-can-fail) explains how to enable Shunya, compare competing predictions and interpret counterexamples. No Console key is needed for local measurements.
+
+**Run agent round** on a filtered ICON proposal asks the scientist and skeptic to [propose, test and review forecasts](../docs/study-language.md#run-one-agent-round). This uses the selected hosted model and can incur charges. One round tests one archive setting.
+
+### Connect a personal OpenCode model
+
+1. Sign in to Indra and open a project. Select the model under the chat box or in **Environment → Model and computation**.
+2. In [OpenCode Console](https://opencode.ai/console), create a personal API key with **Models only** access. Use an existing Console catalogue or have a workspace owner or admin connect a provider under [Providers](https://opencode.ai/docs/console/providers/). A connected provider can serve the whole Console workspace. Keep the vendor key there.
+3. Paste the personal OpenCode key into **Choose a model**, select **Load models**, choose a chat model and press **Use model**. The list uses the [Console model API](https://opencode.ai/docs/console/api/models/) and includes compatible connected providers. The [key's workspace permissions and budget](https://opencode.ai/docs/console/api/) apply. Listing a model does not establish sufficient credit for a request.
+
+The picker applies to your foreground chats, source searches and agent reviews in this Indra project. Study measurements remain local. Scheduled work, watches, coaching and automatic suggestions keep the existing server route. One review can involve several model calls. Existing demo limits still apply.
+
+Your Console key goes to the Indra host and its isolated OpenCode processes. Use a trusted host. The host checks the key with Console, keeps the active key in memory and saves the model preference separately from shared project data. Each personal turn starts a fresh OpenCode profile with bounded chat context. Other members can see the model ID on shared turns. Signing out through Indra or restarting the server requires reconnection. Closing a tab leaves the connection active. Switching or disconnecting cancels pending personal work. Use **Disconnect and use project default** to return to the configured route. Revoke the key in Console to invalidate it everywhere.
 
 ### Per-member OpenCode limits
 
 Indra controls access to project records. [OpenCode Console](https://opencode.ai/docs/console/members/) controls member roles and [budgets](https://opencode.ai/docs/console/budgets/). Console MCP is for the operator. Connecting MCP or enabling the reporting integration below does not switch inference accounts.
 
-On the Mac, **Environment → OpenCode Console → Model accounts** shows the configured route for each member of the selected workspace. This is a routing list. It does not verify the remaining balance or current validity of each key. A member who has never opted in uses the host login. A private demo keeps its separate request cap and host login.
+On the Mac, **Environment → OpenCode Console → Model accounts** shows the configured route for each member of the selected workspace. This is a routing list. It does not verify the remaining balance or current validity of each key. This list describes the default route. A personal model selection overrides it for foreground requests in that project.
 
 A collaborator opens a shared project and selects **Settings → Environment → OpenCode Console → Request Console membership**. The host sees the request and sign-in email under Environment in that workspace. Only the requester and host see the request. No invitation is sent, no key is created and the host login continues to handle model calls while setup is pending. Personal demos do not offer this control or inherit shared workspace links.
 
@@ -187,7 +203,7 @@ Type `/help` in chat or use the terminal button. Try `/spaces`, `/members`, `/br
 
 **Note** opens an editable browser-local copy. Edit to autosave or choose **View my notes**. The project service does not store it. Use **Artifact** or **Copy to project draft** and explicitly create the artifact to include a version in this local project's notebook. Update a draft and use **History** to recover prior text. The Markdown export includes links to local evidence.
 
-Use an OpenCode v2 executable that respects XDG configuration paths. Set `INDRA_OPENCODE` to the absolute executable path if needed. The optional offline route needs llama.cpp and the pinned Qwen file. Install the file with `uv run --python 3.12 service/model.py` from `prototype` and set `INDRA_LLAMA` if `llama-server` is outside Homebrew.
+Use an OpenCode v2 executable that respects XDG configuration paths. Set `INDRA_OPENCODE` to the absolute executable path if needed.
 
 ```sh
 ./indra.mjs agent ls
@@ -280,3 +296,9 @@ The ICON analyst uses rules for one diagnostic. Auto routes drafting and source 
 The interface uses the project's [design system](../design/README.md) and original illustrations. [Open WebUI](https://openwebui.com/), [Open Terminal](https://openwebui.com/open-terminal) and [sovereign AI](https://openwebui.com/sovereign-ai) informed the adjacent tools panel, explicit transfer decisions and local deployment. No Open WebUI service is installed or required.
 
 The next field test needs an institution-owned diagnostic, a data owner and a separate verification component. Agree on a held-out period and tolerance, then have two independent assistants request the same work. Check both a permitted job and a denied export at the provider.
+
+### Optional Shunya verification in Docker
+
+The hosted installation uses a local `compose.override.yaml` for the app service. It mounts a versioned snapshot read-only at `/opt/shunya` and sets `INDRA_SHUNYA_ROOT=/opt/shunya`. The snapshot contains the Python modules `src/shunya/kernel/{typed_dsl,inet}.py` and `src/shunya/reasoner/evolution.py` from the same checkout. It uses namespace packages and a `.venv/bin/python` symlink to the container's `/usr/bin/python3`. The snapshot and override stay on the host. Back up both when moving this installation.
+
+After updating the app, run `docker compose exec -T app node indra.mjs dsl team overlap` to check the arithmetic worker without a model call or a project write. Verify the recorded revision against the SHA-256 of the chosen typed DSL file. The installation can run without the override using the host arithmetic path described in the [study guide](../docs/study-language.md).

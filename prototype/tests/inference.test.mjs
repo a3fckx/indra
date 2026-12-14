@@ -1,13 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { inference, local, route, flash } from '../service/inference.mjs'
+import { inference, route } from '../service/inference.mjs'
 import { workspace } from '../service/workspace.mjs'
 import { randomUUID } from 'node:crypto'
 
 test('Flash is the default and alternative models require an explicit supported choice', () => {
   assert.equal(inference().model, 'opencode/deepseek-v4.1-flash')
   assert.equal(inference().hosted, true)
-  assert.equal(inference(local).hosted, false)
   assert.throws(() => inference('other'), /Unsupported INDRA_MODEL/)
 })
 
@@ -30,7 +29,7 @@ test('chat, source review and action agents use the server model and keep earlie
   }
   const id = await run('My station is Juniper')
   const previous = db.root.turns().at(-1)
-  previous.model = route.hosted ? local : flash
+  delete previous.model
   await run('What was my station called?', id)
   assert.equal(jobs[1].session, null)
   assert.match(jobs[1].prompt, /Juniper/)

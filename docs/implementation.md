@@ -6,7 +6,7 @@ The [public preview](https://a3fckx.github.io/indra/) is generated from the seed
 
 The [Mac deployment](../prototype/README.md#private-mac-hosting-with-docker) runs the workspace service in Docker. The browser can open a project with `/?project=<id>#desk/chat`. The relay forwards only to the local Indra container. The browser API `window.indra.describe()` lists routes and draft actions, and `window.indra.read()` returns the active project, available workspace and project names, and run summaries. Use the switcher for membership and the command panel for interactive commands.
 
-The local OC2 checkout separates server routing (`packages/opencode/src/server/instance/middleware.ts`) from workspace metadata and adapters (`server/instance/workspace.ts`). Indra follows that separation with an application-owned membership directory and project-specific workers. The hosted route sends turns to the private Mac worker, which starts OpenCode ACP over stdio, loads the conversation and uses DeepSeek V4.1 Flash. The optional local route uses llama.cpp. OpenCode's HTTP admin and PTY routes are not exposed. Indra has its own project IDs and user grants. It does not import accounts from Labs or Buzz.
+The local OC2 checkout separates server routing (`packages/opencode/src/server/instance/middleware.ts`) from workspace metadata and adapters (`server/instance/workspace.ts`). Indra follows that separation with an application-owned membership directory and project-specific workers. The hosted route sends turns to the private Mac worker, which starts OpenCode ACP over stdio, loads the conversation and uses DeepSeek V4.1 Flash. Members can also connect a personal OpenCode Console key. OpenCode's HTTP admin and PTY routes are not exposed. Indra has its own project IDs and user grants. It does not import accounts from Labs or Buzz.
 
 ## How the desk groups research
 
@@ -30,7 +30,7 @@ A **workspace** controls who can collaborate. Each **project** in it has its own
 | Action | Implementation | Boundary |
 |---|---|---|
 | Suggest a question | The [actions agent](../prototype/service/actions.mjs) uses a fresh local OpenCode session on demand. | The client can select a stored question by digest and index. Only a source review is allowed. Stale or unverified responses produce no actions. |
-| Chat | [Routing](../prototype/service/federation.mjs) selects an internal role. [OpenCode ACP](../prototype/service/opencode.mjs) handles drafts with a local model. | One visible assistant. Named roles are internal. Explicit test settings use deterministic parsing and an OpenCode explanation. |
+| Chat | [Routing](../prototype/service/federation.mjs) selects an internal role. [OpenCode ACP](../prototype/service/opencode.mjs) handles drafts with the selected hosted model. | One visible assistant. Named roles are internal. Explicit test settings use deterministic parsing and an OpenCode explanation. |
 | Search | [Retrieval](../prototype/service/retrieval.mjs) selects up to six matching passages. A fixed local [dispatcher](../prototype/service/specialists.mjs) uses OpenCode 2.5.1 standalone subagent calls for up to three source families. | Each child can nominate one of its own labels. A valid choice gets an 18% ranking boost. Indra returns up to three extracts. The parent cannot approve a replay. |
 | Review a source | Distinct normalized questions contribute one signed vote per family. Equal votes cancel. A net count of two activates a bounded term preference for future queries. | Project members share rules. The review digest binds the question, candidate snapshots, specialist versions and preference hash. |
 | Create a panel | [Panel registry](../prototype/service/panels.mjs) accepts a bounded model choice. [Evidence](../prototype/src/desk/Evidence.jsx) renders the selected view. | A panel carries a run ID and output digest. Unrecognised output falls back to a registered view. Model output never becomes executable UI code. |
@@ -76,7 +76,7 @@ npm run preview:build
 uv run --with playwright python tests/desk.py
 ```
 
-The browser check needs Chrome. Set `INDRA_LIVE_TEST=1` to exercise real OpenCode turns with the local model. Tests use a temporary investigation.
+The browser check needs Chrome. Set `INDRA_LIVE_TEST=1` to exercise real OpenCode turns with the hosted model. This can incur charges. Tests use a temporary investigation.
 
 To refresh the public preview, review the generated `prototype/dist-preview/` files and publish only that directory with a `.nojekyll` marker at the root of the `gh-pages` branch. To refresh the notebook preview, run `uvx --python 3.12 marimo@0.20.4 export session --force-overwrite notebooks/icon.py` from the repository root and review its session JSON.
 

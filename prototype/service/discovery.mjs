@@ -1,3 +1,9 @@
+import { outcomes } from './dsl/hypotheses.mjs'
+import { laws } from './dsl/laws.mjs'
+import { frontier } from './dsl/frontier.mjs'
+import { decompose } from './dsl/work.mjs'
+import { registerStudy, runStudy } from './dsl/study.mjs'
+import { examples } from './dsl/language.mjs'
 import { ideaDigest } from './assessment.mjs'
 import { hash, now } from './science.mjs'
 import { experiment, register } from './experiment.mjs'
@@ -5,6 +11,8 @@ import { specialistVersion } from './specialists.mjs'
 
 export function protocolFor(q) {
   // Normal questions about methods, papers or earlier studies stay in chat.
+  if (/^\/discover\s+overlap$/i.test(q)) return 'dsl'
+  if (/^\/discover\s+(?:dsl|measure)\b/i.test(q)) return 'dsl'
   const direct = q.match(/^\/discover\s+(eerie|icon)\b/i)
   if (direct) return direct[1].toLowerCase()
   if (
@@ -24,31 +32,58 @@ export function protocolFor(q) {
   return null
 }
 
-export function queueStudy(job, kind) {
-  const stamp = register(kind)
+export function studyRegistration(kind, question) {
+  if (kind !== 'dsl') return register(kind)
+  return registerStudy(
+    /^\/discover\s+overlap$/i.test(question)
+      ? examples.overlap
+      : question.replace(/^\/discover\s+(?:dsl|measure)\b/i, '').trim(),
+  )
+}
+export function queueStudy(job, stamp) {
+  const { kind } = stamp
   job.study = {
     id: 'S' + job.id.slice(1),
     kind,
+    ...(stamp.program
+      ? {
+          program: stamp.program,
+          measureOnly: job.measureOnly,
+          graph: decompose(stamp).digest,
+        }
+      : {}),
     plan: stamp.plan,
     rules: stamp.rules,
     log: [{ at: now(), step: 'Plan registered', digest: stamp.plan }],
   }
 }
 export async function compute(study, signal) {
+  const dsl = study.kind === 'dsl'
+  const spec = dsl ? registerStudy(study.program) : register(study.kind)
+  if (spec.plan !== study.plan)
+    throw Error('Experiment changed after registration')
   let artifact
   if (process.env.INDRA_DOCKER === '1') {
     const r = await fetch('http://scientist:7800/' + study.kind, {
+      ...(dsl
+        ? {
+            method: 'POST',
+            body: JSON.stringify({ program: spec.program, plan: spec.plan }),
+          }
+        : {}),
       signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
       redirect: 'error',
     })
     if (!r.ok) throw Error('Research sandbox could not verify the snapshot')
     artifact = await r.json()
-  } else artifact = experiment(study.kind)
+  } else
+    artifact = dsl ? runStudy(spec.program, spec.plan) : experiment(study.kind)
   const { digest, ...payload } = artifact
   if (
     payload.plan !== study.plan ||
     hash(payload) !== digest ||
-    register(study.kind).plan !== study.plan
+    payload.kind !== spec.kind ||
+    (dsl && payload.program !== spec.program)
   )
     throw Error('Experiment changed after registration')
   return artifact
@@ -72,6 +107,8 @@ export function priorPlan(question, mapping) {
 }
 export function studyPlan(job, artifact, mapping) {
   const { id } = job.study
+  const prediction = job.study.induction?.prediction
+  const challenge = prediction?.challenge
   const a = artifact
   const make = (key, title, quote, url, score) => ({
     id: key,
@@ -87,14 +124,16 @@ export function studyPlan(job, artifact, mapping) {
   })
   const m = a.metrics
   const diagnostics =
-    a.kind === 'eerie'
-      ? ' Calibration median ' +
-        m.center +
-        ' K, robust scale ' +
-        m.spread +
-        ' K. Block MAE in K (start, persistence, median) ' +
-        JSON.stringify(m.blocks.map((b) => [b.start, b.mae, b.baseline]))
-      : ' Calibration used the first 32 days to select the fallback grid. All errors and pass counts in [1] refer to the separate 32 later days.'
+    a.kind === 'dsl'
+      ? ' Registered operations (in order) ' + a.program.replaceAll('\n', ' / ')
+      : a.kind === 'eerie'
+        ? ' Calibration median ' +
+          m.center +
+          ' K, robust scale ' +
+          m.spread +
+          ' K. Block MAE in K (start, persistence, median) ' +
+          JSON.stringify(m.blocks.map((b) => [b.start, b.mae, b.baseline]))
+        : ' Calibration used the first 32 days to select the fallback grid. All errors and pass counts in [1] refer to the separate 32 later days.'
   const hits = [
     make(
       id,
@@ -122,7 +161,11 @@ export function studyPlan(job, artifact, mapping) {
         ' ' +
         a.rules.decision +
         ' Decision: ' +
-        (a.supported ? 'passed' : 'did not pass') +
+        (a.supported === null
+          ? 'inconclusive'
+          : a.supported
+            ? 'passed'
+            : 'did not pass') +
         '. ' +
         a.scope +
         diagnostics,
@@ -135,6 +178,48 @@ export function studyPlan(job, artifact, mapping) {
   const plan = {
     question: job.request,
     study: id,
+    ...(a.program
+      ? {
+          program: a.program,
+          science: laws(a),
+          ...(challenge
+            ? {
+                ...(challenge.round
+                  ? {
+                      proposed: Object.fromEntries(
+                        challenge.models
+                          .filter((m) => m.agent)
+                          .map(
+                            ({
+                              agent,
+                              question,
+                              hypothesis,
+                              program,
+                              days,
+                            }) => [
+                              agent,
+                              { question, hypothesis, program, days },
+                            ],
+                          ),
+                      ),
+                    }
+                  : {}),
+                comparison: {
+                  question: challenge.question,
+                  tolerance: challenge.tolerance,
+                  baseline: prediction.baseline,
+                  selected: m.selected,
+                  outcomes: outcomes(challenge, m.selected),
+                },
+              }
+            : {}),
+          spatialSelection:
+            a.test.target.name === 'changed' &&
+            a.test.filter?.name === 'gap' &&
+            ['<', '<='].includes(a.test.filter.op) &&
+            a.nodes.some((n) => n.op === 'mean'),
+        }
+      : {}),
     observations: a.finding.split(/(?<=\.)\s+/),
     ...(job.study.replayOf ? { replayOf: job.study.replayOf } : {}),
     hits,
@@ -149,7 +234,7 @@ export function studies(db, user) {
     .filter((j) => j.study)
     .reverse()
     .map((j) => {
-      const { artifact, ...s } = j.study
+      const { artifact, work, ...s } = j.study
       return {
         ...s,
         ideaDigest: ideaDigest(j.study),
@@ -173,6 +258,12 @@ export function studyArtifact(db, id, user) {
   return {
     study: shared,
     artifact: j.study.artifact,
+    work: j.study.work,
+    proposals: frontier(db, j.study),
+    branches: db.turns
+      .filter((t) => t.study?.parent?.id === id)
+      .map((t) => ({ id: t.study.id, state: t.state })),
+    handoff: j.report?.handoff,
     question: j.request,
     interpretation: db.threads
       .find((t) => t.id === j.threadId)

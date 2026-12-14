@@ -1,3 +1,4 @@
+import { signOut } from './ModelPicker.jsx'
 import { useQuery } from './useQuery.mjs'
 import { Timeline } from './Timeline.jsx'
 import { PanelDialog } from './Widgets.jsx'
@@ -262,6 +263,17 @@ function Profile({ data, save, close, busy }) {
           </small>
         )}
       </form>
+      {data.scope.browserSession && (
+        <section>
+          <button type="button" className="dk-link" onClick={signOut}>
+            Sign out
+          </button>
+          <p>
+            This signs you out of all apps in this Cloudflare Access account.
+            Local forks stay in this browser.
+          </p>
+        </section>
+      )}
     </>
   )
 }

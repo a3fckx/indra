@@ -1,6 +1,8 @@
+import { modelAccounts } from './model-account.mjs'
 import { demoLimit, reserveTurn } from './demo.mjs'
 import { readAudio, dictate, pcmType } from './voice.mjs'
 import { browserAccess } from './guest.mjs'
+import { workspaceGallery } from './discover-view.mjs'
 import { directory } from './directory.mjs'
 import { harness } from './harness.mjs'
 import { networkInterfaces } from 'node:os'
@@ -23,7 +25,9 @@ const sessions = new Map()
 function syncProjects() {
   for (const [id, path, options] of registry.paths()) {
     if (sessions.has(id)) continue
+    const models = modelAccounts(path + '.models.json')
     const db = workspace(path, undefined, {
+      models,
       ...options,
       projectId: id,
       workspaceId: options.demo ? undefined : options.workspaceId,
@@ -55,6 +59,7 @@ function syncProjects() {
     }
     sessions.set(id, {
       demo: options.demo,
+      models,
       db,
       clients,
       stream: () => current,
@@ -141,14 +146,17 @@ const serve = async (req, res, remote = false, guest = null) => {
       url.searchParams.get('project') ??
       (!relayed && !guest ? 'pilot' : undefined)
     const context = registry.view(user, selected, guest?.workspace)
-    if (!context && guest && url.pathname === '/')
+    if (!context && guest && ['/', '/discover.html'].includes(pathname)) {
+      const available =
+        selected && registry.view(user, undefined, guest.workspace)
       return send(
-        Buffer.from(
-          'This workspace is invite-only. Ask a member to add your sign-in email, then refresh this page.',
+        readFileSync(
+          resolve(dist, available ? 'choose-project.html' : 'invite.html'),
         ),
         403,
-        'text/plain',
+        'text/html',
       )
+    }
     if (!context) return send('No access to this project', 403)
     context.home =
       relayed || guest ? context.workspaces[0].projects[0].id : 'pilot'
@@ -165,7 +173,48 @@ const serve = async (req, res, remote = false, guest = null) => {
     }
     const { db, replay, clients, inform, demo } = sessions.get(context.active)
     if (demo) context.demo = demoLimit(sessions, user)
+    if (pathname === '/model-account') {
+      const { models } = sessions.get(context.active)
+      if (req.method === 'GET') return send(models.status(user))
+      if (
+        req.method !== 'POST' ||
+        req.headers.origin !== origin ||
+        !req.headers['content-type']?.startsWith('application/json')
+      )
+        return send({ error: 'Use model settings in Indra.' }, 403)
+      let body = ''
+      req.setEncoding('utf8')
+      for await (const chunk of req) {
+        body += chunk
+        if (body.length > 2048)
+          return send({ error: 'Request too large.' }, 413)
+      }
+      let input
+      try {
+        input = JSON.parse(body)
+      } catch {
+        return send({ error: 'Invalid model settings.' }, 400)
+      }
+      if (!input || typeof input !== 'object')
+        return send({ error: 'Invalid model settings.' }, 400)
+      if (input.action === 'signout') {
+        for (const session of sessions.values()) session.models.forget(user)
+        return send({ ok: true })
+      }
+      try {
+        const result = await models.update(
+          user,
+          input,
+          () => !!registry.view(user, context.active, guest?.workspace),
+        )
+        if (input.action !== 'check') inform()
+        return send(result)
+      } catch (error) {
+        return send({ error: error.message }, 400)
+      }
+    }
     if (pathname === '/directory' && req.method === 'GET') {
+      if (guest) context.browserSession = true
       context.shareOrigin = guest ? web.origin : process.env.INDRA_SHARE_ORIGIN
       if (web)
         context.workspaces = context.workspaces.map((s) =>
@@ -293,7 +342,10 @@ const serve = async (req, res, remote = false, guest = null) => {
         }
         const result = registry.change(user, input)
         syncProjects()
-        for (const session of sessions.values()) session.inform()
+        for (const [id, session] of sessions) {
+          session.models.revokeMissing((login) => !!registry.view(login, id))
+          session.inform()
+        }
         return send(result)
       }
       if (!registry.view(user, context.active))
@@ -354,6 +406,12 @@ const serve = async (req, res, remote = false, guest = null) => {
       pathname === '/' ? 'index.html' : pathname.slice(1),
     )
     if (!path.startsWith(dist + '/')) return send('Invalid path', 400)
+    if (pathname === '/discover.html')
+      return send(
+        Buffer.from(workspaceGallery(readFileSync(path, 'utf8'), context)),
+        200,
+        'text/html',
+      )
     send(readFileSync(path), 200, types[extname(path)] || 'text/plain')
   } catch (e) {
     send(

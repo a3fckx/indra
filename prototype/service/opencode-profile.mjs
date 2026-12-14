@@ -6,14 +6,23 @@ const install = join(homedir(), '.local/share/opencode-clean')
 export const opencode =
   process.env.INDRA_OPENCODE || join(install, 'bin/opencode')
 
-// Only hosted inference shares OpenCode's login. Verification, MCP checks
-// and local models always get a private data directory.
-export function profileEnv(home, { hosted = false, consoleKey } = {}) {
+// Only hosted inference shares OpenCode's login. Verification and MCP checks always get a private data directory.
+export function profileEnv(
+  home,
+  { hosted = false, consoleKey, personal = false } = {},
+) {
   return {
     HOME: home,
     PATH: '/opt/homebrew/bin:/usr/bin:/bin',
-    XDG_DATA_HOME: join(hosted && !consoleKey ? install : home, 'data'),
-    ...(hosted && consoleKey ? { OPENCODE_API_KEY: consoleKey } : {}),
+    XDG_DATA_HOME: join(
+      hosted && !consoleKey && !personal ? install : home,
+      'data',
+    ),
+    ...(hosted && consoleKey
+      ? personal
+        ? { INDRA_CONSOLE_KEY: consoleKey }
+        : { OPENCODE_API_KEY: consoleKey }
+      : {}),
     XDG_CONFIG_HOME: join(home, 'config'),
     XDG_CACHE_HOME: join(home, 'cache'),
     XDG_STATE_HOME: join(home, 'state'),
@@ -21,7 +30,7 @@ export function profileEnv(home, { hosted = false, consoleKey } = {}) {
   }
 }
 
-// Property order is part of the approved offline role digest.
+// Property order is part of the approved role digest.
 export function profile(model) {
   return {
     share: 'disabled',

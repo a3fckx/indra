@@ -49,3 +49,148 @@
 .dk-study .dk-study-row {
   width: 100%;
 }
+.dk-doc textarea.dk-program {
+  font-family: var(--font-mono);
+  line-height: 1.5;
+  width: 100%;
+}
+.dk-study .dk-program-rows {
+  width: 100%;
+  max-height: 45vh;
+  overflow-y: auto;
+}
+.dk-study .dk-program-rows details {
+  padding-block: var(--space-3);
+}
+.dk-study .dk-buttons {
+  flex-wrap: wrap;
+}
+.dk-study .dk-work {
+  width: 100%;
+}
+.dk-study .dk-work details {
+  padding-block: var(--space-3);
+}
+.dk-study .dk-work summary span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.dk-study .dk-segments[aria-label='Study view'] {
+  width: 100%;
+  flex-wrap: wrap;
+}
+.dk-study .dk-shelf,
+.dk-study .dk-shelf label {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.dk-study .dk-shelf {
+  padding-block: var(--space-3);
+}
+.dk-study .dk-shelf button {
+  justify-self: start;
+}
+.dk-study .dk-forecast {
+  grid-template-columns: 1.5fr 1fr 1fr;
+  align-items: baseline;
+}
+.dk-forecast span:first-child {
+  text-align: left;
+}
+.dk-forecast span:nth-child(2) {
+  font-family: var(--font-mono);
+}
+.dk-agenda article {
+  display: grid;
+  gap: var(--space-2);
+  border-left: 2px solid var(--ai);
+  padding-left: var(--space-3);
+}
+.dk-agenda article small {
+  color: var(--ai);
+}
+.dk-agenda .dk-buttons {
+  gap: var(--space-3);
+}
+.dk-agenda .dk-link[aria-pressed='true'] {
+  text-decoration: underline;
+}
+.dk-agenda select {
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--stroke);
+  font: inherit;
+  border-radius: var(--radius-md);
+  padding: var(--space-2);
+  max-width: 100%;
+}
+.dk-agenda input {
+  max-width: 100%;
+}
+.dk-map select,
+.dk-study .dk-shelf select {
+  width: 100%;
+  color: var(--ink);
+  background: var(--field);
+  font: inherit;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--stroke);
+  padding: var(--space-2);
+}
+.dk-map-counts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.dk-map-counts > div,
+.dk-map-node {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--ground-1);
+  border-radius: var(--radius-md);
+}
+.dk-map-counts strong {
+  font: 400 26px/1.1 var(--font-serif);
+}
+.dk-map-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.dk-map-steps button[aria-pressed='true'] {
+  background: var(--fern-wash);
+  color: var(--fern-text);
+  border-color: var(--fern);
+}
+.dk-study .dk-reading-question {
+  color: var(--ai);
+}
+.dk-study .dk-map-conflict {
+  color: var(--heat);
+}
+@media (max-width: 580px) {
+  .dk-map-counts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.dk-overlap label {
+  display: grid;
+  grid-template-columns: 9ch minmax(0, 1fr) 9ch;
+  gap: var(--space-2);
+  align-items: center;
+}
+.dk-overlap span {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.dk-overlap meter {
+  width: 100%;
+}
+.dk-overlap meter::-webkit-meter-optimum-value {
+  background: var(--ai);
+}
+.dk-overlap label:last-child meter::-webkit-meter-optimum-value {
+  background: var(--ink-muted);
+}

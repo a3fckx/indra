@@ -1,9 +1,10 @@
+import { primaryWork } from './team.mjs'
 import {
   opencode,
   profileEnv,
   profile as baseProfile,
 } from './opencode-profile.mjs'
-import { route, local } from './inference.mjs'
+import { route } from './inference.mjs'
 import { answer } from './retrieval.mjs'
 import { actionAgent } from './actions.mjs'
 import { hash } from './science.mjs'
@@ -12,62 +13,29 @@ import { delegate, tasksFor } from './specialists.mjs'
 import { spawn, spawnSync } from 'node:child_process'
 import { randomBytes, createHash } from 'node:crypto'
 import {
-  createReadStream,
   mkdtempSync,
   rmSync,
   existsSync,
   mkdirSync,
   readFileSync,
-  statSync,
   writeFileSync,
 } from 'node:fs'
 import { promptAgent } from './acp.mjs'
-import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { resolve, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { setTimeout as wait } from 'node:timers/promises'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 export const chatAgent = readFileSync(
   join(root, 'agents/chat/indra-chat.md'),
   'utf8',
 )
-const model = join(root, '.indra/models/qwen.gguf')
-const weights =
-  '6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e'
 const docker = process.env.INDRA_DOCKER === '1'
-const llama = process.env.INDRA_LLAMA || '/opt/homebrew/bin/llama-server'
 const grounding = readFileSync(
   new URL('./grounding.mjs', import.meta.url),
   'utf8',
 )
 const { model: engine, hosted } = route
-function config(port) {
-  return hosted ? baseProfile(engine) : localConfig(port)
-}
-// Keep the original offline profile stable for already approved bundle digests.
-// The selected inference model is recorded independently on each turn.
-function localConfig(port) {
-  return {
-    ...baseProfile(local),
-    providers: {
-      indra: {
-        name: 'Indra local',
-        env: ['INDRA_LOCAL'],
-        package: '@opencode/ai/providers/openai-compatible',
-        settings: {
-          baseURL:
-            docker && port !== 0
-              ? 'http://model:8080/v1'
-              : 'http://127.0.0.1:' + port + '/v1',
-        },
-        body: { max_completion_tokens: 280, temperature: 0.1 },
-        models: { qwen: { name: 'Qwen2.5 1.5B Instruct' } },
-      },
-    },
-  }
-}
 export const pluginHash =
   '1179cb2316c7846c6751b2cff6ecbea19cd65f8dcd7132cedb70df55dcd74927'
 const sha = (body) => createHash('sha256').update(body).digest('hex')
@@ -91,7 +59,7 @@ export function compileRole(id, source) {
     )
   const revision = createHash('sha256')
     .update(
-      JSON.stringify([source, localConfig(0), weights, grounding, pluginHash]),
+      JSON.stringify([source, baseProfile(engine), grounding, pluginHash]),
     )
     .digest('hex')
   return {
@@ -102,42 +70,46 @@ export function compileRole(id, source) {
     description: source.split('\n')[1].slice(13),
   }
 }
-export function runtime(roles = []) {
-  const missing = [
-    !existsSync(opencode) && 'OpenCode',
-    !hosted && !docker && !existsSync(llama) && 'llama-server',
-    !hosted && !existsSync(model) && 'Qwen weights',
-  ].filter(Boolean)
+export function runtime(roles = [], choice) {
+  if (choice) {
+    const missing = [
+      !existsSync(opencode) && 'OpenCode',
+      !choice.connected && 'Reconnect API key',
+    ].filter(Boolean)
+    return {
+      roles,
+      ready: !missing.length,
+      missing,
+      model: choice.label,
+      hosted: true,
+      personal: true,
+      settings: JSON.stringify(
+        {
+          model: choice.model,
+          account: 'Personal',
+          connected: choice.connected,
+        },
+        null,
+        2,
+      ),
+    }
+  }
+  const missing = [!existsSync(opencode) && 'OpenCode'].filter(Boolean)
   return {
     ready: !missing.length,
     missing,
     roles,
     model: route.label,
     hosted,
-    settings: JSON.stringify(config('<port>'), null, 2),
+    settings: JSON.stringify(baseProfile(engine), null, 2),
   }
 }
-let verified
-async function check() {
-  const { size, mtimeMs } = statSync(model)
-  if (verified === mtimeMs && size === 1117320736) return
-  const hash = createHash('sha256')
-  for await (const data of createReadStream(model)) hash.update(data)
-  if (hash.digest('hex') !== weights)
-    throw Error('Local weights failed verification')
-  verified = mtimeMs
-}
-async function portNumber() {
-  const server = createServer()
-  await new Promise((yes, no) =>
-    server.on('error', no).listen(0, '127.0.0.1', yes),
-  )
-  const port = server.address().port
-  await new Promise((yes) => server.close(yes))
-  return port
-}
-function stage(home, port, roles, extra, useLogin = false, consoleKey) {
-  const env = profileEnv(home, { hosted: useLogin, consoleKey })
+function stage(home, roles, extra, useLogin = false, consoleKey, personal) {
+  const env = profileEnv(home, {
+    hosted: useLogin,
+    consoleKey,
+    personal: !!personal,
+  })
   const cwd = join(home, 'project'),
     configDir = env.OPENCODE_CONFIG_DIR
   const nonce = randomBytes(16).toString('hex')
@@ -158,9 +130,7 @@ function stage(home, port, roles, extra, useLogin = false, consoleKey) {
   }
   for (const role of roles) install('agents/' + role.file, role.source)
   if (extra) install(extra.file, extra.source)
-  const settings = config(port)
-  if (!hosted && extra?.source === chatAgent)
-    settings.providers.indra.body.max_completion_tokens = 768
+  const settings = personal ? personal.config() : baseProfile(engine)
   install('plugins/indra-link.js', plugin)
   writeFileSync(join(configDir, 'opencode.json'), JSON.stringify(settings), {
     mode: 0o600,
@@ -190,10 +160,10 @@ function stage(home, port, roles, extra, useLogin = false, consoleKey) {
 export function connect(roles) {
   const home = mkdtempSync(join(tmpdir(), 'indra-compile-'))
   try {
-    const { cwd, env, verify } = stage(home, 1, roles)
+    const { cwd, env, verify } = stage(home, roles)
     const result = spawnSync(opencode, ['debug', 'agents', '--standalone'], {
       cwd,
-      env: hosted ? env : { ...env, INDRA_LOCAL: 'local-check' },
+      env,
       encoding: 'utf8',
       timeout: 12000,
     })
@@ -277,7 +247,9 @@ export async function runAgent(
   roles,
   progress,
   consoleKey,
+  personal,
 ) {
+  const engine = personal ? personal.config().model : route.model
   const extra = job.conversation
     ? { file: 'agents/indra-chat.md', source: chatAgent }
     : job.role === 'actions'
@@ -288,75 +260,39 @@ export async function runAgent(
     : roles.find((r) => r.id === job.role)
   if (!profile || profile.revision !== job.revision)
     throw Error('Agent changed. Send a new request.')
-  if (!runtime().ready) throw Error('OpenCode runtime unavailable')
-  if (job.model && job.model !== engine)
+  if (personal ? !existsSync(opencode) : !runtime().ready)
+    throw Error('OpenCode runtime unavailable')
+  if (job.model && job.model !== (personal?.model ?? engine))
     throw Error('Model changed. Send a new request.')
-  if (hosted && docker) return macTurn(job, store, signal, progress)
-  if (!hosted) await check()
-  const port = hosted ? null : docker ? 8080 : await portNumber()
+  if (job.assignment) {
+    const assignment = primaryWork(job)
+    if (!assignment || job.assignment.digest !== assignment.digest)
+      throw Error('Agent scope changed')
+    job = {
+      ...job,
+      prompt:
+        'For relevant research tasks follow these steps internally and retain the required output format. ' +
+        assignment.steps.join('. ') +
+        '.\n' +
+        job.prompt,
+    }
+  }
+  if (!personal && docker) return macTurn(job, store, signal, progress)
   const { cwd, env, verify } = stage(
-    resolve(store + (extra ? '.' + job.role + '.runtime' : '.runtime')),
-    port,
+    personal?.home ??
+      resolve(store + (extra ? '.' + job.role + '.runtime' : '.runtime')),
     roles,
     extra,
     hosted,
     consoleKey,
+    personal,
   )
-  const key = hosted
-    ? undefined
-    : docker
-      ? readFileSync('/run/secrets/model', 'utf8').trim()
-      : randomBytes(32).toString('hex')
-  const worker =
-    hosted || docker
-      ? null
-      : spawn(
-          llama,
-          [
-            '--offline',
-            '-m',
-            model,
-            '--host',
-            '127.0.0.1',
-            '--port',
-            String(port),
-            '--alias',
-            'qwen',
-            '-c',
-            '8192',
-            '-np',
-            '1',
-            '--no-ui',
-            '--no-warmup',
-          ],
-          { cwd, env: { ...env, LLAMA_API_KEY: key }, stdio: 'ignore' },
-        )
-  let child,
-    failed = false
-  worker?.on('error', () => {
-    failed = true
-  })
+  let child
   const stop = () => {
     child?.kill()
-    worker?.kill()
   }
   signal.addEventListener('abort', stop, { once: true })
   try {
-    for (let i = 0; !hosted && i < 150; i++) {
-      if (signal.aborted || (worker && worker.exitCode !== null) || failed)
-        throw Error('Local inference stopped during startup')
-      const health = await fetch(
-        docker
-          ? 'http://model:8080/health'
-          : 'http://127.0.0.1:' + port + '/health',
-        {
-          signal: AbortSignal.timeout(800),
-        },
-      ).catch(() => null)
-      if (health?.ok) break
-      if (i === 149) throw Error('Local model startup timed out')
-      await wait(200)
-    }
     let delegation
     if (job.search?.hits.length) {
       progress?.({
@@ -369,13 +305,13 @@ export async function runAgent(
       try {
         delegation = await delegate(
           job.search,
-          config(port),
+          personal ? personal.config() : baseProfile(engine),
           opencode,
-          key,
           deadline ? AbortSignal.any([signal, deadline]) : signal,
           progress,
           consoleKey,
         )
+        if (personal) delegation.model = personal.model
       } catch (error) {
         if (!deadline?.aborted || signal.aborted || error.name !== 'AbortError')
           throw error
@@ -391,7 +327,12 @@ export async function runAgent(
       })
         .stdout?.trim()
         .replace(/^opencode v/, '')
-      return { delegation, version, session: delegation.parent, model: engine }
+      return {
+        delegation,
+        version,
+        session: delegation.parent,
+        model: personal?.model ?? engine,
+      }
     }
     if (job.search) {
       progress?.({
@@ -423,7 +364,7 @@ export async function runAgent(
     }
     child = spawn(opencode, ['acp'], {
       cwd,
-      env: hosted ? env : { ...env, INDRA_LOCAL: key },
+      env,
       stdio: ['pipe', 'pipe', 'ignore'],
     })
     return {
@@ -435,6 +376,7 @@ export async function runAgent(
         progress,
         model: engine,
       })),
+      ...(personal ? { model: personal.model } : {}),
       delegation,
     }
   } finally {

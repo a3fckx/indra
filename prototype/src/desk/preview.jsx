@@ -8,7 +8,7 @@ import { allRuns } from '../client.mjs'
 import data from 'virtual:indra-pilot'
 
 function Preview() {
-  const [dark, setDark] = useState(false)
+  const [dark, setDark] = useState(() => localStorage.indraTheme === 'night')
   const [page, setPage] = useState(location.hash.slice(1) || 'desk/chat')
   useEffect(() => {
     const change = () => setPage(location.hash.slice(1) || 'desk/chat')
@@ -17,6 +17,7 @@ function Preview() {
   }, [])
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'night' : 'paper'
+    localStorage.indraTheme = document.documentElement.dataset.theme
   }, [dark])
   const ctx = {
     preview: true,
@@ -29,4 +30,5 @@ function Preview() {
   }
   return <Desk ctx={ctx} dark={dark} toggleTheme={() => setDark(!dark)} />
 }
-createRoot(document.getElementById('root')).render(<Preview />)
+if (!location.hash) location.replace('./discover.html')
+else createRoot(document.getElementById('root')).render(<Preview />)

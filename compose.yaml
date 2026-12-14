@@ -34,21 +34,6 @@ services:
     secrets: [cedar]
     networks: [cedar]
     volumes: ["./prototype/federation/cedar:/org:ro", "cedar-data:/work"]
-  model:
-    profiles: [local]
-    <<: *runtime
-    image: ghcr.io/ggml-org/llama.cpp@sha256:5fc51507788384a3ff965ce5a9e970a26e6d2d8a869c10447834c320018f5f2a
-    command: ["--offline", "-m", "/weights/qwen.gguf", "--alias", "qwen", "-c", "8192", "-np", "1", "-t", "4", "--no-ui", "--host", "0.0.0.0", "--port", "8080", "--api-key-file", "/run/secrets/model"]
-    cpus: 4
-    mem_limit: 3g
-    volumes: ["./prototype/.indra/models/qwen.gguf:/weights/qwen.gguf:ro"]
-    secrets: [model]
-    networks: [inference]
-    healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
-      interval: 10s
-      start_period: 45s
-      retries: 6
   scientist:
     <<: *runtime
     image: indra-scientist:local
@@ -84,24 +69,21 @@ services:
       INDRA_DOCKER: "1"
       INDRA_MODEL: ${INDRA_MODEL:-opencode/deepseek-v4.1-flash}
       INDRA_PEERS: delta,cedar
-    secrets: [delta, cedar, model, flash]
+    secrets: [delta, cedar, flash]
     networks:
       research: {}
       edge: {interface_name: indra0, gw_priority: 1}
       delta: {}
       cedar: {}
-      inference: {}
     volumes:
       - workspace:/work
       - ./prototype/.indra/docker/opencode:/opt/oc/opencode:ro
-      - ./prototype/.indra/models/qwen.gguf:/opt/indra/prototype/.indra/models/qwen.gguf:ro
       - ${INDRA_PROOF:-./prototype/.indra/orx/proof}:/proof:ro
       - ./prototype/agents:/opt/indra/prototype/agents:ro
       - ./prototype/components:/opt/indra/prototype/components:ro
       - ./prototype/skills:/opt/indra/prototype/skills:ro
     depends_on:
       scientist: { condition: service_healthy }
-      model: { condition: service_healthy, required: false }
       delta: { condition: service_started }
       cedar: { condition: service_started }
     healthcheck:
@@ -113,7 +95,6 @@ networks:
   edge: {}
   delta: {internal: true}
   cedar: {internal: true}
-  inference: {internal: true}
 volumes:
   workspace: {}
   delta-data: {}
@@ -121,5 +102,4 @@ volumes:
 secrets:
   delta: {file: ./prototype/.indra/docker/keys/delta}
   cedar: {file: ./prototype/.indra/docker/keys/cedar}
-  model: {file: ./prototype/.indra/docker/keys/model}
   flash: {file: "${HOME}/.local/share/indra/flash/bridge.key"}

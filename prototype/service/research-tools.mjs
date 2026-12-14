@@ -1,3 +1,5 @@
+import { registerStudy } from './dsl/study.mjs'
+import { examples } from './dsl/language.mjs'
 import { readProof } from './orx-receipt.mjs'
 // An isolated OpenCode MCP server for two bounded, reproducible computations.
 // No project paths, commands, model input or arbitrary URLs are accepted.
@@ -80,6 +82,15 @@ function readOnly(name, description, run, properties = {}) {
   }
 }
 const definitions = [
+  {
+    ...readOnly(
+      'study_check',
+      'Type-check an Indra climate study without execution. Pass an empty program for example programs, then adapt one and check again. A plan is a proposal only.',
+      ({ program }) => (program.trim() ? registerStudy(program) : { examples }),
+      { program: { type: 'string', maxLength: 1100 } },
+    ),
+    failure: (e) => e.message,
+  },
   readOnly(
     'datasets',
     'Search the indexed DKRZ cloud by dataset ID, model, experiment, grid or frequency.',

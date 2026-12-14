@@ -1,4 +1,6 @@
-import { protocolFor, queueStudy } from './discovery.mjs'
+import { acceptProposal } from './dsl/library.mjs'
+import { lineage } from './dsl/frontier.mjs'
+import { protocolFor, queueStudy, studyRegistration } from './discovery.mjs'
 import { readProof } from './orx-receipt.mjs'
 import { cloudQuestion } from './eerie.mjs'
 import { readFileSync, existsSync } from 'node:fs'
@@ -319,19 +321,22 @@ export function federation({
     lookup = false,
   }) {
     const question = textOf(text, 1200)
+    const kind = !lookup && !background && !sourceId && protocolFor(question)
+    const stamp = kind && studyRegistration(kind, question)
     const t = id
       ? thread(id)
       : create(question.replace(/\s+/g, ' ').slice(0, 90), capability)
-    const kind = !lookup && !background && !sourceId && protocolFor(question)
     if (kind) {
       const job = lab.mutations.askAgent({
+        measureOnly:
+          kind === 'dsl' && /^\/discover\s+measure\b/i.test(question),
         id: t.id,
         role: 'chat',
         conversation: true,
         text: question,
         fresh: true,
       })
-      queueStudy(job, kind)
+      queueStudy(job, stamp)
       event(t, 'STUDY_REGISTERED', job.study.id, job.study.plan)
       return job
     }
@@ -497,6 +502,32 @@ export function federation({
       },
       askSources({ threadId, text, sourceId }) {
         return chat({ id: threadId, text, sourceId, lookup: true })
+      },
+      studyProgram({ program, review, parent, proposal, agents }) {
+        const source =
+          parent &&
+          state().turns.find(
+            (t) => t.study?.id === parent && t.state === 'COMPLETE',
+          )?.study
+        if (parent != null && source?.artifact?.kind !== 'dsl')
+          throw Error('Choose a completed program in this project')
+        const learned =
+          proposal != null
+            ? acceptProposal(state(), parent, program, proposal)
+            : null
+        if (agents && (!review || !learned?.prediction))
+          throw Error('Choose a current filtered proposal with agent review.')
+        const job = chat({
+          text: '/discover ' + (review ? 'dsl' : 'measure') + '\n' + program,
+        })
+        if (learned) job.study.induction = learned
+        if (agents) job.study.agentRound = true
+        if (source)
+          job.study.parent = lineage(
+            source,
+            studyRegistration('dsl', job.request),
+          )
+        return { threadId: job.threadId, turn: job.id, study: job.study.id }
       },
       askDesk(args) {
         if (args.home) {

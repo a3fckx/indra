@@ -3,6 +3,7 @@ FROM node:22@sha256:a9d1a8d55c021ed343f07bf360b214da01a663c00e1ea1ab925e64b29661
 FROM base AS scientist
 WORKDIR /study/prototype/service
 COPY prototype/service/experiment.mjs prototype/service/sandbox.mjs prototype/service/discovery-plan.json prototype/service/dkrz.json prototype/service/icon.f32 ./
+COPY prototype/service/dsl/ ./dsl/
 COPY research/icon/daily.csv /study/research/icon/daily.csv
 USER node
 CMD ["node", "sandbox.mjs"]
@@ -16,13 +17,15 @@ RUN npm ci --no-fund --no-audit
 FROM dependencies AS ui
 COPY design/ ../design/
 COPY prototype/src/ ./src/
-COPY prototype/service/discovery-plan.json ./service/
+COPY prototype/service/discovery-plan.json prototype/service/dkrz.json prototype/service/icon.f32 prototype/service/experiment.mjs prototype/service/workflow.mjs ./service/
+COPY prototype/service/dsl/ ./service/dsl/
+COPY research/icon/daily.csv ../research/icon/daily.csv
 COPY prototype/public/ ./public/
 COPY prototype/index.html prototype/vite.config.mjs ./
 RUN npm run build
 
 FROM dependencies AS engine
-RUN npm prune --omit=dev --no-audit --no-fund && mkdir -p /work .indra/models && chown node:node /work .indra
+RUN npm prune --omit=dev --no-audit --no-fund && mkdir -p /work .indra && chown node:node /work .indra
 COPY --chown=node:node schema/ ../schema/
 COPY --chown=node:node research/ ../research/
 COPY --chown=node:node prototype/service/ ./service/

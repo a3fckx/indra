@@ -25,6 +25,8 @@ export function timeline(db, user, threadId) {
       const topic = topicKey(summary)
       const parents = [
         j.resumedFrom,
+        j.study?.parent &&
+          db.turns.find((parent) => parent.study?.id === j.study.parent.id)?.id,
         previous.get(topic),
         ...(j.remembered || []),
         ...(j.recalled || []).map((h) => h.target),
@@ -55,6 +57,7 @@ export function timeline(db, user, threadId) {
           ? {
               id: j.study.id,
               kind: study.kind,
+              ...(study.program ? { program: study.program } : {}),
               plan: study.plan,
               digest: study.digest,
             }
@@ -148,8 +151,8 @@ export function exportNotes(db, user, ids) {
       lines.push('Related replies · ' + e.parents.join(', '), '')
     lines.push('Source SHA-256 · ' + e.source, '')
     if (e.study) {
-      const { kind, plan, digest } = e.study
-      studies.set(digest, { kind, plan, digest })
+      const { id, ...step } = e.study
+      studies.set(step.digest, step)
     }
   }
   if (studies.size) lines.push(workflow([...studies.values()], 'timeline.md'))
