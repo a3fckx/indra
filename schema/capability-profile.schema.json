@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://climate-ai-commons.org/schema/capability-profile/0.1",
+  "title": "Climate AI Commons — Capability Profile (kcp/0.1)",
+  "description": "The minimal interoperability profile from the kScale26 statement. A capability states (1) what it provides and for which scientific purpose, (2) how it is accessed or invoked, (3) which constraints apply, and (4) which evidence accompanies its results. Everything else is optional.",
+  "type": "object",
+  "required": ["profile_version", "id", "name", "version", "provider", "provides", "access", "constraints", "evidence", "license", "citation", "validation"],
+  "additionalProperties": false,
+  "properties": {
+    "profile_version": {"const": "kcp/0.1"},
+    "id": {
+      "type": "string",
+      "description": "Globally unique, reverse-DNS capability identifier.",
+      "pattern": "^[a-z0-9]+(\\.[a-z0-9-]+)+$"
+    },
+    "name": {"type": "string", "minLength": 1},
+    "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+([-+].+)?$"},
+    "provider": {
+      "type": "object",
+      "required": ["institution", "contact"],
+      "additionalProperties": false,
+      "properties": {
+        "institution": {"type": "string"},
+        "contact": {"type": "string"},
+        "url": {"type": "string"},
+        "ror": {"type": "string", "description": "Research Organization Registry id, when available."}
+      }
+    },
+
+    "provides": {
+      "description": "(1) What the capability provides and for which scientific purpose.",
+      "type": "object",
+      "required": ["summary", "scientific_purpose", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "summary": {"type": "string"},
+        "kind": {"enum": ["catalogue", "data", "knowledge", "diagnostic", "evaluation", "model", "compute", "assistant"]},
+        "scientific_purpose": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "keywords": {"type": "array", "items": {"type": "string"}},
+        "languages": {"type": "array", "items": {"type": "string"}, "description": "BCP-47 tags for knowledge capabilities."}
+      }
+    },
+
+    "access": {
+      "description": "(2) How it is accessed or invoked, using open, documented interfaces.",
+      "type": "object",
+      "required": ["protocol", "endpoint", "tools"],
+      "additionalProperties": false,
+      "properties": {
+        "protocol": {"enum": ["mcp", "openapi", "ogc-api-processes", "a2a", "other"]},
+        "protocol_version": {"type": "string"},
+        "endpoint": {
+          "type": "object",
+          "description": "Either a network URL or a local launch description (stdio).",
+          "oneOf": [
+            {"required": ["transport", "url"], "properties": {"transport": {"enum": ["streamable-http", "sse", "https"]}, "url": {"type": "string"}}},
+            {"required": ["transport", "command"], "properties": {"transport": {"const": "stdio"}, "command": {"type": "string"}, "args": {"type": "array", "items": {"type": "string"}}, "env": {"type": "object", "additionalProperties": {"type": "string"}}}}
+          ]
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "description", "input_schema"],
+            "properties": {
+              "name": {"type": "string"},
+              "description": {"type": "string"},
+              "input_schema": {"type": "object"},
+              "deterministic": {"type": "boolean", "description": "Same inputs give the same outputs, so the call can be replayed and compared."},
+              "consequential": {"type": "boolean", "description": "Consumes substantial resources, modifies assets or shares protected information."}
+            }
+          }
+        },
+        "credential_parameters": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Tool parameters that carry credentials. The runtime injects them; the language model never sees them."
+        }
+      }
+    },
+
+    "constraints": {
+      "description": "(3) Constraints: data locality, authentication, permissions, computational requirements.",
+      "type": "object",
+      "required": ["data_locality", "authentication", "permissions", "compute"],
+      "additionalProperties": false,
+      "properties": {
+        "data_locality": {
+          "type": "object",
+          "required": ["data_leaves_provider"],
+          "properties": {
+            "data_leaves_provider": {"enum": ["never", "aggregates-only", "subsets", "yes"]},
+            "location": {"type": "string"},
+            "notes": {"type": "string"}
+          }
+        },
+        "authentication": {
+          "type": "object",
+          "required": ["scheme"],
+          "properties": {
+            "scheme": {"enum": ["none", "kc-jwt-eddsa", "oauth2", "other"]},
+            "trusted_issuers": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "permissions": {
+          "type": "array",
+          "description": "Scope required per tool and whether a human must approve.",
+          "items": {
+            "type": "object",
+            "required": ["tool", "scope", "approval"],
+            "properties": {
+              "tool": {"type": "string"},
+              "scope": {"type": "string"},
+              "approval": {"enum": ["never", "above-threshold", "always"]}
+            }
+          }
+        },
+        "compute": {
+          "type": "object",
+          "properties": {
+            "executes_on": {"type": "array", "items": {"enum": ["hpc", "institutional-cloud", "gpu", "kubernetes", "local", "commercial-cloud"]}},
+            "cost_unit": {"type": "string"},
+            "cost_model": {"type": "string"}
+          }
+        }
+      }
+    },
+
+    "evidence": {
+      "description": "(4) Evidence that accompanies each result.",
+      "type": "object",
+      "required": ["format", "fields"],
+      "additionalProperties": false,
+      "properties": {
+        "format": {"const": "kce/0.1"},
+        "fields": {
+          "type": "array",
+          "items": {"enum": ["capability", "inputs", "parameters", "outputs", "software", "execution", "agent", "approvals", "citations", "timing", "attestation"]},
+          "minItems": 3
+        },
+        "attestation": {
+          "type": "object",
+          "properties": {
+            "alg": {"const": "EdDSA"},
+            "key_id": {"type": "string"}
+          }
+        }
+      }
+    },
+
+    "license": {"type": "string"},
+    "citation": {
+      "type": "object",
+      "required": ["text"],
+      "properties": {"text": {"type": "string"}, "doi": {"type": "string"}}
+    },
+    "validation": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": {"enum": ["experimental", "community-reviewed", "validated"]},
+        "reference_tests": {"type": "array", "items": {"type": "string"}},
+        "reviewed_by": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

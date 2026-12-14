@@ -1,0 +1,11 @@
+{
+  "id": "cedar",
+  "name": "Cedar Methods Lab",
+  "title": "Independent replay",
+  "blocks": [
+    "verdict",
+    "receipt",
+    "lineage",
+    "series"
+  ]
+}

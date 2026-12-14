@@ -1,0 +1,35 @@
+{
+  "name": "indra-local",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build": "vite build",
+    "start": "node service/server.mjs",
+    "tools": "node service/public-tools.mjs",
+    "compile": "node service/bundle.mjs",
+    "check:design": "python3 ../design/check_design.py src index.html",
+    "prebuild": "npm run check:design",
+    "test:live": "node tests/live.mjs && node tests/components.mjs && node tests/recovery.mjs"
+  },
+  "license": "UNLICENSED",
+  "type": "module",
+  "bin": {
+    "indra": "./indra.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "ajv": "^8.20.0",
+    "graphql": "^16.15.0",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2",
+    "vite": "^7.3.8"
+  },
+  "private": true
+}

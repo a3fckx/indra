@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Indra — Hypothesis tree</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#FBF9F3}
+a{color:#264F6E}a:hover{color:#163449}
+</style>
+</helmet>
+<div class="ix"><div class="ix-shell"><div style="flex: 0 0 256px; display: flex"><dc-import name="Sidebar" active="tree" hint-size="256px,900px"></dc-import></div><div class="ix-main in-app">
+
+<header class="ix-top"><div style="display: flex; flex-direction: column"><h1 class="ix-title">Hypotheses</h1><span class="ix-sub">Can we use the smaller grid? · inv-icon-grid</span></div><div style="margin-left: auto; display: flex; gap: 8px"><button class="ix-ghost" type="button"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Branch from H2</button><a class="ix-primary" href="Compute.dc.html">Review gate for H2.1</a></div></header>
+
+<div style="display: flex; flex-wrap: wrap; align-items: stretch">
+
+<main style="flex: 999 1 640px; min-width: 0; padding: 24px 32px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em">Hypothesis tree</h1>
+<p style="margin: 0; color: #4D5B63">Each node is a git branch on the investigation's repository. Children inherit the parent's run contract; only committed code and config differ.</p>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span class="in-chip">rule · immutable baseline</span><span class="in-chip">rule · vary code, not knobs</span><span class="in-chip">rule · grow downward</span><span class="in-chip">rule · tolerance fixed before results</span>
+</div>
+
+<div class="in-tree" style="max-width: 860px">
+<div class="in-hyp"><span class="in-hyp__id">H0</span><div><div class="in-hyp__claim">Replay reproduces the archived table</div><div class="in-hyp__meta">confirmatory · branch indra/h0 · 38 hashed objects · 64/64 rows match to 12 decimals</div></div><span class="in-badge in-badge--within"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M5 8.2l2 2 4-4.2"/></svg>Within tol</span></div>
+<div class="in-tree__kids">
+<div class="in-hyp"><span class="in-hyp__id">H1</span><div><div class="in-hyp__claim">Global-mean tas survives z3 → z0 coarsening</div><div class="in-hyp__meta">confirmatory · |μ(0,t) − μ(3,t)| ≤ 0.001 K · 64/64 pass · max 0.000007212 K</div></div><span class="in-badge in-badge--within"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M5 8.2l2 2 4-4.2"/></svg>Within tol</span></div>
+<div class="in-hyp in-hyp--selected"><span class="in-hyp__id">H2</span><div><div class="in-hyp__claim">Hot-area share (&gt;300 K) survives z3 → z0 coarsening</div><div class="in-hyp__meta">confirmatory · |A(0,t) − A(3,t)| ≤ 1 pp · 0/64 pass · max 18.10 pp</div></div><span class="in-badge in-badge--outside"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4"/></svg>Outside tol</span></div>
+<div class="in-tree__kids">
+<div class="in-hyp"><span class="in-hyp__id">H2.1</span><div><div class="in-hyp__claim">Threshold on the native grid, then reduce, on the provider node</div><div class="in-hyp__meta">exploratory · plan on dkrz-levante · ≤ 18 core-h</div></div><span class="in-badge in-badge--approval"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5.5" cy="10.5" r="3"/><path d="M7.6 8.4L13 3M11 5l1.5 1.5"/></svg>Needs approval</span></div>
+<div class="in-hyp" style="border-style: dashed"><span class="in-hyp__id">H2.2</span><div><div class="in-hyp__claim">The gap varies with season</div><div class="in-hyp__meta">proposed · needs more simulations and windows before it can be tested</div></div><span class="in-badge in-badge--pending"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke-dasharray="2 2.2"/></svg>Pending</span></div>
+</div>
+</div>
+</div>
+
+<section class="in-card" style="max-width: 860px; display: flex; flex-direction: column; gap: 10px">
+<div class="in-eyebrow">Design consequence recorded from H1 and H2</div>
+<p style="margin: 0">Record admissible substitutions per quantity, operation order, grid, mask, time support and tolerance. A plan may offer the cheaper grid for a mean, with a link to its tested scope. For a threshold statistic, compute the indicator on the requested grid before reducing, preferably on the provider's node.</p>
+</section>
+</main>
+
+<aside aria-label="Selected hypothesis" style="flex: 1 1 380px; max-width: 460px; box-sizing: border-box; padding: 24px; border-left: 1px solid #DDD5C4; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 8px"><span class="in-hyp__id">H2</span><span class="in-badge in-badge--outside">Outside tol</span><span style="margin-left: auto; font: 400 12px var(--font-mono); color: #5E6A70">indra/h2</span></div>
+<h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 600">Hot-area share survives coarsening</h2>
+
+<div class="in-card" style="display: flex; flex-direction: column; gap: 8px">
+<div class="in-eyebrow">Test · fixed before results</div>
+<dl class="in-gate__table" style="font-size: 12px"><dt>Quantity</dt><dd>A(z,t) = 100 Σ 1[T &gt; 300 K] / N</dd><dt>Protocol</dt><dd>check.py · 38 pinned inputs</dd><dt>Reference</dt><dd>zoom 3 (N = 768)</dd><dt>Tolerance</dt><dd>1 pp per day, all days</dd><dt>Records</dt><dd>0–31 and 200–231</dd></dl>
+</div>
+
+<div class="in-card" style="display: flex; flex-direction: column; gap: 8px; padding: 12px">
+<div class="in-eyebrow" style="padding: 0 4px">Runs</div>
+<div style="overflow-x: auto">
+<table class="in-table"><thead><tr><th>Run</th><th>Node</th><th>State</th><th class="in-num">Max gap</th></tr></thead>
+<tbody>
+<tr><td class="in-mono" style="font-size: 12px">r-icon-0311</td><td>local</td><td><span class="in-badge in-badge--within">Succeeded</span></td><td class="in-num">10.68 pp</td></tr>
+<tr><td class="in-mono" style="font-size: 12px">r-icon-0312</td><td>local</td><td><span class="in-badge in-badge--within">Succeeded</span></td><td class="in-num">18.10 pp</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="in-term">
+<div class="in-term__bar">Use this · GraphQL<span style="margin-left: auto">indra q</span></div>
+<pre><span class="m">query</span> Resume($id: ID!) {
+  investigation(id: $id) {
+    question cursor
+    hypotheses { claim mode
+      tests { tolerance unit
+        runs { id state
+          evidence { verdict maxAbsDifference
+            scope limits report { uri sha256 } }
+}}}}}</pre>
+</div>
+<a class="in-btn" href="Cli.dc.html" style="text-decoration: none; align-self: flex-start">Open in CLI</a>
+</aside>
+</div>
+</div>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

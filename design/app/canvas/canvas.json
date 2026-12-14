@@ -1,0 +1,531 @@
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "Agents.dc.html": {
+   "expand": "fill",
+   "h": 1100,
+   "is_interactive": true,
+   "page": "v1",
+   "title": "Agents & teams — builder, sub-agents, memory & taste",
+   "w": 1440,
+   "x": 6080,
+   "y": 2020
+  },
+  "AppAgents.dc.html": {
+   "expand": "fill",
+   "h": 1040,
+   "is_interactive": true,
+   "page": "v2",
+   "title": "Agents — team, peers, memory",
+   "w": 1440,
+   "x": 4560,
+   "y": 1760
+  },
+  "AppChat.dc.html": {
+   "expand": "fill",
+   "h": 1040,
+   "is_interactive": true,
+   "page": "v2",
+   "title": "Chat — thread, gate, side panel",
+   "w": 1440,
+   "x": 4560,
+   "y": 300
+  },
+  "AppCompute.dc.html": {
+   "expand": "fill",
+   "h": 1040,
+   "is_interactive": true,
+   "page": "v2",
+   "title": "Compute — budget, gates, nodes",
+   "w": 1440,
+   "x": 0,
+   "y": 3220
+  },
+  "AppConnect.dc.html": {
+   "expand": "fill",
+   "h": 1040,
+   "is_interactive": true,
+   "page": "v2",
+   "title": "Connect your agents — this computer, a cluster, A2A, MCP",
+   "w": 1440,
+   "x": 6080,
+   "y": 1760
+  },
+  "AppData.dc.html": {
+   "h": 200,
+   "is_interactive": true,
+   "page": "v2",
+   "title": "This screen as data — shared component",
+   "w": 880,
+   "x": 3376,
+   "y": 3220
+  },
+  "AppFeed.dc.html": {
+   "expand": "fill",
+   "h": 1040,
+   "is_interactive": true,
+   "page": "v2",
+   "title": "Everything — stream of cards, task panel (after Claude Duet)",
+   "w": 1440,
+   "x": 0,
+   "y": 300
+  },
+  "AppHistory.dc.html": {
+   "expand": "fill",
+   "h": 1040,
+   "is_interactive": true,
+   "page": "v2",
+   "title": "History — changes, revsets, operations (jj)",
+   "w": 1440,
+   "x": 1520,
+   "y": 1760
+  },
+  "AppHub.dc.html": {
+   "expand": "fill",
+   "h": 1040,
+   "is_interactive": true,
+   "page": "v2",
+   "title": "Hub — data & tools, models, assistants, skills",
+   "w": 1440,
+   "x": 3040,
+   "y": 1760
+  },
+  "AppHypotheses.dc.html": {
+   "expand": "fill",
+   "h": 1040,
+   "is_interactive": true,
+   "page": "v2",
+   "title": "Hypotheses — theories and their tests",
+   "w": 1440,
+   "x": 0,
+   "y": 1760
+  },
+  "AppNav.dc.html": {
+   "h": 960,
+   "is_interactive": true,
+   "page": "v2",
+   "title": "Navigation — shared component",
+   "w": 256,
+   "x": 3040,
+   "y": 3220
+  },
+  "AppProject.dc.html": {
+   "expand": "fill",
+   "h": 1040,
+   "is_interactive": true,
+   "page": "v2",
+   "title": "Project — chats, shared rail (like a Claude project)",
+   "w": 1440,
+   "x": 3040,
+   "y": 300
+  },
+  "AppProjects.dc.html": {
+   "expand": "fill",
+   "h": 1040,
+   "is_interactive": true,
+   "page": "v2",
+   "title": "Projects",
+   "w": 1440,
+   "x": 1520,
+   "y": 300
+  },
+  "AppSettings.dc.html": {
+   "expand": "fill",
+   "h": 1040,
+   "is_interactive": true,
+   "page": "v2",
+   "title": "Settings — general, models, connectors, org, agent access",
+   "w": 1440,
+   "x": 1520,
+   "y": 3220
+  },
+  "AppTasks.dc.html": {
+   "expand": "fill",
+   "h": 1040,
+   "is_interactive": true,
+   "page": "v2",
+   "title": "Tasks — needs you, running, suggested, scheduled",
+   "w": 1440,
+   "x": 6080,
+   "y": 300
+  },
+  "Ask.dc.html": {
+   "expand": "fill",
+   "h": 1100,
+   "is_interactive": true,
+   "page": "v1",
+   "title": "Ask — prior runs, compounding knowledge",
+   "w": 1440,
+   "x": 0,
+   "y": 2020
+  },
+  "Chat.dc.html": {
+   "expand": "fill",
+   "h": 1000,
+   "is_interactive": true,
+   "page": "v1",
+   "title": "Chat — team room, voice, sub-agents (Open WebUI + Buzz)",
+   "w": 1440,
+   "x": 9120,
+   "y": 300
+  },
+  "Cli.dc.html": {
+   "h": 780,
+   "page": "v1",
+   "title": "indra CLI session",
+   "w": 1100,
+   "x": 0,
+   "y": 7080
+  },
+  "Compute.dc.html": {
+   "expand": "fill",
+   "h": 1000,
+   "is_interactive": true,
+   "page": "v1",
+   "title": "Compute & gates",
+   "w": 1440,
+   "x": 3040,
+   "y": 5560
+  },
+  "Connectors.dc.html": {
+   "expand": "fill",
+   "h": 1500,
+   "is_interactive": true,
+   "page": "v1",
+   "title": "Connector directory — the commons' pieces as cards",
+   "w": 1440,
+   "x": 4560,
+   "y": 3640
+  },
+  "Context.dc.html": {
+   "expand": "fill",
+   "h": 1200,
+   "is_interactive": true,
+   "page": "v1",
+   "title": "Agents, models for what, memory, context flow",
+   "w": 1440,
+   "x": 3040,
+   "y": 2020
+  },
+  "Explore.dc.html": {
+   "expand": "fill",
+   "h": 1050,
+   "is_interactive": true,
+   "page": "v1",
+   "title": "Similar work — embeddings, clusters, accelerate",
+   "w": 1440,
+   "x": 1520,
+   "y": 2020
+  },
+  "Feed.dc.html": {
+   "expand": "fill",
+   "h": 1000,
+   "is_interactive": true,
+   "page": "v1",
+   "title": "Everything & tasks — always-on agent, task cards (Duet)",
+   "w": 1440,
+   "x": 10640,
+   "y": 300
+  },
+  "History.dc.html": {
+   "expand": "fill",
+   "h": 1000,
+   "is_interactive": true,
+   "page": "v1",
+   "title": "History — changes, evolution, operations, conflicts (jj model)",
+   "w": 1440,
+   "x": 7600,
+   "y": 300
+  },
+  "Hub.dc.html": {
+   "expand": "fill",
+   "h": 1100,
+   "is_interactive": true,
+   "page": "v1",
+   "title": "Hub — capability card",
+   "w": 1440,
+   "x": 1520,
+   "y": 5560
+  },
+  "Install.dc.html": {
+   "expand": "fill",
+   "h": 1100,
+   "is_interactive": true,
+   "page": "v1",
+   "title": "Skills & bundles — discover, review, install",
+   "w": 1440,
+   "x": 6080,
+   "y": 3640
+  },
+  "Main.dc.html": {
+   "expand": "fill",
+   "h": 1100,
+   "is_interactive": true,
+   "page": "v1",
+   "title": "Thread — tabs, live activity, artifacts",
+   "w": 1440,
+   "x": 0,
+   "y": 300
+  },
+  "Models.dc.html": {
+   "expand": "fill",
+   "h": 1100,
+   "is_interactive": true,
+   "page": "v1",
+   "title": "Models — real specs, progress loop",
+   "w": 1440,
+   "x": 4560,
+   "y": 2020
+  },
+  "Notebook.dc.html": {
+   "expand": "fill",
+   "h": 1200,
+   "is_interactive": true,
+   "page": "v1",
+   "title": "Reproducible notebook — fork, replay, comments",
+   "w": 1440,
+   "x": 3040,
+   "y": 300
+  },
+  "Org.dc.html": {
+   "expand": "fill",
+   "h": 1000,
+   "is_interactive": true,
+   "page": "v1",
+   "title": "Organisation — members, access requests, platforms, A2A, MCP, policies",
+   "w": 1440,
+   "x": 3040,
+   "y": 3640
+  },
+  "Paper.dc.html": {
+   "expand": "fill",
+   "h": 1300,
+   "is_interactive": true,
+   "page": "v1",
+   "title": "Notes → paper",
+   "w": 1440,
+   "x": 4560,
+   "y": 300
+  },
+  "ProjectHome.dc.html": {
+   "expand": "fill",
+   "h": 1000,
+   "is_interactive": true,
+   "page": "v1",
+   "title": "Project — overview, notebooks, artifacts, packages, issues, discussions",
+   "w": 1440,
+   "x": 1520,
+   "y": 300
+  },
+  "Projects.dc.html": {
+   "expand": "fill",
+   "h": 1000,
+   "is_interactive": true,
+   "page": "v1",
+   "title": "Projects & organisations",
+   "w": 1440,
+   "x": 4560,
+   "y": 5560
+  },
+  "Settings.dc.html": {
+   "expand": "fill",
+   "h": 1300,
+   "is_interactive": true,
+   "page": "v1",
+   "title": "Settings — connectors, models, approvals",
+   "w": 1440,
+   "x": 1520,
+   "y": 3640
+  },
+  "Sidebar.dc.html": {
+   "h": 900,
+   "is_interactive": true,
+   "page": "v1",
+   "title": "Sidebar — nested, shared component",
+   "w": 256,
+   "x": 1650,
+   "y": 7080
+  },
+  "Skills.dc.html": {
+   "expand": "fill",
+   "h": 1000,
+   "is_interactive": true,
+   "page": "v1",
+   "title": "Skills — save artifacts as reusable skills",
+   "w": 1440,
+   "x": 0,
+   "y": 3640
+  },
+  "Theories.dc.html": {
+   "expand": "fill",
+   "h": 1000,
+   "is_interactive": true,
+   "page": "v1",
+   "title": "Theory store — hypotheses, evidence, counts (after Asta)",
+   "w": 1440,
+   "x": 6080,
+   "y": 300
+  },
+  "Tree.dc.html": {
+   "expand": "fill",
+   "h": 1000,
+   "is_interactive": true,
+   "page": "v1",
+   "title": "Hypotheses — tests, runs",
+   "w": 1440,
+   "x": 0,
+   "y": 5560
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-12-12T18:17:52Z",
+  "v": 1
+ },
+ "designSystems": [
+  {
+   "copiedAt": "2026-12-12T18:17:52Z",
+   "namespace": "indra",
+   "title": "Indra",
+   "version": "1797099886-7f03"
+  }
+ ],
+ "launch": {
+  "page": "v2",
+  "view": "canvas"
+ },
+ "notes": {
+  "row0": {
+   "kind": "title1",
+   "maxW": 8000,
+   "page": "v1",
+   "text": "Work: thread, theory store, history, project, notebook, paper, team chat, everything & tasks",
+   "w": 240,
+   "x": 0,
+   "y": 40
+  },
+  "row1": {
+   "kind": "title1",
+   "maxW": 7520,
+   "page": "v1",
+   "text": "Knowledge: ask, similar work, agents and memory, models, agents & teams",
+   "w": 240,
+   "x": 0,
+   "y": 1760
+  },
+  "row2": {
+   "kind": "title1",
+   "maxW": 7520,
+   "page": "v1",
+   "text": "Organisation: skills, settings, org, connectors, install",
+   "w": 240,
+   "x": 0,
+   "y": 3380
+  },
+  "row3": {
+   "kind": "title1",
+   "maxW": 5920,
+   "page": "v1",
+   "text": "Science: hypotheses, hub, compute, projects",
+   "w": 240,
+   "x": 0,
+   "y": 5300
+  },
+  "row4": {
+   "kind": "title1",
+   "maxW": 5920,
+   "page": "v1",
+   "text": "Elsewhere: CLI, phone, shared sidebar",
+   "w": 240,
+   "x": 0,
+   "y": 6820
+  },
+  "v2r0": {
+   "kind": "title1",
+   "maxW": 7520,
+   "page": "v2",
+   "text": "Where work happens: everything, projects, a project, a chat, tasks",
+   "w": 240,
+   "x": 0,
+   "y": 40
+  },
+  "v2r1": {
+   "kind": "title1",
+   "maxW": 7520,
+   "page": "v2",
+   "text": "Inside a project, and the shared catalogue",
+   "w": 240,
+   "x": 0,
+   "y": 1500
+  },
+  "v2r2": {
+   "kind": "title1",
+   "maxW": 5920,
+   "page": "v2",
+   "text": "Account, and the pieces every screen shares",
+   "w": 240,
+   "x": 0,
+   "y": 2960
+  },
+  "v2rules": {
+   "fill": "green",
+   "page": "v2",
+   "size": 24,
+   "text": "One shell, every screen\n\n• Navigation: Everything, Tasks, Search, Projects, Hub, Agents, Compute; pinned projects with their chats nested; recents.\n• Top bar: breadcrumb on the left; on the right only { } (this screen as data), then at most one or two actions.\n• Page head: serif title, one line of lede, at most one filled button.\n• One row for every list: status dot · title · one meta line · status word · time.\n• One tab style: underline in fern. One filter style: the segment.\n• Status words: Needs you (blue), Running (ochre), Done (moss), Conflict (red), Planned / Idle (grey).\n• Lifecycle on hub cards is a grey tag, so dots always mean the state of work.\n• Agents: every row carries data-id; every screen has one address shared by the app, CLI, GraphQL and MCP.\n• In the stream, things are referenced inline: a green chip for a task (blue when it waits on you, red on conflict), an underlined name with an icon for a doc, finding or run. Clicking a task opens it in the panel on the right.\n• One stylesheet, indra.css, generated from the Indra design system: every colour is a token, corners are 6 (chips), 8 (every control), 12 (cards), 16 (bubbles, composer); round only for dots and avatars.",
+   "w": 880,
+   "x": 3376,
+   "y": 3520
+  }
+ },
+ "order": [
+  "Feed.dc.html",
+  "Chat.dc.html",
+  "Main.dc.html",
+  "Theories.dc.html",
+  "History.dc.html",
+  "ProjectHome.dc.html",
+  "Notebook.dc.html",
+  "Paper.dc.html",
+  "Ask.dc.html",
+  "Explore.dc.html",
+  "Context.dc.html",
+  "Agents.dc.html",
+  "Models.dc.html",
+  "Skills.dc.html",
+  "Install.dc.html",
+  "Settings.dc.html",
+  "Org.dc.html",
+  "Connectors.dc.html",
+  "Tree.dc.html",
+  "Hub.dc.html",
+  "Compute.dc.html",
+  "Projects.dc.html",
+  "Cli.dc.html",
+  "Sidebar.dc.html",
+  "AppProject.dc.html",
+  "AppNav.dc.html",
+  "AppData.dc.html",
+  "AppProjects.dc.html",
+  "AppChat.dc.html",
+  "AppHypotheses.dc.html",
+  "AppHistory.dc.html",
+  "AppHub.dc.html",
+  "AppAgents.dc.html",
+  "AppConnect.dc.html",
+  "AppCompute.dc.html",
+  "AppSettings.dc.html",
+  "AppFeed.dc.html",
+  "AppTasks.dc.html"
+ ],
+ "pages": [
+  {
+   "id": "v2",
+   "name": "Simplified"
+  },
+  {
+   "id": "v1",
+   "name": "Earlier screens"
+  }
+ ],
+ "title": "Indra — app prototype"
+}

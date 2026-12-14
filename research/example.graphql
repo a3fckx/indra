@@ -1,0 +1,24 @@
+query Resume($id: ID!) {
+  investigation(id: $id) {
+    question cursor
+    hypotheses {
+      claim mode
+      tests {
+        tolerance unit
+        runs {
+          id state
+          evidence { verdict maxAbsDifference scope limits report { uri sha256 } }
+        }
+      }
+    }
+  }
+}
+mutation RequestEstimate($test: ID!, $node: ID!, $key: ID!) {
+  plan(testId: $test, providerId: $node, key: $key) {
+    id planDigest expiresAt maxCoreSeconds maxGpuSeconds maxEgressBytes
+    maxChargeMinor currency approvalRequired
+  }
+}
+subscription Follow($id: ID!, $cursor: Cursor!) {
+  changes(id: $id, after: $cursor) { id cursor at kind subjectId summary }
+}

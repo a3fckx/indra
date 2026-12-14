@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>History</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#FBF9F3}
+a{color:#264F6E}
+</style>
+</helmet>
+<div class="ix">
+<div class="ix-shell">
+<div style="flex: 0 0 256px; display: flex"><dc-import name="Sidebar" active="history" hint-size="256px,900px"></dc-import></div>
+<main class="ix-main">
+<style>
+.hx{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr);flex:1;min-height:0}
+.hx-left{display:flex;flex-direction:column;min-height:0;border-right:1px solid #DDD5C4}
+.hx-bar{display:flex;align-items:center;gap:10px;padding:14px 24px;border-bottom:1px solid #DDD5C4}
+.hx-bar h1{font:400 22px/28px var(--font-serif);margin:0;flex:1}
+.hx-q{display:flex;flex-direction:column;gap:8px;padding:12px 24px;border-bottom:1px solid #DDD5C4;background:#F4F0E6}
+.hx-input{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1px solid #D3CBB9;border-radius:8px;background:#FFFFFF;font:400 13px/1 var(--font-mono);color:#1B2A33}
+.hx-input .k{color:#5E6A70}
+.hx-chips{display:flex;gap:6px;flex-wrap:wrap}
+.hx-log{padding:10px 0;overflow:auto;flex:1}
+.hx-row{display:grid;grid-template-columns:52px 76px minmax(0,1fr) 64px;align-items:center;gap:10px;min-height:44px;padding:0 24px;font-size:14px;line-height:20px}
+.hx-gr{position:relative;align-self:stretch;min-height:44px}
+.hx-gr i{position:absolute;width:1.5px;background:#C9C0AD}
+.hx-gr svg{position:absolute;left:0;top:0;width:52px;height:50%;overflow:visible}
+.hx-n{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;box-sizing:border-box}
+.hx-n.wc{background:#1E6B57;box-shadow:0 0 0 3px #DCEDE6}
+.hx-n.mu{border:1.75px solid #264F6E;background:#FBF9F3}
+.hx-n.im{background:#4D5B63;border-radius:2px;transform:rotate(45deg);width:9px;height:9px;margin:-4.5px 0 0 -4.5px}
+.hx-n.cf{background:#A93C2A;border-radius:3px;width:11px;height:11px}
+.hx-n.cf::before,.hx-n.cf::after{content:'';position:absolute;left:2px;top:4.75px;width:7px;height:1.5px;background:#FFFFFF;transform:rotate(45deg)}
+.hx-n.cf::after{transform:rotate(-45deg)}
+.hx-row.sp{min-height:16px}
+.hx-g{font:400 15px/1 var(--font-mono);color:#B5AB96;white-space:pre;letter-spacing:0}
+.hx-g b{font-weight:500}
+.hx-g .wc{color:#1E6B57}.hx-g .im{color:#4D5B63}.hx-g .cf{color:#A93C2A}.hx-g .mu{color:#264F6E}
+.hx-id{font:400 12px/1 var(--font-mono);color:#5E6A70}
+.hx-id b{color:#1B2A33;font-weight:600}
+.hx-d{min-width:0;display:flex;align-items:center;gap:8px}
+.hx-d{flex-wrap:wrap;padding:8px 0;row-gap:4px}
+.hx-d span.t{min-width:0}
+.hx-who{font:400 12px/1 var(--font-mono);color:#5E6A70;white-space:nowrap;text-align:right}
+.hx-click{cursor:pointer;border-radius:8px}
+.hx-click:hover{background:#F7F4EC}
+.hx-sel{background:#FFFFFF;box-shadow:inset 3px 0 0 #1E6B57}
+.hx-bm{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;font:500 11px/1 var(--font-mono);background:#DCEDE6;color:#17574A;white-space:nowrap}
+.hx-bm.cf{background:#F5DDD5;color:#8E3222}.hx-bm.gate{background:#DCE6EE;color:#264F6E}.hx-bm.im{background:#E9E2D2;color:#4D5B63}
+.hx-legend{display:flex;gap:16px;flex-wrap:wrap;padding:10px 24px;border-top:1px solid #DDD5C4;font-size:12px;color:#4D5B63}
+.hx-legend span{display:inline-flex;gap:8px;align-items:center}
+.hx-lg{display:inline-block;width:9px;height:9px;border-radius:50%}
+.hx-lg.wc{background:#1E6B57}.hx-lg.mu{border:1.75px solid #264F6E;box-sizing:border-box}.hx-lg.im{background:#4D5B63;border-radius:1px;transform:rotate(45deg);width:8px;height:8px}.hx-lg.cf{background:#A93C2A;border-radius:2px}
+.hx-right{display:flex;flex-direction:column;min-height:0;overflow:auto;background:#FBF9F3}
+.hx-sec{padding:18px 24px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid #DDD5C4}
+.hx-sec h2{font:400 19px/25px var(--font-serif);margin:0}
+.hx-ev{display:grid;grid-template-columns:44px 1fr;gap:2px 12px;padding:10px 0;border-top:1px solid #E6DFCF;font-size:14px;line-height:21px}
+.hx-ev:first-of-type{border-top:0}
+.hx-ev .v{font:500 12px/21px var(--font-mono);color:#264F6E}
+.hx-op{display:grid;grid-template-columns:62px 1fr auto;gap:2px 12px;align-items:start;padding:10px 0;border-top:1px solid #E6DFCF;font-size:13px;line-height:19px}
+.hx-op:first-of-type{border-top:0}
+.hx-side{border:1px solid #DDD5C4;border-radius:10px;background:#FFFFFF;overflow:hidden}
+.hx-side .h{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid #E6DFCF;font-size:12px;color:#4D5B63}
+.hx-side pre{margin:0;padding:10px 12px;font:400 12.5px/19px var(--font-mono);color:#1B2A33;white-space:pre-wrap}
+.hx-kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:13px;line-height:19px}
+.hx-kv span:nth-child(odd){color:#5E6A70}
+</style><div class="hx"><section class="hx-left">
+<div class="hx-bar"><h1>History</h1><span class="ix-mono">Indra pilot · 11 changes</span><button type="button" class="ix-pill">Undo last</button><button type="button" class="ix-tinted">New change</button></div>
+<div class="hx-q"><div class="hx-input"><span class="k">revset</span><span>::@ | heads(hypotheses())</span></div><div class="hx-chips"><button type="button" class="ix-chip">conflicts()</button><button type="button" class="ix-chip">stale()</button><button type="button" class="ix-chip">descendants(icon@d3hp003) &amp; findings()</button><button type="button" class="ix-chip">immutable()</button><button type="button" class="ix-chip">runs() &amp; replayed()</button><button type="button" class="ix-chip">author(agent:*) &amp; after("Dec 12")</button></div></div>
+<div class="hx-log"><div class="hx-row"><span class="hx-gr"><i style="left:12.25px;top:50%;bottom:0"></i><span class="hx-n wc" style="left:13px"></span></span><span class="hx-id"><b>wv</b>zkpqls</span><span class="hx-d"><span class="t">Notes: §3 draft from F-0002</span><span class="hx-bm ">working copy</span></span><span class="hx-who">you</span></div><sc-if value="{{ s_plan }}" hint-placeholder-val="{{ false }}"><div class="hx-row hx-sel"><span class="hx-gr"><i style="left:12.25px;top:0;bottom:0"></i><i style="left:28.25px;top:50%;bottom:0"></i><span class="hx-n mu" style="left:29px"></span></span><span class="hx-id"><b>ym</b>trxqnk</span><span class="hx-d"><span class="t">Plan H2.1: rerun at zoom 5 on dkrz-levante</span><span class="hx-bm gate">gate · 18 core-h</span></span><span class="hx-who">planner</span></div></sc-if><sc-if value="{{ n_plan }}" hint-placeholder-val="{{ true }}"><div class="hx-row hx-click" onClick="{{ g_plan }}"><span class="hx-gr"><i style="left:12.25px;top:0;bottom:0"></i><i style="left:28.25px;top:50%;bottom:0"></i><span class="hx-n mu" style="left:29px"></span></span><span class="hx-id"><b>ym</b>trxqnk</span><span class="hx-d"><span class="t">Plan H2.1: rerun at zoom 5 on dkrz-levante</span><span class="hx-bm gate">gate · 18 core-h</span></span><span class="hx-who">planner</span></div></sc-if><sc-if value="{{ s_conf }}" hint-placeholder-val="{{ false }}"><div class="hx-row hx-sel"><span class="hx-gr"><i style="left:12.25px;top:0;bottom:0"></i><i style="left:28.25px;top:0;bottom:0"></i><i style="left:44.25px;top:50%;bottom:0"></i><span class="hx-n cf" style="left:45px"></span></span><span class="hx-id"><b>tl</b>kxsnwo</span><span class="hx-d"><span class="t">Notebook restacked onto skill 1.1.0</span><span class="hx-bm cf">conflict · threshold</span></span><span class="hx-who">coder</span></div></sc-if><sc-if value="{{ n_conf }}" hint-placeholder-val="{{ true }}"><div class="hx-row hx-click" onClick="{{ g_conf }}"><span class="hx-gr"><i style="left:12.25px;top:0;bottom:0"></i><i style="left:28.25px;top:0;bottom:0"></i><i style="left:44.25px;top:50%;bottom:0"></i><span class="hx-n cf" style="left:45px"></span></span><span class="hx-id"><b>tl</b>kxsnwo</span><span class="hx-d"><span class="t">Notebook restacked onto skill 1.1.0</span><span class="hx-bm cf">conflict · threshold</span></span><span class="hx-who">coder</span></div></sc-if><div class="hx-row"><span class="hx-gr"><i style="left:12.25px;top:0;bottom:0"></i><i style="left:28.25px;top:0;bottom:0"></i><i style="left:44.25px;top:0;bottom:0"></i><span class="hx-n mu" style="left:45px"></span></span><span class="hx-id"><b>mz</b>uvlqtr</span><span class="hx-d"><span class="t">Skill icon-coarsen-check 1.1.0</span><span class="hx-bm ">skill/1.1.0-rc</span></span><span class="hx-who">coder</span></div><sc-if value="{{ s_find }}" hint-placeholder-val="{{ true }}"><div class="hx-row hx-sel"><span class="hx-gr"><i style="left:12.25px;top:0;bottom:0"></i><svg viewBox="0 0 52 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#C9C0AD" stroke-width="1.5" vector-effect="non-scaling-stroke"><path d="M29 0 C29 70 13 40 13 100"  vector-effect="non-scaling-stroke"/><path d="M45 0 C45 70 13 40 13 100"  vector-effect="non-scaling-stroke"/></g></svg><span class="hx-n mu" style="left:13px"></span></span><span class="hx-id"><b>kp</b>qmzvru</span><span class="hx-d"><span class="t">F-0002: coarse grid fit for means, unfit for 300 K</span><span class="hx-bm ">paper-draft</span><span class="hx-bm im">v3</span></span><span class="hx-who">reviewer</span></div></sc-if><sc-if value="{{ n_find }}" hint-placeholder-val="{{ false }}"><div class="hx-row hx-click" onClick="{{ g_find }}"><span class="hx-gr"><i style="left:12.25px;top:0;bottom:0"></i><svg viewBox="0 0 52 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#C9C0AD" stroke-width="1.5" vector-effect="non-scaling-stroke"><path d="M29 0 C29 70 13 40 13 100"  vector-effect="non-scaling-stroke"/><path d="M45 0 C45 70 13 40 13 100"  vector-effect="non-scaling-stroke"/></g></svg><span class="hx-n mu" style="left:13px"></span></span><span class="hx-id"><b>kp</b>qmzvru</span><span class="hx-d"><span class="t">F-0002: coarse grid fit for means, unfit for 300 K</span><span class="hx-bm ">paper-draft</span><span class="hx-bm im">v3</span></span><span class="hx-who">reviewer</span></div></sc-if><div class="hx-row"><span class="hx-gr"><i style="left:12.25px;top:0;bottom:0"></i><span class="hx-n im" style="left:13px"></span></span><span class="hx-id"><b>sx</b>noqwlz</span><span class="hx-d"><span class="t">r-icon-0312 replayed by a second identity · 64 of 64 rows</span><span class="hx-bm im">immutable</span></span><span class="hx-who">replay</span></div><div class="hx-row"><span class="hx-gr"><i style="left:12.25px;top:0;bottom:0"></i><span class="hx-n im" style="left:13px"></span></span><span class="hx-id"><b>qv</b>oxnkys</span><span class="hx-d"><span class="t">r-icon-0312: zoom 0 vs zoom 3 · 64 windows · 38 objects</span><span class="hx-bm im">immutable</span></span><span class="hx-who">coder</span></div><div class="hx-row"><span class="hx-gr"><i style="left:12.25px;top:0;bottom:0"></i><span class="hx-n im" style="left:13px"></span></span><span class="hx-id"><b>nw</b>rlkpzt</span><span class="hx-d"><span class="t">H1, H2 described before any run</span><span class="hx-bm im">pre-registered</span></span><span class="hx-who">you</span></div><div class="hx-row"><span class="hx-gr"><i style="left:12.25px;top:0;height:50%"></i><span class="hx-n im" style="left:13px"></span></span><span class="hx-id"><b>zz</b>zzzzzz</span><span class="hx-d"><span class="t">ICON d3hp003 · DKRZ project bb1153</span><span class="hx-bm im">input</span></span><span class="hx-who">root</span></div></div>
+<div class="hx-legend"><span><i class="hx-lg wc"></i>your working copy</span><span><i class="hx-lg mu"></i>mutable</span><span><i class="hx-lg im"></i>immutable: replayed, cited or published</span><span><i class="hx-lg cf"></i>conflict stored in the change</span></div>
+</section><section class="hx-right"><sc-if value="{{ s_find }}" hint-placeholder-val="{{ true }}"><div class="hx-sec"><div class="ix-mono">change kpqmzvru · finding</div><h2>F-0002: coarse grid fit for means, unfit for 300 K</h2>
+<div class="hx-kv"><span>Parents</span><span>sxnoqwlz replay · qvoxnkys run</span><span>Bookmarks</span><span>paper-draft (moves with the change)</span><span>Status</span><span>Mutable until it is cited or replayed elsewhere</span></div>
+<div style="font:500 13px/18px var(--font-sans);margin-top:4px">Evolution · same change, three versions</div>
+<div><div class="hx-ev"><span class="v">v3</span><span>Scope narrowed to threshold statistics after the second identity reproduced 64 of 64 rows. <span class="ix-mono">reviewer · 09:13</span></span></div>
+<div class="hx-ev"><span class="v">v2</span><span>Rewritten from r-icon-0312: H1 64 of 64 within tolerance, H2 0 of 64, max gap 18.10 pp. <span class="ix-mono">coder · Dec 11</span></span></div>
+<div class="hx-ev"><span class="v">v1</span><span>Described before any run: "the zoom 0 grid is fit for checking ICON output". <span class="ix-mono">you · Dec 11</span></span></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ix-pill">Diff v1 → v3</button><button type="button" class="ix-pill">Split</button><button type="button" class="ix-tinted">Squash into paper §3</button></div></div></sc-if><sc-if value="{{ s_conf }}" hint-placeholder-val="{{ false }}"><div class="hx-sec"><div class="ix-mono">change tlkxsnwo · notebook · 1 conflicted file</div><h2>Notebook restacked onto skill 1.1.0</h2>
+<p style="margin:0;font-size:14px;line-height:21px;color:#4D5B63">The skill renamed its threshold parameter while your notebook pins 300 K. The restack finished and stored both sides here, so the rest of the thread kept moving.</p>
+<div class="hx-side"><div class="h"><span class="hx-bm cf">side A</span>your notebook · coarsen-check.ipynb</div><pre>threshold_K: 300</pre></div>
+<div class="hx-side"><div class="h"><span class="hx-bm">side B</span>skill icon-coarsen-check 1.1.0</div><pre>thresholds_K: [295, 300, 305]</pre></div>
+<div class="ix-sub">Whichever side you keep travels to every descendant. A run starts only when its plan digest changes; matching digests reuse the cached result.</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ix-primary">Keep 300 K</button><button type="button" class="ix-tinted">Take all three thresholds</button><button type="button" class="ix-pill">Open in notebook</button></div></div></sc-if><sc-if value="{{ s_plan }}" hint-placeholder-val="{{ false }}"><div class="hx-sec"><div class="ix-mono">change ymtrxqnk · run plan · anonymous head</div><h2>Plan H2.1: rerun at zoom 5 on dkrz-levante</h2>
+<div class="hx-kv"><span>Parent</span><span>kpqmzvru F-0002 v3</span><span>Plan digest</span><span>new · no cached result</span><span>Cost</span><span>18 core-h, held at the approval gate</span><span>Head</span><span>Unnamed. It stays visible until it lands or you abandon it.</span></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ix-primary">Approve 18 core-h</button><button type="button" class="ix-pill">Rebase onto skill 1.1.0</button><button type="button" class="ix-plain">Abandon</button></div></div></sc-if><div class="hx-sec"><div style="display:flex;align-items:center"><h2 style="flex:1">Operations</h2><span class="ix-mono">every action, by person or agent</span></div><div>
+<div class="hx-op"><span class="ix-mono">09:14</span><span><b style="font-weight:500">planner</b> created ymtrxqnk on top of F-0002</span><button type="button" class="ix-pill ix-sm">Undo</button></div>
+<div class="hx-op"><span class="ix-mono">09:13</span><span><b style="font-weight:500">coder</b> restacked 1 descendant onto skill 1.1.0 · 1 conflict stored</span><button type="button" class="ix-pill ix-sm">Undo</button></div>
+<div class="hx-op"><span class="ix-mono">09:13</span><span><b style="font-weight:500">reviewer</b> described F-0002 v3 · paper-draft followed</span><button type="button" class="ix-pill ix-sm">Undo</button></div>
+<div class="hx-op"><span class="ix-mono">Dec 12</span><span><b style="font-weight:500">replay</b> second identity reproduced r-icon-0312 · change became immutable</span><span class="ix-mono">kept</span></div>
+<div class="hx-op"><span class="ix-mono">Dec 11</span><span><b style="font-weight:500">coder</b> ran r-icon-0312 on the hackathon node · compute recorded on the ledger</span><span class="ix-mono">effect</span></div></div>
+<div class="ix-sub">Undo restores the earlier view of the repository. Spent compute, sent messages and publications stay on the ledger as effects.</div></div></section></div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {}; const v = {};
+const sel = s.sel || 'find';
+['find','conf','plan'].forEach((k) => { v['s_' + k] = sel === k; v['n_' + k] = sel !== k; v['g_' + k] = () => this.setState({ sel: k }); });
+return v;
+}
+}
+</script>
+</body>
+</html>

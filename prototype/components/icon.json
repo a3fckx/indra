@@ -1,0 +1,44 @@
+{
+  "name": "ICON evaluation",
+  "version": "0.3.0",
+  "project": "pilot",
+  "plugin": "indra.link",
+  "bindings": [
+    {
+      "id": "review",
+      "component": "Run",
+      "label": "Review evidence",
+      "input": "run",
+      "role": "reviewer",
+      "output": "review",
+      "prompt": "Review the selected comparison. Report whether it passed, using its recorded tolerance."
+    },
+    {
+      "id": "follow-up",
+      "component": "Run",
+      "label": "Plan a follow-up",
+      "input": "run",
+      "role": "planner",
+      "output": "proposal",
+      "prompt": "Propose one supported follow-up using the selected comparison. Never submit it."
+    },
+    {
+      "id": "simplify",
+      "component": "MessageRow",
+      "label": "Simplify",
+      "input": "message",
+      "role": "explainer",
+      "output": "draft",
+      "prompt": "Explain this selected message simply. Preserve the scope, units and limitations."
+    },
+    {
+      "id": "critique",
+      "component": "MessageRow",
+      "label": "Review",
+      "input": "message",
+      "role": "reviewer",
+      "output": "review",
+      "prompt": "Review the evidence relevant to this message. Keep each finding tied to its run ID."
+    }
+  ]
+}

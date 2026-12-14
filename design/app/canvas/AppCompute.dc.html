@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Indra — compute</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>body{margin:0}
+.nodes tbody tr:last-child td,.nodes tbody tr:last-child th{border-bottom:0}</style>
+</helmet>
+<div class="iv">
+<dc-import name="AppNav" active="compute" hint-size="256px,960px"></dc-import>
+<main class="iv-main">
+<header class="iv-bar">
+<nav class="iv-crumb" aria-label="Breadcrumb"><b>Compute</b></nav>
+<button class="iv-ib {{ dataOn }}" type="button" aria-label="Show this screen as data" aria-pressed="{{ dataPressed }}" onClick="{{ toggleData }}">{ }</button>
+</header>
+<div class="iv-body">
+<sc-if value="{{ showData }}" hint-placeholder-val="{{ false }}"><dc-import name="AppData" addr="indra://phi9/compute" cli="indra compute status --json" gql="org(id: &quot;phi9&quot;) { budget { usedCoreHours limitCoreHours } gates(state: OPEN) { id chat { id } estimate } nodes { id provider kind } }" mcp="indra.compute.status { org: &quot;phi9&quot; }" hint-size="100%,200px"></dc-import></sc-if>
+<div class="iv-head">
+<div><h1 class="iv-h1">Compute</h1><p class="iv-lede">Local work runs freely. Anything that spends remote core-hours or sends data out waits here for a person.</p></div>
+</div>
+<div class="iv-cols">
+<div class="iv-col">
+<div class="iv-card" style="gap: 12px">
+<div class="iv-sh"><h2 class="iv-h2">This month</h2><span style="flex: 1"></span><span class="ix-mono" style="font-size: 13px; color: var(--ink)">142 of 400 core-h</span></div>
+<div class="iv-meter" role="meter" aria-valuemin="0" aria-valuemax="400" aria-valuenow="142" aria-label="Core-hours used this month"><span style="width: 35.5%"></span></div>
+</div>
+
+<div class="iv-sh"><h2 class="iv-h2">Waiting for approval</h2><span class="iv-n">{{ waitN }}</span></div>
+<div class="iv-rows">
+<div class="iv-r" data-id="g-H2.1">
+<span class="iv-d {{ gateCls }}" aria-hidden="true"></span>
+<span class="x"><span class="t">H2.1 on dkrz-levante</span><span class="m">Can we use the smaller grid? · ≤ 18 core-h · ≤ 2 MB egress</span></span>
+<span class="end"><sc-if value="{{ pending }}" hint-placeholder-val="{{ true }}"><a class="ix-ghost ix-sm" href="AppChat.dc.html">Open chat</a><button class="ix-primary ix-sm" type="button" onClick="{{ approve }}">Approve</button></sc-if><sc-if value="{{ approved }}" hint-placeholder-val="{{ false }}"><span class="iv-st s-run"><i></i>Running</span><button class="ix-plain ix-sm" type="button" onClick="{{ undo }}">Undo</button></sc-if></span>
+</div>
+</div>
+
+<div class="iv-sh" style="margin-top: 8px"><h2 class="iv-h2">Nodes</h2></div>
+<div style="overflow-x: auto">
+<table class="iv-t nodes">
+<thead><tr><th scope="col" style="width: 30%">Node</th><th scope="col" style="width: 22%">Provider</th><th scope="col" style="width: 28%">Runs</th><th scope="col" style="width: 20%">State</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="text-align: left; font: 500 13px/20px var(--font-mono)">dkrz-levante</th><td>DKRZ</td><td style="color: var(--ink-muted)">remote · behind a gate</td><td><span class="iv-st s-done"><i></i>Connected</span></td></tr>
+<tr><th scope="row" style="text-align: left; font: 500 13px/20px var(--font-mono)">phi9-local</th><td>Phi9</td><td style="color: var(--ink-muted)">local · runs freely</td><td><span class="iv-st s-done"><i></i>Connected</span></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<aside class="iv-rail" aria-label="Rules">
+<div class="iv-sh" style="margin-bottom: 8px"><h2 class="iv-h2">Rules</h2><span style="flex: 1"></span><a class="ix-plain ix-sm" href="AppSettings.dc.html">Edit</a></div>
+<div class="iv-rr"><span class="x"><span class="n">Ask above</span><span class="m">5 core-h per plan</span></span></div>
+<div class="iv-rr"><span class="x"><span class="n">Reuse before running</span><span class="m">same plan digest → cached result</span></span></div>
+<div class="iv-rr"><span class="x"><span class="n">Gates expire</span><span class="m">after 15 min without an answer</span></span></div>
+<div class="iv-rr"><span class="x"><span class="n">Agents never</span><span class="m">approve their own gate</span></span></div>
+</aside>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const data = !!s.data;
+const ap = !!s.approved;
+return { pending: !ap, approved: ap, waitN: ap ? 0 : 1, gateCls: ap ? 's-run' : 's-need',
+approve: () => this.setState({ approved: true }), undo: () => this.setState({ approved: false }),
+showData: data, dataOn: data ? 'on' : '', dataPressed: data ? 'true' : 'false', toggleData: () => this.setState({ data: !data }) };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Indra — Compute and gates</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#FBF9F3}
+a{color:#264F6E}a:hover{color:#163449}
+</style>
+</helmet>
+<div class="ix"><div class="ix-shell"><div style="flex: 0 0 256px; display: flex"><dc-import name="Sidebar" active="compute" hint-size="256px,900px"></dc-import></div><div class="ix-main in-app">
+
+<header class="ix-top"><h1 class="ix-title">Compute &amp; approvals</h1><span class="ix-sub">Work runs next to the data</span><a class="ix-ghost" href="Main.dc.html" style="margin-left: auto">Back to thread</a></header>
+
+<div style="max-width: 1280px; margin: 0 auto; padding: 28px 32px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em">Compute where the data are</h1>
+<p style="margin: 0; color: #4D5B63">The interface says what should happen; the provider's node decides how and where. Plans above your threshold wait for a signed decision bound to their digest.</p>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<section style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div class="in-eyebrow">Waiting for you</div>
+
+<sc-if value="{{ pending }}" hint-placeholder-val="{{ true }}">
+<section class="in-gate" aria-label="Approval needed">
+<div class="in-gate__head"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5.5" cy="10.5" r="3"/><path d="M7.6 8.4L13 3M11 5l1.5 1.5"/></svg>H2.1 · threshold, then reduce<span style="margin-left: auto; font: 400 12px var(--font-mono)">estimate e-0417</span></div>
+<div class="in-gate__body">
+<p style="margin: 0">Threshold daily tas at 300 K on the native grid, then reduce to z0 and z3 for records 0–31 and 200–231. Only the 64-row table leaves DKRZ.</p>
+<dl class="in-gate__table"><dt>Node</dt><dd>dkrz-levante · slurm</dd><dt>Estimate</dt><dd>≤ 18 core-h · 0 GPU-h · ≤ 2 MB egress</dd><dt>Plan digest</dt><dd>sha256:7f3a91c0…e2</dd><dt>Acts as</dt><dd>Shubham, via agent indra/threads</dd><dt>Expires</dt><dd>in 14 min</dd></dl>
+</div>
+<div class="in-gate__actions"><button class="in-btn in-btn--primary" type="button" onClick="{{ approve }}">Approve 18 core-h</button><button class="in-btn" type="button">Edit plan</button><button class="in-btn in-btn--ghost" type="button" onClick="{{ deny }}">Deny</button></div>
+</section>
+</sc-if>
+
+<sc-if value="{{ approved }}" hint-placeholder-val="{{ false }}">
+<section class="in-card" style="display: flex; flex-direction: column; gap: 8px; border-color: #3C6844">
+<div style="display: flex; gap: 8px; align-items: center"><span class="in-badge in-badge--within">Decision d-0417 signed</span><span class="in-badge in-badge--running"><span class="in-dot"></span>Queued</span></div>
+<p style="margin: 0">You approved 18 core-h on DKRZ Levante for plan sha256:7f3a91c0…e2. Run r-icon-0419 is queued. Indra will post the evidence in the thread.</p>
+<button class="in-btn in-btn--ghost" type="button" onClick="{{ reset }}" style="align-self: flex-start">Undo (cancel before start)</button>
+</section>
+</sc-if>
+
+<sc-if value="{{ denied }}" hint-placeholder-val="{{ false }}">
+<section class="in-card" style="display: flex; flex-direction: column; gap: 8px">
+<span class="in-badge in-badge--outside" style="align-self: flex-start">Denied</span>
+<p style="margin: 0">Nothing was submitted. Indra will propose a cheaper plan in the thread.</p>
+<button class="in-btn in-btn--ghost" type="button" onClick="{{ reset }}" style="align-self: flex-start">Reopen gate</button>
+</section>
+</sc-if>
+
+<div class="in-eyebrow" style="margin-top: 12px">Standing policy</div>
+<div class="in-card" style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span>This month</span><span class="in-mono">{{ used }} / 400 core-h</span></div>
+<div style="height: 8px; border-radius: 999px; background: #E9E2D2; overflow: hidden"><div style="height: 8px; width: {{ usedPct }}; background: #264F6E"></div></div>
+<dl class="in-gate__table" style="font-size: 12px"><dt>Ask me above</dt><dd>5 core-h or any GPU</dd><dt>Always ask</dt><dd>publish · share protected data · delete</dd><dt>Never allowed</dt><dd>moving data off its provider</dd></dl>
+</div>
+</section>
+
+<section style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div class="in-eyebrow">Nodes</div>
+<div class="in-card" style="padding: 8px 12px; overflow-x: auto">
+<table class="in-table">
+<thead><tr><th>Node</th><th>Kind</th><th>Near data</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td class="in-mono" style="font-size: 12px">dkrz-levante</td><td>HPC · slurm</td><td>ICON, IFS-FESOM (HEALPix)</td><td><span class="in-badge in-badge--within">Linked</span></td></tr>
+<tr><td class="in-mono" style="font-size: 12px">local · mac mini</td><td>local</td><td>cached chunks</td><td><span class="in-badge in-badge--within">Linked</span></td></tr>
+<tr><td class="in-mono" style="font-size: 12px">hf-jobs</td><td>cloud jobs</td><td>hub datasets</td><td><span class="in-badge in-badge--pending">Not linked</span></td></tr>
+<tr><td class="in-mono" style="font-size: 12px">modal</td><td>serverless GPU</td><td>model inference</td><td><span class="in-badge in-badge--pending">Not linked</span></td></tr>
+</tbody></table></div>
+
+<div class="in-eyebrow" style="margin-top: 12px">Recent runs</div>
+<div class="in-card" style="padding: 8px 12px; overflow-x: auto">
+<table class="in-table">
+<thead><tr><th>Run</th><th>Hypothesis</th><th>Node</th><th>State</th></tr></thead>
+<tbody>
+<sc-if value="{{ approved }}" hint-placeholder-val="{{ false }}"><tr><td class="in-mono" style="font-size: 12px">r-icon-0419</td><td>H2.1</td><td>dkrz-levante</td><td><span class="in-badge in-badge--running"><span class="in-dot"></span>Queued</span></td></tr></sc-if>
+<tr><td class="in-mono" style="font-size: 12px">r-icon-0312</td><td>H1, H2</td><td>local</td><td><span class="in-badge in-badge--within">Succeeded</span></td></tr>
+<tr><td class="in-mono" style="font-size: 12px">r-icon-0311</td><td>H0</td><td>local</td><td><span class="in-badge in-badge--within">Succeeded</span></td></tr>
+</tbody></table></div>
+</section>
+</div>
+</div>
+</div>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const status = s.status || 'pending';
+const used = status === 'approved' ? 160 : 142;
+return {
+pending: status === 'pending',
+approved: status === 'approved',
+denied: status === 'denied',
+used: used,
+usedPct: Math.round(used / 4) + '%',
+approve: () => this.setState({ status: 'approved' }),
+deny: () => this.setState({ status: 'denied' }),
+reset: () => this.setState({ status: 'pending' })
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://climate-ai-commons.org/schema/evidence/0.1",
+  "title": "Climate AI Commons — Evidence record (kce/0.1)",
+  "description": "Attached by a capability to every result. Enough to inspect what happened and to re-run it.",
+  "type": "object",
+  "required": ["evidence_version", "capability", "tool", "invocation_id", "timing", "inputs", "parameters", "outputs", "software", "execution"],
+  "properties": {
+    "evidence_version": {"const": "kce/0.1"},
+    "capability": {
+      "type": "object",
+      "required": ["id", "version"],
+      "properties": {"id": {"type": "string"}, "version": {"type": "string"}, "validation_status": {"type": "string"}}
+    },
+    "tool": {"type": "string"},
+    "invocation_id": {"type": "string"},
+    "timing": {
+      "type": "object",
+      "required": ["started", "ended"],
+      "properties": {"started": {"type": "string"}, "ended": {"type": "string"}}
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "role"],
+        "properties": {"id": {"type": "string"}, "role": {"type": "string"}, "sha256": {"type": "string"}, "version": {"type": "string"}}
+      }
+    },
+    "parameters": {"type": "object"},
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {"id": {"type": "string"}, "sha256": {"type": "string"}, "kind": {"type": "string"}}
+      }
+    },
+    "software": {
+      "type": "object",
+      "properties": {"python": {"type": "string"}, "packages": {"type": "object"}, "code_sha256": {"type": "string"}}
+    },
+    "execution": {
+      "type": "object",
+      "required": ["location"],
+      "properties": {"location": {"type": "string"}, "node": {"type": "string"}, "resource_used": {"type": "object"}}
+    },
+    "agent": {
+      "type": "object",
+      "description": "Who acted: the human principal (sub) and the delegated software agent (act).",
+      "properties": {"sub": {"type": "string"}, "act": {"type": "string"}}
+    },
+    "approvals": {
+      "type": "array",
+      "items": {"type": "object", "required": ["approver", "request_hash"], "properties": {"approver": {"type": "string"}, "request_hash": {"type": "string"}, "at": {"type": "string"}}}
+    },
+    "citations": {"type": "array", "items": {"type": "string"}}
+  }
+}

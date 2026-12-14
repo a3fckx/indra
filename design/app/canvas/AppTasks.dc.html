@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Indra — tasks</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="iv">
+<dc-import name="AppNav" active="tasks" hint-size="256px,960px"></dc-import>
+<main class="iv-main">
+<header class="iv-bar">
+<nav class="iv-crumb" aria-label="Breadcrumb"><b>Tasks</b></nav>
+<button class="iv-ib {{ dataOn }}" type="button" aria-label="Show this screen as data" aria-pressed="{{ dataPressed }}" onClick="{{ toggleData }}">{ }</button>
+</header>
+<div class="iv-body iv-narrow">
+<sc-if value="{{ showData }}" hint-placeholder-val="{{ false }}"><dc-import name="AppData" addr="indra://phi9/tasks" cli="indra tasks ls --group state --json" gql="viewer { tasks(first: 50) { id title state project { id } chat { id } updatedAt } }" mcp="indra.tasks.list { groupBy: &quot;state&quot; }" hint-size="100%,200px"></dc-import></sc-if>
+<div><h1 class="iv-h1">Tasks</h1><p class="iv-lede">Every task Indra is working on, across projects. Each one opens beside the Everything stream.</p></div>
+<form class="iv-comp" style="flex-direction: row; align-items: center; padding: 8px 8px 8px 14px" aria-label="Add a task" onSubmit="{{ noop }}">
+<input placeholder="Add a task and Indra starts on it" aria-label="New task" style="flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 400 15px/24px var(--font-sans); color: var(--ink)">
+<button class="ix-primary ix-sm" type="submit">Add task</button>
+</form>
+<div class="iv-seg" role="group" aria-label="Show">
+<sc-for list="{{ filters }}" as="f" hint-placeholder-count="4"><button type="button" class="{{ f.cls }}" aria-pressed="{{ f.pressed }}" onClick="{{ f.pick }}">{{ f.label }}</button></sc-for>
+</div>
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+<section style="display: flex; flex-direction: column; gap: 6px">
+<div class="iv-sh"><h2 class="iv-h2">{{ g.name }}</h2><span class="iv-n">{{ g.n }}</span></div>
+<div class="iv-rows">
+<sc-for list="{{ g.items }}" as="i" hint-placeholder-count="2">
+<a class="iv-r" href="AppFeed.dc.html" data-id="{{ i.id }}">
+<span class="iv-d {{ i.s }}" aria-hidden="true"></span>
+<span class="x"><span class="t">{{ i.title }}</span><span class="m">{{ i.meta }}</span></span>
+<span class="end"><span class="iv-st {{ i.s }}"><i></i>{{ i.word }}</span><span class="iv-when">{{ i.when }}</span></span>
+</a>
+</sc-for>
+</div>
+</section>
+</sc-for>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const f = s.f || 'all';
+const data = !!s.data;
+const G = [
+{ k: 'need', name: 'Needs you', items: [
+{ id: 't-cmp', title: 'Compare zoom 0 and zoom 3 for ICON checks', meta: 'Indra pilot · means hold; the 300 K tail fails 0 of 64', s: 's-need', word: 'Ready for review', when: '09:13' },
+{ id: 't-rerun', title: 'Rerun H2.1 at zoom 5', meta: 'Indra pilot · 18 core-h on dkrz-levante', s: 's-need', word: 'Needs approval', when: '09:14' },
+{ id: 't-conf', title: 'Resolve the threshold in coarsen-check', meta: 'Indra pilot · skill 1.1.0 vs your 300 K', s: 's-bad', word: 'Conflict', when: '09:13' } ] },
+{ k: 'run', name: 'Running', items: [
+{ id: 't-paper', title: 'Draft paper §3 from F-0002', meta: 'Indra pilot · outline done, writing results', s: 's-run', word: 'Running', when: 'now' } ] },
+{ k: 'sug', name: 'Suggested', items: [
+{ id: 't-replay', title: 'Replay r-icon-0312 as the DKRZ guest', meta: 'A second identity makes F-0002 immutable', s: 's-idle', word: 'Suggested', when: '' },
+{ id: 't-t21', title: 'Test T2.1: the gap tracks lost variance', meta: 'Uses the cached run · about 2 core-h', s: 's-idle', word: 'Suggested', when: '' } ] },
+{ k: 'sch', name: 'Scheduled', items: [
+{ id: 't-watch', title: 'Watch the ICON catalogue for new revisions', meta: 'Daily · restacks descendants when one lands', s: 's-idle', word: 'Daily', when: '' } ] }
+];
+const keep = { all: () => true, sug: (g) => g.k === 'sug', sch: (g) => g.k === 'sch', mine: (g) => g.k === 'need' };
+const groups = G.filter(keep[f]).map((g) => ({ ...g, n: g.items.length }));
+const filters = [['all', 'All'], ['mine', 'Needs you'], ['sug', 'Suggested'], ['sch', 'Scheduled']].map(([k, l]) => ({ label: l, cls: f === k ? 'on' : '', pressed: f === k ? 'true' : 'false', pick: () => this.setState({ f: k }) }));
+return { groups, filters, noop: (e) => { e.preventDefault(); },
+showData: data, dataOn: data ? 'on' : '', dataPressed: data ? 'true' : 'false', toggleData: () => this.setState({ data: !data }) };
+}
+}
+</script>
+</body>
+</html>

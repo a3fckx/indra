@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Indra pilot — hypotheses</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>body{margin:0}
+.cnt{display:flex;gap:18px;font:400 12px/16px var(--font-mono);color:var(--ink-muted);white-space:nowrap}
+.cnt b{font-weight:500;color:var(--ink)}</style>
+</helmet>
+<div class="iv">
+<dc-import name="AppNav" active="hyp" hint-size="256px,960px"></dc-import>
+<main class="iv-main">
+<header class="iv-bar">
+<nav class="iv-crumb" aria-label="Breadcrumb"><a href="AppProjects.dc.html">Projects</a><span class="sep">/</span><a href="AppProject.dc.html">Indra pilot</a><span class="sep">/</span><b>Hypotheses</b></nav>
+<button class="iv-ib {{ dataOn }}" type="button" aria-label="Show this screen as data" aria-pressed="{{ dataPressed }}" onClick="{{ toggleData }}">{ }</button>
+<button class="ix-pill" type="button">Export as notes</button>
+</header>
+<div class="iv-body">
+<sc-if value="{{ showData }}" hint-placeholder-val="{{ false }}"><dc-import name="AppData" addr="indra://phi9/indra-pilot/theories" cli="indra log -r 'heads(hypotheses())' --json" gql="project(id: &quot;indra-pilot&quot;) { theories { id title supporting conflicting hypotheses { id claim state evidence { run } } } }" mcp="indra.theories.list { project: &quot;indra-pilot&quot; }" hint-size="100%,200px"></dc-import></sc-if>
+<div class="iv-head">
+<div><h1 class="iv-h1">Hypotheses</h1><p class="iv-lede">Theories group hypotheses drawn from every chat in this project. Counts are runs; a run reproduced under a second identity counts once.</p></div>
+<button class="ix-tinted" type="button">Branch a theory</button>
+<button class="ix-primary" type="button">Test T2.1 · 2 core-h</button>
+</div>
+
+<section aria-labelledby="th-h" style="display: flex; flex-direction: column; gap: 10px">
+<div class="iv-sh"><h2 class="iv-h2" id="th-h">Theories</h2><span class="iv-n">3</span><span style="flex: 1"></span><span class="cnt"><span>Supporting</span><span>Conflicting</span></span></div>
+<div class="iv-rows">
+<sc-for list="{{ theories }}" as="t" hint-placeholder-count="3">
+<button type="button" class="iv-r {{ t.sel }}" aria-pressed="{{ t.pressed }}" onClick="{{ t.pick }}">
+<span class="id" style="min-width: 28px">{{ t.id }}</span>
+<span class="x"><span class="t">{{ t.title }}</span><span class="m">{{ t.meta }}</span></span>
+<span class="cnt"><b style="min-width: 70px; text-align: right">{{ t.sup }}</b><b style="min-width: 70px; text-align: right">{{ t.con }}</b></span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<section aria-labelledby="sel-h" style="display: flex; flex-direction: column; gap: 12px">
+<h2 class="iv-h1" id="sel-h" style="font-size: 24px; line-height: 30px">{{ cur.title }}</h2>
+<p style="margin: 0; color: var(--ink-muted); max-width: 760px">{{ cur.body }}</p>
+<div class="iv-rows">
+<sc-for list="{{ cur.hyps }}" as="h" hint-placeholder-count="3">
+<a class="iv-r" href="AppChat.dc.html" data-id="{{ h.id }}">
+<span class="id" style="min-width: 40px">{{ h.id }}</span>
+<span class="x"><span class="t">{{ h.claim }}</span><span class="m">{{ h.meta }}</span></span>
+<span class="end"><span class="iv-st {{ h.s }}"><i></i>{{ h.word }}</span></span>
+</a>
+</sc-for>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const pick = s.pick || 'T1';
+const data = !!s.data;
+const W = { 's-need': 'Needs you', 's-bad': 'Outside', 's-run': 'Running', 's-done': 'Within', 's-idle': 'Planned' };
+const T = [
+{ id: 'T1', title: 'Coarsening keeps area-weighted means and loses the hot tail', meta: '3 hypotheses · from r-icon-0312 and F-0002', sup: 2, con: 0,
+body: 'Averaging fine cells into coarse ones conserves first moments, so means survive the move from zoom 3 to zoom 0. Threshold statistics depend on how many cells cross a line, and averaging pulls every cell toward the mean, so the share of area above 300 K collapses.',
+hyps: [
+{ id: 'H1', claim: 'Area-weighted mean temperature agrees within 0.01 K', meta: '64 of 64 within · max 0.000007212 K · r-icon-0312', s: 's-done' },
+{ id: 'H2', claim: 'Share of area above 300 K agrees within 1 pp', meta: '0 of 64 within · max 18.10 pp · r-icon-0312', s: 's-bad' },
+{ id: 'H2.1', claim: 'The gap is a resolution effect and closes at zoom 5', meta: 'Gate open · 18 core-h on dkrz-levante', s: 's-need' }
+] },
+{ id: 'T2', title: 'Bias in the tail grows with the variance lost in averaging', meta: '2 hypotheses · planned', sup: 0, con: 0,
+body: 'If the hot-tail gap comes from smoothing, its size should track the sub-grid variance each coarse cell throws away. Windows with more fine-scale structure should show larger gaps than calm ones.',
+hyps: [
+{ id: 'T2.1', claim: 'Per-window gap correlates with lost sub-grid variance', meta: 'Uses the r-icon-0312 cache · about 2 core-h', s: 's-idle' },
+{ id: 'T2.2', claim: 'Calm windows show gaps under 2 pp', meta: 'No run yet', s: 's-idle' }
+] },
+{ id: 'T3', title: 'A variance-preserving coarsener fixes extremes without moving the mean', meta: '2 hypotheses · planned', sup: 0, con: 0,
+body: 'A coarsener that keeps each cell’s sub-grid spread should restore the hot tail while H1 still passes. This theory stays a candidate until a run tests it.',
+hyps: [
+{ id: 'T3.1', claim: 'Threshold on the native grid, then reduce, closes the gap', meta: 'Shares a plan with H2.1', s: 's-idle' },
+{ id: 'T3.2', claim: 'The mean stays within 0.01 K under the new coarsener', meta: 'No run yet', s: 's-idle' }
+] }
+];
+const theories = T.map((t) => ({ ...t, sel: t.id === pick ? 'sel' : '', pressed: t.id === pick ? 'true' : 'false', pick: () => this.setState({ pick: t.id }) }));
+const c = T.find((t) => t.id === pick) || T[0];
+const cur = { ...c, hyps: c.hyps.map((h) => ({ ...h, word: W[h.s] })) };
+return { theories, cur, showData: data, dataOn: data ? 'on' : '', dataPressed: data ? 'true' : 'false', toggleData: () => this.setState({ data: !data }) };
+}
+}
+</script>
+</body>
+</html>

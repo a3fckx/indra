@@ -1,0 +1,314 @@
+.site-ask {
+  font-size: 13px;
+  gap: calc(var(--space-1) + 1px);
+}
+.site-ask svg {
+  width: 16px;
+}
+.wrap.home:has(.daily-work) {
+  max-width: none;
+  padding: 0;
+}
+.daily-work {
+  --rail: clamp(288px, 23vw, 382px);
+}
+.daily-main {
+  width: min(880px, 100%);
+  margin: auto;
+  min-height: calc(100dvh - 68px);
+  display: flex;
+  flex-direction: column;
+  padding: 0
+    clamp(calc(var(--space-6) - 2px), 3.3vw, calc(var(--space-12) + 6px)) 0;
+}
+.daily-switch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  justify-content: flex-end;
+  margin: 0 0 calc(var(--space-1) - 1px);
+}
+.daily-switch .link {
+  font-size: 13px;
+}
+.daily-main .hero {
+  min-height: 185px;
+}
+.daily-main .hero img {
+  object-fit: cover;
+  height: 100%;
+  top: 0;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+.daily-main .hello {
+  padding: var(--space-4) 0;
+}
+.daily-main .hello h1 {
+  font-size: clamp(37px, 3.4vw, 56px);
+  margin: calc(var(--space-3) - 1px) 0 var(--space-2);
+}
+.daily-main .hello small {
+  font-size: 11px;
+}
+.daily-main .hello p {
+  font-size: 14px;
+}
+.daily-main section {
+  margin: var(--space-6) 0 calc(var(--space-4) + 2px);
+}
+.daily-main .heading h2 {
+  font-size: 24px;
+}
+.daily-main .brief {
+  border-radius: var(--radius-sm) var(--radius-lg) var(--radius-lg)
+    var(--radius-lg);
+  padding: calc(var(--space-4) + 2px) calc(var(--space-6) - 3px);
+}
+.daily-main .brief p {
+  max-width: none;
+  font-size: 14px;
+}
+.daily-main .texttitle {
+  font-size: 22px;
+}
+.daily-updates {
+  margin: var(--space-2) 0 calc(var(--space-3) + 2px);
+  display: grid;
+  gap: calc(var(--space-2) + 1px);
+}
+.daily-updates button {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-1) + 1px);
+  padding: calc(var(--space-3) + 1px) calc(var(--space-4) + 2px);
+  background: var(--panel);
+  border-radius: var(--space-2);
+  font-size: 14px;
+  width: fit-content;
+  max-width: 96%;
+}
+.daily-updates button span {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.daily-updates button:hover {
+  background: var(--tint);
+}
+.always-compose {
+  margin-top: auto;
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  padding: calc(var(--space-4) - 1px) 0 calc(var(--space-4) + 2px);
+  background: linear-gradient(to bottom, transparent, var(--base) 14px);
+}
+.always-compose > label {
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  gap: calc(var(--space-1) + 1px);
+  margin-bottom: calc(var(--space-2) - 1px);
+}
+.always-compose > label select {
+  background: none;
+  padding: calc(var(--space-1) - 1px);
+  border: 0;
+  font-size: 13px;
+  width: fit-content;
+  max-width: 74%;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.always-compose .composer {
+  padding: var(--space-3) calc(var(--space-3) + 2px);
+}
+.always-compose .composer textarea {
+  height: 46px;
+}
+.daily-tasks {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--rail);
+  border-left: 1px solid var(--line);
+  overflow: auto;
+  padding: calc(var(--space-4) + 4px) calc(var(--space-6) - 2px);
+  background: var(--base);
+}
+.task-content {
+  font-size: 14px;
+}
+.task-content .tabs {
+  gap: calc(var(--space-4) + 2px);
+  margin: calc(var(--space-2) - 1px) 0 calc(var(--space-4) + 2px);
+}
+.task-content .tabs button,
+.task-content .link {
+  font-size: 13px;
+}
+.task-content small {
+  margin: calc(var(--space-6) - 3px) 0 var(--space-2);
+  font-size: 11px;
+}
+.task-content .between small {
+  margin: 0;
+}
+.task-content hr {
+  margin: var(--space-4) 0;
+}
+.task-content .minor {
+  font-size: 12px;
+  color: var(--muted);
+  display: block;
+}
+.work-goal {
+  display: block;
+  width: 100%;
+  margin: calc(var(--space-1) + 1px) 0 var(--space-4);
+}
+.work-goal progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  appearance: none;
+  border: none;
+  accent-color: var(--moss);
+  margin: calc(var(--space-2) + 2px) 0 calc(var(--space-1) + 2px);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.work-goal progress::-webkit-progress-bar {
+  background: var(--tint);
+}
+.work-goal progress::-webkit-progress-value {
+  background: var(--moss);
+}
+.work-item,
+.goal-line button {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--space-2) + 1px);
+  padding: calc(var(--space-2) + 1px) calc(var(--space-1) + 1px);
+  font-size: 13px;
+  border-radius: var(--space-2);
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.work-item svg,
+.goal-line svg {
+  width: 16px;
+  height: 16px;
+  margin-top: calc(var(--space-1) * 0.5);
+  color: var(--ai);
+}
+.work-item svg.lucide-circle-check,
+.goal-line button[aria-pressed='true'] svg {
+  color: var(--moss);
+}
+.work-item svg.lucide-circle-dot {
+  color: var(--ochre);
+}
+.work-item:hover,
+.goal-line button:hover {
+  background: var(--tint);
+}
+.work-item .minor {
+  margin-top: calc(var(--space-1) - 1px);
+}
+.work-item + .link {
+  margin: calc(var(--space-3) + 1px) 0;
+}
+.my-goal input {
+  font-size: 13px;
+  margin-bottom: var(--space-2);
+}
+.goal-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.goal-line button[aria-pressed='true'] span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.goal-line .remove-goal {
+  width: auto;
+  color: var(--muted);
+}
+@media (min-width: 1101px) {
+  main:has(.daily-work.with-tasks) {
+    margin-right: clamp(288px, 23vw, 382px);
+  }
+  .with-tasks .daily-switch button:last-child {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  .daily-tasks {
+    display: none;
+  }
+  .modal .task-content > .between:first-child {
+    display: none;
+  }
+}
+@media (max-width: 730px) {
+  .site-ask span {
+    display: none;
+  }
+  .daily-main {
+    padding-inline: 17px;
+    min-height: calc(100dvh - 57px);
+  }
+  .daily-main .hero {
+    min-height: 160px;
+  }
+  .daily-main .hero img {
+    width: 62%;
+    height: 100%;
+  }
+  .daily-main .hello {
+    max-width: 82%;
+    padding: 8px 0;
+  }
+  .daily-main .hello p {
+    font-size: 13px;
+    max-width: 53%;
+  }
+  .daily-main .hello h1 {
+    font-size: 38px;
+  }
+  .daily-main section {
+    margin-top: 15px;
+  }
+  .daily-main .brief {
+    padding: 15px;
+  }
+  .daily-main .brief .between {
+    gap: 9px;
+  }
+  .daily-main .brief .row {
+    gap: 9px;
+  }
+  .daily-main .brief .link {
+    font-size: 12px;
+  }
+  .daily-main .heading h2 {
+    font-size: 21px;
+  }
+  .always-compose {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  .always-compose .composer {
+    padding: 10px;
+  }
+  .always-compose .composer textarea {
+    height: 47px;
+  }
+  .daily-switch {
+    margin-bottom: 8px;
+  }
+}

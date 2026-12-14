@@ -1,0 +1,68 @@
+[
+  {
+    "id": "chirts",
+    "title": "CHIRTS-ERA5 daily",
+    "summary": "Daily maximum and minimum air temperatures in Zarr. Check the dates, units and grid before making a comparison.",
+    "kind": "datasets",
+    "repo": "CGIAR-CDH/chirts-era5-daily",
+    "revision": "ce9fbfbeb3fb45e61ba9f2e60fa284b39b4266e8",
+    "license": "cc-by-4.0",
+    "files": 37484,
+    "viewer": null
+  },
+  {
+    "id": "climate-fever",
+    "title": "Climate-FEVER",
+    "summary": "A benchmark of climate claims and supporting evidence for evaluating retrieval and review. Labels apply to this dataset.",
+    "kind": "datasets",
+    "repo": "tdiggelm/climate_fever",
+    "revision": "ae61ccb9320a78109a246414139ff3a2bd677b8b",
+    "license": "unknown",
+    "files": 3,
+    "viewer": "https://huggingface.co/datasets/tdiggelm/climate_fever/embed/viewer/default/test"
+  },
+  {
+    "id": "prithvi",
+    "title": "Prithvi WxC",
+    "summary": "A 2.3B parameter weather and climate foundation model. Inspect the input fields and training domain before choosing a downstream task.",
+    "kind": "models",
+    "repo": "ibm-nasa-geospatial/Prithvi-WxC-1.0-2300M",
+    "revision": "e2f62b3e19890f1a5e225bb123acb4b33df85ef8",
+    "license": "cdla-permissive-2.0",
+    "files": 6585,
+    "viewer": null
+  },
+  {
+    "id": "prithvi-rollout",
+    "title": "Prithvi WxC · Rollout",
+    "summary": "A forecasting checkpoint for studying how errors change across lead times. Compare against persistence on held-out dates.",
+    "kind": "models",
+    "repo": "ibm-nasa-geospatial/Prithvi-WxC-1.0-2300M-rollout",
+    "revision": "53cce4de1e1500dbce42283eae6242e73f60f8a1",
+    "license": "apache-2.0",
+    "files": 6,
+    "viewer": null
+  },
+  {
+    "id": "climatebert",
+    "title": "ClimateBERT",
+    "summary": "A language model for climate text. A candidate for literature triage and document retrieval.",
+    "kind": "models",
+    "repo": "climatebert/distilroberta-base-climate-f",
+    "revision": "e7dd6bb67b16f5dbfb940f7b27ab89d2f289a318",
+    "license": "apache-2.0",
+    "files": 11,
+    "viewer": null
+  },
+  {
+    "id": "globe",
+    "title": "Climate Globe",
+    "summary": "Explore a public climate map from Major-TOM. Use the source documentation to interpret its layers.",
+    "kind": "spaces",
+    "repo": "Major-TOM/Climate-Globe",
+    "revision": "01b8ae2ad88c7db23c9c611ac016ff77dd77e80c",
+    "license": null,
+    "files": 73,
+    "viewer": "https://major-tom-climate-globe.static.hf.space"
+  }
+]

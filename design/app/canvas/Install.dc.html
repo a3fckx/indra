@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skills and bundles</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#FBF9F3}
+a{color:#264F6E}
+</style>
+</helmet>
+<div class="ix">
+<div class="ix-shell">
+<div style="flex: 0 0 256px; display: flex"><dc-import name="Sidebar" active="skills" hint-size="256px,900px"></dc-import></div>
+<main class="ix-main">
+<style>
+.in5{display:grid;grid-template-columns:minmax(0,1fr) 440px;flex:1;min-height:0}
+.in5-l{overflow:auto;display:flex;flex-direction:column}
+.in5-top{display:flex;align-items:center;gap:10px;padding:18px 28px 0}
+.in5-top h1{margin:0;font:400 26px/32px var(--font-serif);flex:1}
+.in5-search{display:flex;align-items:center;gap:8px;height:36px;margin:14px 28px 0;padding:0 12px;border:1px solid #D3CBB9;border-radius:8px;background:#FFFFFF;color:#5E6A70;font-size:14px}
+.in5-pg{padding:18px 28px 32px;display:flex;flex-direction:column;gap:14px}
+.in5-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.in5-card{border:1px solid #DDD5C4;border-radius:14px;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:8px}
+.in5-card.sel{border-color:#1E6B57;box-shadow:0 0 0 3px rgba(30,107,87,.10)}
+.in5-card .hd{display:flex;align-items:center;gap:10px}
+.in5-card .hd b{font-weight:500;font-size:15px;flex:1}
+.in5-kind{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;font:500 11px/1 var(--font-mono)}
+.k-b{background:#DCEDE6;color:#17574A}.k-s{background:#DCE6EE;color:#264F6E}.k-c{background:#F3E6CC;color:#6E480D}.k-a{background:#E9E2D2;color:#4D5B63}
+.in5-ft{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:4px}
+.in5-r{border-left:1px solid #DDD5C4;background:#FBF9F3;overflow:auto;display:flex;flex-direction:column}
+.in5-sh{padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.in5-sh h2{margin:0;font:400 22px/28px var(--font-serif)}
+.in5-sec{border:1px solid #DDD5C4;border-radius:12px;background:#FFFFFF}
+.in5-sec .h{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #E6DFCF;font:500 13px/18px var(--font-sans)}
+.in5-sec .h .n{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#EFEADF;font:500 11px/1 var(--font-mono);color:#4D5B63}
+.in5-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 14px;border-top:1px solid #F0EBE0;font-size:13.5px;line-height:19px}
+.in5-row:first-of-type{border-top:0}
+.in5-seg{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px}
+.in5-opt{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:7px;border:1px solid #D3CBB9;background:#FFFFFF;font:500 13px/1 var(--font-sans);color:#4D5B63}
+.in5-opt.on{background:#DCEDE6;border-color:transparent;color:#17574A}
+.in5-prog{display:flex;flex-direction:column;gap:8px}
+.in5-st{display:flex;align-items:center;gap:10px;font-size:14px}
+.in5-st .d{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;flex:none}
+.in5-st .d.ok{background:#1E6B57;color:#FFFFFF}.in5-st .d.ok .ix-ic{width:10px;height:10px}
+.in5-st .d.run{border:1.75px solid #8A5B12;border-right-color:transparent;animation:in5s 1s linear infinite}
+.in5-st .d.wait{border:1.5px solid #C9C0AD}
+@keyframes in5s{to{transform:rotate(360deg)}}
+.in5-cli{background:#1A1A17;color:#E6E3DA;border-radius:10px;padding:10px 12px;font:400 12px/19px var(--font-mono);white-space:pre-wrap}
+.in5-cli .p{color:#E0AC52}
+</style><div class="in5"><section class="in5-l"><div class="in5-top"><h1>Skills &amp; bundles</h1><button type="button" class="ix-pill">Import from GitHub</button><button type="button" class="ix-pill">Upload</button></div>
+<div class="in5-search">⌕ Search skills, bundles, connectors, agents</div><nav class="ix-subtabs" role="tablist" style="padding:0 28px;margin-top:10px"><sc-if value="{{ t_disc }}" hint-placeholder-val="{{ true }}"><button class="on" type="button" role="tab" aria-selected="true">Discover</button></sc-if><sc-if value="{{ t_not_disc }}" hint-placeholder-val="{{ false }}"><button type="button" role="tab" aria-selected="false" onClick="{{ t_go_disc }}">Discover</button></sc-if><sc-if value="{{ t_inst }}" hint-placeholder-val="{{ false }}"><button class="on" type="button" role="tab" aria-selected="true">Installed<span class="ix-count">3</span></button></sc-if><sc-if value="{{ t_not_inst }}" hint-placeholder-val="{{ true }}"><button type="button" role="tab" aria-selected="false" onClick="{{ t_go_inst }}">Installed<span class="ix-count">3</span></button></sc-if></nav><sc-if value="{{ t_disc }}" hint-placeholder-val="{{ true }}"><div class="in5-pg"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="ix-chip on">All</span><span class="ix-chip">Bundles</span><span class="ix-chip">Skills</span><span class="ix-chip">Connectors</span><span class="ix-chip">Agents</span><span class="ix-chip">Packages</span></div>
+<div class="in5-grid">
+<div class="in5-card sel"><div class="hd"><b>ICON evaluation</b><span class="in5-kind k-b">bundle</span></div><span class="ix-mono">0.3.0 · Indra pilot</span><span class="ix-sub" style="line-height:19px">Everything to check ICON HEALPix output: coarsen-check skill, map skill, the DKRZ catalogue connector, a plotter agent and a pinned environment.</span><span class="ix-mono">6 parts · tested on r-icon-0312</span><div class="in5-ft"><button type="button" class="ix-tinted ix-sm" onClick="{{ pickIcon }}">Review &amp; install</button></div></div>
+<div class="in5-card"><div class="hd"><b>icon-coarsen-check</b><span class="in5-kind k-s">skill</span></div><span class="ix-mono">1.1.0 · Indra pilot</span><span class="ix-sub" style="line-height:19px">Compares two HEALPix zooms on means and threshold statistics, with tolerances.</span><span class="ix-mono">replayed once</span><div class="in5-ft"><button type="button" class="ix-pill ix-sm">Install</button></div></div>
+<div class="in5-card"><div class="hd"><b>DKRZ catalogue</b><span class="in5-kind k-c">connector</span></div><span class="ix-mono">MCP · intake-esm</span><span class="ix-sub" style="line-height:19px">Read access to DKRZ's ICON and hackathon catalogues through the org's account.</span><span class="ix-mono">needs org access</span><div class="in5-ft"><button type="button" class="ix-pill ix-sm">Request access</button></div></div>
+<div class="in5-card"><div class="hd"><b>ESMValTool recipes</b><span class="in5-kind k-s">skill</span></div><span class="ix-mono">2.x · community</span><span class="ix-sub" style="line-height:19px">Runs ESMValTool recipes as checks and returns provenance with each figure.</span><span class="ix-mono">community</span><div class="in5-ft"><button type="button" class="ix-pill ix-sm">Install</button></div></div>
+<div class="in5-card"><div class="hd"><b>plotter</b><span class="in5-kind k-a">agent</span></div><span class="ix-mono">sub-agent · Indra pilot</span><span class="ix-sub" style="line-height:19px">Turns run evidence into labelled figures with the plan digest attached.</span><span class="ix-mono">A2A card</span><div class="in5-ft"><button type="button" class="ix-pill ix-sm">Install</button></div></div>
+<div class="in5-card"><div class="hd"><b>healpy-lock</b><span class="in5-kind k-a">package</span></div><span class="ix-mono">lockfile · Indra pilot</span><span class="ix-sub" style="line-height:19px">Pinned scientific Python for HEALPix work; installs into a project environment.</span><span class="ix-mono">python 3.12</span><div class="in5-ft"><button type="button" class="ix-pill ix-sm">Install</button></div></div>
+</div></div></sc-if><sc-if value="{{ t_inst }}" hint-placeholder-val="{{ false }}"><div class="in5-pg"><div class="ix-card" style="gap:0;padding:4px 18px">
+<div class="in5-row" style="grid-template-columns:minmax(0,1fr) 120px 140px auto;padding:12px 0"><span><b style="font-weight:500">icon-coarsen-check</b><div class="ix-mono">skill · project</div></span><span class="ix-mono">1.0.0</span><span class="ix-status ix-run"><i></i>1.1.0 available</span><button type="button" class="ix-pill ix-sm">Review update</button></div>
+<div class="in5-row" style="grid-template-columns:minmax(0,1fr) 120px 140px auto;padding:12px 0"><span><b style="font-weight:500">matplotlib-figures</b><div class="ix-mono">skill · personal</div></span><span class="ix-mono">0.2.1</span><span class="ix-status ix-ok"><i></i>enabled</span><button type="button" class="ix-pill ix-sm">Settings</button></div>
+<div class="in5-row" style="grid-template-columns:minmax(0,1fr) 120px 140px auto;padding:12px 0"><span><b style="font-weight:500">GitHub</b><div class="ix-mono">connector · org</div></span><span class="ix-mono">MCP</span><span class="ix-status ix-ok"><i></i>enabled</span><button type="button" class="ix-pill ix-sm">Settings</button></div></div>
+<div class="ix-sub">An update installs beside the old version. History restacks dependent work onto it, and conflicts are stored for you to resolve.</div></div></sc-if></section>
+<aside class="in5-r"><sc-if value="{{ shReview }}" hint-placeholder-val="{{ true }}"><div class="in5-sh"><div class="ix-mono">bundle · 0.3.0 · signed by Indra pilot</div><h2>ICON evaluation</h2>
+<div class="in5-sec"><div class="h"><span class="n">1</span>What it adds</div>
+<div class="in5-row"><span class="in5-kind k-s">skill</span><span>icon-coarsen-check</span><span class="ix-mono">1.1.0</span></div>
+<div class="in5-row"><span class="in5-kind k-s">skill</span><span>healpix-maps</span><span class="ix-mono">0.4.0</span></div>
+<div class="in5-row"><span class="in5-kind k-c">connector</span><span>DKRZ catalogue · MCP</span><span class="ix-mono">read</span></div>
+<div class="in5-row"><span class="in5-kind k-a">agent</span><span>plotter · sub-agent of coder</span><span class="ix-mono">A2A</span></div>
+<div class="in5-row"><span class="in5-kind k-a">env</span><span>python 3.12 · xarray 2026.12.0 · zarr 3.4.2 · numcodecs 0.17.1 · numpy 2.5.5</span><span class="ix-mono">lock</span></div>
+<div class="in5-row"><span class="in5-kind k-a">notebook</span><span>coarsen-check template</span><span class="ix-mono">ipynb</span></div></div>
+<div class="in5-sec"><div class="h"><span class="n">2</span>What it may do</div>
+<div class="in5-row"><span><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span>Read data.dkrz.de through the org account</span><span></span></div>
+<div class="in5-row"><span><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span>Write files in the project workspace</span><span></span></div>
+<div class="in5-row"><span><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span>Ask for compute through an approval gate</span><span class="ix-mono">0 core-h free</span></div>
+<div class="in5-row"><span></span><a class="ix-plain ix-sm" href="#" style="height:24px;padding:0">View source and diff from 0.2.0</a><span></span></div></div>
+<div class="in5-sec"><div class="h"><span class="n">3</span>Install for</div><div class="in5-seg"><span class="in5-opt">Me</span><span class="in5-opt on">Indra pilot project</span><span class="in5-opt">Whole org</span></div>
+<div class="in5-row"><span></span><span>Agents that can use it</span><span class="ix-mono">coder, reviewer</span></div>
+<div class="in5-row"><span></span><span>Settings</span><span class="ix-mono">tolerance_K 0.01 · threshold_pp 1</span></div></div>
+<div class="in5-sec"><div class="h"><span class="n">4</span>Check before enabling</div><div class="in5-row"><span></span><span>Replays r-icon-0312 and expects H1 64 of 64 and H2 0 of 64</span><span class="ix-mono">cached · 0 core-h</span></div></div>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="ix-ghost" onClick="{{ closeSheet }}">Cancel</button><button type="button" class="ix-primary" onClick="{{ doInstall }}">Install for Indra pilot</button></div>
+<div class="in5-cli"><span class="p">$</span> indra add bundle icon-eval@0.3.0 --project indra-pilot --agents coder,reviewer</div></div></sc-if><sc-if value="{{ shProg }}" hint-placeholder-val="{{ false }}"><div class="in5-sh"><div class="ix-mono">installing · ICON evaluation 0.3.0</div><h2>{{ progTitle }}</h2>
+<div class="in5-prog"><div class="in5-st"><sc-if value="{{ s0ok }}" hint-placeholder-val="{{ false }}"><span class="d ok"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span></sc-if><sc-if value="{{ s0run }}" hint-placeholder-val="{{ true }}"><span class="d run"></span></sc-if><sc-if value="{{ s0wait }}" hint-placeholder-val="{{ false }}"><span class="d wait"></span></sc-if>Verified signatures on all 6 parts</div><div class="in5-st"><sc-if value="{{ s1ok }}" hint-placeholder-val="{{ false }}"><span class="d ok"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span></sc-if><sc-if value="{{ s1run }}" hint-placeholder-val="{{ false }}"><span class="d run"></span></sc-if><sc-if value="{{ s1wait }}" hint-placeholder-val="{{ true }}"><span class="d wait"></span></sc-if>Resolved the environment from the lockfile</div><div class="in5-st"><sc-if value="{{ s2ok }}" hint-placeholder-val="{{ false }}"><span class="d ok"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span></sc-if><sc-if value="{{ s2run }}" hint-placeholder-val="{{ false }}"><span class="d run"></span></sc-if><sc-if value="{{ s2wait }}" hint-placeholder-val="{{ true }}"><span class="d wait"></span></sc-if>Connected the DKRZ catalogue</div><div class="in5-st"><sc-if value="{{ s3ok }}" hint-placeholder-val="{{ false }}"><span class="d ok"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span></sc-if><sc-if value="{{ s3run }}" hint-placeholder-val="{{ false }}"><span class="d run"></span></sc-if><sc-if value="{{ s3wait }}" hint-placeholder-val="{{ true }}"><span class="d wait"></span></sc-if>Replayed r-icon-0312: 64 of 64 and 0 of 64, as expected</div><div class="in5-st"><sc-if value="{{ s4ok }}" hint-placeholder-val="{{ false }}"><span class="d ok"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span></sc-if><sc-if value="{{ s4run }}" hint-placeholder-val="{{ false }}"><span class="d run"></span></sc-if><sc-if value="{{ s4wait }}" hint-placeholder-val="{{ true }}"><span class="d wait"></span></sc-if>Enabled for coder and reviewer in Indra pilot</div></div>
+<div class="ix-sub" style="line-height:19px">The install is one operation in History, so Undo removes the bundle and restores the earlier view.</div>
+<div style="display:flex;gap:8px"><a class="ix-tinted" href="Chat.dc.html">Try it in the thread</a><button type="button" class="ix-ghost" onClick="{{ closeSheet }}">Close</button></div></div></sc-if><sc-if value="{{ shNone }}" hint-placeholder-val="{{ false }}"><div class="in5-sh"><h2>Pick something to review</h2><div class="ix-sub">Every install shows what it adds, what it may do, who gets it, and a check it must pass before it turns on.</div></div></sc-if></aside></div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {}; const v = {};
+const t = (s.t) || 'disc';
+['disc', 'inst'].forEach((k) => { v['t_' + k] = t === k; v['t_not_' + k] = t !== k; v['t_go_' + k] = () => this.setState({ t: k }); });
+const sh = s.sh || 'review';
+v.shReview = sh === 'review'; v.shProg = sh === 'prog'; v.shNone = sh === 'none';
+v.pickIcon = () => this.setState({ sh: 'review' });
+v.closeSheet = () => { clearInterval(this._iv); this.setState({ sh: 'none' }); };
+v.doInstall = () => { this.setState({ sh: 'prog', step: 0 }); clearInterval(this._iv); this._iv = setInterval(() => { const n = (this.state.step || 0) + 1; this.setState({ step: n }); if (n >= 5) clearInterval(this._iv); }, 900); };
+const step = s.step || 0;
+[0,1,2,3,4].forEach((i) => { v['s' + i + 'ok'] = step > i; v['s' + i + 'run'] = step === i; v['s' + i + 'wait'] = step < i; });
+v.progTitle = step >= 5 ? 'Installed and enabled' : 'Installing…';
+return v;
+}
+}
+</script>
+</body>
+</html>

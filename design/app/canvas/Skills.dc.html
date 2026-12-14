@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Indra — Skills</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#FBF9F3}
+a{color:#264F6E}
+</style>
+</helmet>
+<div class="ix">
+<div class="ix-shell">
+<div style="flex: 0 0 256px; display: flex"><dc-import name="Sidebar" active="skills" hint-size="256px,900px"></dc-import></div>
+<main class="ix-main">
+<header class="ix-top">
+<h1 class="ix-title">Skills</h1>
+<div class="ix-pill" style="flex: 0 1 320px; color: #5E6A70; cursor: text"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>Search skills</div>
+<div style="margin-left: auto; display: flex; gap: 8px"><button class="ix-ghost" type="button">Import from Hub</button><button class="ix-primary" type="button"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>New skill</button></div>
+</header>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; flex: 1">
+<section style="flex: 999 1 520px; min-width: 0; padding: 28px 32px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 6px"><h2 class="ix-h1" style="font-size: 26px; line-height: 32px">Procedures your agents can reuse</h2><p class="ix-sub" style="margin: 0; font-size: 14px">A skill is instructions plus the files that carry them out. Any assistant or model connected to Indra can call it, and every run returns evidence.</p></div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="ix-chip on">All 4</span><span class="ix-chip">Replayed 2</span><span class="ix-chip">Drafts 2</span><span class="ix-chip">Shared with Phi9</span></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px"><article class="ix-card">
+<div style="display: flex; align-items: center; gap: 10px"><span class="ix-logo" style="color: #264F6E"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.8 3.9 4.2.5-3.1 2.9.8 4.2L8 10.9 4.3 13l.8-4.2L2 5.9l4.2-.5z"/></svg></span><div style="display: flex; flex-direction: column; min-width: 0"><b class="ix-mono" style="font-size: 13px; color: #1B2A33; font-weight: 500">icon-coarsen-check</b><span class="ix-sub">from inv-icon-grid · H1, H2</span></div><span class="ix-status ix-ok" style="margin-left: auto"><i></i>Replayed</span></div>
+<p style="margin: 0; font-size: 14px; line-height: 22px; color: #4D5B63">Compare one statistic at two HEALPix zoom levels against a tolerance fixed in advance, from pinned inputs.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><span class="ix-tag">SKILL.md</span><span class="ix-tag">check.py</span><span class="ix-tag">inputs.json</span><span class="ix-sub" style="margin-left: auto">used in 1 thread</span></div>
+</article><article class="ix-card">
+<div style="display: flex; align-items: center; gap: 10px"><span class="ix-logo" style="color: #264F6E"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.8 3.9 4.2.5-3.1 2.9.8 4.2L8 10.9 4.3 13l.8-4.2L2 5.9l4.2-.5z"/></svg></span><div style="display: flex; flex-direction: column; min-width: 0"><b class="ix-mono" style="font-size: 13px; color: #1B2A33; font-weight: 500">threshold-then-reduce</b><span class="ix-sub">from H2.1 · awaiting first run</span></div><span class="ix-status ix-run" style="margin-left: auto"><i></i>Draft</span></div>
+<p style="margin: 0; font-size: 14px; line-height: 22px; color: #4D5B63">Compute an exceedance indicator on the requested grid, then reduce, on the provider's node.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><span class="ix-tag">SKILL.md</span><span class="ix-tag">plan.json</span><span class="ix-sub" style="margin-left: auto">0 runs</span></div>
+</article><article class="ix-card">
+<div style="display: flex; align-items: center; gap: 10px"><span class="ix-logo" style="color: #264F6E"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.8 3.9 4.2.5-3.1 2.9.8 4.2L8 10.9 4.3 13l.8-4.2L2 5.9l4.2-.5z"/></svg></span><div style="display: flex; flex-direction: column; min-width: 0"><b class="ix-mono" style="font-size: 13px; color: #1B2A33; font-weight: 500">healpix-global-mean</b><span class="ix-sub">from inv-icon-grid · H1</span></div><span class="ix-status ix-run" style="margin-left: auto"><i></i>Draft</span></div>
+<p style="margin: 0; font-size: 14px; line-height: 22px; color: #4D5B63">Equal-area global mean over complete HEALPix fields, with coverage and unit checks.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><span class="ix-tag">SKILL.md</span><span class="ix-tag">mean.py</span><span class="ix-sub" style="margin-left: auto">0 runs</span></div>
+</article><article class="ix-card">
+<div style="display: flex; align-items: center; gap: 10px"><span class="ix-logo" style="color: #264F6E"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.8 3.9 4.2.5-3.1 2.9.8 4.2L8 10.9 4.3 13l.8-4.2L2 5.9l4.2-.5z"/></svg></span><div style="display: flex; flex-direction: column; min-width: 0"><b class="ix-mono" style="font-size: 13px; color: #1B2A33; font-weight: 500">pinned-replay</b><span class="ix-sub">from check.py</span></div><span class="ix-status ix-ok" style="margin-left: auto"><i></i>Replayed</span></div>
+<p style="margin: 0; font-size: 14px; line-height: 22px; color: #4D5B63">Fetch hashed objects, verify every checksum, rerun and compare to an archived table.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><span class="ix-tag">SKILL.md</span><span class="ix-tag">replay.py</span><span class="ix-sub" style="margin-left: auto">used in 1 thread</span></div>
+</article></div>
+</section>
+
+<aside class="ix-panel" aria-label="Create a skill">
+<header class="ix-top" style="background: #F4F0E6"><b style="font-weight: 500">Save artifact as skill</b><span class="ix-mono" style="margin-left: auto">step {{ stepNo }} of 3</span></header>
+<div class="ix-pbody">
+<div style="display: flex; gap: 6px">
+<span style="flex: 1; height: 3px; border-radius: 999px; background: #264F6E"></span>
+<span style="flex: 1; height: 3px; border-radius: 999px; background: {{ bar2 }}"></span>
+<span style="flex: 1; height: 3px; border-radius: 999px; background: {{ bar3 }}"></span>
+</div>
+<a class="ix-art" href="Main.dc.html" style="background: #FBF9F3"><span class="box"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13.5h12M4 11l3-4 2.5 2.5L13 4"/></svg></span><span style="display: flex; flex-direction: column"><b style="font-weight: 500">Share of area above 300 K, by day</b><span class="ix-sub">Artifact from inv-icon-grid · run r-icon-0312</span></span></a>
+
+<sc-if value="{{ s1 }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<label class="ix-field">Name<input value="icon-coarsen-check"></label>
+<label class="ix-field">When should an agent use it?<input value="Before substituting a coarser HEALPix zoom for any statistic"></label>
+<div class="ix-field">Inputs it takes
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><span class="ix-tag">dataset</span><span class="ix-tag">statistic</span><span class="ix-tag">zoom a, zoom b</span><span class="ix-tag">records</span><span class="ix-tag">tolerance</span></div></div>
+</div>
+</sc-if>
+<sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+<div class="ix-term" style="white-space: pre-wrap"><span class="m">---</span>
+name: icon-coarsen-check
+description: Compare a statistic at two HEALPix zooms
+  against a tolerance fixed before reading data.
+<span class="m">---</span>
+1. Pin inputs by sha256 (inputs.json).
+2. Check grid, calendar, units, coverage.
+3. Compute the statistic at both zooms.
+4. Pass only if every record is within tolerance.
+5. Return verdict, max gap, scope and limits.</div>
+<p class="ix-sub" style="margin: 0">Drafted from the artifact, its run and check.py. Edit anything before testing.</p>
+</sc-if>
+<sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+<div class="ix-sheet" style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><b style="font-weight: 500">Test against the reference</b><span class="ix-status ix-ok" style="margin-left: auto"><i></i>64 of 64 rows match</span></div>
+<span class="ix-mono">replay r-icon-0312 · 38 hashed objects</span>
+</div>
+<div class="ix-field">Share with
+<div class="ix-seg"><button class="on" type="button">Only me</button><button type="button">Phi9</button><button type="button">Public hub</button></div></div>
+</sc-if>
+
+<div style="display: flex; gap: 8px; margin-top: 4px">
+<sc-if value="{{ canBack }}" hint-placeholder-val="{{ false }}"><button class="ix-ghost" type="button" onClick="{{ back }}">Back</button></sc-if>
+<sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}"><button class="ix-primary" type="button" onClick="{{ next }}" style="margin-left: auto">Continue</button></sc-if>
+<sc-if value="{{ last }}" hint-placeholder-val="{{ false }}"><button class="ix-primary" type="button" onClick="{{ reset }}" style="margin-left: auto">Publish skill</button></sc-if>
+</div>
+</div>
+</aside>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+const n = (this.state && this.state.step) || 1;
+return {
+stepNo: n, s1: n === 1, s2: n === 2, s3: n === 3,
+bar2: n >= 2 ? '#264F6E' : '#DDD5C4', bar3: n >= 3 ? '#264F6E' : '#DDD5C4',
+canBack: n > 1, notLast: n < 3, last: n === 3,
+next: () => this.setState({ step: Math.min(3, n + 1) }),
+back: () => this.setState({ step: Math.max(1, n - 1) }),
+reset: () => this.setState({ step: 1 })
+};
+}
+}
+</script>
+</body>
+</html>

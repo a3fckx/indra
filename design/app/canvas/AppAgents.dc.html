@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Indra — agents</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="iv">
+<dc-import name="AppNav" active="agents" hint-size="256px,960px"></dc-import>
+<main class="iv-main">
+<header class="iv-bar">
+<nav class="iv-crumb" aria-label="Breadcrumb"><b>Agents</b></nav>
+<button class="iv-ib {{ dataOn }}" type="button" aria-label="Show this screen as data" aria-pressed="{{ dataPressed }}" onClick="{{ toggleData }}">{ }</button>
+</header>
+<div class="iv-body">
+<sc-if value="{{ showData }}" hint-placeholder-val="{{ false }}"><dc-import name="AppData" addr="indra://phi9/agents" cli="indra agents ls --json" gql="org(id: &quot;phi9&quot;) { agents { id model role scopes budget { coreHours } key } memory { layer items { text source } } }" mcp="indra.agents.list { org: &quot;phi9&quot; }" hint-size="100%,200px"></dc-import></sc-if>
+<div class="iv-head">
+<div><h1 class="iv-h1">Agents</h1><p class="iv-lede">One team works every chat. Each agent has a model, a role, the scopes it may use and a key that signs what it writes.</p></div>
+<div style="display: flex; gap: 8px"><a class="ix-ghost" href="AppConnect.dc.html">Connect your agent</a><button class="ix-primary" type="button"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>New agent</button></div>
+</div>
+<div class="iv-cols">
+<div class="iv-col">
+<div class="iv-sh"><h2 class="iv-h2">Team</h2><span class="iv-n">4 agents · 1 sub-agent</span></div>
+<div class="iv-rows">
+<a class="iv-r" href="AppAgents.dc.html" data-id="indra-lead"><span class="ix-avatar" style="background: var(--ai-wash); color: var(--ai)">In</span><span class="x"><span class="t">Indra lead</span><span class="m">Claude Opus 5.5 · delegates, can spawn agents · key 7f3a…c21</span></span><span class="end"><span class="iv-st s-run"><i></i>Running</span></span></a>
+<a class="iv-r" href="AppAgents.dc.html" data-id="planner"><span class="ix-avatar" style="background: var(--ai-wash); color: var(--ai)">Pl</span><span class="x"><span class="t">planner</span><span class="m">Claude Opus 5.5 · plans and hypotheses · reads project memory</span></span><span class="end"><span class="iv-st s-idle"><i></i>Idle</span></span></a>
+<a class="iv-r" href="AppAgents.dc.html" data-id="coder"><span class="ix-avatar" style="background: var(--ai-wash); color: var(--ai)">Co</span><span class="x"><span class="t">coder</span><span class="m">Claude Sonnet 5.5 · terminal, notebooks · compute ≤ 20 core-h, gated</span></span><span class="end"><span class="iv-st s-need"><i></i>Needs you</span></span></a>
+<a class="iv-r" href="AppAgents.dc.html" data-id="reviewer"><span class="ix-avatar" style="background: var(--ai-wash); color: var(--ai)">Rv</span><span class="x"><span class="t">reviewer</span><span class="m">Claude Sonnet 5.5 · writes findings, proposes only</span></span><span class="end"><span class="iv-st s-idle"><i></i>Idle</span></span></a>
+<a class="iv-r" href="AppAgents.dc.html" data-id="zarr-reader" style="padding-left: 40px"><span class="ix-avatar" style="background: var(--ground-2); color: var(--ink-muted)">zr</span><span class="x"><span class="t">zarr-reader</span><span class="m">Sub-agent of coder · opened d3hp003, hashed 38 objects</span></span><span class="end"><span class="iv-st s-done"><i></i>Done</span></span></a>
+</div>
+<div class="iv-sh" style="margin-top: 8px"><h2 class="iv-h2">Peers in other organisations</h2><span class="iv-n">A2A</span></div>
+<div class="iv-rows">
+<a class="iv-r" href="AppHub.dc.html"><span class="iv-logo">DK</span><span class="x"><span class="t">DKRZ guest</span><span class="m">read-only on one chat · joined through org access</span></span><span class="end"><span class="ix-tag">Peer</span></span></a>
+</div>
+</div>
+<aside class="iv-rail" aria-label="Memory">
+<div class="iv-sh" style="margin-bottom: 8px"><h2 class="iv-h2">Memory</h2></div>
+<div class="iv-rr"><span class="x"><span class="n">Personal</span><span class="m">taste: verdict first, then a table</span></span><span class="act">4 confirmed</span></div>
+<div class="iv-rr"><span class="x"><span class="n">Project · Indra pilot</span><span class="m">fix tolerances before reading results</span></span><span class="act">View</span></div>
+<div class="iv-rr"><span class="x"><span class="n">Prior chats</span><span class="m">recalled as short summaries</span></span><span class="act">On</span></div>
+<div class="iv-rr"><span class="x"><span class="n">Findings</span><span class="m">F-0002 rev 3 · with its runs</span></span><span class="act">2</span></div>
+<p class="iv-note" style="margin-top: 14px">Every memory item keeps its source, so an agent can cite why it knows something.</p>
+</aside>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const data = !!s.data;
+return { showData: data, dataOn: data ? 'on' : '', dataPressed: data ? 'true' : 'false', toggleData: () => this.setState({ data: !data }) };
+}
+}
+</script>
+</body>
+</html>

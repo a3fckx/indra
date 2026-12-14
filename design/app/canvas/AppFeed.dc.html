@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Indra — everything</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="iv">
+<dc-import name="AppNav" active="everything" hint-size="256px,960px"></dc-import>
+<main class="iv-main" style="flex-direction: row; flex-wrap: wrap">
+<div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column">
+<header class="iv-bar">
+<nav class="iv-crumb" aria-label="Breadcrumb"><b>Everything</b><span style="color: var(--ink-faint)">· across all projects</span></nav>
+<button class="iv-ib {{ dataOn }}" type="button" aria-label="Show this screen as data" aria-pressed="{{ dataPressed }}" onClick="{{ toggleData }}">{ }</button>
+</header>
+
+<div class="iv-stream">
+<sc-if value="{{ showData }}" hint-placeholder-val="{{ false }}"><dc-import name="AppData" addr="indra://phi9/everything" cli="indra feed --since 7d --json" gql="viewer { feed(first: 30) { id at kind text refs { id kind title } task { id state } } }" mcp="indra.feed.list { since: &quot;7d&quot; }" hint-size="100%,200px"></dc-import></sc-if>
+
+<span class="iv-time">Friday 9:02 AM</span>
+<div class="iv-bub me">Can the zoom 0 grid stand in for zoom 3 when we check ICON output? Use the hackathon run.</div>
+<div class="iv-bub"><p>I made this a <button class="iv-task" type="button" onClick="{{ pickCmp }}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Compare zoom 0 and zoom 3</button> task and split it across the planner, coder and reviewer. I'll post here when something changes or needs you.</p></div>
+
+<span class="iv-time">Friday 9:13 AM</span>
+<div class="iv-bub"><p><button class="iv-task" type="button" onClick="{{ pickCmp }}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Compare zoom 0 and zoom 3</button> is ready for review. Means hold in all 64 windows; the share of area above 300 K misses by up to 18.10 pp. The finding is <a class="iv-ref" href="AppHistory.dc.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h5l3 3v9H4z"/><path d="M9 2v3h3"/></svg>F-0002</a>.</p></div>
+<div class="iv-bub need">
+<div class="lbl">Needs you</div>
+<p><button class="iv-task wait" type="button" onClick="{{ pickRerun }}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Rerun H2.1 at zoom 5</button> is waiting for your approval: 18 core-h on dkrz-levante, no prior run with this plan.</p>
+<div class="acts"><sc-if value="{{ gatePending }}" hint-placeholder-val="{{ true }}"><button class="ix-primary ix-sm" type="button" onClick="{{ approve }}">Approve 18 core-h</button><button class="ix-ghost ix-sm" type="button" onClick="{{ pickRerun }}">Open task</button></sc-if><sc-if value="{{ gateDone }}" hint-placeholder-val="{{ false }}"><span class="iv-st s-run"><i></i>Running on dkrz-levante</span><button class="ix-plain ix-sm" type="button" onClick="{{ unapprove }}">Undo</button></sc-if></div>
+</div>
+<div class="iv-bub"><p>Skill icon-coarsen-check 1.1.0 renamed its threshold. Restacking your notebook stored both sides as a <button class="iv-task bad" type="button" onClick="{{ pickConflict }}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5l6 6M11 5l-6 6"/></svg>conflict</button>, so <button class="iv-task" type="button" onClick="{{ pickPaper }}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13l1-3.5L11 2.5l2.5 2.5-7 7z"/></svg>Draft paper §3</button> kept going on the 300 K version meanwhile.</p></div>
+
+<span class="iv-time">Friday 1:55 PM</span>
+<div class="iv-bub" style="padding: 14px 16px">
+<div class="lbl">Capability to try</div>
+<div style="font-weight: 600">Replay a run</div>
+<div class="iv-ribbon" aria-hidden="true">
+<span class="n"><svg viewBox="0 0 16 16"><path d="M3 3.5h10M3 8h10M3 12.5h6"/></svg></span><span class="l"></span>
+<span class="n"><svg viewBox="0 0 16 16"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4"/></svg></span><span class="l"></span>
+<span class="n"><svg viewBox="0 0 16 16"><path d="M5 3.5v9l7-4.5z"/></svg></span><span class="l"></span>
+<span class="n on"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span class="l"></span>
+<span class="o"></span><span class="l"></span><span class="o"></span>
+</div>
+<p style="font-size: 14px; color: var(--ink-muted)">Ask me to replay any run under another identity. A matching replay makes its finding immutable.</p>
+</div>
+
+<span class="iv-time">Today</span>
+<div class="iv-bub"><p>The ICON catalogue has no new revision since Dec 11, so nothing needed restacking.</p></div>
+<div class="iv-bub"><p><button class="iv-task" type="button" onClick="{{ pickPaper }}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13l1-3.5L11 2.5l2.5 2.5-7 7z"/></svg>Draft paper §3</button> has its outline; I'm writing the results from <a class="iv-ref" href="AppHistory.dc.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h5l3 3v9H4z"/><path d="M9 2v3h3"/></svg>F-0002</a> and <a class="iv-ref" href="AppHistory.dc.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z"/></svg>r-icon-0312</a>.</p></div>
+</div>
+
+<div class="iv-dock">
+<div class="inner">
+<button class="iv-jump" type="button" onClick="{{ pickRerun }}"><span class="iv-d s-need" aria-hidden="true"></span>See what needs you<span class="ix-count">{{ needN }}</span></button>
+<form class="iv-comp" aria-label="Message Indra" onSubmit="{{ noop }}">
+<label for="fc" class="iv-sr">Message</label>
+<div class="bar">
+<button class="iv-ib" type="button" aria-label="Attach files"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+<input id="fc" class="iv-inline" placeholder="Message Indra">
+<button class="iv-ib" type="button" aria-label="Dictate"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="2" width="4" height="8" rx="2"/><path d="M3.5 8a4.5 4.5 0 0 0 9 0M8 12.5V14"/></svg></button>
+<button class="ix-send" type="submit" aria-label="Send"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button>
+</div>
+</form>
+</div>
+</div>
+</div>
+
+<aside class="iv-side" aria-label="Task">
+<div class="hdr">
+<a class="iv-ib" href="AppTasks.dc.html" aria-label="All tasks"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg></a>
+<span style="flex: 1"></span>
+<button class="iv-ib" type="button" aria-label="More"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r=".9"/><circle cx="8" cy="8" r=".9"/><circle cx="12.5" cy="8" r=".9"/></svg></button>
+<a class="iv-ib" href="AppChat.dc.html" aria-label="Open chat"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7l-3 2.5v-2.5a2 2 0 0 1-1.5-2z"/></svg></a>
+<a class="iv-ib" href="AppHistory.dc.html" aria-label="History of this task"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="3.5" r="1.5"/><circle cx="5" cy="12.5" r="1.5"/><circle cx="11" cy="8" r="1.5"/><path d="M5 5v6M5 8h2.5a2 2 0 0 0 2-2"/></svg></a>
+</div>
+<div class="scroll">
+<div class="iv-tcard">
+<h2>{{ t.title }}</h2>
+<p>{{ t.summary }}</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-muted)"><span class="iv-st {{ t.s }}"><i></i>{{ t.word }}</span><span>· {{ t.when }} ·</span><a class="ix-plain ix-sm" href="AppChat.dc.html" style="padding: 0 4px">Open chat</a></div>
+</div>
+<a class="iv-thumb" href="AppHistory.dc.html"><b>{{ t.thumb }}</b><i style="width: 90%"></i><i style="width: 70%"></i><i style="width: 82%"></i><i style="width: 55%"></i></a>
+<div class="iv-steps">
+<button class="iv-tog" type="button" onClick="{{ toggleSteps }}" aria-expanded="{{ stepsExp }}"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ chev }}"/></svg>{{ t.earlier }} earlier steps</button>
+<sc-if value="{{ stepsOpen }}" hint-placeholder-val="{{ false }}"><div class="iv-trace"><sc-for list="{{ t.past }}" as="p" hint-placeholder-count="3"><span>{{ p }}</span></sc-for></div></sc-if>
+<div class="iv-step"><span class="c {{ t.stepCls }}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="{{ t.stepIcon }}"/></svg></span>{{ t.step }}</div>
+<div class="iv-bub quiet" style="margin-left: 28px">{{ t.stepText }}</div>
+</div>
+</div>
+<div class="foot">
+<div class="iv-state">
+<span class="iv-st {{ t.s }}"><i></i></span><span class="w">{{ t.word }}</span>
+<sc-if value="{{ t.isGate }}" hint-placeholder-val="{{ false }}"><button class="ix-primary ix-sm" type="button" onClick="{{ approve }}">Approve</button></sc-if>
+<sc-if value="{{ t.canResolve }}" hint-placeholder-val="{{ true }}"><button class="ix-ghost ix-sm" type="button" onClick="{{ toggleDone }}">{{ t.doneLabel }}</button></sc-if>
+</div>
+<form class="iv-comp" style="padding: 8px 8px 8px 12px" aria-label="Reply to task" onSubmit="{{ noop }}">
+<div class="bar"><input class="iv-inline" style="font-size: 14px" placeholder="Reply to task" aria-label="Reply to task"><button class="ix-send" type="submit" aria-label="Send reply"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button></div>
+</form>
+</div>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const sel = s.sel || 'cmp';
+const ap = !!s.approved;
+const done = s.done || {};
+const data = !!s.data;
+const steps = !!s.steps;
+const CHECK = 'M3.5 8.5l3 3 6-7', DOTS = 'M8 8h.01';
+const T = {
+cmp: { title: 'Compare zoom 0 and zoom 3 for ICON checks', summary: 'The coarse grid keeps area-weighted means within 0.000007212 K in all 64 windows. The share of area above 300 K misses in every window, by up to 18.10 pp. F-0002 records the finding with its evidence.', s: 's-need', word: 'Ready for review', when: 'Updated 09:13', thumb: 'F-0002 · coarse grid fit for means, unfit for 300 K', earlier: 5, past: ['Planner wrote H1 and H2 with tolerances', 'Found ICON d3hp003 in the DKRZ catalogue', 'zarr-reader hashed 38 objects', 'Coder compared 64 daily windows', 'Reviewer checked both verdicts'], step: 'Write the finding', stepCls: '', stepIcon: CHECK, stepText: 'F-0002 is written: fit for means, unfit for 300 K threshold statistics. H2.1 at zoom 5 is the follow-up, and it waits for your approval.' },
+rerun: { title: 'Rerun H2.1 at zoom 5', summary: 'Threshold on the native grid, then reduce, on DKRZ Levante. No prior run has this plan digest, so it needs compute.', s: ap ? 's-run' : 's-need', word: ap ? 'Running' : 'Needs your approval', when: 'Updated 09:14', thumb: 'Run plan H2.1 · ≤ 18 core-h', earlier: 2, past: ['Planner branched H2 into H2.1', 'Checked prior runs: none match'], step: ap ? 'Run on dkrz-levante' : 'Ask for approval', stepCls: ap ? 'run' : '', stepIcon: ap ? DOTS : CHECK, stepText: ap ? 'r-icon-0419 is queued on dkrz-levante. I’ll post the verdict here.' : 'Estimate ≤ 18 core-h, 0 GPU-h, ≤ 2 MB egress. Acts as Shubham, via indra/threads.', isGate: !ap },
+paper: { title: 'Draft paper §3 from F-0002', summary: 'Outline done. Writing the results section from F-0002 and r-icon-0312, keeping the 300 K version until the threshold conflict is resolved.', s: 's-run', word: 'Running', when: 'Updated now', thumb: 'Paper §3 · results draft', earlier: 3, past: ['Collected notes tagged for §3', 'Squashed notes into an outline', 'Pulled citations from F-0002'], step: 'Write results', stepCls: 'run', stepIcon: DOTS, stepText: 'Two paragraphs in. Every number cites its run.' },
+conflict: { title: 'Resolve the threshold in coarsen-check', summary: 'Skill 1.1.0 renamed the threshold parameter. Restacking stored both sides; choose one and the resolution flows to every descendant.', s: 's-bad', word: 'Conflict', when: 'Updated 09:13', thumb: 'Conflict · wlyzsuxo · two sides', earlier: 1, past: ['Restacked notebook onto skill 1.1.0'], step: 'Store both sides', stepCls: '', stepIcon: CHECK, stepText: 'Side A keeps your 300 K threshold. Side B uses the skill’s new parameter name with the same value.' }
+};
+const base = T[sel];
+const isDone = !!done[sel];
+const t = { ...base, ...(isDone ? { s: 's-done', word: 'Done' } : {}), canResolve: !base.isGate, doneLabel: isDone ? 'Reopen' : 'Mark done', isGate: !!base.isGate && !isDone };
+const pick = (k) => () => this.setState({ sel: k, steps: false });
+const needN = (ap ? 0 : 1) + (done.cmp ? 0 : 1) + (done.conflict ? 0 : 1);
+return { t, needN,
+pickCmp: pick('cmp'), pickRerun: pick('rerun'), pickPaper: pick('paper'), pickConflict: pick('conflict'),
+gatePending: !ap, gateDone: ap,
+approve: () => this.setState({ approved: true }), unapprove: () => this.setState({ approved: false }),
+toggleDone: () => this.setState({ done: { ...done, [sel]: !isDone } }),
+stepsOpen: steps, stepsExp: steps ? 'true' : 'false', chev: steps ? 'M4.5 6.5L8 10l3.5-3.5' : 'M6.5 4.5L10 8l-3.5 3.5', toggleSteps: () => this.setState({ steps: !steps }),
+noop: (e) => { e.preventDefault(); },
+showData: data, dataOn: data ? 'on' : '', dataPressed: data ? 'true' : 'false', toggleData: () => this.setState({ data: !data }) };
+}
+}
+</script>
+</body>
+</html>

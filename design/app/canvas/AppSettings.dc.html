@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Indra — settings</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="iv">
+<dc-import name="AppNav" active="settings" hint-size="256px,960px"></dc-import>
+<main class="iv-main">
+<header class="iv-bar">
+<nav class="iv-crumb" aria-label="Breadcrumb"><a href="AppSettings.dc.html">Settings</a><span class="sep">/</span><b>{{ tabName }}</b></nav>
+<button class="iv-ib {{ dataOn }}" type="button" aria-label="Show this screen as data" aria-pressed="{{ dataPressed }}" onClick="{{ toggleData }}">{ }</button>
+</header>
+<div class="iv-body iv-narrow" style="max-width: 860px">
+<sc-if value="{{ showData }}" hint-placeholder-val="{{ false }}"><dc-import name="AppData" addr="indra://phi9/settings/{{ tab }}" cli="indra settings get {{ tab }} --json" gql="org(id: &quot;phi9&quot;) { settings { {{ tab }} } }" mcp="indra.settings.get { section: &quot;{{ tab }}&quot; }" hint-size="100%,200px"></dc-import></sc-if>
+<div><h1 class="iv-h1">Settings</h1><p class="iv-lede">For you and for Phi9. Project rules live on each project page.</p></div>
+<div class="iv-tabs" role="tablist">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><button type="button" role="tab" class="{{ t.cls }}" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}">{{ t.label }}</button></sc-for>
+</div>
+
+<sc-if value="{{ tGeneral }}" hint-placeholder-val="{{ true }}">
+<div class="iv-rows" style="border-top: 0">
+<sc-for list="{{ toggles }}" as="g" hint-placeholder-count="4">
+<div class="iv-r" style="padding: 14px 2px"><span></span><span class="x"><span class="t">{{ g.t }}</span><span class="m" style="white-space: normal">{{ g.m }}</span></span><button class="ix-switch {{ g.cls }}" type="button" role="switch" aria-checked="{{ g.on }}" aria-label="{{ g.t }}" onClick="{{ g.flip }}"></button></div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ tModels }}" hint-placeholder-val="{{ false }}">
+<table class="iv-t">
+<thead><tr><th scope="col" style="width: 34%">Role</th><th scope="col" style="width: 40%">Model</th><th scope="col" style="width: 26%">Where</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="text-align: left; font-weight: 500">Lead and planner</th><td>Claude Opus 5.5</td><td style="color: var(--ink-muted)">Anthropic</td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 500">Coder and reviewer</th><td>Claude Sonnet 5.5</td><td style="color: var(--ink-muted)">Anthropic</td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 500">Embeddings</th><td>[model to choose]</td><td style="color: var(--ink-muted)">[provider]</td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 500">Local fallback</th><td>[model to choose]</td><td style="color: var(--ink-muted)">Ollama, on phi9-local</td></tr>
+</tbody>
+</table>
+</sc-if>
+
+<sc-if value="{{ tConnectors }}" hint-placeholder-val="{{ false }}">
+<div class="iv-rows">
+<div class="iv-r"><span class="iv-logo">IH</span><span class="x"><span class="t">Indra Hub</span><span class="m">cards, runs, evidence</span></span><span class="iv-st s-done"><i></i>Connected</span></div>
+<div class="iv-r"><span class="iv-logo">OT</span><span class="x"><span class="t">Open Terminal</span><span class="m">shell and files beside every chat</span></span><span class="iv-st s-done"><i></i>Connected</span></div>
+<div class="iv-r"><span class="iv-logo">LV</span><span class="x"><span class="t">DKRZ Levante</span><span class="m">remote compute · gated</span></span><span class="iv-st s-done"><i></i>Connected</span></div>
+<div class="iv-r"><span class="iv-logo">GH</span><span class="x"><span class="t">GitHub</span><span class="m">issues and repository sync</span></span><button class="ix-ghost ix-sm" type="button">Connect</button></div>
+<div class="iv-r"><span class="iv-logo">αX</span><span class="x"><span class="t">alphaXiv</span><span class="m">papers and notes</span></span><button class="ix-ghost ix-sm" type="button">Connect</button></div>
+</div>
+<button class="ix-tinted" type="button" style="align-self: flex-start">Add a custom MCP server</button>
+</sc-if>
+
+<sc-if value="{{ tOrg }}" hint-placeholder-val="{{ false }}">
+<div class="iv-rows">
+<div class="iv-r"><span class="ix-avatar" style="background: var(--ai-wash); color: var(--ai)">S</span><span class="x"><span class="t">Shubham</span><span class="m">Owner · ORCID · GitHub · Hugging Face</span></span><span class="ix-tag">Owner</span></div>
+<div class="iv-r"><span class="ix-avatar" style="background: var(--ai-wash); color: var(--ai)">In</span><span class="x"><span class="t">indra/threads</span><span class="m">Agent · acts for Shubham with narrowed scopes</span></span><span class="ix-tag">Agent</span></div>
+<div class="iv-r"><span class="iv-logo">DK</span><span class="x"><span class="t">DKRZ · hackathon project bb1153</span><span class="m">Access request from Phi9</span></span><span class="iv-st s-need"><i></i>Needs you</span></div>
+</div>
+<button class="ix-primary" type="button" style="align-self: flex-start">Invite a person or an assistant</button>
+</sc-if>
+
+<sc-if value="{{ tAccess }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; color: var(--ink-muted)">Every screen has the same address in the app, the CLI, GraphQL and MCP. Outside agents use these to read and act, with the scopes below.</p>
+<div class="iv-rows">
+<div class="iv-r"><span class="iv-logo">MCP</span><span class="x"><span class="t">MCP server</span><span class="m">indra://phi9 · tools: chats, theories, revset, hub, compute</span></span><button class="ix-ghost ix-sm" type="button">Copy URL</button></div>
+<div class="iv-r"><span class="iv-logo">A2A</span><span class="x"><span class="t">Agent card</span><span class="m">lets assistants in other organisations join a chat as peers</span></span><button class="ix-ghost ix-sm" type="button">View card</button></div>
+<div class="iv-r"><span class="iv-logo">GQL</span><span class="x"><span class="t">GraphQL endpoint</span><span class="m">schema/knowledge.graphql · schema/history.graphql</span></span><button class="ix-ghost ix-sm" type="button">Open schema</button></div>
+<div class="iv-r"><span class="iv-logo">KEY</span><span class="x"><span class="t">Access tokens</span><span class="m">scoped per project · read, propose, or act behind gates</span></span><button class="ix-primary ix-sm" type="button">New token</button></div>
+</div>
+</sc-if>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const tab = s.tab || 'general';
+const data = !!s.data;
+const L = [['general', 'General'], ['models', 'Models'], ['connectors', 'Connectors'], ['org', 'Organisation'], ['access', 'Agent access']];
+const tabs = L.map(([k, l]) => ({ label: l, cls: tab === k ? 'on' : '', sel: tab === k ? 'true' : 'false', pick: () => this.setState({ tab: k }) }));
+const sw = s.sw || { read: false, talk: true, mem: true, notify: true };
+const T = [
+['read', 'Read replies aloud', 'Uses the voice you chose for huddles'],
+['talk', 'Agents may talk to each other', 'Delegation shows in the chat as one collapsed line'],
+['mem', 'Recall prior chats', 'Each chat starts with short summaries of related chats in its project'],
+['notify', 'Notify me when work needs me', 'Gates, conflicts and finished findings']
+];
+const toggles = T.map(([k, t, m]) => ({ t, m, on: sw[k] ? 'true' : 'false', cls: sw[k] ? 'on' : '', flip: () => this.setState({ sw: { ...sw, [k]: !sw[k] } }) }));
+return { tab, tabs, toggles, tabName: (L.find((x) => x[0] === tab) || L[0])[1],
+tGeneral: tab === 'general', tModels: tab === 'models', tConnectors: tab === 'connectors', tOrg: tab === 'org', tAccess: tab === 'access',
+showData: data, dataOn: data ? 'on' : '', dataPressed: data ? 'true' : 'false', toggleData: () => this.setState({ data: !data }) };
+}
+}
+</script>
+</body>
+</html>

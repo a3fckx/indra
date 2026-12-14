@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Indra — Settings</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#FBF9F3}
+a{color:#264F6E}
+</style>
+</helmet>
+<div class="ix">
+<div class="ix-shell">
+<div style="flex: 0 0 256px; display: flex"><dc-import name="Sidebar" active="settings" hint-size="256px,900px"></dc-import></div>
+<main class="ix-main">
+<header class="ix-top"><h1 class="ix-title">Settings</h1><span class="ix-sub">Everything Indra can reach, and what it may do there</span></header>
+<div style="display: flex; flex-wrap: wrap; gap: 32px; padding: 28px 32px; align-items: flex-start">
+<nav class="ix-tabs" aria-label="Settings sections"><sc-if value="{{ on_general }}" hint-placeholder-val="{{ false }}"><button class="on" type="button">General</button></sc-if><sc-if value="{{ off_general }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ go_general }}">General</button></sc-if><sc-if value="{{ on_models }}" hint-placeholder-val="{{ false }}"><button class="on" type="button">Models</button></sc-if><sc-if value="{{ off_models }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ go_models }}">Models</button></sc-if><sc-if value="{{ on_connectors }}" hint-placeholder-val="{{ true }}"><button class="on" type="button">Connectors</button></sc-if><sc-if value="{{ off_connectors }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ go_connectors }}">Connectors</button></sc-if><sc-if value="{{ on_skills }}" hint-placeholder-val="{{ false }}"><button class="on" type="button">Skills</button></sc-if><sc-if value="{{ off_skills }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ go_skills }}">Skills</button></sc-if><sc-if value="{{ on_compute }}" hint-placeholder-val="{{ false }}"><button class="on" type="button">Compute</button></sc-if><sc-if value="{{ off_compute }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ go_compute }}">Compute</button></sc-if><sc-if value="{{ on_approvals }}" hint-placeholder-val="{{ false }}"><button class="on" type="button">Approvals</button></sc-if><sc-if value="{{ off_approvals }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ go_approvals }}">Approvals</button></sc-if><sc-if value="{{ on_memory }}" hint-placeholder-val="{{ false }}"><button class="on" type="button">Memory</button></sc-if><sc-if value="{{ off_memory }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ go_memory }}">Memory</button></sc-if><sc-if value="{{ on_account }}" hint-placeholder-val="{{ false }}"><button class="on" type="button">Account</button></sc-if><sc-if value="{{ off_account }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ go_account }}">Account</button></sc-if></nav>
+<section style="flex: 999 1 560px; min-width: 0; max-width: 820px; display: flex; flex-direction: column; gap: 24px">
+
+<sc-if value="{{ on_connectors }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px"><div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 4px"><h2 class="ix-h1" style="font-size: 26px; line-height: 32px">Connectors</h2><p class="ix-sub" style="margin: 0; font-size: 14px">MCP servers and adapters that give agents tools. Credentials stay in Indra's vault; agents receive narrowed, short-lived tokens.</p></div><a class="ix-ghost" href="Connectors.dc.html">Browse directory</a><button class="ix-primary" type="button"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Add connector</button></div>
+<div class="ix-card" style="gap: 0; padding: 4px 18px"><div class="ix-label" style="padding: 12px 0 0">Connected</div><div class="ix-row"><span class="ix-logo">In</span><div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-weight: 500">Indra Hub</b><span class="ix-sub">Capability cards, investigations and evidence, as one GraphQL graph.</span><span class="ix-mono">built-in · GraphQL + MCP · discover, plan, decide, replay</span></div><span class="ix-status ix-ok"><i></i>Connected</span><button class="ix-switch on" type="button" aria-label="Enable Indra Hub" aria-pressed="true"></button><button class="ix-pill" type="button">Configure</button></div><div class="ix-row"><span class="ix-logo">&gt;_</span><div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-weight: 500">Open Terminal</b><span class="ix-sub">A sandboxed computer for agents: shell, files, git, previews.</span><span class="ix-mono">MCP · local · mac mini · runs as your user</span></div><span class="ix-status ix-ok"><i></i>Connected</span><button class="ix-switch on" type="button" aria-label="Enable Open Terminal" aria-pressed="true"></button><button class="ix-pill" type="button">Configure</button></div><div class="ix-row"><span class="ix-logo">DK</span><div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-weight: 500">DKRZ Levante</b><span class="ix-sub">Submit approved plans next to the HEALPix data.</span><span class="ix-mono">adapter · Slurm · plan, submit, status, cancel</span></div><span class="ix-status ix-ok"><i></i>Connected</span><button class="ix-switch on" type="button" aria-label="Enable DKRZ Levante" aria-pressed="true"></button><button class="ix-pill" type="button">Configure</button></div></div>
+<div class="ix-card" style="gap: 0; padding: 4px 18px"><div class="ix-label" style="padding: 12px 0 0">Available</div><div class="ix-row"><span class="ix-logo">αX</span><div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-weight: 500">alphaXiv</b><span class="ix-sub">Search papers and pull full text into a thread.</span><span class="ix-mono">MCP · streamable HTTP · read only</span></div><span class="ix-status ix-idle"><i></i>Not connected</span><button class="ix-switch" type="button" aria-label="Enable alphaXiv" aria-pressed="false"></button><button class="ix-pill" type="button">Configure</button></div><div class="ix-row"><span class="ix-logo">GH</span><div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-weight: 500">GitHub</b><span class="ix-sub">Hypothesis branches, commits and replay commands in your repos.</span><span class="ix-mono">MCP · OAuth · read and write with approval</span></div><span class="ix-status ix-idle"><i></i>Not connected</span><button class="ix-switch" type="button" aria-label="Enable GitHub" aria-pressed="false"></button><button class="ix-pill" type="button">Configure</button></div><div class="ix-row"><span class="ix-logo">Zo</span><div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-weight: 500">Zotero</b><span class="ix-sub">Send cited papers to your library with the evidence link.</span><span class="ix-mono">MCP · API key · write</span></div><span class="ix-status ix-idle"><i></i>Not connected</span><button class="ix-switch" type="button" aria-label="Enable Zotero" aria-pressed="false"></button><button class="ix-pill" type="button">Configure</button></div><div class="ix-row"><span class="ix-logo">Sl</span><div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-weight: 500">Slack</b><span class="ix-sub">Approval gates and run updates in a channel.</span><span class="ix-mono">MCP · OAuth · post with approval</span></div><span class="ix-status ix-idle"><i></i>Not connected</span><button class="ix-switch" type="button" aria-label="Enable Slack" aria-pressed="false"></button><button class="ix-pill" type="button">Configure</button></div></div>
+<div class="ix-card">
+<b style="font-weight: 500">Add a custom MCP server</b>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<label class="ix-field">Name<input placeholder="e.g. freva-dkrz"></label>
+<label class="ix-field">Transport<select><option>Streamable HTTP</option><option>stdio (local command)</option></select></label>
+<label class="ix-field">URL or command<input placeholder="https://example.org/mcp"></label>
+<label class="ix-field">Authentication<select><option>OAuth</option><option>API key</option><option>None</option></select></label>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><span class="ix-sub">Default permission</span><div class="ix-seg"><button class="on" type="button">Read only</button><button type="button">Ask before write</button><button type="button">Allow</button></div><button class="ix-ghost" type="button" style="margin-left: auto">Test connection</button></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ on_models }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 class="ix-h1" style="font-size: 26px; line-height: 32px">Models</h2><p class="ix-sub" style="margin: 0; font-size: 14px">Swap the model; the skills, connectors and evidence stay the same.</p></div>
+<div class="ix-card" style="gap: 0; padding: 4px 18px">
+<div class="ix-row"><span class="ix-logo">A</span><div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-weight: 500">Anthropic</b><span class="ix-sub">Claude Opus 5.5, Claude Sonnet 5.5</span><span class="ix-mono">API key · hosted</span></div><span class="ix-status ix-ok"><i></i>Connected</span><button class="ix-switch on" type="button" aria-label="Enable Anthropic" aria-pressed="true"></button><button class="ix-pill" type="button">Configure</button></div>
+<div class="ix-row"><span class="ix-logo">OC</span><div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-weight: 500">OpenAI-compatible endpoint</b><span class="ix-sub">Any model your institute serves, e.g. through vLLM.</span><span class="ix-mono">base URL · API key</span></div><span class="ix-status ix-idle"><i></i>Not connected</span><button class="ix-switch" type="button" aria-label="Enable OpenAI-compatible endpoint" aria-pressed="false"></button><button class="ix-pill" type="button">Configure</button></div>
+<div class="ix-row"><span class="ix-logo">Ol</span><div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-weight: 500">Ollama</b><span class="ix-sub">Open-weight models on this machine.</span><span class="ix-mono">local · http://localhost:11434</span></div><span class="ix-status ix-idle"><i></i>Not connected</span><button class="ix-switch" type="button" aria-label="Enable Ollama" aria-pressed="false"></button><button class="ix-pill" type="button">Configure</button></div>
+</div>
+<div class="ix-card">
+<b style="font-weight: 500">Model per role</b>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<label class="ix-field">Planner<select><option>Claude Opus 5.5</option></select></label>
+<label class="ix-field">Reviewer<select><option>Claude Sonnet 5.5</option></select></label>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ on_approvals }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 class="ix-h1" style="font-size: 26px; line-height: 32px">Approvals</h2><p class="ix-sub" style="margin: 0; font-size: 14px">When an agent must stop and ask. Each approval signs one exact plan.</p></div>
+<div class="ix-card" style="gap: 0; padding: 4px 18px">
+<div class="ix-row"><span style="flex: 1">Compute above</span><span class="ix-mono">5 core-h</span><span class="ix-status ix-ask"><i></i>Ask me</span></div>
+<div class="ix-row"><span style="flex: 1">Any GPU time</span><span class="ix-status ix-ask"><i></i>Ask me</span></div>
+<div class="ix-row"><span style="flex: 1">Data leaving a provider above</span><span class="ix-mono">10 MB</span><span class="ix-status ix-ask"><i></i>Ask me</span></div>
+<div class="ix-row"><span style="flex: 1">Publish, share protected data, delete</span><span class="ix-status ix-ask"><i></i>Always ask</span></div>
+<div class="ix-row"><span style="flex: 1">Move raw fields off their provider</span><span class="ix-status ix-bad"><i></i>Never</span></div>
+</div>
+<div class="ix-card"><b style="font-weight: 500">Where gates reach you</b><div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="ix-chip on">In the thread</span><span class="ix-chip on">Phone</span><span class="ix-chip">Slack</span><span class="ix-chip">Email digest</span></div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ on_compute }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 class="ix-h1" style="font-size: 26px; line-height: 32px">Compute</h2><p class="ix-sub" style="margin: 0; font-size: 14px">Nodes that run work next to the data, and your monthly budget.</p></div>
+<div class="ix-card" style="gap: 0; padding: 4px 18px">
+<div class="ix-row"><span class="ix-logo">DK</span><div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-weight: 500">dkrz-levante</b><span class="ix-sub">HPC next to the HEALPix stores</span><span class="ix-mono">Slurm · project allocation</span></div><span class="ix-status ix-ok"><i></i>Linked</span><button class="ix-switch on" type="button" aria-label="Enable dkrz-levante" aria-pressed="true"></button><button class="ix-pill" type="button">Configure</button></div>
+<div class="ix-row"><span class="ix-logo">Lo</span><div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-weight: 500">local · mac mini</b><span class="ix-sub">This computer, through Open Terminal</span><span class="ix-mono">cached chunks · free</span></div><span class="ix-status ix-ok"><i></i>Linked</span><button class="ix-switch on" type="button" aria-label="Enable local · mac mini" aria-pressed="true"></button><button class="ix-pill" type="button">Configure</button></div>
+<div class="ix-row"><span class="ix-logo">HF</span><div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-weight: 500">Hugging Face Jobs</b><span class="ix-sub">Cloud jobs next to hub datasets</span><span class="ix-mono">per-second billing</span></div><span class="ix-status ix-idle"><i></i>Not linked</span><button class="ix-switch" type="button" aria-label="Enable Hugging Face Jobs" aria-pressed="false"></button><button class="ix-pill" type="button">Configure</button></div>
+</div>
+<div class="ix-card"><div style="display: flex; justify-content: space-between"><b style="font-weight: 500">Budget this month</b><span class="ix-mono">142 / 400 core-h</span></div><div style="height: 6px; border-radius: 999px; background: #E9E2D2"><div style="width: 36%; height: 6px; border-radius: 999px; background: #264F6E"></div></div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ on_skills }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 class="ix-h1" style="font-size: 26px; line-height: 32px">Skills</h2><p class="ix-sub" style="margin: 0; font-size: 14px">Which skills agents may load on their own, and which wait to be invoked.</p></div>
+<div class="ix-card" style="gap: 0; padding: 4px 18px">
+<div class="ix-row"><span class="ix-mono" style="flex: 1; color: #1B2A33">icon-coarsen-check</span><span class="ix-sub">auto</span><button class="ix-switch on" type="button" aria-label="Allow automatic use" aria-pressed="true"></button></div>
+<div class="ix-row"><span class="ix-mono" style="flex: 1; color: #1B2A33">pinned-replay</span><span class="ix-sub">auto</span><button class="ix-switch on" type="button" aria-label="Allow automatic use" aria-pressed="true"></button></div>
+<div class="ix-row"><span class="ix-mono" style="flex: 1; color: #1B2A33">threshold-then-reduce</span><span class="ix-sub">when invoked</span><button class="ix-switch" type="button" aria-label="Allow automatic use" aria-pressed="false"></button></div>
+</div>
+<a class="ix-ghost" href="Skills.dc.html" style="align-self: flex-start">Open the skills workspace</a>
+</div>
+</sc-if>
+
+<sc-if value="{{ on_general }}" hint-placeholder-val="{{ false }}">
+<div class="ix-card" style="gap: 0; padding: 4px 18px"><div class="ix-row"><span style="flex: 1">Theme</span><div class="ix-seg"><button class="on" type="button">Paper</button><button type="button">Night</button><button type="button">System</button></div></div><div class="ix-row"><span style="flex: 1">Language</span><span class="ix-sub">English</span></div></div>
+</sc-if>
+<sc-if value="{{ on_memory }}" hint-placeholder-val="{{ false }}">
+<div class="ix-card" style="gap: 0; padding: 4px 18px"><div class="ix-row"><span style="flex: 1">Remember decisions across investigations</span><button class="ix-switch on" type="button" aria-label="Remember decisions" aria-pressed="true"></button></div><div class="ix-row"><span style="flex: 1">Share memory with other assistants via MCP</span><button class="ix-switch" type="button" aria-label="Share memory" aria-pressed="false"></button></div></div>
+</sc-if>
+<sc-if value="{{ on_account }}" hint-placeholder-val="{{ false }}">
+<div class="ix-card" style="gap: 0; padding: 4px 18px"><div class="ix-row"><span style="flex: 1">Signed in through</span><span class="ix-sub">your institution's identity provider</span></div><div class="ix-row"><span style="flex: 1">Organisation</span><span class="ix-sub">Phi9</span></div><div class="ix-row"><span style="flex: 1">Delegated agents</span><span class="ix-mono">indra/threads · indra/reviewer</span></div></div>
+</sc-if>
+
+</section>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+renderVals() {
+const t = (this.state && this.state.tab) || 'connectors';
+const keys = ['general', 'models', 'connectors', 'skills', 'compute', 'approvals', 'memory', 'account'];
+const v = {};
+keys.forEach((k) => { v['on_' + k] = t === k; v['off_' + k] = t !== k; v['go_' + k] = () => this.setState({ tab: k }); });
+return v;
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+scalar JSON
+type Message {
+  actor: String!
+  text: String!
+  at: DateTime!
+}
+type Sample {
+  record: Int!
+  date: String!
+  measured: Float!
+  reference: Float!
+  gap: Float!
+  pass: Boolean!
+}
+type Parameters {
+  metric: String!
+  threshold: Float!
+  zoom: Int!
+  window: String!
+  tolerance: Float!
+}
+input Settings {
+  metric: String!
+  threshold: Float!
+  zoom: Int!
+  window: String!
+  tolerance: Float!
+}
+extend type Run {
+  parameters: Parameters!
+  passed: Int
+  total: Int
+  rows: [Sample!]
+  receipt: JSON
+  decision: Decision
+  created: DateTime!
+  error: String
+}
+extend type Investigation {
+  messages: [Message!]!
+  attached: [String!]!
+}
+extend type Query {
+  threads: [Investigation!]!
+  profiles: [JSON!]!
+  activity: [Event!]!
+  notes: [JSON!]!
+  paused: Boolean!
+}
+extend type Mutation {
+  create(question: String!, capability: String, key: ID!): Investigation!
+  message(id: ID!, text: String!, key: ID!): Message!
+  test(
+    id: ID!
+    parentId: ID
+    claim: String!
+    settings: Settings!
+    key: ID!
+  ): Hypothesis!
+  replay(runId: ID!, key: ID!): Run!
+  saveProfile(profile: JSON!, key: ID!): JSON!
+  note(subject: String!, author: String!, text: String!, key: ID!): JSON!
+  pause(value: Boolean!, key: ID!): Boolean!
+}
+extend type Run {
+  reusedFrom: ID
+  replays: ID
+}
+extend type Estimate {
+  runId: ID!
+}
+extend type Skill {
+  runId: ID!
+}
+extend type Proposal {
+  skill: ID
+  reason: String
+}
+type Paper {
+  id: ID!
+  title: String!
+  url: URI!
+}
+extend type Mutation {
+  lookupTitle(title: String!): Paper!
+}
+type AgentProfile {
+  id: ID!
+  file: String!
+  description: String!
+  source: String!
+  revision: String!
+}
+type AgentRuntime {
+  ready: Boolean!
+  missing: [String!]!
+  model: String!
+  settings: String!
+  roles: [AgentProfile!]!
+}
+type AgentTurn {
+  plan: Parameters
+  id: ID!
+  threadId: ID!
+  role: ID!
+  revision: String!
+  state: String!
+  session: ID
+  version: String
+  evidence: [ID!]!
+  error: String
+  usage: JSON
+}
+type DraftVersion {
+  number: Int!
+  text: String!
+  digest: String!
+  at: DateTime!
+}
+type ProjectDraft {
+  id: ID!
+  threadId: ID!
+  title: String!
+  sourceIndex: Int
+  sourceRun: ID
+  turn: ID
+  versions: [DraftVersion!]!
+}
+extend type Message {
+  turn: ID
+}
+extend type Query {
+  runtime: AgentRuntime!
+  turns: [AgentTurn!]!
+  drafts: [ProjectDraft!]!
+}
+extend type Mutation {
+  askAgent(
+    id: ID
+    role: ID!
+    text: String!
+    sourceIndex: Int
+    fresh: Boolean
+    key: ID!
+  ): AgentTurn!
+  stopAgent(id: ID!, key: ID!): AgentTurn!
+  makeDraft(
+    threadId: ID!
+    title: String!
+    text: String!
+    sourceIndex: Int
+    sourceRun: ID
+    key: ID!
+  ): ProjectDraft!
+  reviseDraft(id: ID!, base: String!, text: String!, key: ID!): ProjectDraft!
+}
+extend type Query {
+  bundle: JSON!
+  screen(threadId: ID, route: String): JSON!
+  feedback: [JSON!]!
+  discussions: [JSON!]!
+}
+extend type Mutation {
+  decisionFeedback(
+    runId: ID!
+    planDigest: String!
+    same: Boolean!
+    key: ID!
+  ): JSON!
+  manageBundle(action: String!, digest: String, key: ID!): JSON!
+  invokeComponent(
+    id: ID!
+    threadId: ID!
+    sourceIndex: Int
+    runId: ID
+    digest: String!
+    discussionId: ID
+    key: ID!
+  ): AgentTurn!
+  discuss(
+    threadId: ID!
+    sourceIndex: Int
+    runId: ID
+    anchor: String
+    text: String!
+    key: ID!
+  ): JSON!
+  respond(
+    id: ID!
+    action: String!
+    text: String
+    alsoMain: Boolean
+    key: ID!
+  ): JSON!
+}
+extend type AgentTurn {
+  component: ID
+  bundleDigest: String
+  link: JSON
+  sourceIndex: Int
+  sourceRun: ID
+  discussionId: ID
+}
+extend type Query {
+  federation: JSON!
+  commons: JSON!
+  workTree: JSON!
+  checkCatalog(id:ID!): JSON!
+}
+extend type Mutation {
+  pinResource(id:ID!,revision:String!,enabled:Boolean!,key:ID!):JSON!
+  decompose(runId:ID!,digest:String!,key:ID!):JSON!
+  askAuto(id: ID, text: String!, key: ID!): JSON!
+  requestCheck(id: ID!, runId: ID!, revision: String!, key: ID!): JSON!
+  peerAccess(id: ID!, enabled: Boolean!, key: ID!): JSON!
+}
+extend type AgentTurn {
+  child: ID
+  routerRevision: String
+  peerJobs: [ID!]
+}

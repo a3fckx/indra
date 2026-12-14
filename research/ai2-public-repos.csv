@@ -1,0 +1,612 @@
+repository,archived,default_branch,url,language,license_identifier,topics,description,fork,last_push_utc
+allenai/abductive-commonsense-reasoning,false,master,https://github.com/allenai/abductive-commonsense-reasoning,Python,Apache-2.0,,,False,2024-04-04T17:56:30Z
+allenai/abnirml,false,master,https://github.com/allenai/abnirml,Python,Apache-2.0,,ABNIRML: Analyzing the Behavior of Neural IR Models,False,2022-10-19T15:34:42Z
+allenai/academic-publication-trends,false,master,https://github.com/allenai/academic-publication-trends,,,,Quantifying academic publication across the world,False,2020-06-16T21:59:33Z
+allenai/ACCoRD,false,main,https://github.com/allenai/ACCoRD,Python,,,,False,2022-05-13T22:23:59Z
+allenai/acl2018-semantic-parsing-tutorial,false,master,https://github.com/allenai/acl2018-semantic-parsing-tutorial,,,,Materials from the ACL 2018 tutorial on neural semantic parsing,False,2018-07-17T04:39:43Z
+allenai/acl2022-zerofewshot-tutorial,false,main,https://github.com/allenai/acl2022-zerofewshot-tutorial,,Apache-2.0,,,False,2022-12-02T17:30:40Z
+allenai/adapt-demos,false,main,https://github.com/allenai/adapt-demos,Python,Apache-2.0,,Lightweight tools for quick and easy LLM demo's,False,2024-09-22T22:16:46Z
+allenai/adaptllm,false,main,https://github.com/allenai/adaptllm,JavaScript,Apache-2.0,,Website for the ADAPT (As-Needed Decomposition and Planning for complex Tasks),False,2023-11-13T04:00:48Z
+allenai/advisor,true,main,https://github.com/allenai/advisor,Python,Apache-2.0,,,False,2022-01-01T21:44:40Z
+allenai/agent-baselines,false,main,https://github.com/allenai/agent-baselines,Python,Apache-2.0,,,False,2026-10-01T23:52:38Z
+allenai/agent-eval,false,main,https://github.com/allenai/agent-eval,Python,,,,False,2026-11-06T21:09:53Z
+allenai/agentic_robotics,false,main,https://github.com/allenai/agentic_robotics,Python,Apache-2.0,,"An MCP-orchestrated agentic loop over black-box robot skills, with per-domain adapters.",False,2026-11-06T01:18:08Z
+allenai/AI-metrics,true,master,https://github.com/allenai/AI-metrics,Python,NOASSERTION,,An open source project to document AI progress through data.,True,2017-09-05T21:09:03Z
+allenai/ai2-project-starter,true,master,https://github.com/allenai/ai2-project-starter,Scala,,,Easy project bootstrapping utility,False,2014-11-23T15:24:15Z
+allenai/ai2-scholarqa-eval,false,main,https://github.com/allenai/ai2-scholarqa-eval,Python,,,,False,2026-03-12T20:55:39Z
+allenai/ai2-scholarqa-lib,false,main,https://github.com/allenai/ai2-scholarqa-lib,Python,Apache-2.0,"multidoc-qa, question-answering, scholarly",Repo housing the open sourced code for the ai2 scholar qa app and also the corresponding library,False,2026-11-16T17:48:17Z
+allenai/ai2_robot_infra,false,main,https://github.com/allenai/ai2_robot_infra,Python,Apache-2.0,,Common real-robot infra for Ai2 Robotics,False,2026-03-23T01:35:45Z
+allenai/ai2thor,false,main,https://github.com/allenai/ai2thor,C#,Apache-2.0,"artificial-intelligence, computer-vision, interaction, physics-engine, visual-ai",An open-source platform for Visual AI.,False,2025-11-04T06:09:29Z
+allenai/ai2thor-colab,false,main,https://github.com/allenai/ai2thor-colab,Jupyter Notebook,Apache-2.0,"ai, ai2-thor, computer-vision, embodied-ai, google-colab, reinforcement-learning",🚀 Run AI2-THOR with Google Colab,False,2022-08-04T18:16:54Z
+allenai/ai2thor-docker,false,main,https://github.com/allenai/ai2thor-docker,Shell,Apache-2.0,,A mini-framework for running AI2-Thor with Docker.,False,2024-04-26T22:10:01Z
+allenai/ai2thor-rearrangement,false,main,https://github.com/allenai/ai2thor-rearrangement,Python,Apache-2.0,"ai, ai2-thor, computer-vision, physics-simuation, python, reinforcement-learning, robotics",🔀 Visual Room Rearrangement,False,2023-08-15T22:02:07Z
+allenai/aiconf-allennlp-tutorial,false,master,https://github.com/allenai/aiconf-allennlp-tutorial,Jupyter Notebook,Apache-2.0,,"allennlp tutorial for O'Reilly AI Conference, September 2019",False,2019-09-10T04:45:19Z
+allenai/alexafsm,false,master,https://github.com/allenai/alexafsm,Python,Apache-2.0,"alexa, alexa-skill, finite-state-machine, fsm","With alexafsm, developers can model dialog agents with first-class concepts such as states, attributes, transition, and actions. alexafsm also provides visualization and other tools to help understand, test, debug, and maintain complex FSM conversations.",False,2023-05-01T20:15:37Z
+allenai/allenact,false,main,https://github.com/allenai/allenact,Python,NOASSERTION,"ai, ai2, computer-vision, deep-learning, embodied-agent, python, reinforcement-learning, research",An open source framework for research in Embodied-AI from AI2.,False,2026-05-19T14:51:49Z
+allenai/allennlp,true,main,https://github.com/allenai/allennlp,Python,Apache-2.0,"data-science, deep-learning, natural-language-processing, nlp, python, pytorch","An open-source NLP research library, built on PyTorch.",False,2022-11-22T23:28:35Z
+allenai/allennlp-as-a-library-example,true,master,https://github.com/allenai/allennlp-as-a-library-example,Python,,,A simple example for how to build your own model using AllenNLP as a dependency.,False,2020-01-07T22:32:38Z
+allenai/allennlp-beaker,true,master,https://github.com/allenai/allennlp-beaker,Python,Apache-2.0,,An interactive CLI for submitting AllenNLP training jobs to beaker.,False,2020-10-02T23:34:37Z
+allenai/allennlp-bert-qa-wrapper,false,master,https://github.com/allenai/allennlp-bert-qa-wrapper,Python,,,,False,2020-09-30T21:05:17Z
+allenai/allennlp-conda-linux-anvil,true,master,https://github.com/allenai/allennlp-conda-linux-anvil,Shell,,,Docker build environment for allennlp conda binaries.,False,2018-05-25T22:05:13Z
+allenai/allennlp-demo,true,main,https://github.com/allenai/allennlp-demo,TypeScript,Apache-2.0,,Code for the AllenNLP demo.,False,2023-01-20T20:01:14Z
+allenai/allennlp-docs,true,master,https://github.com/allenai/allennlp-docs,HTML,,,GitHub Pages repository for AllenNLP docs,False,2022-11-24T00:12:25Z
+allenai/allennlp-feedstock,true,master,https://github.com/allenai/allennlp-feedstock,Shell,BSD-3-Clause,,A conda-smithy repository for allennlp.,True,2018-12-16T22:50:56Z
+allenai/allennlp-gallery,false,main,https://github.com/allenai/allennlp-gallery,HTML,Apache-2.0,"allennlp, nlp, pytorch",A gallery of projects built with AllenNLP,False,2023-07-25T16:40:11Z
+allenai/allennlp-guide,true,master,https://github.com/allenai/allennlp-guide,Python,NOASSERTION,,Code and material for the AllenNLP Guide,False,2023-09-11T07:54:35Z
+allenai/allennlp-guide-examples,false,master,https://github.com/allenai/allennlp-guide-examples,Python,,,"Example code, data, and commands for the AllenNLP guide",False,2021-02-25T19:35:09Z
+allenai/allennlp-hub,true,master,https://github.com/allenai/allennlp-hub,Python,Apache-2.0,,A collection of selected of models built with AllenNLP.,False,2020-02-20T23:20:34Z
+allenai/allennlp-models,true,main,https://github.com/allenai/allennlp-models,Python,Apache-2.0,"allennlp, nlp, pytorch",Officially supported AllenNLP models,False,2022-11-24T00:06:05Z
+allenai/allennlp-reading-comprehension,true,master,https://github.com/allenai/allennlp-reading-comprehension,Python,,,,False,2020-03-11T18:16:54Z
+allenai/allennlp-reading-comprehension-research,false,master,https://github.com/allenai/allennlp-reading-comprehension-research,Python,,,,False,2019-02-12T09:50:06Z
+allenai/allennlp-semparse,true,master,https://github.com/allenai/allennlp-semparse,Python,Apache-2.0,"allennlp, nlp, semantic-parsers","A framework for building semantic parsers (including neural module networks) with AllenNLP, built by the authors of AllenNLP",False,2022-04-08T21:22:07Z
+allenai/allennlp-server,false,master,https://github.com/allenai/allennlp-server,Python,Apache-2.0,,A simple demo server for AllenNLP models.,False,2023-06-26T13:58:23Z
+allenai/allennlp-simple-demo,true,master,https://github.com/allenai/allennlp-simple-demo,JavaScript,Apache-2.0,,a simple demo for allennlp models,False,2019-09-17T17:52:56Z
+allenai/allennlp-simple-server-visualization,true,master,https://github.com/allenai/allennlp-simple-server-visualization,,,,static-dir files for a simple-server demo with ReactJS visualizations,False,2018-11-28T18:58:14Z
+allenai/allennlp-template-beaker,true,master,https://github.com/allenai/allennlp-template-beaker,Jsonnet,,,A template for starting new allennlp projects utilizing beaker to run experiments,False,2021-01-18T19:40:29Z
+allenai/allennlp-template-config-files,false,master,https://github.com/allenai/allennlp-template-config-files,Python,,,A template for starting a new allennlp project using config files and `allennlp train`,False,2024-03-20T15:49:45Z
+allenai/allennlp-template-python-script,false,master,https://github.com/allenai/allennlp-template-python-script,Python,,,A template for starting an allennlp project using a python script instead of config files,False,2024-03-20T15:49:38Z
+allenai/allennlp-website,true,master,https://github.com/allenai/allennlp-website,HTML,,,The public website for AllenNLP.,False,2022-02-03T21:52:51Z
+allenai/allentune,false,master,https://github.com/allenai/allentune,Python,Apache-2.0,,Hyperparameter Search for AllenNLP,False,2025-03-06T22:33:21Z
+allenai/AMPT,true,main,https://github.com/allenai/AMPT,Java,Apache-2.0,,Aquatic Mammal Photogrammetry Tool,False,2022-12-14T19:06:28Z
+allenai/amti,false,master,https://github.com/allenai/amti,Python,Apache-2.0,"annotation, cli, command-line-tool, crowdsourcing, mechanical-turk, mturk",A Mechanical Turk Interface (amti) 🤖,False,2024-01-11T17:50:04Z
+allenai/angular-web.recipe,true,master,https://github.com/allenai/angular-web.recipe,JavaScript,GPL-2.0,,Biscuit recipe for a simple AngularJS based web application.,False,2014-10-06T16:52:52Z
+allenai/anonymity-period,false,main,https://github.com/allenai/anonymity-period,Jupyter Notebook,Apache-2.0,,Analysis for paper analyzing effect of arXiv preprinting on paper acceptance,False,2023-10-12T18:48:27Z
+allenai/ansible-slurm,true,master,https://github.com/allenai/ansible-slurm,Shell,,,Ansible role for installing and managing the Slurm Workload Manager,True,2019-08-27T20:49:51Z
+allenai/aokvqa,false,main,https://github.com/allenai/aokvqa,Python,Apache-2.0,"computer-vision, dataset, natural-language-processing, visual-question-answering",Official repository for the A-OKVQA dataset,False,2024-05-08T16:04:23Z
+allenai/AQuA,true,master,https://github.com/allenai/AQuA,,NOASSERTION,,Algebra Question Answering,True,2017-11-02T12:52:30Z
+allenai/ARC-Solvers,false,main,https://github.com/allenai/ARC-Solvers,Python,Apache-2.0,,ARC Question Solvers,False,2021-03-12T22:04:13Z
+allenai/aries,false,master,https://github.com/allenai/aries,Python,Apache-2.0,,"Aligned, Review-Informed Edits of Scientific Papers",False,2023-07-05T18:05:09Z
+allenai/aristo-leaderboard,false,master,https://github.com/allenai/aristo-leaderboard,Python,Apache-2.0,,Tools and datasets for Aristo Leaderboards,False,2021-05-17T21:19:22Z
+allenai/aristo-mini,false,master,https://github.com/allenai/aristo-mini,Python,Apache-2.0,,Aristo mini is a light-weight question answering system that can quickly evaluate Aristo science questions with an evaluation web server and the provided baseline solvers.,False,2018-10-31T21:24:30Z
+allenai/artifact-linker,false,main,https://github.com/allenai/artifact-linker,Python,Apache-2.0,,ArtifactLinker: Linking Scientific Artifacts for Automatic State-of-the-Art Discovery,False,2026-07-20T18:44:45Z
+allenai/arxiv-vanity-magic-mirror,true,master,https://github.com/allenai/arxiv-vanity-magic-mirror,JavaScript,,,A Google Chrome plugin that enhances ArXiv Vanity rendered pages with metadata powered by Semantic Scholar.,False,2018-01-11T22:16:44Z
+allenai/ask4help,false,main,https://github.com/allenai/ask4help,Python,Apache-2.0,,Code for the Ask4Help project,False,2022-11-24T01:15:55Z
+allenai/AskOlmo,false,main,https://github.com/allenai/AskOlmo,Python,Apache-2.0,,,False,2025-11-19T22:40:23Z
+allenai/aspire,false,main,https://github.com/allenai/aspire,Python,,"document-similarity, information-retrieval, machine-learning, natural-language-processing",Repo for Aspire - A scientific document similarity model based on matching fine-grained aspects of scientific papers.,False,2023-08-20T06:07:50Z
+allenai/asta-autodiscovery,false,main,https://github.com/allenai/asta-autodiscovery,Python,Apache-2.0,,Data-driven scientific discovery via Bayesian surprise,False,2026-12-11T21:04:00Z
+allenai/asta-bench,false,main,https://github.com/allenai/asta-bench,Python,Apache-2.0,,,False,2026-11-10T18:34:39Z
+allenai/asta-bench-leaderboard,false,main,https://github.com/allenai/asta-bench-leaderboard,Python,,,,False,2026-11-03T22:36:57Z
+allenai/asta-extension,false,main,https://github.com/allenai/asta-extension,JavaScript,Apache-2.0,,,False,2026-03-11T02:30:14Z
+allenai/asta-paper-finder,false,main,https://github.com/allenai/asta-paper-finder,Python,Apache-2.0,,frozen-in-time version of our Paper Finder agent for reproducing evaluation results,False,2026-10-29T23:17:24Z
+allenai/asta-plugins,false,main,https://github.com/allenai/asta-plugins,Python,Apache-2.0,,,False,2026-12-12T08:26:10Z
+allenai/asta-resource-repo,false,main,https://github.com/allenai/asta-resource-repo,Python,Apache-2.0,,"Service for sharing data resource between asta users, clients, and agents",False,2026-11-17T18:58:33Z
+allenai/asta-theorizer,false,main,https://github.com/allenai/asta-theorizer,HTML,Apache-2.0,,Staging area for a public release of Theorizer,False,2026-12-11T19:55:41Z
+allenai/atlantes,false,main,https://github.com/allenai/atlantes,Python,Apache-2.0,,Efficient and low latency real-time global-scale GPS trajectory modeling,False,2026-12-07T07:02:38Z
+allenai/author-explorer,false,main,https://github.com/allenai/author-explorer,Jupyter Notebook,Apache-2.0,,An exploration of a few AI authors and the data Semantic Scholar has about their citations.,False,2023-02-16T00:51:21Z
+allenai/autocut,true,main,https://github.com/allenai/autocut,Go,Apache-2.0,,,False,2021-12-03T16:08:30Z
+allenai/autodiscovery-continual-beliefs,false,main,https://github.com/allenai/autodiscovery-continual-beliefs,Python,,,,False,2026-07-31T04:28:40Z
+allenai/autodiscovery-neurips,false,main,https://github.com/allenai/autodiscovery-neurips,Python,,,"Official code for NeurIPS 2025 paper ""AutoDiscovery: Open-ended Scientific Discovery via Bayesian Surprise""",False,2026-08-13T16:42:43Z
+allenai/awesome-open-source-lms,false,main,https://github.com/allenai/awesome-open-source-lms,,,,Friends of OLMo and their links.,False,2025-09-15T14:35:38Z
+allenai/BARTScore,true,main,https://github.com/allenai/BARTScore,Python,Apache-2.0,,BARTScore: Evaluating Generated Text as Text Generation,True,2022-06-27T03:39:41Z
+allenai/beacon,false,main,https://github.com/allenai/beacon,Python,Apache-2.0,,On-the-fly Definition Augmentation of LLMs for Biomedical NER,False,2025-04-14T17:18:36Z
+allenai/beaker-action,false,main,https://github.com/allenai/beaker-action,Python,Apache-2.0,,A GitHub Action for the Beaker CLI,False,2023-09-11T05:42:54Z
+allenai/beaker-gantry,false,main,https://github.com/allenai/beaker-gantry,Python,Apache-2.0,"beaker, cli, containers, docker, python",Gantry provides an API that streamlines running experiments in Beaker,False,2026-12-08T22:21:47Z
+allenai/beaker-middleware,true,main,https://github.com/allenai/beaker-middleware,,Apache-2.0,,Middleware for Beaker services (that's now unused),False,2021-02-12T20:46:41Z
+allenai/beaker-py,false,main,https://github.com/allenai/beaker-py,Python,Apache-2.0,"api-client, beaker, python",A pure-Python Beaker client,False,2025-10-14T19:29:25Z
+allenai/beaker-run-action,false,main,https://github.com/allenai/beaker-run-action,Python,Apache-2.0,"beaker, github-actions",A GitHub Action for running Beaker jobs,False,2025-05-01T01:57:14Z
+allenai/beakerstore,true,master,https://github.com/allenai/beakerstore,Python,Apache-2.0,,Locally cache Beaker datasets and files,False,2023-05-22T22:30:11Z
+allenai/BEEP,false,main,https://github.com/allenai/BEEP,,Apache-2.0,,Code repository for BEEP (Biomedical Evidence Enhanced Predictions) clinical outcome prediction system,False,2023-11-08T22:26:03Z
+allenai/BenchMIRT,false,master,https://github.com/allenai/BenchMIRT,Python,Apache-2.0,,,False,2026-09-04T20:53:20Z
+allenai/better-promptability,false,main,https://github.com/allenai/better-promptability,Jsonnet,Apache-2.0,,,False,2022-11-27T22:07:01Z
+allenai/bettermap,false,master,https://github.com/allenai/bettermap,Python,Apache-2.0,,Drop-in replacements for Python's map function,False,2023-09-05T02:03:21Z
+allenai/bff,false,main,https://github.com/allenai/bff,Rust,Apache-2.0,,,False,2024-04-17T18:39:39Z
+allenai/bi-att-flow,false,master,https://github.com/allenai/bi-att-flow,Python,Apache-2.0,"bidaf, nlp, question-answering, squad, tensorflow",Bi-directional Attention Flow (BiDAF) network is a multi-stage hierarchical process that represents context at different levels of granularity and uses a bi-directional attention flow mechanism to achieve a query-aware context representation without early summarization.,False,2023-05-31T01:34:05Z
+allenai/bilm-tf,false,master,https://github.com/allenai/bilm-tf,Python,Apache-2.0,,Tensorflow implementation of contextualized word representations from bi-directional language models,False,2023-03-04T16:01:44Z
+allenai/birr,false,main,https://github.com/allenai/birr,Python,,,Batch InfeRence Runtime (public),False,2024-11-26T00:48:17Z
+allenai/BlackLab,false,master,https://github.com/allenai/BlackLab,Java,,,A corpus retrieval engine based on Apache Lucene,True,2016-06-07T23:10:43Z
+allenai/blueprints,true,master,https://github.com/allenai/blueprints,Java,NOASSERTION,,A Property Graph Model Interface,True,2015-01-27T00:42:23Z
+allenai/bolmo-core,false,main,https://github.com/allenai/bolmo-core,Python,Apache-2.0,,Code for Bolmo: Byteifying the Next Generation of Language Models,False,2026-10-07T18:33:26Z
+allenai/brat,true,master,https://github.com/allenai/brat,Python,NOASSERTION,,brat rapid annotation tool (brat) - for all your textual annotation needs,True,2018-02-03T07:14:55Z
+allenai/Break,false,master,https://github.com/allenai/Break,HTML,MIT,,,False,2022-08-23T15:10:27Z
+allenai/break-evaluator,false,master,https://github.com/allenai/break-evaluator,Python,MIT,,Evaluator for the Break dataset (AI2 Israel),False,2023-07-06T21:57:35Z
+allenai/bytefmt,true,main,https://github.com/allenai/bytefmt,Go,Apache-2.0,,Go package for parsing and displaying byte quantities,False,2021-06-30T22:01:13Z
+allenai/c4-documentation,false,main,https://github.com/allenai/c4-documentation,,,,,False,2021-04-18T09:29:16Z
+allenai/cached_path,false,main,https://github.com/allenai/cached_path,Python,Apache-2.0,"caching, downloader, python, python3",A file utility for accessing both local and remote files through a unified interface.,False,2026-04-27T15:52:15Z
+allenai/call_molmo,false,main,https://github.com/allenai/call_molmo,Python,,,,False,2025-10-10T21:41:20Z
+allenai/cartography,false,main,https://github.com/allenai/cartography,Jupyter Notebook,Apache-2.0,,Dataset Cartography: Mapping and Diagnosing Datasets with Training Dynamics,False,2022-07-19T17:16:44Z
+allenai/catwalk,false,main,https://github.com/allenai/catwalk,Python,Apache-2.0,,This project studies the performance and robustness of language models and task-adaptation methods.,False,2024-05-18T22:51:45Z
+allenai/cc_net,true,main,https://github.com/allenai/cc_net,Python,MIT,,Tools to download and cleanup Common Crawl data,True,2023-05-01T19:59:10Z
+allenai/ccget,false,main,https://github.com/allenai/ccget,Python,Apache-2.0,,Tools for an internal archive of some Common Crawl files,False,2025-04-09T00:21:35Z
+allenai/chime,false,main,https://github.com/allenai/chime,Python,Apache-2.0,,"Repository containing dataset, models and code associated with the CHIME project",False,2024-08-22T05:14:22Z
+allenai/china_ai,true,master,https://github.com/allenai/china_ai,Python,Apache-2.0,,Source code for a blog post on AI research in China,False,2021-05-10T23:12:22Z
+allenai/citeomatic,false,master,https://github.com/allenai/citeomatic,Jupyter Notebook,Apache-2.0,,A citation recommendation system that allows users to find relevant citations for their paper drafts. The tool is backed by Semantic Scholar's OpenCorpus dataset.,False,2020-01-22T22:20:16Z
+allenai/clarifydelphi,false,main,https://github.com/allenai/clarifydelphi,Python,Apache-2.0,,,False,2024-04-24T19:49:52Z
+allenai/clevr-dataset-gen,true,master,https://github.com/allenai/clevr-dataset-gen,Python,NOASSERTION,,A Diagnostic Dataset for Compositional Language and Elementary Visual Reasoning,True,2020-07-30T00:51:14Z
+allenai/clin,false,main,https://github.com/allenai/clin,JavaScript,,,,False,2023-12-15T05:30:28Z
+allenai/close,false,main,https://github.com/allenai/close,Python,Apache-2.0,,,False,2023-08-30T02:52:31Z
+allenai/code-semparse,false,main,https://github.com/allenai/code-semparse,Python,Apache-2.0,,Leveraging Code to Improve In-context Learning for Semantic Parsing,False,2024-03-25T21:39:36Z
+allenai/codenames,true,master,https://github.com/allenai/codenames,Python,,,Hackathon 2018 project,False,2018-08-11T03:19:18Z
+allenai/codenav,false,main,https://github.com/allenai/codenav,Python,Apache-2.0,,CodeNav is an LLM agent that navigates and leverages previously unseen code repositories to solve user queries.,False,2024-08-21T23:15:23Z
+allenai/codescientist,false,main,https://github.com/allenai/codescientist,Python,Apache-2.0,,CodeScientist: An automated scientific discovery system for code-based experiments,False,2026-03-25T16:53:45Z
+allenai/coleridge-rich-context-ai2,true,master,https://github.com/allenai/coleridge-rich-context-ai2,Python,BSD-2-Clause,,,False,2019-05-24T20:34:57Z
+allenai/colorization,true,master,https://github.com/allenai/colorization,Jupyter Notebook,BSD-2-Clause,,"Automatic colorization using deep neural networks. ""Colorful Image Colorization."" In ECCV, 2016.",True,2019-04-23T21:56:02Z
+allenai/comb_dist_direct_relex,false,master,https://github.com/allenai/comb_dist_direct_relex,Python,Apache-2.0,"allennlp, distant-supervision, nlp, pytorch, relation-extraction",Combining Distant and Direct Supervision for Neural Relation Extraction,False,2019-09-15T01:41:05Z
+allenai/comet-atomic-2020,false,master,https://github.com/allenai/comet-atomic-2020,Python,,,,False,2025-02-21T23:31:48Z
+allenai/comet-public,false,master,https://github.com/allenai/comet-public,Python,,,A Public repository for the COMeT model,False,2024-07-25T10:14:58Z
+allenai/CommaQA,false,main,https://github.com/allenai/CommaQA,Python,Apache-2.0,,Code and Dataset for Learning to Solve Complex Tasks by Talking to Agents,False,2022-05-24T23:46:26Z
+allenai/common,true,main,https://github.com/allenai/common,Scala,Apache-2.0,,A collection of useful utility classes and functions.,False,2021-04-12T18:47:10Z
+allenai/CommonGen-Eval,false,main,https://github.com/allenai/CommonGen-Eval,Python,Apache-2.0,"chatgpt, evaluation, gpt-evaluation, llama2, llm, llm-evaluation, text-generation",Evaluating LLMs with CommonGen-Lite,False,2024-03-21T00:28:45Z
+allenai/commonsense-kg-completion,false,master,https://github.com/allenai/commonsense-kg-completion,Python,MIT,,,False,2023-06-12T21:28:52Z
+allenai/composer,true,dev,https://github.com/allenai/composer,Python,Apache-2.0,,Train neural networks up to 7x faster,True,2023-04-22T08:02:15Z
+allenai/compred,false,main,https://github.com/allenai/compred,Python,Apache-2.0,,Reddit Community Preferences,False,2024-08-06T01:23:50Z
+allenai/container,false,main,https://github.com/allenai/container,Python,MIT,,,False,2021-10-17T05:16:26Z
+allenai/ContextEval,false,main,https://github.com/allenai/ContextEval,Python,Apache-2.0,,,False,2025-05-28T23:02:34Z
+allenai/contrast-sets,false,main,https://github.com/allenai/contrast-sets,Python,,,,False,2023-06-12T21:26:39Z
+allenai/contrastive-explanations,false,main,https://github.com/allenai/contrastive-explanations,Jupyter Notebook,Apache-2.0,,Explaining neural decisions contrastively to alternative decisions.,False,2021-03-18T18:03:04Z
+allenai/cord19,false,master,https://github.com/allenai/cord19,,NOASSERTION,,Get started with CORD-19,False,2025-05-14T00:02:58Z
+allenai/cordial-sync,false,master,https://github.com/allenai/cordial-sync,Python,NOASSERTION,,"cordial-sync is a software package than can be used to reproduce the results from the paper ""A Cordial Sync: Going Beyond Marginal Policies for Multi-Agent Embodied Tasks”",False,2021-01-13T13:06:47Z
+allenai/covid-sim,false,master,https://github.com/allenai/covid-sim,Jupyter Notebook,,,,False,2023-07-25T16:38:17Z
+allenai/csqa2,false,master,https://github.com/allenai/csqa2,Python,CC-BY-4.0,,,False,2024-03-26T14:57:52Z
+allenai/CSR,false,main,https://github.com/allenai/CSR,Python,,,,False,2022-04-21T19:44:11Z
+allenai/curobo,false,main,https://github.com/allenai/curobo,Python,NOASSERTION,,,False,2026-11-06T06:01:34Z
+allenai/cytoscape.js-tutorial-demo,true,gh-pages,https://github.com/allenai/cytoscape.js-tutorial-demo,JavaScript,,,A demo that can be used to teach people how to use Cytoscape.js in tutorials,True,2021-02-18T12:52:13Z
+allenai/data-efficient-finetuning,false,main,https://github.com/allenai/data-efficient-finetuning,Python,Apache-2.0,,Code for paper 'Data-Efficient FineTuning',False,2023-05-24T17:00:22Z
+allenai/DataDecide,false,main,https://github.com/allenai/DataDecide,Python,Apache-2.0,,,False,2025-08-20T21:31:39Z
+allenai/datadog_nvml,true,master,https://github.com/allenai/datadog_nvml,Python,GPL-2.0,,Monitoring NVIDIA GPUs status using Datadog,True,2020-10-05T18:48:07Z
+allenai/datamap-rs,false,main,https://github.com/allenai/datamap-rs,Rust,Apache-2.0,,Data mapping framework for rust stuff,False,2026-03-25T04:47:10Z
+allenai/datastore,true,master,https://github.com/allenai/datastore,Scala,Apache-2.0,,Store for immutable objects in S3,False,2021-04-02T19:43:51Z
+allenai/declarative_preference_alignment,false,main,https://github.com/allenai/declarative_preference_alignment,Python,,,Code for declarative preference alignment experiments.,False,2025-06-17T17:18:17Z
+allenai/DecomP,false,main,https://github.com/allenai/DecomP,Python,Apache-2.0,,Repository for Decomposed Prompting,False,2023-11-15T21:20:30Z
+allenai/decon,false,main,https://github.com/allenai/decon,Rust,Apache-2.0,,decontamination,False,2026-11-08T19:55:45Z
+allenai/deep_qa,true,master,https://github.com/allenai/deep_qa,Python,Apache-2.0,"deep-learning, nlp, question-answering","A deep NLP library, based on Keras / tf, focused on question answering (but useful for other NLP too)",False,2018-05-21T17:59:04Z
+allenai/deep_qa_experiments,true,master,https://github.com/allenai/deep_qa_experiments,Scala,,,Scala framework for running experiments with allenai/deep_qa,False,2017-05-02T15:42:14Z
+allenai/deepfigures-open,false,master,https://github.com/allenai/deepfigures-open,Python,Apache-2.0,,"Companion code to the paper ""Extracting Scientific Figures with Distantly Supervised Neural Networks"" 🤖",False,2022-06-14T16:07:48Z
+allenai/design,false,main,https://github.com/allenai/design,HTML,Apache-2.0,,A set of design resources for Ai2,False,2026-12-09T21:48:36Z
+allenai/detr,true,master,https://github.com/allenai/detr,,Apache-2.0,,End-to-End Object Detection with Transformers,True,2020-08-05T14:01:04Z
+allenai/diagram-viz,true,master,https://github.com/allenai/diagram-viz,JavaScript,Apache-2.0,,Simple diagram extraction visualizer,False,2017-02-07T01:29:11Z
+allenai/discoverybench,false,main,https://github.com/allenai/discoverybench,Python,NOASSERTION,,Discovering Data-driven Hypotheses in the Wild,False,2025-06-09T04:42:01Z
+allenai/discoveryworld,false,main,https://github.com/allenai/discoveryworld,Python,Apache-2.0,"language-agent, llm, scientific-discovery, text-based-game",A virtual environment for developing and evaluating automated scientific discovery agents.,False,2025-03-10T22:44:30Z
+allenai/disturb-free,false,main,https://github.com/allenai/disturb-free,Python,NOASSERTION,,Towards Disturbance-Free Visual Mobile Manipulation - WACV 2023,False,2022-12-06T06:01:12Z
+allenai/dnw,false,master,https://github.com/allenai/dnw,Python,NOASSERTION,"computer-vision, machine-learning, neural-networks",Discovering Neural Wirings (https://arxiv.org/abs/1906.00586),False,2026-03-05T23:29:00Z
+allenai/docker-headless-vnc-container,true,master,https://github.com/allenai/docker-headless-vnc-container,Shell,Apache-2.0,,Collection of Docker images with headless VNC environments,True,2018-10-31T21:47:53Z
+allenai/document-qa,false,master,https://github.com/allenai/document-qa,Python,Apache-2.0,,,False,2024-02-04T03:28:02Z
+allenai/dolma,false,main,https://github.com/allenai/dolma,Python,Apache-2.0,"data-processing, large-language-models, llm, machile-learning, nlp",Data and tools for generating and inspecting OLMo pre-training data.,False,2026-08-24T23:21:57Z
+allenai/dolma3,false,main,https://github.com/allenai/dolma3,Python,Apache-2.0,,,False,2026-04-20T13:58:09Z
+allenai/dont-stop-pretraining,false,master,https://github.com/allenai/dont-stop-pretraining,Python,,"natural-language-processing, pretrained-language-model",Code associated with the Don't Stop Pretraining ACL 2020 paper,False,2021-11-15T20:21:06Z
+allenai/DPR,true,master,https://github.com/allenai/DPR,Python,NOASSERTION,,Dense Passage Retriever - is a set of tools and models for open domain Q&A task.,True,2020-07-09T22:23:00Z
+allenai/dqa-net,false,master,https://github.com/allenai/dqa-net,Python,Apache-2.0,,"Diagram question answering system described in ""A Diagram is Worth a Dozen Images""",False,2017-04-11T22:13:55Z
+allenai/dr-tulu2,false,main,https://github.com/allenai/dr-tulu2,Python,Apache-2.0,,DR Tulu 2: Scaling Simulated Environments for Deep Research Agents,False,2026-12-03T23:20:51Z
+allenai/dracula,false,main,https://github.com/allenai/dracula,Python,Apache-2.0,,"Official implementation of ""DRACULA: Hunting for the Actions Users Want Deep Research Agents to Execute""",False,2026-04-16T22:45:12Z
+allenai/draft-js-plugins,true,master,https://github.com/allenai/draft-js-plugins,JavaScript,MIT,,"React Plugin Architecture for Draft.js including Slack-Like Emojis, FB-Like Mentions and Stickers",True,2018-10-31T21:42:14Z
+allenai/DrawEduMath,false,main,https://github.com/allenai/DrawEduMath,Python,Apache-2.0,,Can VLMs understand students' hand-drawn math work?,False,2026-01-20T02:04:54Z
+allenai/dream,false,main,https://github.com/allenai/dream,Jupyter Notebook,Apache-2.0,,,False,2024-09-02T20:00:30Z
+allenai/drop-leaderboard-example,true,master,https://github.com/allenai/drop-leaderboard-example,Python,,,An example submission to the AllenAI DROP leaderboard,False,2019-05-04T16:54:27Z
+allenai/drug-combo-extraction,false,main,https://github.com/allenai/drug-combo-extraction,Python,,,,False,2022-10-20T18:14:14Z
+allenai/duplodocus,false,main,https://github.com/allenai/duplodocus,Rust,Apache-2.0,,Tooling for exact and MinHash deduplication of large-scale text datasets,False,2026-11-07T20:22:13Z
+allenai/dynet,true,master,https://github.com/allenai/dynet,C++,Apache-2.0,,Dynamic neural network library,True,2018-10-31T21:28:08Z
+allenai/easy-to-hard-generalization,false,main,https://github.com/allenai/easy-to-hard-generalization,Python,Apache-2.0,,"Code for the arXiv preprint ""The Unreasonable Effectiveness of Easy Training Data""",False,2024-01-17T18:34:47Z
+allenai/eccv_imagenet_temp,true,master,https://github.com/allenai/eccv_imagenet_temp,Lua,,,,False,2016-03-10T02:42:24Z
+allenai/efficiency-pentathlon,false,main,https://github.com/allenai/efficiency-pentathlon,Python,Apache-2.0,,,False,2023-08-27T22:21:35Z
+allenai/elastic,false,master,https://github.com/allenai/elastic,Python,Apache-2.0,,,False,2019-04-09T00:54:10Z
+allenai/elasticsearch-hadoop,false,v5.5.0-ai2,https://github.com/allenai/elasticsearch-hadoop,Java,Apache-2.0,,:elephant: Elasticsearch real-time search and analytics natively integrated with Hadoop,True,2021-03-04T22:55:24Z
+allenai/EmbeddingRecycling,false,main,https://github.com/allenai/EmbeddingRecycling,Python,Apache-2.0,"efficient-nlp, machine-learning, natural-language-processing, nlp, transfer-learning-nlp",Embedding Recycling for Language models,False,2023-07-11T16:52:49Z
+allenai/embodied-clip,false,main,https://github.com/allenai/embodied-clip,Python,Apache-2.0,,Official codebase for EmbCLIP,False,2023-06-16T01:45:58Z
+allenai/EMO,false,main,https://github.com/allenai/EMO,HTML,Apache-2.0,,,False,2026-12-01T23:52:46Z
+allenai/encoder-agnostic-adaptation,true,master,https://github.com/allenai/encoder-agnostic-adaptation,Python,MIT,,Encoder-Agnostic Adaptation for Conditional Language Generation,True,2020-01-07T22:45:04Z
+allenai/entailment_bank,false,main,https://github.com/allenai/entailment_bank,Python,Apache-2.0,,,False,2022-11-05T01:00:20Z
+allenai/EquationTree,true,master,https://github.com/allenai/EquationTree,Python,,,Equation tree parsing using pyparsing CFG,False,2015-07-01T23:51:47Z
+allenai/eslint-config-varnish,true,master,https://github.com/allenai/eslint-config-varnish,JavaScript,Apache-2.0,,Common linting and formatter definitions for Varnish projects,False,2021-11-29T20:17:22Z
+allenai/essential-terms,false,stand-alone,https://github.com/allenai/essential-terms,Scala,,,"""Learning What is Essential in Questions"", CoNLL, 2017",False,2018-08-03T23:13:21Z
+allenai/ethical-interventions,false,main,https://github.com/allenai/ethical-interventions,Python,Apache-2.0,,Linguistic Ethical Interventions (LEI) 🌺,False,2021-07-01T18:03:15Z
+allenai/evaluation-interfaces,true,main,https://github.com/allenai/evaluation-interfaces,HTML,Apache-2.0,,Evaluation interfaces for generative models,False,2021-03-24T17:00:25Z
+allenai/everyday-things,false,main,https://github.com/allenai/everyday-things,Jupyter Notebook,Apache-2.0,,,False,2023-12-06T01:34:46Z
+allenai/explain-aloud,false,main,https://github.com/allenai/explain-aloud,Python,Apache-2.0,,,False,2026-11-16T23:26:44Z
+allenai/fairseq,false,main,https://github.com/allenai/fairseq,Python,MIT,,Facebook AI Research Sequence-to-Sequence Toolkit written in Python.,True,2026-06-03T20:58:07Z
+allenai/faithful-nmn,false,master,https://github.com/allenai/faithful-nmn,Python,Apache-2.0,,Evaluating and improving the faithfulness of the interpretations offered by Neural Module Networks,False,2023-06-12T21:27:44Z
+allenai/fastText,false,master,https://github.com/allenai/fastText,C++,NOASSERTION,,Library for fast text representation and classification.,True,2016-10-19T00:27:54Z
+allenai/feb,false,main,https://github.com/allenai/feb,HTML,Apache-2.0,,"Code associated with the paper: ""Few-Shot Self-Rationalization with Natural Language Prompts""",False,2022-04-27T03:58:46Z
+allenai/fermi,false,main,https://github.com/allenai/fermi,Python,,,,False,2021-11-10T05:28:19Z
+allenai/few-shot-comet,false,master,https://github.com/allenai/few-shot-comet,Python,,,"Repo for ""Analyzing Commonsense Emergence in Few-shot Knowledge Models"" (AKBC 2021)",False,2022-01-18T01:29:33Z
+allenai/few_shot_explanations,false,main,https://github.com/allenai/few_shot_explanations,HTML,Apache-2.0,,"Code for NAACL 2022 paper ""Reframing Human-AI Collaboration for Generating Free-Text Explanations""",False,2023-04-28T18:22:33Z
+allenai/figura11y,false,main,https://github.com/allenai/figura11y,TypeScript,Apache-2.0,,AI Assistance for Writing Scientific Alt Text,False,2024-02-07T15:49:28Z
+allenai/figureseer,false,master,https://github.com/allenai/figureseer,MATLAB,GPL-2.0,,,False,2020-05-15T15:01:58Z
+allenai/fileheap-client,false,main,https://github.com/allenai/fileheap-client,Go,Apache-2.0,,Golang REST client for the FileHeap data service.,False,2022-04-28T18:40:31Z
+allenai/FineGrainedRLHF,false,main,https://github.com/allenai/FineGrainedRLHF,Python,Apache-2.0,,,False,2025-01-06T19:00:52Z
+allenai/flex,false,main,https://github.com/allenai/flex,Python,Apache-2.0,,"Few-shot NLP benchmark for unified, rigorous eval",False,2022-07-12T07:45:40Z
+allenai/FlexOlmo,false,main,https://github.com/allenai/FlexOlmo,Python,Apache-2.0,,Code and training scripts for FlexOlmo,False,2026-04-20T15:54:23Z
+allenai/fluid-benchmarking,false,main,https://github.com/allenai/fluid-benchmarking,Python,Apache-2.0,,Fluid Language Model Benchmarking,False,2025-09-16T04:02:11Z
+allenai/fm-cheatsheet,false,main,https://github.com/allenai/fm-cheatsheet,JavaScript,,,Website for hosting the Open Foundation Models Cheat Sheet.,False,2025-05-07T15:39:52Z
+allenai/forces,false,master,https://github.com/allenai/forces,Lua,NOASSERTION,,,False,2017-02-01T19:28:16Z
+allenai/ForeCite,false,master,https://github.com/allenai/ForeCite,Python,Apache-2.0,,,False,2022-09-16T18:20:44Z
+allenai/genesys,false,main,https://github.com/allenai/genesys,Python,Apache-2.0,,Source code and utilities for the Genesys distributed language model architecture discovery system.,False,2026-07-24T17:14:54Z
+allenai/genia-dependency-trees,false,master,https://github.com/allenai/genia-dependency-trees,CSS,NOASSERTION,,"Universal Dependencies (v1.0) for the GENIA 1.0 Treebank, along with additional raw abstracts and metadata.",False,2020-05-11T20:50:39Z
+allenai/genie-worker-scoring,false,main,https://github.com/allenai/genie-worker-scoring,Python,Apache-2.0,,automatic crowdsourcing spammer detection,False,2022-11-08T23:45:43Z
+allenai/GeoServer,true,master,https://github.com/allenai/GeoServer,Python,,,Web framework for GeoSolver,True,2017-02-03T21:44:18Z
+allenai/geosolver,true,master,https://github.com/allenai/geosolver,Python,,,geometry question solver with functional programming,True,2017-02-03T21:26:55Z
+allenai/global_fishing_capacity_detector,false,main,https://github.com/allenai/global_fishing_capacity_detector,Python,Apache-2.0,,,False,2025-04-11T15:53:19Z
+allenai/go-swaggerui,true,main,https://github.com/allenai/go-swaggerui,Go,Apache-2.0,,"Embedded, self-hosted swagger-ui for go servers",True,2021-08-20T22:28:33Z
+allenai/gooaq,false,main,https://github.com/allenai/gooaq,Python,,,"Question-answers, collected from Google",False,2021-07-23T17:14:46Z
+allenai/gpv-1,false,main,https://github.com/allenai/gpv-1,Jupyter Notebook,Apache-2.0,,A task-agnostic vision-language architecture as a step towards General Purpose Vision,False,2021-07-14T20:14:27Z
+allenai/gpv2,false,main,https://github.com/allenai/gpv2,Python,Apache-2.0,,,False,2022-03-07T18:22:43Z
+allenai/gpv2-web10k,false,master,https://github.com/allenai/gpv2-web10k,Python,Apache-2.0,,Download Web-10K data by querying Bing Image Search,False,2022-02-01T21:22:36Z
+allenai/grapal-website,true,master,https://github.com/allenai/grapal-website,Ruby,,,"GrapAL landing page, user guide & documentation",False,2020-06-26T20:47:02Z
+allenai/grit_official,false,main,https://github.com/allenai/grit_official,Jupyter Notebook,Apache-2.0,,Official repository for the General Robust Image Task (GRIT) Benchmark,False,2023-03-29T20:42:42Z
+allenai/grobid,false,master,https://github.com/allenai/grobid,Java,Apache-2.0,,A machine learning software for extracting information from scholarly documents,True,2026-11-20T22:07:46Z
+allenai/grpc-web,true,master,https://github.com/allenai/grpc-web,TypeScript,Apache-2.0,,gRPC Web implementation for Golang and TypeScript,True,2018-10-31T21:51:10Z
+allenai/gulp-cache-breaker,true,master,https://github.com/allenai/gulp-cache-breaker,JavaScript,Apache-2.0,,Gulp utility for producing unique urls to static resources for the purpose of ensuring a cache miss after deploying updates.,False,2019-12-04T05:25:55Z
+allenai/hackaton-realAndRational,true,master,https://github.com/allenai/hackaton-realAndRational,Python,,,,False,2014-08-08T21:27:47Z
+allenai/hci-alt-texts,false,main,https://github.com/allenai/hci-alt-texts,Jupyter Notebook,Apache-2.0,,Dataset and annotations for ASSETS 2022 publication,False,2022-10-06T22:11:36Z
+allenai/hidden-networks,false,master,https://github.com/allenai/hidden-networks,Python,Apache-2.0,,,False,2026-03-05T23:30:47Z
+allenai/hierplane,true,master,https://github.com/allenai/hierplane,JavaScript,Apache-2.0,,"A tool for visualizing trees, tailored specifically to the analysis of parse trees.",False,2020-08-06T18:25:09Z
+allenai/Holodeck,false,main,https://github.com/allenai/Holodeck,Python,Apache-2.0,"3d-environment, ai2-thor, generative-ai, large-language-models, text-to-3d, unity",CVPR 2024: Language Guided Generation of 3D Embodied AI Environments.,False,2025-04-02T15:01:15Z
+allenai/homebrew-beaker,true,main,https://github.com/allenai/homebrew-beaker,Ruby,Apache-2.0,,Homebrew tap for installing Beaker,False,2022-04-25T18:09:49Z
+allenai/homebrew-s6ui,false,main,https://github.com/allenai/homebrew-s6ui,Ruby,Apache-2.0,,Homebrew tap to install allenai/s6ui,False,2026-03-12T19:41:57Z
+allenai/href,false,dev,https://github.com/allenai/href,Python,,,,False,2025-07-24T04:46:17Z
+allenai/HyBayes,false,master,https://github.com/allenai/HyBayes,Python,Apache-2.0,,Bayesian Assessment of Hypotheses,False,2023-07-06T21:48:01Z
+allenai/hybrid-preferences,false,main,https://github.com/allenai/hybrid-preferences,Python,,"dpo, language-model, reward-modeling, rlhf",Learning to route instances for Human vs AI Feedback (ACL Main '25),False,2025-07-23T03:36:45Z
+allenai/hyper-task-descriptions,false,main,https://github.com/allenai/hyper-task-descriptions,Python,Apache-2.0,,Learning adapter weights from task descriptions,False,2023-11-12T18:55:58Z
+allenai/hyperdecoders,false,main,https://github.com/allenai/hyperdecoders,Python,Apache-2.0,,Codebase for Hyperdecoders https://arxiv.org/abs/2203.08304,False,2022-10-11T22:07:15Z
+allenai/iconary,false,main,https://github.com/allenai/iconary,Python,Apache-2.0,,,False,2023-11-15T07:21:25Z
+allenai/IFBench,false,main,https://github.com/allenai/IFBench,Python,Apache-2.0,,,False,2026-12-03T20:59:02Z
+allenai/ike,true,master,https://github.com/allenai/ike,Scala,Apache-2.0,,Build tables of information by extracting facts from indexed text corpora via a simple and effective query language.,False,2019-05-06T22:04:22Z
+allenai/image-builder,true,main,https://github.com/allenai/image-builder,,,,GitHub Action that builds Beaker images,True,2021-03-22T17:44:38Z
+allenai/imSitu,true,master,https://github.com/allenai/imSitu,Python,,,"Support, annotation, evaluation, and baseline models for the imSitu dataset.",True,2019-08-08T18:26:10Z
+allenai/infinigram-api,false,main,https://github.com/allenai/infinigram-api,Python,Apache-2.0,,,False,2026-12-09T21:45:31Z
+allenai/inflevel,false,main,https://github.com/allenai/inflevel,Python,Apache-2.0,,,False,2024-07-26T23:37:35Z
+allenai/instructLF,false,main,https://github.com/allenai/instructLF,Python,Apache-2.0,,,False,2025-06-11T07:30:22Z
+allenai/intent-aware-lfqa,false,main,https://github.com/allenai/intent-aware-lfqa,Python,Apache-2.0,,,False,2026-08-06T23:52:05Z
+allenai/interactron,false,main,https://github.com/allenai/interactron,Python,Apache-2.0,,A Model for Embodied Adaptive Object Detection,False,2022-07-26T07:40:54Z
+allenai/interscript,false,main,https://github.com/allenai/interscript,HTML,Apache-2.0,,The InterScript dataset contains interactive user feedback on scripts generated by a T5-XXL model.,False,2021-12-15T02:42:08Z
+allenai/ir_datasets,false,master,https://github.com/allenai/ir_datasets,Python,Apache-2.0,"dataset, information-retrieval, ir",Provides a common interface to many IR ranking datasets.,False,2026-05-28T09:57:57Z
+allenai/iSEE,false,main,https://github.com/allenai/iSEE,Python,Apache-2.0,,Intepretability method to find what navigation agents learn,False,2022-06-16T16:17:31Z
+allenai/iterative-search-semparse,true,master,https://github.com/allenai/iterative-search-semparse,Python,,,,False,2018-12-20T22:13:30Z
+allenai/JigsawPuzzleSolver,true,master,https://github.com/allenai/JigsawPuzzleSolver,Jupyter Notebook,,,,True,2019-04-24T20:41:55Z
+allenai/jon-playground,true,main,https://github.com/allenai/jon-playground,TypeScript,,,,False,2022-01-13T22:08:02Z
+allenai/jverbnet,true,master,https://github.com/allenai/jverbnet,Java,NOASSERTION,,JVerbNet from http://projects.csail.mit.edu/jverbnet/,False,2020-06-21T18:37:49Z
+allenai/KaTeX,true,master,https://github.com/allenai/KaTeX,JavaScript,MIT,,Fast math typesetting for the web.,True,2021-07-05T14:56:39Z
+allenai/kb,false,master,https://github.com/allenai/kb,Python,Apache-2.0,,KnowBert -- Knowledge Enhanced Contextual Word Representations,False,2020-06-02T18:07:09Z
+allenai/kenlm,true,master,https://github.com/allenai/kenlm,C++,NOASSERTION,,KenLM: Faster and Smaller Language Model Queries,True,2016-08-30T14:10:30Z
+allenai/kernel-fun,false,main,https://github.com/allenai/kernel-fun,Python,Apache-2.0,,"CuTe/Triton kernels for linear-attention ops (KDA chunk kernel, KDA short conv), as drop-in replacements for flash-linear-attention. Release artifact of allenai/kernel-fun-dev.",False,2026-09-11T16:32:17Z
+allenai/kubernetes-ec2-autoscaler,true,master,https://github.com/allenai/kubernetes-ec2-autoscaler,Python,MIT,,A batch-optimized scaling manager for Kubernetes,True,2017-06-07T20:13:00Z
+allenai/kubernetes-initializer-python,true,master,https://github.com/allenai/kubernetes-initializer-python,Python,Apache-2.0,,A library for Python to make it easy to write Kubernetes initializers.,False,2017-09-05T20:50:16Z
+allenai/label_rationale_association,false,main,https://github.com/allenai/label_rationale_association,Python,Apache-2.0,,"Code for EMNLP 2021 paper ""Measuring Association Between Labels and Free-Text Rationales""",False,2023-09-12T19:19:04Z
+allenai/language_fragments,false,main,https://github.com/allenai/language_fragments,Python,Apache-2.0,,,False,2024-08-28T22:18:52Z
+allenai/LaTeXML,true,master,https://github.com/allenai/LaTeXML,Perl,NOASSERTION,,LaTeXML: a TeX and LaTeX to XML/HTML/ePub/MathML translator.,True,2021-03-18T03:44:26Z
+allenai/layout-parser,false,master,https://github.com/allenai/layout-parser,Python,Apache-2.0,,A Python Library for Document Layout Understanding,True,2026-06-04T17:40:16Z
+allenai/learning-curve,false,main,https://github.com/allenai/learning-curve,Jupyter Notebook,Apache-2.0,"classifiers, evaluation-metrics, ipython-notebook, machine-learning",Library for computing classifier Learning Curves & iPython notebooks to improve your learning curve for using Learning Curves for ML research and practice!,False,2021-05-28T01:01:31Z
+allenai/learning_from_interaction,true,master,https://github.com/allenai/learning_from_interaction,Python,Apache-2.0,,Learning about objects and their properties by interacting with them,False,2020-10-21T00:22:43Z
+allenai/lerobot,false,main,https://github.com/allenai/lerobot,Python,Apache-2.0,,🤗 LeRobot: Making AI for Robotics more accessible with end-to-end learning,True,2026-06-02T00:34:22Z
+allenai/lfmc,false,main,https://github.com/allenai/lfmc,Python,Apache-2.0,,Live Fuel Moisture Content (LFMC) from satellite data,False,2026-04-13T18:58:55Z
+allenai/lighthouse,false,main,https://github.com/allenai/lighthouse,Python,Apache-2.0,,distance to the nearest coastline is all you need.,False,2025-12-12T05:54:01Z
+allenai/Lila,false,main,https://github.com/allenai/Lila,TeX,CC-BY-4.0,,A unified benchmark for math reasoning,False,2023-01-25T18:54:01Z
+allenai/lingua-rs,true,main,https://github.com/allenai/lingua-rs,,Apache-2.0,,"The most accurate natural language detection library for Rust, suitable for long and short text alike",True,2023-03-29T17:03:51Z
+allenai/llm-research-survey,false,main,https://github.com/allenai/llm-research-survey,R,Apache-2.0,,,False,2025-08-08T05:56:03Z
+allenai/lm-explorer,false,master,https://github.com/allenai/lm-explorer,Python,Apache-2.0,,interactive explorer for language models,False,2022-02-07T21:35:32Z
+allenai/logistic_regression,true,master,https://github.com/allenai/logistic_regression,Python,,,A logistic regression baseline for text classification,False,2020-02-24T18:14:17Z
+allenai/longformer,false,master,https://github.com/allenai/longformer,Python,Apache-2.0,,Longformer: The Long-Document Transformer,False,2023-02-08T02:52:14Z
+allenai/lumos,false,main,https://github.com/allenai/lumos,Python,MIT,"decision-making, grounding, language-agent, maths, planning, question-answering, reasoning, web-agent","Code and data for ""Lumos: Learning Agents with Unified Data, Modular Design, and Open-Source LLMs""",False,2024-03-19T07:56:29Z
+allenai/m-vole,false,main,https://github.com/allenai/m-vole,Python,NOASSERTION,,"Code base for the paper ""Object Manipulation via Visual Target Localization"", Joint work by Kiana Ehsani, Ali Farhadi, Ani Kembhavi, Roozbeh Mottaghi",False,2022-07-21T00:43:32Z
+allenai/mabwiser,false,master,https://github.com/allenai/mabwiser,Python,Apache-2.0,,[IJAIT 2021] MABWiser: Contextual Multi-Armed Bandits Library,True,2025-08-19T11:48:05Z
+allenai/macaw,false,main,https://github.com/allenai/macaw,Python,Apache-2.0,,Multi-angle c(q)uestion answering,False,2022-08-22T13:19:41Z
+allenai/MacGyver,false,main,https://github.com/allenai/MacGyver,Python,Apache-2.0,,Code and Data for the NAACL 24 paper: MacGyver: Are Large Language Models Creative Problem Solvers?,False,2024-03-26T21:16:22Z
+allenai/magellan,true,master,https://github.com/allenai/magellan,Python,Apache-2.0,,A CLI for creating and querying an Elasticsearch cluster populated with the CORD-19 dataset.,False,2022-12-08T03:50:32Z
+allenai/maldives_ecosystem_mapping,false,main,https://github.com/allenai/maldives_ecosystem_mapping,,Apache-2.0,,,False,2024-11-11T23:26:41Z
+allenai/maniflow,false,main,https://github.com/allenai/maniflow,Python,MIT,,[CoRL 2025] ManiFlow: A General Robot Manipulation Policy via Consistency Flow Training,True,2025-11-24T18:59:41Z
+allenai/maniflow-tb,false,main,https://github.com/allenai/maniflow-tb,Python,Apache-2.0,,Maniflow multi-modal low-level action model for ToyBlocks FoundationWorlds,False,2026-11-09T15:18:10Z
+allenai/manipulathor,true,main,https://github.com/allenai/manipulathor,Jupyter Notebook,NOASSERTION,"ai2thor-environment, embodied-ai, manipulathor, object-manipulation","ManipulaTHOR, a framework that facilitates visual manipulation of objects using a robotic arm",False,2023-02-07T19:09:04Z
+allenai/marg-reviewer,false,master,https://github.com/allenai/marg-reviewer,Python,Apache-2.0,,Code/data for MARG (multi-agent review generation),False,2026-03-05T21:06:05Z
+allenai/mathfish,false,main,https://github.com/allenai/mathfish,Python,Apache-2.0,,,False,2024-08-09T06:53:17Z
+allenai/mcp-tool-eval,false,main,https://github.com/allenai/mcp-tool-eval,Python,Apache-2.0,,,False,2025-11-20T15:40:10Z
+allenai/medicat,false,master,https://github.com/allenai/medicat,Python,Apache-2.0,,"Dataset of medical images, captions, subfigure-subcaption annotations, and inline textual references",False,2026-02-19T20:27:49Z
+allenai/meta-eval,true,master,https://github.com/allenai/meta-eval,Scala,,,Tools to evaluate accuracies of various (research papers') metadata extraction libraries,False,2015-12-10T00:54:02Z
+allenai/mice,false,main,https://github.com/allenai/mice,Python,,,,False,2022-11-08T22:10:59Z
+allenai/miles-olmo-core,false,main,https://github.com/allenai/miles-olmo-core,Python,Apache-2.0,,,False,2026-12-03T18:46:48Z
+allenai/mini-swe-agent,false,main,https://github.com/allenai/mini-swe-agent,Python,MIT,,"The 100 line AI agent that solves GitHub issues or helps you in your command line. Radically simple, no huge configs, no giant monorepo—but scores >74% on SWE-bench verified!",True,2026-03-07T23:07:49Z
+allenai/missing-fact,true,main,https://github.com/allenai/missing-fact,Python,Apache-2.0,,Repository for the What's Missing EMNLP'19 paper,False,2021-03-12T22:01:59Z
+allenai/ml,true,master,https://github.com/allenai/ml,Java,Apache-2.0,"crf, java, lombok",Re-usable low-level ML components,False,2018-10-31T21:34:54Z
+allenai/mmc4,false,main,https://github.com/allenai/mmc4,Python,MIT,,MultimodalC4 is a multimodal extension of c4 that interleaves millions of images with text.,False,2025-03-19T19:39:01Z
+allenai/mmda,false,main,https://github.com/allenai/mmda,Jupyter Notebook,Apache-2.0,,multimodal document analysis,False,2026-05-14T14:28:11Z
+allenai/mmdetection,true,master,https://github.com/allenai/mmdetection,,Apache-2.0,,OpenMMLab Detection Toolbox and Benchmark,True,2021-02-04T13:25:22Z
+allenai/mocha-leaderboard,true,master,https://github.com/allenai/mocha-leaderboard,,,,,True,2021-10-14T19:07:10Z
+allenai/modularqa,false,main,https://github.com/allenai/modularqa,,Apache-2.0,,Code for ModularQA,False,2021-06-08T22:31:24Z
+allenai/molmo,false,main,https://github.com/allenai/molmo,Python,Apache-2.0,,Code for the Molmo Vision-Language Model,False,2024-12-12T17:37:41Z
+allenai/molmo-motion,false,main,https://github.com/allenai/molmo-motion,Python,Apache-2.0,,,False,2026-10-19T18:34:55Z
+allenai/molmo-utils,false,main,https://github.com/allenai/molmo-utils,Python,Apache-2.0,,A set of helper functions for processing and integrating visual inputs with Molmo,False,2025-12-15T22:22:04Z
+allenai/molmo2,false,main,https://github.com/allenai/molmo2,Python,Apache-2.0,,Code for the Molmo2 Vision-Language Model,False,2026-03-18T17:55:55Z
+allenai/molmo3,false,main,https://github.com/allenai/molmo3,,Apache-2.0,,,False,2026-12-01T16:54:53Z
+allenai/molmo3-vllm,false,main,https://github.com/allenai/molmo3-vllm,Python,Apache-2.0,,,False,2026-12-10T20:18:03Z
+allenai/molmoact,false,main,https://github.com/allenai/molmoact,Python,Apache-2.0,,Official Repository for MolmoAct,False,2026-05-11T18:26:49Z
+allenai/molmoact2,false,main,https://github.com/allenai/molmoact2,Python,Apache-2.0,,Official Repository for MolmoAct2,False,2026-10-02T00:08:44Z
+allenai/MolmoBot,false,main,https://github.com/allenai/MolmoBot,Python,Apache-2.0,"manipulation, mobile-manipulation, robotics, sim2real, simulation","Code and website for ""MolmoB0T: Large-Scale Simulation Enables Zero-Shot Manipulation"".",False,2026-11-23T21:01:20Z
+allenai/MolmoPoint-GUISyn,false,main,https://github.com/allenai/MolmoPoint-GUISyn,Python,Apache-2.0,,Synthetic GUI Pointing Data Generation,False,2026-04-13T18:16:29Z
+allenai/molmospaces,false,main,https://github.com/allenai/molmospaces,Python,NOASSERTION,,An end-to-end open ecosystem for robot learning,False,2026-12-12T00:32:02Z
+allenai/molmospaces-resources,false,main,https://github.com/allenai/molmospaces-resources,Python,Apache-2.0,,Resource manager for MolmoSpaces,False,2026-09-09T14:39:32Z
+allenai/molmospaces_policy_zoo,false,main,https://github.com/allenai/molmospaces_policy_zoo,Python,Apache-2.0,,Policy zoo for data generation + evaluation in MolmoSpaces,False,2026-06-16T17:13:01Z
+allenai/molmoweb,false,main,https://github.com/allenai/molmoweb,Python,Apache-2.0,,,False,2026-12-10T21:36:00Z
+allenai/mosaic-leaderboard,true,master,https://github.com/allenai/mosaic-leaderboard,Jupyter Notebook,Apache-2.0,,Leaderboard implementations for datasets produced by the Mosaic Team.,False,2023-07-06T22:01:30Z
+allenai/ms2,false,master,https://github.com/allenai/ms2,Python,Apache-2.0,,,False,2022-10-05T19:58:14Z
+allenai/mslr-annotated-dataset,false,main,https://github.com/allenai/mslr-annotated-dataset,Jupyter Notebook,Apache-2.0,,Human annotated dataset for MSLR summary quality,False,2023-05-18T00:14:18Z
+allenai/mslr-shared-task,false,main,https://github.com/allenai/mslr-shared-task,Jupyter Notebook,Apache-2.0,,Multidocument Summarization for Literature Review Shared Task 2022,False,2022-10-16T17:35:14Z
+allenai/mujoco,false,molmospaces,https://github.com/allenai/mujoco,C++,Apache-2.0,,,False,2026-07-28T03:26:59Z
+allenai/multicite,false,master,https://github.com/allenai/multicite,Python,,"citation-analysis, dataset, natural-language-processing",MultiCite code and data. Models are available on Huggingface.,False,2022-05-10T17:30:09Z
+allenai/multidoc_qa_eval,false,main,https://github.com/allenai/multidoc_qa_eval,Python,Apache-2.0,,,False,2025-05-20T17:57:15Z
+allenai/multimodalqa,false,master,https://github.com/allenai/multimodalqa,Python,,,,False,2022-10-12T15:25:32Z
+allenai/mup,false,main,https://github.com/allenai/mup,Python,Apache-2.0,,,False,2022-10-22T15:55:28Z
+allenai/naacl2021-longdoc-tutorial,false,main,https://github.com/allenai/naacl2021-longdoc-tutorial,Python,Apache-2.0,,,False,2021-08-03T22:49:54Z
+allenai/natural-instructions,false,master,https://github.com/allenai/natural-instructions,Python,Apache-2.0,,Expanding natural instructions,False,2023-12-11T12:28:49Z
+allenai/natural-instructions-v1,false,main,https://github.com/allenai/natural-instructions-v1,Python,Apache-2.0,,Benchmarking Generalization to New Tasks from Natural Language Instructions,False,2021-07-02T20:57:49Z
+allenai/natural-perturbations,false,master,https://github.com/allenai/natural-perturbations,,,,Natural Perturbation for Robust Question Answering,False,2020-04-07T01:29:30Z
+allenai/neural-wire-viz,true,master,https://github.com/allenai/neural-wire-viz,JavaScript,Apache-2.0,,Javascript library for visualizing dynamic neural networks across time.,False,2019-12-09T20:34:23Z
+allenai/Neural_DRS,true,master,https://github.com/allenai/Neural_DRS,Python,MIT,,This repository includes the code for neural DRS parsing,True,2021-02-02T17:44:27Z
+allenai/neurodiscoverybench,false,main,https://github.com/allenai/neurodiscoverybench,Python,Apache-2.0,,,False,2026-01-29T04:12:37Z
+allenai/newtonian,false,master,https://github.com/allenai/newtonian,Lua,NOASSERTION,,,False,2016-08-31T17:01:23Z
+allenai/nlphighlights,true,master,https://github.com/allenai/nlphighlights,JavaScript,NOASSERTION,,"Website for the NLP Highlights podcast, including transcriptions of each episode",False,2021-09-21T00:21:41Z
+allenai/nlpstack,false,master,https://github.com/allenai/nlpstack,Scala,,,"NLP toolkit (tokenizer, POS-tagger, parser, etc.)",False,2017-04-08T00:10:40Z
+allenai/nlpweb,true,master,https://github.com/allenai/nlpweb,Scala,,,A demonstration of various NLP tools.,True,2014-01-17T23:52:03Z
+allenai/nlvr,true,master,https://github.com/allenai/nlvr,Python,CC-BY-SA-4.0,,"Cornell NLVR is a natural language grounding dataset with 92K examples. Each example shows an image and a sentence describing it, and is annotated with the truth-value of the sentence.",True,2018-01-07T13:22:32Z
+allenai/node-express.recipe,true,master,https://github.com/allenai/node-express.recipe,CSS,GPL-2.0,,A simple recipe for a NodeJS based express web-server.,False,2014-10-15T16:22:06Z
+allenai/noncompliance,false,main,https://github.com/allenai/noncompliance,Python,MIT,,"This repository contains data, code and models for contextual noncompliance.",False,2024-07-18T16:26:44Z
+allenai/nora_lib,false,main,https://github.com/allenai/nora_lib,Python,Apache-2.0,,,False,2026-12-10T20:17:28Z
+allenai/novelty-eval,false,main,https://github.com/allenai/novelty-eval,Python,Apache-2.0,"ai-for-science, ai-scientist, benchmark, dataset, ideation, llm-as-judge, llm-evaluation, novelty-detection, peer-review","Benchmark and controlled study of LLM-based novelty judges for research ideas. Code and data for ""Old Ideas, Novel Problems"" (arXiv 2610.02022)",False,2026-10-26T15:19:31Z
+allenai/numglue,false,main,https://github.com/allenai/numglue,,NOASSERTION,,NumGLUE: A Suite of Fundamental yet Challenging Mathematical Reasoning Tasks,False,2022-05-10T16:34:58Z
+allenai/oapi-codegen,false,master,https://github.com/allenai/oapi-codegen,,Apache-2.0,,Generate Go client and server boilerplate from OpenAPI 3 specifications,True,2021-08-12T01:17:29Z
+allenai/oasp-website,true,master,https://github.com/allenai/oasp-website,HTML,,,The home page for the OASP.,False,2021-03-19T17:43:18Z
+allenai/objathor,false,main,https://github.com/allenai/objathor,Python,Apache-2.0,,Python package for importing and loading external assets into AI2THOR,False,2026-01-05T13:25:54Z
+allenai/objaverse-rendering,false,main,https://github.com/allenai/objaverse-rendering,Python,Apache-2.0,"3d, ai, blender, objaverse",📷 Scripts for rendering Objaverse,False,2023-08-17T18:29:00Z
+allenai/objaverse-xl,false,main,https://github.com/allenai/objaverse-xl,Python,Apache-2.0,"3d, blender, computer-vision, image-to-3d, objaverse, python, text-to-3d",🪐 Objaverse-XL is a Universe of 10M+ 3D Objects. Contains API Scripts for Downloading and Processing!,False,2024-08-27T17:45:06Z
+allenai/Object-Detection-Metrics,true,master,https://github.com/allenai/Object-Detection-Metrics,Python,MIT,,Most popular metrics used to evaluate object detection algorithms.,True,2021-03-05T16:34:57Z
+allenai/object-edit,false,main,https://github.com/allenai/object-edit,Python,NOASSERTION,,,False,2024-04-30T17:11:59Z
+allenai/object-nav-eval,false,main,https://github.com/allenai/object-nav-eval,Python,Apache-2.0,"ai2-thor, computer-vision, deep-learning, embodied-ai, objectnav",Evaluation tasks for ObjectNav models,False,2022-07-28T17:45:02Z
+allenai/ocp,false,master,https://github.com/allenai/ocp,,MIT,,https://opencatalystproject.org/,True,2020-12-11T00:27:08Z
+allenai/odinson,true,master,https://github.com/allenai/odinson,Scala,Apache-2.0,,,True,2020-06-09T11:12:44Z
+allenai/olmes,false,main,https://github.com/allenai/olmes,Python,Apache-2.0,,"Reproducible, flexible LLM evaluations",False,2026-03-24T17:47:10Z
+allenai/olmes-docker,false,main,https://github.com/allenai/olmes-docker,Python,Apache-2.0,,Execution environments for OLMES,False,2025-10-13T21:46:46Z
+allenai/olmicro,false,main,https://github.com/allenai/olmicro,Python,Apache-2.0,,,False,2026-12-01T02:45:24Z
+allenai/olmix,false,main,https://github.com/allenai/olmix,Python,Apache-2.0,,,False,2026-05-26T03:17:48Z
+allenai/OLMo,false,main,https://github.com/allenai/OLMo,Python,Apache-2.0,,"Modeling, training, eval, and inference code for OLMo",False,2025-11-24T19:13:15Z
+allenai/olmo-api,true,main,https://github.com/allenai/olmo-api,Python,Apache-2.0,,Deprecated: use https://github.com/allenai/playground,False,2026-10-09T16:50:01Z
+allenai/olmo-bonepick,false,main,https://github.com/allenai/olmo-bonepick,Python,Apache-2.0,data-processing,Tools to build fast quality classifiers for Olmo data filtering,False,2026-03-26T22:44:29Z
+allenai/olmo-cookbook,false,main,https://github.com/allenai/olmo-cookbook,Python,Apache-2.0,,OLMost every training recipe you need to perform data interventions with the OLMo family of models.,False,2026-07-21T19:09:14Z
+allenai/Olmo-core,false,main,https://github.com/allenai/Olmo-core,Python,Apache-2.0,,PyTorch building blocks for the OLMo ecosystem,False,2026-12-12T04:06:42Z
+allenai/olmo-eval,false,main,https://github.com/allenai/olmo-eval,Python,Apache-2.0,,,False,2026-12-12T08:18:52Z
+allenai/OLMo-Eval-Legacy,true,main,https://github.com/allenai/OLMo-Eval-Legacy,Python,Apache-2.0,,Evaluation suite for LLMs,False,2025-07-11T22:51:12Z
+allenai/OLMo-in-loop-evals,false,main,https://github.com/allenai/OLMo-in-loop-evals,Python,Apache-2.0,,Code for in-loop evaluation tasks used by the OLMo training team,False,2026-02-03T23:51:13Z
+allenai/OLMo-ladder,false,main,https://github.com/allenai/OLMo-ladder,Python,Apache-2.0,,Repository for task scaling laws using model ladders,False,2025-10-27T08:35:23Z
+allenai/olmo-sglang,false,main,https://github.com/allenai/olmo-sglang,Python,Apache-2.0,,,False,2026-11-25T21:46:59Z
+allenai/olmo-ui,true,main,https://github.com/allenai/olmo-ui,TypeScript,Apache-2.0,,Deprecated: use https://github.com/allenai/playground,False,2026-10-09T16:12:09Z
+allenai/OLMoASR,false,main,https://github.com/allenai/OLMoASR,Python,MIT,,An open-source implementation of Whisper,False,2025-10-29T17:10:17Z
+allenai/olmocr,false,main,https://github.com/allenai/olmocr,Python,Apache-2.0,,Toolkit for linearizing PDFs for LLM datasets/training,False,2026-03-25T17:52:37Z
+allenai/OLMoE,false,main,https://github.com/allenai/OLMoE,Jupyter Notebook,Apache-2.0,,OLMoE: Open Mixture-of-Experts Language Models,False,2025-09-23T10:59:17Z
+allenai/OLMoE.swift,false,main,https://github.com/allenai/OLMoE.swift,Swift,Apache-2.0,,,False,2025-04-14T18:19:09Z
+allenai/OlmoEarth-Feedback,true,main,https://github.com/allenai/OlmoEarth-Feedback,,,,Repo for collection of feedback on OlmoEarth,False,2026-01-28T16:59:19Z
+allenai/olmoearth_ml4rs_tutorial,false,main,https://github.com/allenai/olmoearth_ml4rs_tutorial,Jupyter Notebook,Apache-2.0,,,False,2026-05-15T19:28:13Z
+allenai/olmoearth_pretrain,false,main,https://github.com/allenai/olmoearth_pretrain,Python,NOASSERTION,,"Earth system foundation model data, training, and eval",False,2026-12-12T16:34:59Z
+allenai/olmoearth_pretrain_minimal,false,main,https://github.com/allenai/olmoearth_pretrain_minimal,Python,NOASSERTION,,,False,2026-12-11T18:37:17Z
+allenai/olmoearth_projects,false,main,https://github.com/allenai/olmoearth_projects,Python,NOASSERTION,,OlmoEarth projects,False,2026-12-12T16:24:33Z
+allenai/olmpool,false,main,https://github.com/allenai/olmpool,Python,Apache-2.0,,"Code for the paper ""Cracks in the Foundation: Seemingly Minor Architectural Choices Impact Long Context Extension""",False,2026-04-30T17:44:34Z
+allenai/omnigent,false,ai2-main,https://github.com/allenai/omnigent,Python,Apache-2.0,,"Ai2 fork of omnigent-ai/omnigent — not the official project. Omnigent is an open-source AI agent framework and meta-harness that orchestrates Claude Code, Codex, Cursor, Pi, and custom agents.",True,2026-11-19T00:53:46Z
+allenai/ontoemma,false,master,https://github.com/allenai/ontoemma,Python,,,An ontology matcher for matching entities between knowledgebases,False,2022-11-28T18:22:07Z
+allenai/oocmap,false,master,https://github.com/allenai/oocmap,C,Apache-2.0,,A file-backed dictionary for Python,False,2022-08-15T20:42:58Z
+allenai/open-instruct,false,main,https://github.com/allenai/open-instruct,Python,Apache-2.0,,AllenAI's post-training codebase,False,2026-12-10T20:57:30Z
+allenai/open-mds,false,main,https://github.com/allenai/open-mds,Python,Apache-2.0,,"The corresponding code for our paper: ""Exploring the Challenges of Open Domain Multi-Document Summarization"". Do not hesitate to open an issue if you run into any trouble!",False,2023-06-24T15:20:44Z
+allenai/open_vocab_semparse,true,master,https://github.com/allenai/open_vocab_semparse,TeX,,,Open vocabulary semantic parsing,False,2018-10-31T21:48:34Z
+allenai/OpenBookQA,false,main,https://github.com/allenai/OpenBookQA,Python,Apache-2.0,,"Code for experiments on OpenBookQA from the EMNLP 2018 paper ""Can a Suit of Armor Conduct Electricity? A New Dataset for Open Book Question Answering""",False,2021-03-12T22:05:32Z
+allenai/opencv,true,master,https://github.com/allenai/opencv,C++,NOASSERTION,,Open Source Computer Vision Library,True,2016-04-19T16:06:38Z
+allenai/openie-standalone,false,master,https://github.com/allenai/openie-standalone,Scala,NOASSERTION,,Quality information extraction at web scale. Edit,False,2017-04-20T21:31:21Z
+allenai/openpi-dataset,false,main,https://github.com/allenai/openpi-dataset,Python,MIT,,OpenPI dataset for tracking entities in open domain procedural text,False,2024-08-13T14:25:56Z
+allenai/openregex-scala,true,master,https://github.com/allenai/openregex-scala,Scala,LGPL-3.0,,A scala wrapper for OpenRegex.,True,2015-06-23T20:37:24Z
+allenai/openscilm,false,main,https://github.com/allenai/openscilm,Python,Apache-2.0,,Demo for https://arxiv.org/abs/2411.14199,False,2026-04-06T23:03:32Z
+allenai/pacer-docket-parser,false,master,https://github.com/allenai/pacer-docket-parser,Python,Apache-2.0,,,False,2022-01-11T18:50:34Z
+allenai/panda,false,main,https://github.com/allenai/panda,Python,Apache-2.0,,"Panda (""plan-and-act"") agent for Autonomous Scientific Discovery",False,2026-04-08T21:39:49Z
+allenai/paper-embedding-public-apis,false,master,https://github.com/allenai/paper-embedding-public-apis,,Apache-2.0,,Collection of public APIs for embedding scientific papers,False,2021-02-19T16:52:06Z
+allenai/paper-plain,false,main,https://github.com/allenai/paper-plain,Jupyter Notebook,,,,False,2022-02-28T19:51:34Z
+allenai/papermage,false,main,https://github.com/allenai/papermage,Python,Apache-2.0,"computer-vision, machine-learning, multimodal, natural-language-processing, pdf-processing, python, scientific-papers",library supporting NLP and CV research on scientific papers,False,2024-11-08T01:03:20Z
+allenai/PathNet,false,main,https://github.com/allenai/PathNet,Python,,,PathNet model for Multi-hop Reading Comprehension (https://arxiv.org/pdf/1811.01127.pdf),False,2021-05-25T17:46:43Z
+allenai/pawls,false,main,https://github.com/allenai/pawls,Python,Apache-2.0,,Software that makes labeling PDFs easy.,False,2026-10-26T23:55:47Z
+allenai/pdf-component-library,false,main,https://github.com/allenai/pdf-component-library,TypeScript,,,,False,2024-02-15T22:58:21Z
+allenai/pdfbox,true,trunk,https://github.com/allenai/pdfbox,Java,Apache-2.0,,Mirror of Apache PDFBox,True,2016-12-14T21:01:18Z
+allenai/pdffigures,false,master,https://github.com/allenai/pdffigures,C++,GPL-2.0,,"Command line tool to extract figures, tables, and captions from scholarly documents in PDF form.",False,2018-04-09T16:53:19Z
+allenai/pdffigures2,false,master,https://github.com/allenai/pdffigures2,Scala,Apache-2.0,,"Given a scholarly PDF, extract figures, tables, captions, and section titles.",False,2024-03-10T09:43:06Z
+allenai/pdfplumber,true,stable,https://github.com/allenai/pdfplumber,Python,MIT,,"Plumb a PDF for detailed information about each char, rectangle, line, et cetera — and easily extract text and tables.",True,2022-07-06T17:12:43Z
+allenai/peer-review-api-client,true,main,https://github.com/allenai/peer-review-api-client,Python,,,A simple client for AI2's Peer Review API,False,2023-01-29T05:09:11Z
+allenai/PeerRead,false,master,https://github.com/allenai/PeerRead,Python,,,"Data and code for Kang et al., NAACL 2018's paper titled ""A Dataset of Peer Reviews (PeerRead): Collection, Insights and NLP Applications""",False,2025-12-09T19:04:36Z
+allenai/persona-bias,false,main,https://github.com/allenai/persona-bias,Python,Apache-2.0,,,False,2024-05-06T05:25:15Z
+allenai/personalized-scholarqa-eval,false,main,https://github.com/allenai/personalized-scholarqa-eval,Python,Apache-2.0,,"Evaluation code for the paper ""Language Models Don't Know What You Want: Evaluating Personalization in Deep Research Needs Real Users""",False,2026-04-12T02:08:09Z
+allenai/peS2o,false,main,https://github.com/allenai/peS2o,Python,Apache-2.0,,Pretraining Efficiently on S2ORC!,False,2026-11-03T22:41:01Z
+allenai/pesto,true,master,https://github.com/allenai/pesto,JavaScript,GPL-2.0,,The perfect recipe for running integration tests of AngularJS based web applications.,False,2014-11-04T16:43:07Z
+allenai/phone2proc,false,main,https://github.com/allenai/phone2proc,Python,Apache-2.0,"ai2-thor, artificial-intelligence, computer-vision, embodied-ai, procthor, robotics",📱👉🏠 Perform conditional procedural generation to generate houses like your own!,False,2023-08-11T21:12:45Z
+allenai/pier,false,main,https://github.com/allenai/pier,Python,Apache-2.0,"coding-agent, evals, rl-environments",Workspace manager for coding agents. Interactively solve and develop Harbor tasks.,False,2026-12-09T10:34:16Z
+allenai/pinocchio,true,main,https://github.com/allenai/pinocchio,Python,,,,False,2023-05-24T04:40:47Z
+allenai/pipeline,true,master,https://github.com/allenai/pipeline,Scala,,,Library for building reproducible data pipelines to support experimentation,False,2015-12-16T16:37:40Z
+allenai/pipette,false,master,https://github.com/allenai/pipette,Python,Apache-2.0,,Experiment workflows for Python,False,2019-11-14T01:01:54Z
+allenai/pixmo-docs,false,main,https://github.com/allenai/pixmo-docs,Python,Apache-2.0,"synthetic-data, vision-language-model",ACL 2025: Synthetic data generation pipelines for text-rich images.,False,2025-03-01T21:40:10Z
+allenai/planteur-benchmark,false,main,https://github.com/allenai/planteur-benchmark,Python,MIT,,,False,2026-10-21T05:55:02Z
+allenai/PlaSma,false,main,https://github.com/allenai/PlaSma,Python,Apache-2.0,,"This is a repository for paper titled, PlaSma: Making Small Language Models Better Procedural Knowledge Models for (Counterfactual) Planning",False,2023-11-03T15:53:51Z
+allenai/pnp,false,master,https://github.com/allenai/pnp,Scala,Apache-2.0,,Probabilistic Neural Programming,False,2019-01-04T18:52:53Z
+allenai/PoliFormer,false,main,https://github.com/allenai/PoliFormer,Python,NOASSERTION,"corl-2024, embodied-ai, objectnav, rl",PoliFormer: Scaling On-Policy RL with Transformers Results in Masterful Navigators,False,2024-11-21T23:57:19Z
+allenai/poormanray,false,main,https://github.com/allenai/poormanray,Python,Apache-2.0,data-processing,poormanray is a collection of simple tools to manage cloud instances (EC2) and distribute jobs on them,False,2026-03-23T04:29:05Z
+allenai/prescience,false,main,https://github.com/allenai/prescience,Python,Apache-2.0,,PreScience: A Benchmark for Forecasting Scientific Contributions,False,2026-09-25T08:40:31Z
+allenai/PRIMER,false,main,https://github.com/allenai/PRIMER,Python,Apache-2.0,,The official code for PRIMERA: Pyramid-based Masked Sentence Pre-training for Multi-document Summarization,False,2022-11-04T13:49:35Z
+allenai/prior,false,main,https://github.com/allenai/prior,Python,Apache-2.0,"ai2thor, artificial-intelligence, datasets, deep-learning",🐍 A Python Package for Seamless Data Distribution in AI Workflows,False,2023-11-30T18:14:41Z
+allenai/processors-corenlp,true,master,https://github.com/allenai/processors-corenlp,Java,,,Natural Language Processors,True,2020-04-05T12:47:36Z
+allenai/procthor,false,main,https://github.com/allenai/procthor,Python,Apache-2.0,"ai2-thor, computer-vision, embodied-ai, procedural-generation, robotics",🏘️ Scaling Embodied AI by Procedurally Generating Interactive 3D Houses,False,2023-04-07T11:02:38Z
+allenai/procthor-10k,false,main,https://github.com/allenai/procthor-10k,Python,Apache-2.0,,The ProcTHOR-10K Houses Dataset,False,2022-12-14T00:56:12Z
+allenai/procthor-models,false,main,https://github.com/allenai/procthor-models,Python,Apache-2.0,,,False,2022-10-28T18:27:14Z
+allenai/procthor-rl,false,main,https://github.com/allenai/procthor-rl,Python,NOASSERTION,,RL training scripts for learning an agent using ProcTHOR.,False,2025-02-18T23:41:15Z
+allenai/promptable-behaviors,false,main,https://github.com/allenai/promptable-behaviors,Python,Apache-2.0,,Official Repository for 'Promptable Behaviors: Personalizing Multi-Objective Rewards from Human Preferences' (CVPR 2024),False,2024-03-29T11:43:48Z
+allenai/propara,false,master,https://github.com/allenai/propara,Python,Apache-2.0,dataset,ProPara (Process Paragraph Comprehension) dataset and models,False,2019-08-30T02:01:15Z
+allenai/pubmedextract,true,master,https://github.com/allenai/pubmedextract,Python,Apache-2.0,,extracting demographics from tables in pubmed papers,False,2020-09-24T17:30:57Z
+allenai/py-bottom-up-attention,true,master,https://github.com/allenai/py-bottom-up-attention,Python,Apache-2.0,,PyTorch bottom-up attention with Detectron2,True,2021-03-06T18:23:32Z
+allenai/pybart,false,master,https://github.com/allenai/pybart,Python,Apache-2.0,"natural-language-processing, nlp, python",Converter from UD-trees to BART representation,False,2024-03-06T07:37:53Z
+allenai/pycocoevalcap,true,master,https://github.com/allenai/pycocoevalcap,Python,NOASSERTION,,Python 3 support for the MS COCO caption evaluation tools,True,2021-01-07T15:32:17Z
+allenai/pyrobot,true,master,https://github.com/allenai/pyrobot,,MIT,,PyRobot: An Open Source Robotics Research Platform,True,2019-10-08T20:15:08Z
+allenai/pysofia,true,master,https://github.com/allenai/pysofia,C++,,,bindings for the sofia-ml machine learning library (http://code.google.com/p/sofia-ml/),True,2014-08-26T07:21:42Z
+allenai/pythia,false,master,https://github.com/allenai/pythia,Python,NOASSERTION,,A modular framework for vision & language multimodal research from Facebook AI Research (FAIR),True,2019-08-13T20:42:44Z
+allenai/python-package-template,false,main,https://github.com/allenai/python-package-template,Python,Apache-2.0,"python, template",A template repo for Python packages,False,2025-06-16T15:40:23Z
+allenai/python-project-template,true,main,https://github.com/allenai/python-project-template,Python,,,Template repo for Python-based research projects,False,2022-03-29T15:23:59Z
+allenai/pytorch-retinanet,true,master,https://github.com/allenai/pytorch-retinanet,Python,Apache-2.0,,Pytorch implementation of RetinaNet object detection.,True,2019-10-03T14:29:33Z
+allenai/qasc,false,main,https://github.com/allenai/qasc,Python,Apache-2.0,dataset,Repository for the Question Answering via Sentence Composition (QASC) dataset,False,2023-08-02T20:13:37Z
+allenai/qasper-led-baseline,false,main,https://github.com/allenai/qasper-led-baseline,Python,Apache-2.0,,,False,2021-10-27T18:55:35Z
+allenai/qb,true,master,https://github.com/allenai/qb,Python,MIT,,QANTA Quiz Bowl AI,True,2019-04-02T02:02:24Z
+allenai/qdecomp-demo,false,master,https://github.com/allenai/qdecomp-demo,JavaScript,,,,False,2023-11-15T23:22:23Z
+allenai/Qorona,false,master,https://github.com/allenai/Qorona,Python,,,A large (>5k) collection of search questions asked about Coronavirus 🦠,False,2020-03-21T23:20:20Z
+allenai/quoref-leaderboard-example,true,master,https://github.com/allenai/quoref-leaderboard-example,Python,MIT,,Submission of XLNet baseline to the Quoref leaderboard,False,2019-09-06T17:24:15Z
+allenai/rainbow,false,master,https://github.com/allenai/rainbow,Python,Apache-2.0,,Neural models of common sense. 🤖,False,2023-10-03T04:48:36Z
+allenai/RBGParser,true,new_label,https://github.com/allenai/RBGParser,Java,MIT,,Graph-based Dependency Parser,True,2017-02-02T04:10:37Z
+allenai/readonce,true,main,https://github.com/allenai/readonce,,Apache-2.0,,,False,2021-06-25T16:05:50Z
+allenai/real-toxicity-prompts,false,master,https://github.com/allenai/real-toxicity-prompts,Jupyter Notebook,Apache-2.0,,,False,2021-02-23T17:50:02Z
+allenai/rearrangement_episodes,true,main,https://github.com/allenai/rearrangement_episodes,Python,Apache-2.0,,,False,2022-09-13T10:14:18Z
+allenai/reclip,false,main,https://github.com/allenai/reclip,Python,Apache-2.0,,,False,2022-04-15T07:44:41Z
+allenai/recoma,false,main,https://github.com/allenai/recoma,Python,Apache-2.0,,Reasoning by Communicating with Agents,False,2025-04-29T18:05:00Z
+allenai/refer,true,master,https://github.com/allenai/refer,,Apache-2.0,,Referring Expression Datasets API,True,2022-02-10T15:38:30Z
+allenai/reflex,false,main,https://github.com/allenai/reflex,JavaScript,,,REFLEX Web site,False,2023-11-10T01:12:44Z
+allenai/reframing,false,main,https://github.com/allenai/reframing,Python,Apache-2.0,,,False,2022-05-20T16:11:54Z
+allenai/regmixer,false,main,https://github.com/allenai/regmixer,Jupyter Notebook,,,,False,2026-02-17T01:23:52Z
+allenai/RegSet,true,main,https://github.com/allenai/RegSet,Python,,,,False,2022-04-19T22:19:22Z
+allenai/requests,true,master,https://github.com/allenai/requests,Python,Apache-2.0,,"A simple, yet elegant HTTP library.",True,2021-07-15T19:24:18Z
+allenai/reshard-tokenized,false,master,https://github.com/allenai/reshard-tokenized,Rust,Apache-2.0,,CLI for merging tokenized shard .npy files and remapping .csv.gz metadata offsets.,False,2026-02-28T00:39:25Z
+allenai/revisiting_surface_form_competition,false,main,https://github.com/allenai/revisiting_surface_form_competition,Python,Apache-2.0,,"Code for the EMNLP 2023 paper ""Increasing Probability Mass on Answer Choices Does Not Always Improve Accuracy""",False,2024-02-09T18:31:59Z
+allenai/reward-bench,false,main,https://github.com/allenai/reward-bench,Python,Apache-2.0,"preference-learning, rlhf",RewardBench: the first evaluation tool for reward models.,False,2026-10-14T18:27:50Z
+allenai/RL4LMs,false,main,https://github.com/allenai/RL4LMs,Python,Apache-2.0,"dialogue-generation, language-modeling, machine-translation, natural-language-processing, nlp, reinforcement-learning, summarization, table-to-text, text-generation",A modular RL library to fine-tune language models to human preferences,False,2024-03-01T14:03:46Z
+allenai/RobotDLSS,false,main,https://github.com/allenai/RobotDLSS,Python,NOASSERTION,,RobotDLSS: Sim-to-Real Rendering from Reference Images (inference code),False,2026-12-10T07:57:48Z
+allenai/robothor-challenge,false,main,https://github.com/allenai/robothor-challenge,Python,Apache-2.0,,RoboTHOR Challenge,False,2021-05-17T17:22:29Z
+allenai/robotrack,false,main,https://github.com/allenai/robotrack,Python,Apache-2.0,,,False,2026-11-30T18:34:32Z
+allenai/robustnav,false,main,https://github.com/allenai/robustnav,Python,NOASSERTION,"ai2thor-environment, computer-vision, deep-reinforcement-learning, embodied-ai, embodied-vision, visual-navigation",Evaluating pre-trained navigation agents under corruptions,False,2021-09-07T05:00:42Z
+allenai/rslearn,false,master,https://github.com/allenai/rslearn,Python,Apache-2.0,,A tool for developing remote sensing datasets and models.,False,2026-12-11T16:42:14Z
+allenai/rslearn_projects,false,master,https://github.com/allenai/rslearn_projects,Python,Apache-2.0,,,False,2026-12-09T16:45:45Z
+allenai/RULER,false,main,https://github.com/allenai/RULER,,Apache-2.0,,This repo contains the source code for RULER: What’s the Real Context Size of Your Long-Context Language Models?,True,2025-06-06T21:32:08Z
+allenai/ruletaker,false,master,https://github.com/allenai/ruletaker,Python,Apache-2.0,,,False,2024-12-07T13:30:22Z
+allenai/rustberta-snli,true,master,https://github.com/allenai/rustberta-snli,Rust,,"bert, nlp, rust",🦀 A Rust implementation of a RoBERTa classification model for the SNLI dataset,False,2021-09-13T08:05:10Z
+allenai/s2-api-client,false,master,https://github.com/allenai/s2-api-client,Python,MIT,,Unofficial Python client library for Semantic Scholar APIs.,True,2025-08-19T11:47:50Z
+allenai/s2-folks,true,main,https://github.com/allenai/s2-folks,,NOASSERTION,,"Public space for the user community of Semantic Scholar APIs to share scripts, report issues, and make suggestions.",False,2025-01-24T16:06:07Z
+allenai/s2_fos,false,main,https://github.com/allenai/s2_fos,Python,Apache-2.0,,,False,2024-01-02T23:37:50Z
+allenai/S2abEL,false,main,https://github.com/allenai/S2abEL,Python,Apache-2.0,,,False,2023-06-23T21:17:45Z
+allenai/S2AFF,false,main,https://github.com/allenai/S2AFF,Python,Apache-2.0,,link raw affiliation to ROR ids,False,2026-11-03T22:37:33Z
+allenai/S2AMP-data,false,main,https://github.com/allenai/S2AMP-data,Jupyter Notebook,,,Dataset for S2AMP including training/classification and inference data,False,2022-09-03T16:05:51Z
+allenai/S2AND,false,main,https://github.com/allenai/S2AND,Python,NOASSERTION,,Semantic Scholar's Author Disambiguation Algorithm & Evaluation Suite,False,2026-12-12T00:34:39Z
+allenai/S2APLER,false,main,https://github.com/allenai/S2APLER,Python,Apache-2.0,,S2APLER: S2 Agglomeration of Papers with Low Error Rate (it's for academic paper clustering),False,2026-12-12T06:50:22Z
+allenai/s2orc,false,master,https://github.com/allenai/s2orc,Python,,,S2ORC: The Semantic Scholar Open Research Corpus: https://www.aclweb.org/anthology/2020.acl-main.447/,False,2024-04-26T20:45:42Z
+allenai/s2orc-doc2json,false,main,https://github.com/allenai/s2orc-doc2json,Python,Apache-2.0,,"Parsers for scientific papers (PDF2JSON, TEX2JSON, JATS2JSON)",False,2024-04-11T01:15:26Z
+allenai/s2search,false,master,https://github.com/allenai/s2search,Python,Apache-2.0,,The Semantic Scholar Search Reranker,False,2020-10-26T01:56:16Z
+allenai/s6ui,false,main,https://github.com/allenai/s6ui,Rust,Apache-2.0,,"A fast AWS S3 browser, with inspiration from s5cmd",False,2026-05-29T22:09:44Z
+allenai/safety-eval,false,main,https://github.com/allenai/safety-eval,Python,NOASSERTION,,A simple evaluation of generative language models and safety classifiers.,False,2026-08-31T07:24:24Z
+allenai/SAGE,false,main,https://github.com/allenai/SAGE,Python,Apache-2.0,,[arXiv 2025] SAGE: Training Smart Any-Horizon Agents for Long Video Reasoning with Reinforcement Learning,False,2025-12-17T02:31:23Z
+allenai/santiago,true,master,https://github.com/allenai/santiago,Jsonnet,Apache-2.0,,A UI for exploring the CORD-19 dataset.,False,2020-10-09T20:11:15Z
+allenai/sar_vessel_detect,false,main,https://github.com/allenai/sar_vessel_detect,Python,Apache-2.0,,Sentinel-1 vessel detection model used in the xView3 challenge,False,2022-03-15T15:56:50Z
+allenai/satlas,false,main,https://github.com/allenai/satlas,Python,Apache-2.0,,,False,2026-03-27T15:20:53Z
+allenai/satlas-explorer-data,false,main,https://github.com/allenai/satlas-explorer-data,,NOASSERTION,,,False,2023-08-17T15:29:11Z
+allenai/satlas-super-resolution,false,main,https://github.com/allenai/satlas-super-resolution,Python,Apache-2.0,,,False,2026-03-23T18:21:45Z
+allenai/satlaspretrain_models,false,main,https://github.com/allenai/satlaspretrain_models,Jupyter Notebook,Apache-2.0,,,False,2024-10-24T16:16:07Z
+allenai/savn,false,master,https://github.com/allenai/savn,Python,Apache-2.0,"ai2thor-environment, meta-learning, reinforcement-learning, self-adaptive",Learning to Learn how to Learn: Self-Adaptive Visual Navigation using Meta-Learning (https://arxiv.org/abs/1812.00971),False,2026-02-20T19:40:15Z
+allenai/sbt-plugins,true,main,https://github.com/allenai/sbt-plugins,Scala,Apache-2.0,,SBT Plugins for AI2 projects,False,2022-10-14T22:47:55Z
+allenai/scholar-reader-pdfjs,false,master,https://github.com/allenai/scholar-reader-pdfjs,JavaScript,Apache-2.0,,Fork of pdf.js for the Scholar Reader,False,2023-10-27T05:11:09Z
+allenai/scholarphi,false,main,https://github.com/allenai/scholarphi,Python,Apache-2.0,,An interactive PDF reader.,False,2026-10-27T01:26:22Z
+allenai/scibert,false,master,https://github.com/allenai/scibert,Python,Apache-2.0,"bert, nlp, scientific-papers",A BERT model for scientific text.,False,2022-02-22T19:57:07Z
+allenai/scicite,false,master,https://github.com/allenai/scicite,Python,Apache-2.0,,Repository for NAACL 2019 paper on Citation Intent prediction,False,2019-12-01T19:47:14Z
+allenai/scico,true,main,https://github.com/allenai/scico,TypeScript,,,,False,2022-12-12T15:38:55Z
+allenai/scidocs,false,master,https://github.com/allenai/scidocs,Python,NOASSERTION,,Dataset accompanying the SPECTER model,False,2022-12-19T23:13:56Z
+allenai/science-parse,false,master,https://github.com/allenai/science-parse,Java,Apache-2.0,,Science Parse parses scientific papers (in PDF form) and returns them in structured form.,False,2024-05-26T23:14:07Z
+allenai/ScienceWorld,false,main,https://github.com/allenai/ScienceWorld,Scala,Apache-2.0,"language-model, machine-learning, reinforcement-learning, text-based-game, text-based-game-framework",ScienceWorld is a text-based virtual environment centered around accomplishing tasks from the standardized elementary science curriculum.,False,2026-08-20T00:59:45Z
+allenai/scientific-claim-generation,false,main,https://github.com/allenai/scientific-claim-generation,Python,Apache-2.0,,Generating claims for zero-shot scientific fact checking,False,2022-03-22T10:14:24Z
+allenai/scifact,false,master,https://github.com/allenai/scifact,Python,NOASSERTION,,Data and models for the SciFact verification task.,False,2023-10-15T18:32:12Z
+allenai/scifact-evaluator,false,master,https://github.com/allenai/scifact-evaluator,Python,Apache-2.0,,Leaderboard implementation for the SciFact dataset,False,2021-12-29T06:10:06Z
+allenai/scirepeval,false,main,https://github.com/allenai/scirepeval,Python,Apache-2.0,,SciRepEval benchmark training and evaluation scripts,False,2026-05-05T01:05:48Z
+allenai/SciREX,false,master,https://github.com/allenai/SciREX,Python,Apache-2.0,,Data/Code Repository for https://api.semanticscholar.org/CorpusID:218470122,False,2024-07-25T10:56:42Z
+allenai/SciRIFF,false,main,https://github.com/allenai/SciRIFF,Python,Apache-2.0,,Dataset and evaluation suite enabling LLM instruction-following for scientific literature understanding.,False,2025-03-17T20:13:50Z
+allenai/scispacy,false,main,https://github.com/allenai/scispacy,Python,Apache-2.0,"bioinformatics, biomedical, custom-pipes, nlp, scientific-documents, spacy",A full spaCy pipeline and models for scientific/biomedical documents.,False,2025-12-04T07:49:16Z
+allenai/scitail,false,main,https://github.com/allenai/scitail,Python,Apache-2.0,,"Given a pair of sentences (premise, hypothesis), the decomposed graph entailment model (DGEM) predicts whether the premise can be used to infer the hypothesis.",False,2021-03-12T22:00:28Z
+allenai/scitldr,false,master,https://github.com/allenai/scitldr,Python,Apache-2.0,,,False,2023-05-22T22:43:52Z
+allenai/scruples,false,master,https://github.com/allenai/scruples,Python,Apache-2.0,,A corpus and code for understanding norms and subjectivity. 🤖,False,2024-09-26T18:43:36Z
+allenai/sdi-detection,false,master,https://github.com/allenai/sdi-detection,,NOASSERTION,,Data for SDI detection (SUPP.AI),False,2021-09-13T19:23:53Z
+allenai/semantic_fragments,true,master,https://github.com/allenai/semantic_fragments,Python,,,,False,2022-06-23T17:27:25Z
+allenai/semanticilp,true,aaai,https://github.com/allenai/semanticilp,Scala,Apache-2.0,"natural-language-processing, question-answering",Question Answering as Global Reasoning over Semantic Abstractions (AAAI-18),False,2018-06-07T18:37:50Z
+allenai/semeval-2019-task-10,false,master,https://github.com/allenai/semeval-2019-task-10,Python,,,"Data and code for SemEval 2019, Task 10: Math Question Answering",False,2018-10-01T01:00:39Z
+allenai/sempre,true,master,https://github.com/allenai/sempre,Java,NOASSERTION,,Semantic Parser with Execution,True,2018-10-31T21:33:55Z
+allenai/sensitivity-estimate,false,main,https://github.com/allenai/sensitivity-estimate,Python,Apache-2.0,,,False,2026-10-14T16:49:08Z
+allenai/sequential_sentence_classification,false,master,https://github.com/allenai/sequential_sentence_classification,Python,Apache-2.0,,https://arxiv.org/pdf/1909.04054,False,2022-11-02T17:55:51Z
+allenai/SERA,false,main,https://github.com/allenai/SERA,Python,Apache-2.0,,Data generation and training repository for SERA: Soft-Verified Efficient Repository Agents.,False,2026-05-25T15:16:02Z
+allenai/sera-cli,false,main,https://github.com/allenai/sera-cli,Python,Apache-2.0,,A tool to use the Ai2 Open Coding Agents Soft-Verified Efficient Repository Agents (SERA) model with Claude Code,False,2026-03-06T08:07:12Z
+allenai/SERA-SWE-agent,false,main,https://github.com/allenai/SERA-SWE-agent,Python,MIT,,"SWE-agent takes a GitHub issue and tries to automatically fix it, using your LM of choice. It can also be employed for offensive cybersecurity or competitive coding challenges. [NeurIPS 2024]",True,2026-03-10T06:07:01Z
+allenai/setup-beaker,false,main,https://github.com/allenai/setup-beaker,Python,Apache-2.0,"beaker, github-actions",Set up your GitHub Actions workflow with the Beaker command-line client,False,2026-12-09T01:11:56Z
+allenai/sherlock,false,main,https://github.com/allenai/sherlock,HTML,Apache-2.0,,"Code, data, models for the Sherlock corpus",False,2022-11-11T17:10:18Z
+allenai/show-your-work,false,master,https://github.com/allenai/show-your-work,Python,,,"Relevant code for the ""Show Your Work"" paper, EMNLP 2019.",False,2019-09-09T19:42:34Z
+allenai/signal,true,main,https://github.com/allenai/signal,Go,Apache-2.0,,Go package for signal handling,False,2021-08-25T17:36:12Z
+allenai/signal-and-noise,false,main,https://github.com/allenai/signal-and-noise,Python,Apache-2.0,,Measuring the Signal to Noise Ratio in Language Model Evaluation,False,2025-08-19T16:05:08Z
+allenai/SimplerEnv,false,main,https://github.com/allenai/SimplerEnv,Jupyter Notebook,MIT,,,False,2025-09-02T05:43:06Z
+allenai/sinonym,false,main,https://github.com/allenai/sinonym,Python,Apache-2.0,,Format and normalize Chinese names into Western forms,False,2026-12-11T01:55:04Z
+allenai/situation_modeling,true,main,https://github.com/allenai/situation_modeling,Python,Apache-2.0,,"Code for situation modeling, EMNLP 2022",False,2022-10-31T19:51:23Z
+allenai/skiff2-actions,false,qa,https://github.com/allenai/skiff2-actions,TypeScript,Apache-2.0,,GitHub actions for skiff2 repositories.,False,2026-10-30T21:17:50Z
+allenai/sledgehammer,false,master,https://github.com/allenai/sledgehammer,Python,Apache-2.0,,,False,2020-06-08T02:49:56Z
+allenai/smashed,false,main,https://github.com/allenai/smashed,Python,Apache-2.0,"dataset, datasets, dict, huggingface, in-context-learning, mappers, natural-language-processing, nlp, pipeline, prefix, prefix-tuning, preprocessing, prompting, pytorch, text, torchdata, transformer, transformers","SMASHED is a toolkit designed to apply transformations to samples in datasets, such as fields extraction, tokenization, prompting, batching, and more. Supports datasets from Huggingface, torchdata iterables, or simple lists of dictionaries.",False,2024-05-24T01:11:59Z
+allenai/spacy-vis,false,main,https://github.com/allenai/spacy-vis,Jsonnet,Apache-2.0,,A visualisation tool for Spacy using Hierplane.,True,2023-11-15T23:14:55Z
+allenai/spark,true,v2.2.0-ai2-SNAPSHOT,https://github.com/allenai/spark,Scala,Apache-2.0,,Mirror of Apache Spark,True,2022-05-12T20:06:24Z
+allenai/specter,false,master,https://github.com/allenai/specter,Python,Apache-2.0,,SPECTER: Document-level Representation Learning using Citation-informed Transformers,False,2023-06-12T21:30:03Z
+allenai/SPECTER2,false,main,https://github.com/allenai/SPECTER2,Python,Apache-2.0,,,False,2026-02-24T21:56:36Z
+allenai/specter3,false,main,https://github.com/allenai/specter3,Python,Apache-2.0,,Training and evaluation code for the specter3 model,False,2026-12-10T20:32:21Z
+allenai/spike-ds-tutorials,true,main,https://github.com/allenai/spike-ds-tutorials,Jupyter Notebook,Apache-2.0,,Tutorials for integrating SPIKE in your DS project pipeline.,False,2022-03-14T14:30:01Z
+allenai/spoc-robot-training,false,main,https://github.com/allenai/spoc-robot-training,Python,NOASSERTION,,SPOC: Imitating Shortest Paths in Simulation Enables Effective Navigation and Manipulation in the Real World,False,2024-11-04T10:08:12Z
+allenai/spp-grobid,true,master,https://github.com/allenai/spp-grobid,,Apache-2.0,,A machine learning software for extracting information from scholarly documents,True,2023-03-07T15:48:35Z
+allenai/spv2,false,master,https://github.com/allenai/spv2,Python,,,Science-parse version 2,False,2019-11-20T22:02:58Z
+allenai/sso,false,main,https://github.com/allenai/sso,JavaScript,Apache-2.0,,Repository for Skill Set Optimization,False,2024-07-26T07:34:30Z
+allenai/staged-training,false,main,https://github.com/allenai/staged-training,Jupyter Notebook,Apache-2.0,"deep-learning, language-model, nlp, pytorch, transformers",Staged Training for Transformer Language Models,False,2022-03-31T00:42:26Z
+allenai/stardust.github.io,true,master,https://github.com/allenai/stardust.github.io,CSS,,,Stay tuned.,False,2017-09-15T19:57:37Z
+allenai/state-bench,false,main,https://github.com/allenai/state-bench,Python,Apache-2.0,,,False,2026-10-23T11:23:13Z
+allenai/state-tracking-evals,false,main,https://github.com/allenai/state-tracking-evals,Python,Apache-2.0,,,False,2026-10-14T16:49:10Z
+allenai/strategyqa-evaluator,false,main,https://github.com/allenai/strategyqa-evaluator,Python,,,"Evaluator for the StrategyQA dataset (AI2 Israel, Aristo)",False,2021-01-29T09:38:28Z
+allenai/STTS,false,main,https://github.com/allenai/STTS,Python,Apache-2.0,,Official Repository for STTS.,False,2026-03-19T02:11:30Z
+allenai/super-benchmark,false,main,https://github.com/allenai/super-benchmark,Jupyter Notebook,Apache-2.0,,,False,2025-04-04T17:42:01Z
+allenai/supp-ai-data,true,main,https://github.com/allenai/supp-ai-data,Python,Apache-2.0,,Data pipeline for supp.ai,False,2023-06-08T19:33:47Z
+allenai/supp.ai,true,main,https://github.com/allenai/supp.ai,TypeScript,Apache-2.0,,An application that lets end users quickly search for and discover interactions between supplements and pharmaceuticals.,False,2023-08-17T22:45:51Z
+allenai/svg,true,master,https://github.com/allenai/svg,Python,GPL-2.0,,A Python SVG parser and drawing module,True,2017-06-28T20:30:56Z
+allenai/swag-evaluator,true,master,https://github.com/allenai/swag-evaluator,Python,Apache-2.0,,Evaluator for the SWAG dataset on the Alexandria leaderboard. 🤖,False,2018-08-29T23:20:30Z
+allenai/swagexample,true,master,https://github.com/allenai/swagexample,Python,Apache-2.0,,An example model for making a SWAG submission 🤖.,False,2018-08-29T23:26:40Z
+allenai/SWE-agent,false,main,https://github.com/allenai/SWE-agent,,MIT,,"SWE-agent takes a GitHub issue and tries to automatically fix it, using your LM of choice. It can also be employed for offensive cybersecurity or competitive coding challenges. [NeurIPS 2024]",True,2026-03-02T22:43:31Z
+allenai/swig,false,master,https://github.com/allenai/swig,Python,NOASSERTION,,Situation With Groundings (SWiG) dataset and Joint Situation Localizer (JSL),False,2021-03-19T12:22:53Z
+allenai/syrup,true,master,https://github.com/allenai/syrup,JavaScript,GPL-2.0,,A collection of common UI utilities and libraries leveraged by AI2.,False,2019-05-22T16:06:08Z
+allenai/table-structure,true,master,https://github.com/allenai/table-structure,Python,,,Cleaned research code for predicting table structure from an image.,True,2017-03-22T21:13:19Z
+allenai/tableilp,true,master,https://github.com/allenai/tableilp,Scala,,,Question Answering via Integer Programming (TableILP),False,2016-04-22T17:19:29Z
+allenai/taggers,true,master,https://github.com/allenai/taggers,Scala,Apache-2.0,,Easily identify and label sentence intervals using various taggers.,False,2017-02-01T00:44:44Z
+allenai/tailor,false,main,https://github.com/allenai/tailor,Python,Apache-2.0,,,False,2023-09-07T13:58:24Z
+allenai/tango,false,main,https://github.com/allenai/tango,Python,Apache-2.0,"ai, machine-learning, nlp, python, python3, pytorch",Organize your experiments into discrete steps that can be cached and reused throughout the lifetime of your research project.,False,2024-05-30T21:08:02Z
+allenai/tangoviz,false,main,https://github.com/allenai/tangoviz,TypeScript,Apache-2.0,,,False,2023-07-20T20:28:41Z
+allenai/taxiphy,true,master,https://github.com/allenai/taxiphy,Python,MIT,,"Common repository for scripts to generate trees from taxonomies. Currently includes ITIS, NCBI, and GBIF.",True,2021-08-10T08:48:17Z
+allenai/TemporalBART,true,main,https://github.com/allenai/TemporalBART,Python,MIT,,,True,2021-02-08T21:44:26Z
+allenai/tess-diffusion,false,main,https://github.com/allenai/tess-diffusion,Python,Apache-2.0,,,False,2023-09-11T18:16:02Z
+allenai/tiburon,true,master,https://github.com/allenai/tiburon,Java,,,Tiburon tree transducer toolkit,True,2015-11-10T19:31:26Z
+allenai/tinyhost,false,main,https://github.com/allenai/tinyhost,Python,Apache-2.0,,serverless-less way to host a single page website with datastore for sharing with coworkers,False,2025-05-23T22:15:21Z
+allenai/tne-evaluator,true,main,https://github.com/allenai/tne-evaluator,Python,,,evaluator repo for the TNE leaderboard,False,2023-04-23T16:05:47Z
+allenai/TOPICAL,false,main,https://github.com/allenai/TOPICAL,Python,Apache-2.0,"bionlp, large-language-models, nlp, retrieval-augmented-generation, topic-pages",:magic_wand::page_facing_up: TOPICAL: TOPIC pages AutomagicaLly,False,2025-12-09T18:26:30Z
+allenai/torque-evaluator,true,master,https://github.com/allenai/torque-evaluator,Python,,,,False,2021-01-07T00:24:12Z
+allenai/ToyBlocks,false,main,https://github.com/allenai/ToyBlocks,Python,Apache-2.0,,,False,2026-11-11T19:01:40Z
+allenai/tpu_pretrain,false,master,https://github.com/allenai/tpu_pretrain,Python,Apache-2.0,,LM Pretraining with PyTorch/TPU,False,2019-10-24T00:41:58Z
+allenai/tracie,false,main,https://github.com/allenai/tracie,Python,Apache-2.0,,,False,2021-05-07T19:21:18Z
+allenai/transformer-weight-diffs,true,master,https://github.com/allenai/transformer-weight-diffs,Python,,,,False,2021-10-20T00:05:25Z
+allenai/tuffylite,true,master,https://github.com/allenai/tuffylite,Java,Apache-2.0,,TuffyLite is an open-source MLN inference engine that modifies the original Tuffy solver.,False,2016-08-04T00:37:04Z
+allenai/tutormoments,false,main,https://github.com/allenai/tutormoments,Python,Apache-2.0,,,False,2026-12-11T19:10:52Z
+allenai/twentyquestions,false,master,https://github.com/allenai/twentyquestions,Python,Apache-2.0,,A web application for playing 20 Questions to crowdsource common sense. 🤖,False,2022-09-29T03:54:29Z
+allenai/unarXive,true,master,https://github.com/allenai/unarXive,Python,MIT,,Code for generating a data set for citation based tasks using arXiv.org submissions.,True,2019-09-11T21:13:22Z
+allenai/understanding_mcqa,false,main,https://github.com/allenai/understanding_mcqa,Python,Apache-2.0,,"Code for the arXiv preprint ""Answer, Assemble, Ace: Understanding How Transformers Answer Multiple Choice Questions""",False,2025-08-02T18:20:32Z
+allenai/unifew,false,main,https://github.com/allenai/unifew,Python,Apache-2.0,,Unifew: Unified Fewshot Learning Model,False,2021-09-10T14:22:20Z
+allenai/unified-io-2,false,main,https://github.com/allenai/unified-io-2,Python,Apache-2.0,,,False,2024-02-15T23:57:13Z
+allenai/unified-io-2.pytorch,false,main,https://github.com/allenai/unified-io-2.pytorch,Python,Apache-2.0,,,False,2024-07-03T16:45:20Z
+allenai/unified-io-inference,false,main,https://github.com/allenai/unified-io-inference,Jupyter Notebook,Apache-2.0,,,False,2023-12-18T22:01:21Z
+allenai/unifiedqa,false,master,https://github.com/allenai/unifiedqa,Python,Apache-2.0,,UnifiedQA: Crossing Format Boundaries With a Single QA System,False,2022-05-09T20:51:31Z
+allenai/unqover,false,master,https://github.com/allenai/unqover,Jupyter Notebook,Apache-2.0,,UnQovering Stereotyping Biases via Underspecified Questions - EMNLP 2020 (Findings),False,2021-07-06T00:28:06Z
+allenai/vampire,false,master,https://github.com/allenai/vampire,Python,Apache-2.0,,Variational Methods for Pretraining in Resource-limited Environments,False,2026-11-01T20:45:59Z
+allenai/Vernier,false,main,https://github.com/allenai/Vernier,Python,NOASSERTION,,Learning to resolve subkilometer surface weather from observations,False,2026-12-06T17:50:26Z
+allenai/vessel-detection-sentinels,true,main,https://github.com/allenai/vessel-detection-sentinels,Python,Apache-2.0,,,False,2024-05-11T05:01:01Z
+allenai/vessel-detection-viirs,false,main,https://github.com/allenai/vessel-detection-viirs,Python,Apache-2.0,,Model and service code for streaming vessel detections from VIIRS satellite imagery,False,2026-04-02T17:45:24Z
+allenai/videos-in-papers,false,main,https://github.com/allenai/videos-in-papers,TypeScript,,,,False,2023-10-27T22:46:31Z
+allenai/VidSitu-website,true,master,https://github.com/allenai/VidSitu-website,HTML,MIT,,,False,2021-05-11T06:21:26Z
+allenai/vila,false,main,https://github.com/allenai/vila,Python,Apache-2.0,,Incorporating VIsual LAyout Structures for Scientific Text Classification,False,2023-03-18T04:15:10Z
+allenai/ViRB,false,main,https://github.com/allenai/ViRB,Python,Apache-2.0,,Visual Representation Learning Benchmark for Self-Supervised Models,False,2024-04-18T09:45:50Z
+allenai/visprog,false,main,https://github.com/allenai/visprog,Python,Apache-2.0,,Official code for VisProg (CVPR 2023 Best Paper!),False,2024-08-26T10:00:38Z
+allenai/visual-reasoning-rationalization,false,main,https://github.com/allenai/visual-reasoning-rationalization,HTML,,,"Code associated with the ""Natural Language Rationales with Full-Stack Visual Reasoning"" EMNLP Findings 2020 paper",False,2021-01-15T07:57:07Z
+allenai/vla-evaluation-harness,false,main,https://github.com/allenai/vla-evaluation-harness,Python,Apache-2.0,,One framework to evaluate any VLA model on any robot simulation benchmark.,False,2026-12-12T11:29:32Z
+allenai/wikitables-executor,true,master,https://github.com/allenai/wikitables-executor,Scala,,,A few utilities for executing WikiTableQuestions logical forms using SEMPRE,False,2018-09-18T21:20:53Z
+allenai/WildBench,false,main,https://github.com/allenai/WildBench,Python,Apache-2.0,,Benchmarking LLMs with Challenging Tasks from Real Users,False,2024-11-03T09:50:42Z
+allenai/WildDet3D,false,main,https://github.com/allenai/WildDet3D,Python,NOASSERTION,,Allen Institute for AI: WildDet3D: Scaling Promptable 3D Detection in the Wild,False,2026-12-01T11:56:36Z
+allenai/wildguard,false,main,https://github.com/allenai/wildguard,Python,NOASSERTION,,"Open One-Stop Moderation Tools for Safety Risks, Jailbreaks, and Refusals of LLMs",False,2024-12-02T17:32:12Z
+allenai/wildteaming,false,main,https://github.com/allenai/wildteaming,Python,,,,False,2024-08-10T07:40:12Z
+allenai/wimbd,false,main,https://github.com/allenai/wimbd,Python,Apache-2.0,,What's In My Big Data (WIMBD) - a toolkit for analyzing large text datasets,False,2024-11-16T19:22:25Z
+allenai/wimbd-demo-public,false,main,https://github.com/allenai/wimbd-demo-public,TypeScript,,,public demo page for the wimbd project,False,2024-06-11T22:52:53Z
+allenai/winogrande,false,master,https://github.com/allenai/winogrande,Python,Apache-2.0,,WinoGrande: An Adversarial Winograd Schema Challenge at Scale,False,2020-03-13T16:01:48Z
+allenai/wiqa-dataset,false,master,https://github.com/allenai/wiqa-dataset,Python,Apache-2.0,dataset,Code repo for EMNLP 2019 WIQA dataset paper,False,2023-06-12T21:32:07Z
+allenai/Word2VecJava,true,master,https://github.com/allenai/Word2VecJava,Java,MIT,,Word2Vec Java Port,True,2019-09-13T21:28:40Z
+allenai/writing-code-for-nlp-research-emnlp2018,false,master,https://github.com/allenai/writing-code-for-nlp-research-emnlp2018,Python,Apache-2.0,,"A companion repository for the ""Writing code for NLP Research"" Tutorial at EMNLP 2018",False,2018-11-06T08:09:04Z
+allenai/WSIatScale,false,master,https://github.com/allenai/WSIatScale,Python,,,,False,2023-07-25T23:20:28Z
+allenai/x-lxmert,false,master,https://github.com/allenai/x-lxmert,Python,,"ai2, emnlp2020, image-generation, pretrained-models, text-to-image, vision-and-language, x-lxmert","PyTorch code for EMNLP 2020 paper ""X-LXMERT: Paint, Caption and Answer Questions with Multi-Modal Transformers""",False,2021-08-27T23:30:53Z
+allenai/XNOR-Net,false,master,https://github.com/allenai/XNOR-Net,Lua,NOASSERTION,,ImageNet classification using binary Convolutional Neural Networks,False,2017-12-05T01:39:30Z
+allenai/XYBench,false,main,https://github.com/allenai/XYBench,Python,Apache-2.0,,,False,2026-11-17T19:46:41Z
+allenai/z3,true,master,https://github.com/allenai/z3,C++,NOASSERTION,,The Z3 Theorem Prover,True,2015-11-12T17:08:56Z
+allenai/zest,false,master,https://github.com/allenai/zest,HTML,Apache-2.0,,"Code and dataset ""ZEST"" from ""Learning from task descriptions"", Weller et al, EMNLP 2020",False,2021-03-15T19:11:53Z

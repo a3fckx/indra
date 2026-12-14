@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Indra pilot — history</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>body{margin:0}
+.g{display:grid;place-items:center;width:24px;font:500 14px/1 var(--font-mono);color:var(--ink-muted)}
+.rev{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1px solid var(--btn-line);border-radius:var(--radius-control);background:var(--field);font:400 13px/1 var(--font-mono);color:var(--ink);flex:1 1 320px;max-width:560px}
+.rev input{border:0;outline:0;background:none;font:inherit;color:inherit;width:100%}
+.rev:focus-within{border-color:var(--fern);box-shadow:0 0 0 3px var(--fern-wash)}</style>
+</helmet>
+<div class="iv">
+<dc-import name="AppNav" active="history" hint-size="256px,960px"></dc-import>
+<main class="iv-main">
+<header class="iv-bar">
+<nav class="iv-crumb" aria-label="Breadcrumb"><a href="AppProjects.dc.html">Projects</a><span class="sep">/</span><a href="AppProject.dc.html">Indra pilot</a><span class="sep">/</span><b>History</b></nav>
+<button class="iv-ib {{ dataOn }}" type="button" aria-label="Show this screen as data" aria-pressed="{{ dataPressed }}" onClick="{{ toggleData }}">{ }</button>
+<button class="ix-pill" type="button" onClick="{{ undo }}">Undo last</button>
+</header>
+<div class="iv-body">
+<sc-if value="{{ showData }}" hint-placeholder-val="{{ false }}"><dc-import name="AppData" addr="indra://phi9/indra-pilot/history?r={{ revEnc }}" cli="indra log -r '{{ rev }}' --json" gql="project(id: &quot;indra-pilot&quot;) { revset(expr: &quot;{{ rev }}&quot;) { changeId kind description immutable conflict versions { rev } } }" mcp="indra.revset { project: &quot;indra-pilot&quot;, expr: &quot;{{ rev }}&quot; }" hint-size="100%,200px"></dc-import></sc-if>
+<div class="iv-head">
+<div><h1 class="iv-h1">History</h1><p class="iv-lede">Every hypothesis, run, finding and section is a change. Rewrites keep their ID, descendants restack, and every operation can be undone.</p></div>
+</div>
+<div class="iv-sh">
+<label class="rev"><span style="color: var(--ink-faint)">revset</span><input aria-label="Revset query" value="{{ rev }}" onInput="{{ onRev }}"></label>
+<div class="iv-seg" role="group" aria-label="Quick queries">
+<sc-for list="{{ quick }}" as="q" hint-placeholder-count="4"><button type="button" class="{{ q.cls }}" onClick="{{ q.pick }}">{{ q.label }}</button></sc-for>
+</div>
+</div>
+<div class="iv-cols">
+<div class="iv-col">
+<div class="iv-rows">
+<sc-for list="{{ rows }}" as="c" hint-placeholder-count="6">
+<a class="iv-r" href="AppChat.dc.html" data-id="{{ c.cid }}" style="grid-template-columns: auto auto minmax(0,1fr) auto">
+<span class="g" aria-hidden="true">{{ c.g }}</span>
+<span class="id" style="min-width: 72px">{{ c.cid }}</span>
+<span class="x"><span class="t">{{ c.title }}</span><span class="m">{{ c.meta }}</span></span>
+<span class="end"><span class="iv-st {{ c.s }}"><i></i>{{ c.word }}</span></span>
+</a>
+</sc-for>
+<sc-if value="{{ none }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 18px 12px; color: var(--ink-muted)">No change matches this revset.</p></sc-if>
+</div>
+<p class="iv-note">@ working copy · ○ change · ◆ immutable (replayed, cited or published) · × conflict</p>
+</div>
+<aside class="iv-rail" aria-label="Operations">
+<div class="iv-sh" style="margin-bottom: 8px"><h2 class="iv-h2">Operations</h2></div>
+<sc-for list="{{ ops }}" as="o" hint-placeholder-count="5">
+<div class="iv-rr"><span class="x"><span class="n" style="font-weight: 400">{{ o.t }}</span><span class="m">{{ o.m }}</span></span><span class="act">{{ o.when }}</span></div>
+</sc-for>
+<p class="iv-note" style="margin-top: 14px">Effects such as spent compute or a minted DOI stay on the ledger after undo.</p>
+</aside>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const rev = s.rev ?? 'all()';
+const data = !!s.data;
+const undone = s.undone || 0;
+const W = { 's-need': 'Needs you', 's-bad': 'Conflict', 's-run': 'Running', 's-done': 'Done', 's-idle': 'Planned' };
+const all = [
+{ g: '@', cid: '@you', title: 'Working copy', meta: 'notes on H2 tolerance · snapshotted continuously', s: 's-run', tags: ['all'] },
+{ g: '○', cid: 'kpqvtrmn', title: 'H2.1 plan · threshold on native grid, then reduce', meta: 'head · stale() until approved · 18 core-h gate', s: 's-need', tags: ['all', 'heads', 'stale'] },
+{ g: '×', cid: 'wlyzsuxo', title: 'Restack onto skill icon-coarsen-check 1.1.0', meta: 'head · both thresholds stored · paper §3 kept going', s: 's-bad', tags: ['all', 'heads', 'conflicts'] },
+{ g: '○', cid: 'F-0002', title: 'Finding · coarse grid fit for means, unfit for 300 K', meta: 'rev 3 of 3 · cited by paper §3', s: 's-done', tags: ['all', 'findings'] },
+{ g: '◆', cid: 'sxnoqwlz', title: 'Replay of r-icon-0312 by the DKRZ guest', meta: 'fetched from another org · 64 of 64 rows matched', s: 's-done', tags: ['all', 'replayed'] },
+{ g: '◆', cid: 'r-icon-0312', title: 'Run · ICON d3hp003, zoom 0 vs zoom 3, 64 windows', meta: '38 hashed objects · 246,808 bytes', s: 's-done', tags: ['all', 'replayed'] }
+];
+const keyOf = { 'all()': 'all', 'heads(hypotheses())': 'heads', 'conflicts()': 'conflicts', 'stale()': 'stale', 'findings()': 'findings', 'runs() & replayed()': 'replayed' };
+const k = keyOf[rev.trim()];
+const rows = (k ? all.filter((c) => c.tags.includes(k)) : all.filter((c) => (c.cid + c.title).toLowerCase().includes(rev.toLowerCase()))).map((c) => ({ ...c, word: W[c.s] }));
+const quick = [['all()', 'All'], ['heads(hypotheses())', 'Heads'], ['conflicts()', 'Conflicts'], ['runs() & replayed()', 'Replayed']].map(([e, l]) => ({ label: l, cls: rev === e ? 'on' : '', pick: () => this.setState({ rev: e }) }));
+const opsAll = [
+{ t: 'Describe F-0002 rev 3', m: '@reviewer', when: '09:13' },
+{ t: 'Restack descendants onto skill 1.1.0', m: '@planner · 1 conflict', when: '09:13' },
+{ t: 'Fetch replay sxnoqwlz', m: 'from DKRZ guest', when: 'Yesterday' },
+{ t: 'Run r-icon-0312', m: '@coder · effect: 0 remote core-h', when: 'Dec 11' }
+];
+const ops = opsAll.slice(undone);
+return { rev, revEnc: encodeURIComponent(rev), rows, none: rows.length === 0, quick, ops,
+onRev: (e) => this.setState({ rev: e.target.value }),
+undo: () => this.setState({ undone: Math.min(undone + 1, 2) }),
+showData: data, dataOn: data ? 'on' : '', dataPressed: data ? 'true' : 'false', toggleData: () => this.setState({ data: !data }) };
+}
+}
+</script>
+</body>
+</html>

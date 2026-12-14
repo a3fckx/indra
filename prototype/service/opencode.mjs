@@ -1,0 +1,393 @@
+import { spawn, spawnSync } from 'node:child_process'
+import { randomBytes, createHash } from 'node:crypto'
+import {
+  createReadStream,
+  mkdtempSync,
+  rmSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
+import { createInterface } from 'node:readline'
+import { createServer } from 'node:net'
+import { homedir, tmpdir } from 'node:os'
+import { resolve, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { setTimeout as wait } from 'node:timers/promises'
+
+const root = fileURLToPath(new URL('../', import.meta.url))
+const model = join(root, '.indra/models/qwen.gguf')
+const weights =
+  '6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e'
+const opencode =
+  process.env.INDRA_OPENCODE ||
+  join(homedir(), '.local/share/opencode-clean/bin/opencode')
+const docker = process.env.INDRA_DOCKER === '1'
+const llama = process.env.INDRA_LLAMA || '/opt/homebrew/bin/llama-server'
+const grounding = readFileSync(
+  new URL('./grounding.mjs', import.meta.url),
+  'utf8',
+)
+const engine = 'indra/qwen'
+const deny = [{ action: '*', resource: '*', effect: 'deny' }]
+function config(port) {
+  return {
+    share: 'disabled',
+    model: engine,
+    permissions: deny,
+    providers: {
+      indra: {
+        name: 'Indra local',
+        env: ['INDRA_LOCAL'],
+        package: '@opencode/ai/providers/openai-compatible',
+        settings: {
+          baseURL:
+            docker && port !== 0
+              ? 'http://model:8080/v1'
+              : 'http://127.0.0.1:' + port + '/v1',
+        },
+        body: { max_completion_tokens: 280, temperature: 0.1 },
+        models: { qwen: { name: 'Qwen2.5 1.5B Instruct' } },
+      },
+    },
+  }
+}
+export const pluginHash =
+  '1179cb2316c7846c6751b2cff6ecbea19cd65f8dcd7132cedb70df55dcd74927'
+const sha = (body) => createHash('sha256').update(body).digest('hex')
+const plugin = readFileSync(join(root, 'plugins/indra-link.js'))
+if (sha(plugin) !== pluginHash)
+  throw Error('Unreviewed plugin source. Check the pinned indra.link digest.')
+export const roleIds = ['reviewer', 'explainer', 'planner']
+export function compileRole(id, source) {
+  const file = 'indra-' + id + '.md'
+  if (
+    !roleIds.includes(id) ||
+    source.length > 16000 ||
+    /\{(?:env|file):/i.test(source) ||
+    !/^---\ndescription: [a-zA-Z0-9 .,'()–-]{3,180}\nmode: primary\npermissions:\n  - action: "\*"\n    resource: "\*"\n    effect: deny\n---\n\S/.test(
+      source,
+    )
+  )
+    throw Error(
+      file +
+        ' needs a description, primary mode, deny-all permissions and a prompt',
+    )
+  const revision = createHash('sha256')
+    .update(JSON.stringify([source, config(0), weights, grounding, pluginHash]))
+    .digest('hex')
+  return {
+    id,
+    file,
+    source,
+    revision,
+    description: source.split('\n')[1].slice(13),
+  }
+}
+export function runtime(roles = []) {
+  const missing = [
+    !existsSync(opencode) && 'OpenCode',
+    !docker && !existsSync(llama) && 'llama-server',
+    !existsSync(model) && 'Qwen weights',
+  ].filter(Boolean)
+  return {
+    ready: !missing.length,
+    missing,
+    roles,
+    model: 'Qwen2.5 1.5B · Q4_K_M',
+    settings: JSON.stringify(config('<port>'), null, 2),
+  }
+}
+let verified
+async function check() {
+  const { size, mtimeMs } = statSync(model)
+  if (verified === mtimeMs && size === 1117320736) return
+  const hash = createHash('sha256')
+  for await (const data of createReadStream(model)) hash.update(data)
+  if (hash.digest('hex') !== weights)
+    throw Error('Local weights failed verification')
+  verified = mtimeMs
+}
+async function portNumber() {
+  const server = createServer()
+  await new Promise((yes, no) =>
+    server.on('error', no).listen(0, '127.0.0.1', yes),
+  )
+  const port = server.address().port
+  await new Promise((yes) => server.close(yes))
+  return port
+}
+function client(child, signal) {
+  const lines = createInterface({ input: child.stdout })
+  let seq = 0,
+    pending,
+    collect = false,
+    answer = ''
+  function fail(error) {
+    pending?.reject(error)
+    pending = null
+  }
+  child.once('error', () => fail(Error('Could not start OpenCode')))
+  child.once('exit', () => fail(Error('OpenCode stopped before finishing')))
+  child.stdin.on('error', () => fail(Error('OpenCode input closed')))
+  signal.addEventListener(
+    'abort',
+    () => fail(Error('Turn interrupted or timed out')),
+    { once: true },
+  )
+  function send(data) {
+    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', ...data }) + '\n')
+  }
+  lines.on('line', (line) => {
+    let m
+    try {
+      m = JSON.parse(line)
+    } catch {
+      return fail(Error('Invalid OpenCode response'))
+    }
+    if (m.method && m.id != null) {
+      if (m.method === 'session/request_permission')
+        send({ id: m.id, result: { outcome: { outcome: 'cancelled' } } })
+      else
+        send({
+          id: m.id,
+          error: { code: -32601, message: 'Unsupported client operation' },
+        })
+      return
+    }
+    if (m.method === 'session/update') {
+      const u = m.params?.update
+      if (
+        collect &&
+        u?.sessionUpdate === 'agent_message_chunk' &&
+        u.content?.type === 'text'
+      )
+        answer += u.content.text
+      return
+    }
+    if (!pending || pending.id !== m.id) return
+    if (m.error)
+      return fail(
+        Error(
+          'OpenCode rejected ' +
+            pending.method +
+            ' (' +
+            m.error.code +
+            '). Check the local profile or start a fresh session.',
+        ),
+      )
+    pending.resolve(m.result)
+    pending = null
+  })
+  function call(method, params) {
+    if (signal.aborted || child.exitCode !== null)
+      throw Error('OpenCode interrupted')
+    return new Promise((resolve, reject) => {
+      const id = ++seq
+      pending = { id, method, resolve, reject }
+      send({ id, method, params })
+    })
+  }
+  return async (job, cwd, verify) => {
+    const info = await call('initialize', {
+      protocolVersion: 1,
+      clientCapabilities: {},
+    })
+    const base = { cwd, mcpServers: [] }
+    const session = job.session
+      ? await call('session/load', { ...base, sessionId: job.session })
+      : await call('session/new', base)
+    const sessionId = job.session || session.sessionId
+    const role = 'indra-' + job.role
+    const opts = session.configOptions || []
+    if (
+      !opts.find((o) => o.id === 'mode')?.options.some((o) => o.value === role)
+    )
+      throw Error('Research role missing from OpenCode')
+    await call('session/set_mode', { sessionId, modeId: role })
+    const selected = await call('session/set_config_option', {
+      sessionId,
+      configId: 'model',
+      value: engine,
+    })
+    if (
+      selected.configOptions?.find((o) => o.id === 'model')?.currentValue !==
+      engine
+    )
+      throw Error('Local model unavailable')
+    const link = verify()
+    collect = true
+    const done = await call('session/prompt', {
+      sessionId,
+      prompt: [{ type: 'text', text: job.prompt }],
+    })
+    if (done.stopReason !== 'end_turn' || !answer.trim())
+      throw Error(
+        'Incomplete model response. Try a shorter question or a fresh session.',
+      )
+    return {
+      link,
+      session: sessionId,
+      text: answer.trim(),
+      version: info.agentInfo?.version,
+      usage: done.usage,
+    }
+  }
+}
+function stage(home, port, roles) {
+  const cwd = join(home, 'project'),
+    configDir = join(home, 'config/opencode')
+  const nonce = randomBytes(16).toString('hex')
+  for (const dir of [
+    cwd,
+    join(configDir, 'agents'),
+    join(configDir, 'plugins'),
+  ])
+    mkdirSync(dir, { recursive: true, mode: 0o700 })
+  const repaired = []
+  function install(file, body) {
+    const path = join(configDir, file)
+    if (existsSync(path)) {
+      if (sha(readFileSync(path)) === sha(body)) return
+      repaired.push(file)
+    }
+    writeFileSync(path, body, { mode: 0o600 })
+  }
+  for (const role of roles) install('agents/' + role.file, role.source)
+  install('plugins/indra-link.js', plugin)
+  writeFileSync(
+    join(configDir, 'opencode.json'),
+    JSON.stringify(config(port)),
+    { mode: 0o600 },
+  )
+  const env = {
+    HOME: home,
+    PATH: '/opt/homebrew/bin:/usr/bin:/bin',
+    XDG_DATA_HOME: join(home, 'data'),
+    XDG_CONFIG_HOME: join(home, 'config'),
+    XDG_CACHE_HOME: join(home, 'cache'),
+    XDG_STATE_HOME: join(home, 'state'),
+    OPENCODE_CONFIG_DIR: configDir,
+    INDRA_LINK_NONCE: nonce,
+  }
+  function verify() {
+    const f = join(configDir, 'indra-link.json')
+    if (!existsSync(f)) throw Error('OpenCode did not load indra.link')
+    const receipt = JSON.parse(readFileSync(f))
+    if (
+      receipt.plugin !== 'indra.link' ||
+      receipt.nonce !== nonce ||
+      roles.some((r) => sha(r.source) !== receipt.hashes[r.id])
+    )
+      throw Error('Profile check failed before prompt')
+    return {
+      plugin: receipt.plugin,
+      version: receipt.version,
+      verified: true,
+      repaired,
+    }
+  }
+  return { cwd, env, verify }
+}
+export function connect(roles) {
+  const home = mkdtempSync(join(tmpdir(), 'indra-compile-'))
+  try {
+    const { cwd, env, verify } = stage(home, 1, roles)
+    const result = spawnSync(opencode, ['debug', 'agents', '--standalone'], {
+      cwd,
+      env: { ...env, INDRA_LOCAL: 'local-check' },
+      encoding: 'utf8',
+      timeout: 12000,
+    })
+    if (result.status !== 0)
+      throw Error('OpenCode could not load candidate definitions')
+    const agents = JSON.parse(result.stdout)
+    for (const r of roles) {
+      const a = agents.find((x) => x.id === 'indra-' + r.id)
+      if (
+        !a ||
+        a.mode !== 'primary' ||
+        a.system.trim() !==
+          r.source.split('\n---\n').slice(1).join('\n---\n').trim() ||
+        !a.permissions.some((p) => p.action === '*' && p.effect === 'deny')
+      )
+        throw Error('OpenCode failed the ' + r.id + ' definition check')
+    }
+    return verify()
+  } finally {
+    rmSync(home, { recursive: true, force: true })
+  }
+}
+export async function runAgent(job, store, signal, roles) {
+  const profile = roles.find((r) => r.id === job.role)
+  if (!profile || profile.revision !== job.revision)
+    throw Error('Agent changed. Send a new request.')
+  if (!runtime().ready) throw Error('Missing local runtime')
+  await check()
+  const port = docker ? 8080 : await portNumber()
+  const { cwd, env, verify } = stage(resolve(store + '.runtime'), port, roles)
+  const key = docker
+    ? readFileSync('/run/secrets/model', 'utf8').trim()
+    : randomBytes(32).toString('hex')
+  const worker = docker
+    ? null
+    : spawn(
+        llama,
+        [
+          '--offline',
+          '-m',
+          model,
+          '--host',
+          '127.0.0.1',
+          '--port',
+          String(port),
+          '--alias',
+          'qwen',
+          '-c',
+          '8192',
+          '-np',
+          '1',
+          '--no-ui',
+          '--no-warmup',
+        ],
+        { cwd, env: { ...env, LLAMA_API_KEY: key }, stdio: 'ignore' },
+      )
+  let child,
+    failed = false
+  worker?.on('error', () => {
+    failed = true
+  })
+  const stop = () => {
+    child?.kill()
+    worker?.kill()
+  }
+  signal.addEventListener('abort', stop, { once: true })
+  try {
+    for (let i = 0; i < 150; i++) {
+      if (signal.aborted || (worker && worker.exitCode !== null) || failed)
+        throw Error('Local inference stopped during startup')
+      const health = await fetch(
+        docker
+          ? 'http://model:8080/health'
+          : 'http://127.0.0.1:' + port + '/health',
+        {
+          signal: AbortSignal.timeout(800),
+        },
+      ).catch(() => null)
+      if (health?.ok) break
+      if (i === 149) throw Error('Local model startup timed out')
+      await wait(200)
+    }
+    child = spawn(opencode, ['acp'], {
+      cwd,
+      env: { ...env, INDRA_LOCAL: key },
+      stdio: ['pipe', 'pipe', 'ignore'],
+    })
+    return await client(child, signal)(job, cwd, verify)
+  } finally {
+    signal.removeEventListener('abort', stop)
+    stop()
+  }
+}

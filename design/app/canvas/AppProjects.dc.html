@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Indra — projects</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="iv">
+<dc-import name="AppNav" active="projects" hint-size="256px,960px"></dc-import>
+<main class="iv-main">
+<header class="iv-bar">
+<nav class="iv-crumb" aria-label="Breadcrumb"><b>Projects</b></nav>
+<button class="iv-ib {{ dataOn }}" type="button" aria-label="Show this screen as data" aria-pressed="{{ dataPressed }}" onClick="{{ toggleData }}">{ }</button>
+</header>
+<div class="iv-body">
+<sc-if value="{{ showData }}" hint-placeholder-val="{{ false }}"><dc-import name="AppData" addr="indra://phi9/projects" cli="indra projects ls --json" gql="org(id: &quot;phi9&quot;) { projects { id name state chats { totalCount } } }" mcp="indra.projects.list { org: &quot;phi9&quot; }" hint-size="100%,200px"></dc-import></sc-if>
+<div class="iv-head">
+<div><h1 class="iv-h1">Projects</h1><p class="iv-lede">A project holds many chats. Instructions, files, memory, hypotheses and compute rules are shared by every chat inside it.</p></div>
+<button class="ix-primary" type="button"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>New project</button>
+</div>
+<div class="iv-sh">
+<label class="iv-search"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" placeholder="Search projects" aria-label="Search projects"></label>
+<span style="flex: 1"></span>
+<span style="font-size: 13px; color: var(--ink-muted)">Sorted by last active</span>
+</div>
+<div class="iv-rows">
+<a class="iv-r" href="AppProject.dc.html" data-id="indra-pilot"><span class="iv-logo">IP</span><span class="x"><span class="t">Indra pilot</span><span class="m">Prove the smallest common layer on one real question · 10 chats · 2 findings</span></span><span class="end"><span class="iv-st s-need"><i></i>Needs you</span><span class="iv-when">09:14</span></span></a>
+<a class="iv-r" href="AppProject.dc.html" data-id="kscale-hackathon"><span class="iv-logo">KH</span><span class="x"><span class="t">kScale hackathon experiment</span><span class="m">One agreed question, three institutions, two assistants, one replay · 1 chat</span></span><span class="end"><span class="iv-st s-idle"><i></i>Planned</span><span class="iv-when">Yesterday</span></span></a>
+<a class="iv-r" href="AppProject.dc.html" data-id="agent-benchmark"><span class="iv-logo">AB</span><span class="x"><span class="t">Agent benchmark</span><span class="m">Tasks T1–T9 with references and tolerances · 1 chat · 9 draft tasks</span></span><span class="end"><span class="iv-st s-idle"><i></i>Planned</span><span class="iv-when">Dec 10</span></span></a>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const data = !!s.data;
+return { showData: data, dataOn: data ? 'on' : '', dataPressed: data ? 'true' : 'false', toggleData: () => this.setState({ data: !data }) };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+"""Illustrative Indra client API. Providers keep their service protocols."""
+scalar DateTime
+scalar Cursor
+scalar URI
+scalar ByteCount
+
+enum Kind { DATASET KNOWLEDGE DIAGNOSTIC MODEL COMPUTE }
+enum Mode { EXPLORATORY CONFIRMATORY }
+enum Verdict { PENDING WITHIN_TOLERANCE OUTSIDE_TOLERANCE INCONCLUSIVE INVALID }
+enum State { PLANNED NEEDS_APPROVAL QUEUED RUNNING UNKNOWN CANCEL_REQUESTED CANCELLED FAILED SUCCEEDED }
+type Provider { id: ID! name: String! }
+type Artifact { id: ID! uri: URI! sha256: String! mediaType: String! access: String! }
+type Capability {
+  id: ID!
+  revision: ID!
+  kind: Kind!
+  provider: Provider!
+  purpose: String!
+  interface: URI!
+  inputSchema: Artifact!
+  outputSchema: Artifact!
+  locality: String!
+  requiredPermissions: [String!]!
+  resources: String!
+  license: String!
+  citation: String!
+  validations: [Evidence!]!
+}
+type Investigation { id: ID! question: String! hypotheses: [Hypothesis!]! cursor: Cursor! }
+type Hypothesis {
+  id: ID!
+  parentId: ID
+  claim: String!
+  mode: Mode!
+  tests: [Test!]!
+}
+type Test {
+  id: ID!
+  protocol: Artifact!
+  reference: Artifact!
+  tolerance: Float!
+  unit: String!
+  runs: [Run!]!
+}
+type Evidence {
+  id: ID!
+  runId: ID!
+  verdict: Verdict!
+  maxAbsDifference: Float
+  scope: String!
+  limits: String!
+  report: Artifact!
+}
+type Estimate {
+  id: ID!
+  planDigest: String!
+  provider: Provider!
+  expiresAt: DateTime!
+  maxCoreSeconds: Int!
+  maxGpuSeconds: Int!
+  maxEgressBytes: ByteCount!
+  maxChargeMinor: Int
+  currency: String
+  approvalRequired: Boolean!
+}
+type Run {
+  id: ID!
+  state: State!
+  planDigest: String!
+  estimate: Estimate!
+  providerJobId: ID
+  evidence: [Evidence!]!
+  outputs: [Artifact!]!
+  provenance: Artifact
+}
+type Event { id: ID! cursor: Cursor! at: DateTime! kind: String! subjectId: ID! summary: String! }
+type Page { events: [Event!]! endCursor: Cursor! hasMore: Boolean! }
+type Decision { id: ID! planDigest: String! allowed: Boolean! expiresAt: DateTime! }
+type Query {
+  discover(query: String!, kind: Kind, first: Int = 20): [Capability!]!
+  investigation(id: ID!): Investigation
+  run(id: ID!): Run
+  history(id: ID!, after: Cursor, first: Int = 50): Page!
+}
+type Mutation {
+  branch(id: ID!, parentId: ID, claim: String!, mode: Mode!, key: ID!): Hypothesis!
+  plan(testId: ID!, providerId: ID!, key: ID!): Estimate!
+  decide(estimateId: ID!, planDigest: String!, allow: Boolean!, key: ID!): Decision!
+  submit(estimateId: ID!, planDigest: String!, decisionId: ID, key: ID!): Run!
+  cancel(runId: ID!, key: ID!): Run!
+}
+type Subscription { changes(id: ID!, after: Cursor!): Event! }

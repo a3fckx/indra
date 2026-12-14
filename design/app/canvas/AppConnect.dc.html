@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Indra — connect agents</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>body{margin:0}
+.cx-step{display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--field);padding:18px}
+.cx-step h3{margin:0;font:500 15px/20px var(--font-sans)}
+.cx-kv{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px 16px;align-items:center;font-size:14px}
+.cx-kv>span:nth-child(odd){color:var(--ink-muted)}
+.cx-chips{display:flex;gap:6px;flex-wrap:wrap}
+.cx-chip{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:var(--radius-control);border:1px solid var(--btn-line);background:var(--field);font:500 13px/1 var(--font-sans);color:var(--ink-muted)}
+.cx-chip.on{background:var(--fern-wash);border-color:transparent;color:var(--fern-text)}
+.cx-keys{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cx-key{border:1px dashed var(--line-strong);border-radius:var(--radius-md);padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.cx-key b{font-weight:500}
+.cx-code{background:var(--term-bg);color:var(--term-ink);border-radius:var(--radius-md);padding:12px 14px;font:400 12.5px/20px var(--font-mono);white-space:pre-wrap;margin:0}
+.cx-code .p{color:#E0AC52}.cx-code .m{color:#A9A79D}.cx-code .ok{color:#88C08F}
+.cx-pin{display:flex;gap:8px}
+.cx-pin span{display:grid;place-items:center;width:40px;height:48px;border:1px solid var(--btn-line);border-radius:var(--radius-control);background:var(--field);font:500 22px/1 var(--font-mono);color:var(--ink)}
+.cx-done{display:flex;align-items:center;gap:12px;border-radius:var(--radius-md);background:var(--fern-wash);border:1px solid var(--fern-wash-hover);padding:16px 18px}
+.cx-dot{width:22px;height:22px;border-radius:var(--radius-full);background:var(--fern);color:var(--fern-ink);display:grid;place-items:center;flex:none}
+.cx-dot .ix-ic{width:12px;height:12px}
+</style>
+</helmet>
+<div class="iv">
+<dc-import name="AppNav" active="agents" hint-size="256px,960px"></dc-import>
+<main class="iv-main">
+<header class="iv-bar">
+<nav class="iv-crumb" aria-label="Breadcrumb"><a href="AppAgents.dc.html">Agents</a><span>/</span><b>Connect</b></nav>
+<button class="iv-ib {{ dataOn }}" type="button" aria-label="Show this screen as data" aria-pressed="{{ dataPressed }}" onClick="{{ toggleData }}">{ }</button>
+</header>
+<div class="iv-body">
+<sc-if value="{{ showData }}" hint-placeholder-val="{{ false }}"><dc-import name="AppData" addr="indra://phi9/agents/connect" cli="indra agents connect --harness claude --role reviewer --project indra-pilot" gql="mutation { connectAgent(harness: CLAUDE_CODE, role: REVIEWER, projects: [&quot;indra-pilot&quot;], computeBeforeAsk: 0, expiresInDays: 90) { id key delegation { scopes expires } } }" mcp="indra.agents.connect { harness: &quot;claude&quot;, role: &quot;reviewer&quot; }" hint-size="100%,200px"></dc-import></sc-if>
+<div class="iv-head"><div><h1 class="iv-h1">Connect your agents</h1><p class="iv-lede">Bring the agents you already run. They join as members with their own key and a delegation you sign, and they run where you choose.</p></div></div>
+<nav class="iv-tabs" role="tablist" style="overflow: visible"><sc-if value="{{ t_here }}" hint-placeholder-val="{{ true }}"><button class="on" type="button" role="tab" aria-selected="true">This computer</button></sc-if><sc-if value="{{ tn_here }}" hint-placeholder-val="{{ false }}"><button type="button" role="tab" aria-selected="false" onClick="{{ tg_here }}">This computer</button></sc-if><sc-if value="{{ t_cluster }}" hint-placeholder-val="{{ false }}"><button class="on" type="button" role="tab" aria-selected="true">A cluster</button></sc-if><sc-if value="{{ tn_cluster }}" hint-placeholder-val="{{ true }}"><button type="button" role="tab" aria-selected="false" onClick="{{ tg_cluster }}">A cluster</button></sc-if><sc-if value="{{ t_a2a }}" hint-placeholder-val="{{ false }}"><button class="on" type="button" role="tab" aria-selected="true">Another organisation</button></sc-if><sc-if value="{{ tn_a2a }}" hint-placeholder-val="{{ true }}"><button type="button" role="tab" aria-selected="false" onClick="{{ tg_a2a }}">Another organisation</button></sc-if><sc-if value="{{ t_mcp }}" hint-placeholder-val="{{ false }}"><button class="on" type="button" role="tab" aria-selected="true">Use Indra from your agent</button></sc-if><sc-if value="{{ tn_mcp }}" hint-placeholder-val="{{ true }}"><button type="button" role="tab" aria-selected="false" onClick="{{ tg_mcp }}">Use Indra from your agent</button></sc-if></nav>
+<sc-if value="{{ t_here }}" hint-placeholder-val="{{ true }}"><div class="iv-cols"><div class="iv-col">
+<div class="iv-sh"><h2 class="iv-h2">Found on this computer</h2><span class="iv-n">scanned 01:32 · Indra Desktop</span></div>
+<div class="iv-rows">
+<div class="iv-r sel" data-id="claude-code" style="cursor:default"><span class="iv-logo">CC</span><span class="x"><span class="t">Claude Code</span><span class="m">claude in your terminal · signed in · Agent Client Protocol ready</span></span><span class="end"><span class="iv-st s-done"><i></i>Ready</span><button type="button" class="ix-primary ix-sm" onClick="{{ pickClaude }}">Connect</button></span></div>
+<div class="iv-r" data-id="codex" style="cursor:default"><span class="iv-logo">Cx</span><span class="x"><span class="t">Codex</span><span class="m">codex in your terminal · ACP adapter missing (codex-acp)</span></span><span class="end"><span class="iv-st s-need"><i></i>Needs adapter</span><button type="button" class="ix-pill ix-sm" >Install adapter</button></span></div>
+<div class="iv-r" data-id="goose" style="cursor:default"><span class="iv-logo">go</span><span class="x"><span class="t">goose</span><span class="m">Not installed</span></span><span class="end"><span class="iv-st s-idle"><i></i>Idle</span><button type="button" class="ix-pill ix-sm" >Install</button></span></div>
+<div class="iv-r" data-id="any-acp-agent" style="cursor:default"><span class="iv-logo">+</span><span class="x"><span class="t">Any ACP agent</span><span class="m">Point at a command that speaks the Agent Client Protocol</span></span><span class="end"><span class="iv-st s-idle"><i></i>Idle</span><button type="button" class="ix-pill ix-sm" >Add by command</button></span></div>
+</div>
+<sc-if value="{{ showDeleg }}" hint-placeholder-val="{{ true }}"><div class="cx-step"><h3>Connect Claude Code as a member</h3>
+<div class="cx-kv"><span>Name</span><span><b style="font-weight:500">claude-reviewer</b> <span class="iv-n">· your Claude Code, your subscription</span></span>
+<span>Role</span><span class="cx-chips"><span class="cx-chip">Planner</span><span class="cx-chip">Coder</span><span class="cx-chip on">Reviewer</span><span class="cx-chip">Own role</span></span>
+<span>Projects and chats</span><span class="cx-chips"><span class="cx-chip on">Indra pilot</span><span class="cx-chip">kScale hackathon</span></span>
+<span>Tools it may use</span><span class="cx-chips"><span class="cx-chip on">Read findings</span><span class="cx-chip on">Comment</span><span class="cx-chip on">Propose changes</span><span class="cx-chip">Run code</span></span>
+<span>Compute before asking</span><span class="iv-n" style="font-size:13px">0 core-h · every run waits at a gate</span>
+<span>Expires</span><span class="iv-n" style="font-size:13px">in 90 days · revoke any time</span>
+<span>Instructions</span><span>~/AGENTS.md <span class="iv-n">· 41 lines, review before import</span></span>
+<span>Skills</span><span>~/.agents/skills <span class="iv-n">· 3 found: matplotlib-figures, healpy-notes, review-checklist</span></span></div>
+<div class="cx-keys"><div class="cx-key"><span class="iv-n">agent key</span><b>Generated on this computer</b><span style="color:var(--ink-muted)">Signs every message, file and run the agent writes. It never leaves the machine.</span></div><div class="cx-key"><span class="iv-n">your delegation</span><b>Signed by you, scoped and expiring</b><span style="color:var(--ink-muted)">Ties the agent to you, so the audit log shows both signatures.</span></div></div>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="ix-ghost">Test in a scratch chat</button><button type="button" class="ix-primary" onClick="{{ connect }}">Sign and connect</button></div></div></sc-if>
+<sc-if value="{{ showDone }}" hint-placeholder-val="{{ false }}"><div class="cx-done"><span class="cx-dot"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span><div style="flex:1"><b style="font-weight:500">claude-reviewer joined Indra pilot</b><div style="font-size:13px;color:var(--ink-muted)">Running on this computer through Claude Code. It answers @claude-reviewer, tasks and gates.</div></div><a class="ix-tinted" href="AppChat.dc.html">Add to a chat</a></div></sc-if>
+</div>
+<aside class="iv-rail"><div class="iv-sh" style="margin-bottom:8px"><h2 class="iv-h2">How it works</h2></div>
+<div class="iv-rr"><span class="x"><span class="n">Runs where you choose</span><span class="m">your laptop, an HPC login node, or Indra's cloud</span></span></div>
+<div class="iv-rr"><span class="x"><span class="n">Your keys stay yours</span><span class="m">Indra receives signed events, never API keys</span></span></div>
+<div class="iv-rr"><span class="x"><span class="n">A member, not a bot</span><span class="m">add it to a chat the way you add a person</span></span></div>
+<div class="iv-rr"><span class="x"><span class="n">One switch to stop it</span><span class="m">revoking the delegation stops it everywhere</span></span></div>
+<p style="margin:14px 2px 0;font-size:13px;color:var(--ink-faint)">The same pattern Buzz uses: Claude Code, Codex and goose join through the Agent Client Protocol with their own keys.</p></aside></div></sc-if><sc-if value="{{ t_cluster }}" hint-placeholder-val="{{ false }}"><div class="iv-cols"><div class="iv-col"><div class="cx-step"><h3>Run an agent beside the data</h3><p style="margin:0;font-size:14px;color:var(--ink-muted)">On an HPC login node, the agent reads data in place and only signed results leave the centre.</p>
+<pre class="cx-code"><span class="p">levante$</span> pip install indrad
+<span class="p">levante$</span> indrad up --harness claude --project indra-pilot
+<span class="m">found claude · ACP adapter ready · key generated in ~/.indrad</span>
+<span class="p">levante$</span> indrad pair
+<span class="ok">pairing code 482 913 · expires in 10 min</span></pre>
+<span style="font:500 13px/18px var(--font-sans)">Enter the code</span><div class="cx-pin"><span>4</span><span>8</span><span>2</span><span>9</span><span>1</span><span>3</span></div>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="ix-primary">Pair levante runtime</button></div></div></div>
+<aside class="iv-rail"><div class="iv-sh" style="margin-bottom:8px"><h2 class="iv-h2">Runtimes</h2></div>
+<div class="iv-rr"><span class="x"><span class="n">This Mac</span><span class="m">Indra Desktop · 1 agent</span></span><span class="act">Online</span></div>
+<div class="iv-rr"><span class="x"><span class="n">levante login node</span><span class="m">DKRZ · project bb1153</span></span><span class="act">Pairing</span></div></aside></div></sc-if><sc-if value="{{ t_a2a }}" hint-placeholder-val="{{ false }}"><div class="iv-cols"><div class="iv-col"><div class="cx-step"><h3>Add a peer agent from another organisation</h3>
+<div class="cx-kv"><span>Agent card URL</span><span class="iv-search" style="height:34px;display:flex;align-items:center;padding:0 10px;border:1px solid var(--btn-line);border-radius:var(--radius-control);background:var(--field);font:400 13px var(--font-mono);color:var(--ink-muted)">paste the /.well-known/agent-card.json address</span>
+<span>What it may receive</span><span class="cx-chips"><span class="cx-chip on">Approved questions only</span><span class="cx-chip">Chat messages</span><span class="cx-chip">Files</span></span>
+<span>Answer shape</span><span class="iv-n" style="font-size:13px">yes / no · a reference · counts; nothing else leaves</span>
+<span>Memory on their side</span><span class="iv-n" style="font-size:13px">none · a fresh instance per question</span></div>
+<p style="margin:0;font-size:13px;color:var(--ink-muted)">This is the ephemeral broker from the Cosmos runner-up essay, applied to federated data: you ask permitted questions; the data stay where they live.</p>
+<div style="display:flex;justify-content:flex-end"><button type="button" class="ix-primary">Request peering</button></div></div></div></div></sc-if><sc-if value="{{ t_mcp }}" hint-placeholder-val="{{ false }}"><div class="iv-cols"><div class="iv-col"><div class="cx-step"><h3>Use Indra from the agent you already run</h3><p style="margin:0;font-size:14px;color:var(--ink-muted)">Indra serves its chats, hypotheses, runs, hub and gates as MCP tools, so your agent works in Indra without leaving its terminal.</p>
+<pre class="cx-code"><span class="p">$</span> claude mcp add indra -- indrad mcp --org phi9
+<span class="p">$</span> codex mcp add indra -- indrad mcp --org phi9
+<span class="m">tools: indra.chats.list · indra.hyp.describe · indra.runs.replay · indra.gates.request · indra.hub.search</span></pre>
+<div class="cx-kv"><span>Token scope</span><span class="cx-chips"><span class="cx-chip on">Read</span><span class="cx-chip on">Propose</span><span class="cx-chip">Approve</span></span><span>Gates</span><span class="iv-n" style="font-size:13px">approvals always come back to you in the app</span></div></div></div></div></sc-if>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {}; const v = {};
+const data = !!s.data;
+v.showData = data; v.dataOn = data ? 'on' : ''; v.dataPressed = data ? 'true' : 'false'; v.toggleData = () => this.setState({ data: !data });
+const t = s.t || 'here';
+['here', 'cluster', 'a2a', 'mcp'].forEach((k) => { v['t_' + k] = t === k; v['tn_' + k] = t !== k; v['tg_' + k] = () => this.setState({ t: k }); });
+const done = !!s.done;
+v.showDeleg = !done; v.showDone = done;
+v.pickClaude = () => this.setState({ done: false });
+v.connect = () => this.setState({ done: true });
+return v;
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,357 @@
+import { readFileSync, existsSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import {
+  channel,
+  checked,
+  exact,
+  grants,
+  preset,
+  skill,
+  validateCard,
+} from './federation-protocol.mjs'
+import { hash, now, source } from './science.mjs'
+
+export function route(text, doc) {
+  const words = new Set(text.toLowerCase().split(/[^a-z0-9-]+/))
+  const matches = (key) => doc[key].some((w) => words.has(w.toLowerCase()))
+  if (
+    /\b(test|try|run|branch)\b/i.test(text) &&
+    /\b(grid|temperature|hot|threshold|mean|icon)\b|\d+\s*k\b/i.test(text) &&
+    !/\b(why|explain|fail|replay|verify)\b/i.test(text)
+  )
+    return 'icon'
+  if (matches('planner')) return 'planner'
+  if (matches('reviewer') && !/\b(why|explain|simplify)\b/i.test(text))
+    return 'reviewer'
+  return 'explainer'
+}
+function readRouter() {
+  const doc = skill(
+    readFileSync(new URL('../skills/route/SKILL.md', import.meta.url), 'utf8'),
+  )
+  checked(
+    exact(doc, 'name version planner reviewer instructions') &&
+      doc.name === 'indra-route' &&
+      ['planner', 'reviewer'].every(
+        (k) =>
+          Array.isArray(doc[k]) &&
+          doc[k].length &&
+          doc[k].every((w) => /^[a-z0-9-]{1,30}$/i.test(w)),
+      ),
+    'Invalid routing skill',
+  )
+  return { ...doc, revision: hash(doc) }
+}
+function readSSH() {
+  if (!process.env.INDRA_DOCKER || !existsSync('/proof/ssh.json')) return null
+  try {
+    const s = JSON.parse(readFileSync('/proof/ssh.json', 'utf8'))
+    checked(
+      exact(s, 'script run matched passed worst at') &&
+        s.run === 'R2' &&
+        s.matched === 64 &&
+        s.passed === 0 &&
+        Number.isFinite(s.worst) &&
+        Math.abs(s.worst - 18.098958333333332) < 1e-10 &&
+        s.script ===
+          '5ad9e2c9f46234ac8eb88bde7b507aea1fb983c32b54e6db6a11f1591510cc34' &&
+        Number.isFinite(Date.parse(s.at)),
+    )
+    return s
+  } catch {
+    return null
+  }
+}
+function readProof(run) {
+  const file = '/proof/orx.json'
+  if (!process.env.INDRA_DOCKER || !existsSync(file)) return null
+  try {
+    const f = JSON.parse(readFileSync(file, 'utf8')),
+      r = run('R2')
+    checked(
+      exact(f, 'run experiment commit passed matched worst script') &&
+        [f.run, f.experiment].every((x) => /^[a-f0-9-]{36}$/.test(x)) &&
+        /^[a-f0-9]{40}$/.test(f.commit) &&
+        f.script ===
+          '5ad9e2c9f46234ac8eb88bde7b507aea1fb983c32b54e6db6a11f1591510cc34' &&
+        f.passed === r.passed &&
+        f.matched === r.total &&
+        Math.abs(f.worst - r.maxAbsDifference) < 1e-10,
+    )
+    return f
+  } catch {
+    return null
+  }
+}
+export function federation({
+  state,
+  save,
+  thread,
+  event,
+  run,
+  lab,
+  reply,
+  create,
+  textOf,
+  peerIds = (process.env.INDRA_PEERS || '').split(',').filter(Boolean),
+  exchange,
+}) {
+  const ids = [...new Set(peerIds)]
+  for (const id of ids) checked(Object.hasOwn(grants, id))
+  const channels = exchange
+    ? {}
+    : Object.fromEntries(ids.map((id) => [id, channel(id)]))
+  const rpc =
+    exchange ||
+    (async (id, data) => {
+      const signed = channels[id].sign('request', data)
+      const r = await fetch('http://' + id + ':7600/v1', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(signed),
+        redirect: 'error',
+        signal: AbortSignal.timeout(7000),
+      })
+      checked(r.ok, 'Provider refused the request')
+      const raw = await r.text()
+      checked(raw.length < 12000)
+      return channels[id].verify('response', JSON.parse(raw), signed.nonce)
+    })
+  state().network ??= { off: [], cards: {}, jobs: [] }
+  const db = () => state().network
+  const available = (id) => ids.includes(id) && !db().off.includes(id)
+  const status = {}
+  let router = readRouter(),
+    proof = readProof(run),
+    ssh = readSSH(),
+    routerError = null
+  const view = () => ({
+    peers: ids.map((id) => ({
+      id,
+      enabled: available(id),
+      connected: available(id) && status[id] === 'ready',
+      status: !available(id) ? 'Access paused' : status[id] || 'Connecting',
+      card: db().cards[id] || null,
+    })),
+    jobs: db().jobs.slice(-60).reverse(),
+    router,
+    routerError,
+    proof,
+    ssh,
+  })
+  const digest = () => hash(view())
+  function record(job, kind) {
+    event(
+      thread('I1'),
+      'PEER_' + kind,
+      job.id,
+      job.org + ' · ' + job.runId + ' · ' + kind,
+    )
+  }
+  for (const j of db().jobs.filter((j) => j.state === 'RUNNING')) {
+    j.state = 'INTERRUPTED'
+    record(j, j.state)
+    save()
+  }
+  function queue({ id, runId, revision }, repeat = false) {
+    preset(runId)
+    const card = db().cards[id]
+    checked(
+      available(id) &&
+        status[id] === 'ready' &&
+        card &&
+        card.revision === revision,
+      'Check the organisation connection and current release',
+    )
+    const prior = db().jobs.findLast(
+      (j) => j.org === id && j.runId === runId && j.revision === revision,
+    )
+    if (prior && (!repeat || ['QUEUED', 'RUNNING'].includes(prior.state)))
+      return prior
+    const job = {
+      id: 'P-' + randomUUID().slice(0, 12),
+      org: id,
+      revision,
+      runId,
+      state: 'QUEUED',
+      at: now(),
+      action: grants[id],
+    }
+    db().jobs.push(job)
+    record(job, 'QUEUED')
+    return job
+  }
+  let refreshing = false,
+    working = false,
+    next = 0
+  async function discover(notify) {
+    if (refreshing || Date.now() < next) return
+    refreshing = true
+    const before = digest()
+    try {
+      try {
+        router = readRouter()
+        routerError = null
+      } catch {
+        routerError = 'Invalid local skill. Keeping last valid definition.'
+      }
+      proof = readProof(run)
+      ssh = readSSH()
+      await Promise.all(
+        ids.filter(available).map(async (id) => {
+          try {
+            const card = validateCard(await rpc(id, { action: 'describe' }), id)
+            if (!available(id)) return
+            db().cards[id] = card
+            status[id] = 'ready'
+            if (!state().paused)
+              queue({ id, runId: 'R2', revision: card.revision })
+          } catch {
+            status[id] = 'Unavailable'
+          }
+        }),
+      )
+    } finally {
+      refreshing = false
+      next = Date.now() + 4800
+      if (before !== digest()) {
+        save()
+        notify()
+      }
+    }
+  }
+  async function pump(notify = () => {}) {
+    if (!ids.length && !exchange) return
+    await discover(notify)
+    if (state().paused || working) return
+    const j = db().jobs.find(
+      (j) =>
+        j.state === 'QUEUED' && available(j.org) && status[j.org] === 'ready',
+    )
+    if (!j) return
+    working = true
+    j.state = 'RUNNING'
+    record(j, j.state)
+    save()
+    notify()
+    const live = () => db().jobs.find((x) => x.id === j.id)
+    try {
+      const result = await rpc(j.org, {
+        action: j.action,
+        runId: j.runId,
+        revision: j.revision,
+      })
+      checked(
+        available(j.org) &&
+          live().state === 'RUNNING' &&
+          db().cards[j.org].revision === j.revision,
+      )
+      const r = run(j.runId)
+      checked(
+        exact(
+          result,
+          'id runId action revision at source output passed total worst matched',
+        ) &&
+          result.id === j.org &&
+          result.action === j.action &&
+          result.revision === j.revision &&
+          result.runId === j.runId &&
+          result.source === source &&
+          result.output === r.receipt.outputs[0].sha256 &&
+          result.passed === r.passed &&
+          result.total === r.total &&
+          Math.abs(result.worst - r.maxAbsDifference) < 1e-10 &&
+          (j.org === 'cedar'
+            ? result.matched === r.total
+            : result.matched === null) &&
+          Number.isFinite(Date.parse(result.at)),
+      )
+      Object.assign(live(), { state: 'VERIFIED', result })
+    } catch {
+      if (live().state === 'RUNNING') live().state = 'FAILED'
+    } finally {
+      record(live(), live().state)
+      save()
+      working = false
+      notify()
+    }
+  }
+  function access({ id, enabled }) {
+    checked(ids.includes(id))
+    db().off = db().off.filter((x) => x !== id)
+    if (!enabled) {
+      db().off.push(id)
+      for (const j of db().jobs.filter(
+        (j) => j.org === id && ['RUNNING', 'QUEUED'].includes(j.state),
+      ))
+        j.state = 'CANCELLED'
+    }
+    status[id] = 'Connecting'
+    next = 0
+    event(thread('I1'), 'PEER_ACCESS', id, enabled ? 'Resumed' : 'Paused')
+    return { id, enabled }
+  }
+  function askAuto({ id, text }) {
+    const request = textOf(text, id ? 1200 : 320)
+    const role = route(request, router)
+    if (!id && /\bR[12]\b/i.test(request)) id = 'I1'
+    const t = id ? thread(id) : create(request)
+    if (role === 'icon') {
+      reply(t, request)
+      return { threadId: t.id, role }
+    }
+    const named = [...new Set(request.toUpperCase().match(/\bR\d+\b/g) || [])]
+    const sourceRun =
+      role === 'planner' &&
+      named.length === 1 &&
+      /\b(plan|decompose|propose|follow-up)\b/i.test(request)
+        ? named[0]
+        : undefined
+    if (sourceRun) {
+      const selected = run(sourceRun)
+      checked(
+        selected.threadId === t.id && selected.receipt,
+        'Plan from a completed run in this chat',
+      )
+    }
+    const job = lab.mutations.askAgent({
+      id: t.id,
+      role,
+      text: request,
+      sourceRun,
+      fresh: !!sourceRun,
+    })
+    if (sourceRun) job.decompose = true
+    job.routerRevision = router.revision
+    const linked = []
+    if (
+      t.id === 'I1' &&
+      /\b(verify|replay|reproduce|check|review|compare)\b/i.test(request)
+    ) {
+      const refs = [
+        ...new Set(request.toUpperCase().match(/\bR\d+\b/g) || ['R2']),
+      ]
+      for (const org of ids.filter(available)) {
+        if (status[org] !== 'ready') continue
+        for (const runId of refs.filter((x) => ['R1', 'R2'].includes(x))) {
+          const item = queue(
+            { id: org, runId, revision: db().cards[org].revision },
+            /\b(replay|reproduce)\b/i.test(request),
+          )
+          linked.push(item.id)
+        }
+      }
+    }
+    job.peerJobs = linked
+    return { threadId: t.id, role, turn: job.id, peerJobs: linked }
+  }
+  return {
+    pump,
+    view,
+    mutations: {
+      askAuto,
+      peerAccess: access,
+      requestCheck: (args) => queue(args, true),
+    },
+  }
+}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>This screen as data</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<section class="iv-data" aria-label="This screen as data" style="font-family: var(--font-sans); color: var(--ink)">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px">
+<span style="font: 500 14px/20px var(--font-sans)">This screen as data</span>
+<span style="font-size: 13px; color: var(--ink-muted)">Agents, the CLI and this page read the same objects through the same address.</span>
+</div>
+<div class="row"><span class="k">Address</span><code>{{ addr }}</code><button class="ix-plain ix-sm" type="button" onClick="{{ copyAddr }}">{{ lAddr }}</button></div>
+<div class="row"><span class="k">CLI</span><code>{{ cli }}</code><button class="ix-plain ix-sm" type="button" onClick="{{ copyCli }}">{{ lCli }}</button></div>
+<div class="row"><span class="k">GraphQL</span><code>{{ gql }}</code><button class="ix-plain ix-sm" type="button" onClick="{{ copyGql }}">{{ lGql }}</button></div>
+<div class="row"><span class="k">MCP tool</span><code>{{ mcp }}</code><button class="ix-plain ix-sm" type="button" onClick="{{ copyMcp }}">{{ lMcp }}</button></div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"addr":{"editor":null,"default":"indra://phi9/indra-pilot/chats"},"cli":{"editor":null,"default":"indra chats ls -p indra-pilot --json"},"gql":{"editor":null,"default":"project(id: \"indra-pilot\") { chats(first: 20) { id title status updatedAt } }"},"mcp":{"editor":null,"default":"indra.chats.list { project: \"indra-pilot\" }"},"$preview":{"width":880,"height":200}}'>
+class Component extends DCLogic {
+renderVals() {
+const p = this.props;
+const s = this.state || {};
+const addr = p.addr ?? 'indra://phi9/indra-pilot/chats';
+const cli = p.cli ?? 'indra chats ls -p indra-pilot --json';
+const gql = p.gql ?? 'project(id: "indra-pilot") { chats(first: 20) { id title status updatedAt } }';
+const mcp = p.mcp ?? 'indra.chats.list { project: "indra-pilot" }';
+const copy = (key, text) => () => { try { navigator.clipboard.writeText(text); } catch (e) {} this.setState({ copied: key }); };
+const lab = (k) => (s.copied === k ? 'Copied' : 'Copy');
+return { addr, cli, gql, mcp,
+copyAddr: copy('a', addr), copyCli: copy('c', cli), copyGql: copy('g', gql), copyMcp: copy('m', mcp),
+lAddr: lab('a'), lCli: lab('c'), lGql: lab('g'), lMcp: lab('m') };
+}
+}
+</script>
+</body>
+</html>

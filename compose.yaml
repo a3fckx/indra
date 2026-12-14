@@ -1,0 +1,98 @@
+name: indra-pilot
+x-runtime: &runtime
+  restart: unless-stopped
+  user: "1000:1000"
+  init: true
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  tmpfs: ["/tmp:rw,nosuid,nodev,size=300m,mode=1777"]
+  pids_limit: 192
+  mem_limit: 1024m
+  cpus: 1.5
+x-peer: &peer
+  <<: *runtime
+  image: indra-institution:local
+  build:
+    context: .
+    target: engine
+  healthcheck:
+    test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:7600/health').then(r=>process.exit(r.ok?0:1))"]
+    interval: 20s
+    timeout: 5s
+    retries: 3
+services:
+  delta:
+    <<: *peer
+    environment: { INSTITUTION: delta }
+    secrets: [delta]
+    networks: [delta]
+    volumes: ["./prototype/federation/delta:/org:ro", "delta-data:/work"]
+  cedar:
+    <<: *peer
+    environment: { INSTITUTION: cedar }
+    secrets: [cedar]
+    networks: [cedar]
+    volumes: ["./prototype/federation/cedar:/org:ro", "cedar-data:/work"]
+  model:
+    <<: *runtime
+    image: ghcr.io/ggml-org/llama.cpp@sha256:5fc51507788384a3ff965ce5a9e970a26e6d2d8a869c10447834c320018f5f2a
+    command: ["--offline", "-m", "/weights/qwen.gguf", "--alias", "qwen", "-c", "8192", "-np", "1", "-t", "4", "--no-ui", "--host", "0.0.0.0", "--port", "8080", "--api-key-file", "/run/secrets/model"]
+    cpus: 4
+    mem_limit: 3g
+    volumes: ["./prototype/.indra/models/qwen.gguf:/weights/qwen.gguf:ro"]
+    secrets: [model]
+    networks: [inference]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      start_period: 45s
+      retries: 6
+  app:
+    <<: *runtime
+    image: indra-workspace:local
+    build:
+      context: .
+      target: app
+    ports: ["127.0.0.1:4327:4327"]
+    environment:
+      PORT: "4327"
+      INDRA_STORE: /work/study.json
+      INDRA_OPENCODE: /opt/oc/opencode
+      INDRA_DOCKER: "1"
+      INDRA_PEERS: delta,cedar
+    secrets: [delta, cedar, model]
+    networks:
+      edge: {interface_name: indra0, gw_priority: 1}
+      delta: {}
+      cedar: {}
+      inference: {}
+    volumes:
+      - workspace:/work
+      - ./prototype/.indra/docker/opencode:/opt/oc/opencode:ro
+      - ./prototype/.indra/models/qwen.gguf:/opt/indra/prototype/.indra/models/qwen.gguf:ro
+      - ./prototype/.indra/orx/proof:/proof:ro
+      - ./prototype/agents:/opt/indra/prototype/agents:ro
+      - ./prototype/components:/opt/indra/prototype/components:ro
+      - ./prototype/skills:/opt/indra/prototype/skills:ro
+    depends_on:
+      model: { condition: service_healthy }
+      delta: { condition: service_started }
+      cedar: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4327/').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      retries: 3
+networks:
+  edge: {}
+  delta: {internal: true}
+  cedar: {internal: true}
+  inference: {internal: true}
+volumes:
+  workspace: {}
+  delta-data: {}
+  cedar-data: {}
+secrets:
+  delta: {file: ./prototype/.indra/docker/keys/delta}
+  cedar: {file: ./prototype/.indra/docker/keys/cedar}
+  model: {file: ./prototype/.indra/docker/keys/model}

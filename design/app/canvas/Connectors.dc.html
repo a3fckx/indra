@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Indra — Connector directory</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#FBF9F3}
+a{color:#264F6E}
+</style>
+</helmet>
+<div class="ix">
+<div class="ix-shell">
+<div style="flex: 0 0 256px; display: flex"><dc-import name="Sidebar" active="settings" hint-size="256px,900px"></dc-import></div>
+<main class="ix-main">
+<header class="ix-top"><a class="ix-iconbtn" href="Settings.dc.html" aria-label="Back to settings"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></a><h1 class="ix-title">Connector directory</h1><div class="ix-pill" style="flex: 0 1 340px; color: #5E6A70; cursor: text"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>Search capabilities, models, assistants</div><div class="ix-seg" style="margin-left: auto"><button class="on" type="button">All</button><button type="button">Connected</button><button type="button">Org</button></div></header>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; flex: 1">
+<section style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 26px">
+<p class="ix-sub" style="margin: 0; font-size: 14px; max-width: 760px">Everything here comes from the kScale26 statement's own map of the commons. Tools and data join through MCP or adapters; other assistants join as peers. Each entry becomes live when its provider publishes a capability card.</p>
+<div style="display: flex; flex-direction: column; gap: 12px"><div style="display: flex; align-items: baseline; gap: 10px"><h2 class="ix-h2">Scientific infrastructure</h2><span class="ix-sub">data, diagnostics, knowledge, compute</span></div><div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px"><button class="ix-card" type="button" onClick="{{ pickIcon }}" style="text-align: left; cursor: pointer; font: inherit; color: inherit; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px; width: 100%"><span class="ix-logo">DK</span><span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><b style="font-weight: 500">ICON d3hp003 on HEALPix</b><span class="ix-sub" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">MPI-M · served by DKRZ</span></span></div>
+<span style="font-size: 13px; line-height: 20px; color: #4D5B63">km-scale simulation, daily means per zoom level, Zarr v2.</span>
+<span style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%"><span class="ix-tag">Dataset</span><span class="ix-mono">Zarr · HTTPS</span><span class="ix-mono">stays at DKRZ</span><span class="ix-status ix-ok" style="margin-left: auto"><i></i>Connected · read</span></span>
+</button><button class="ix-card" type="button" onClick="{{ pickEsmval }}" style="text-align: left; cursor: pointer; font: inherit; color: inherit; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px; width: 100%"><span class="ix-logo">EV</span><span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><b style="font-weight: 500">ESMValTool</b><span class="ix-sub" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">ESMValTool community</span></span></div>
+<span style="font-size: 13px; line-height: 20px; color: #4D5B63">Established, provenance-recording diagnostic recipes.</span>
+<span style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%"><span class="ix-tag">Diagnostic</span><span class="ix-mono">MCP adapter</span><span class="ix-mono">runs near data</span><span class="ix-status ix-idle" style="margin-left: auto"><i></i>Listed in statement</span></span>
+</button><article class="ix-card" style="text-align: left; cursor: default; font: inherit; color: inherit; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px; width: 100%"><span class="ix-logo">ES</span><span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><b style="font-weight: 500">ESGF · CMIP</b><span class="ix-sub" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">ESGF federation</span></span></div>
+<span style="font-size: 13px; line-height: 20px; color: #4D5B63">Federated CMIP data search and access.</span>
+<span style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%"><span class="ix-tag">Dataset</span><span class="ix-mono">search API</span><span class="ix-mono">stays at nodes</span><span class="ix-status ix-idle" style="margin-left: auto"><i></i>Listed in statement</span></span>
+</article><article class="ix-card" style="text-align: left; cursor: default; font: inherit; color: inherit; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px; width: 100%"><span class="ix-logo">Fr</span><span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><b style="font-weight: 500">Freva</b><span class="ix-sub" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">DKRZ and partners</span></span></div>
+<span style="font-size: 13px; line-height: 20px; color: #4D5B63">Data search, evaluation plugins and history at HPC centres.</span>
+<span style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%"><span class="ix-tag">Diagnostic</span><span class="ix-mono">MCP adapter</span><span class="ix-mono">runs at centre</span><span class="ix-status ix-idle" style="margin-left: auto"><i></i>Listed in statement</span></span>
+</article><article class="ix-card" style="text-align: left; cursor: default; font: inherit; color: inherit; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px; width: 100%"><span class="ix-logo">EG</span><span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><b style="font-weight: 500">easy.gems</b><span class="ix-sub" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">DKRZ</span></span></div>
+<span style="font-size: 13px; line-height: 20px; color: #4D5B63">Guides and examples for HEALPix and km-scale data.</span>
+<span style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%"><span class="ix-tag">Knowledge</span><span class="ix-mono">docs + skills</span><span class="ix-mono">public</span><span class="ix-status ix-idle" style="margin-left: auto"><i></i>Listed in statement</span></span>
+</article><article class="ix-card" style="text-align: left; cursor: default; font: inherit; color: inherit; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px; width: 100%"><span class="ix-logo">PG</span><span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><b style="font-weight: 500">Pangeo · xarray · Dask</b><span class="ix-sub" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Pangeo community</span></span></div>
+<span style="font-size: 13px; line-height: 20px; color: #4D5B63">Open stack for analysis close to the data.</span>
+<span style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%"><span class="ix-tag">Compute</span><span class="ix-mono">in skills</span><span class="ix-mono">anywhere</span><span class="ix-status ix-idle" style="margin-left: auto"><i></i>Listed in statement</span></span>
+</article><article class="ix-card" style="text-align: left; cursor: default; font: inherit; color: inherit; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px; width: 100%"><span class="ix-logo">PA</span><span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><b style="font-weight: 500">PANGAEA</b><span class="ix-sub" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">PANGAEA</span></span></div>
+<span style="font-size: 13px; line-height: 20px; color: #4D5B63">Observational archive with citable datasets.</span>
+<span style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%"><span class="ix-tag">Dataset</span><span class="ix-mono">search API</span><span class="ix-mono">stays at archive</span><span class="ix-status ix-idle" style="margin-left: auto"><i></i>Listed in statement</span></span>
+</article><article class="ix-card" style="text-align: left; cursor: default; font: inherit; color: inherit; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px; width: 100%"><span class="ix-logo">BL</span><span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><b style="font-weight: 500">BLABLADOR</b><span class="ix-sub" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">community service</span></span></div>
+<span style="font-size: 13px; line-height: 20px; color: #4D5B63">Community-hosted access to open language models.</span>
+<span style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%"><span class="ix-tag">Model</span><span class="ix-mono">OpenAI-compatible</span><span class="ix-mono">provider</span><span class="ix-status ix-idle" style="margin-left: auto"><i></i>Listed in statement</span></span>
+</article></div></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><div style="display: flex; align-items: baseline; gap: 10px"><h2 class="ix-h2">Earth-system AI</h2><span class="ix-sub">exposed as callable models with defined inputs and outputs</span></div><div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px"><article class="ix-card" style="text-align: left; cursor: default; font: inherit; color: inherit; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px; width: 100%"><span class="ix-logo">AF</span><span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><b style="font-weight: 500">AIFS</b><span class="ix-sub" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">ECMWF</span></span></div>
+<span style="font-size: 13px; line-height: 20px; color: #4D5B63">Data-driven medium-range weather forecasting.</span>
+<span style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%"><span class="ix-tag">Model</span><span class="ix-mono">MCP tool</span><span class="ix-mono">provider GPUs</span><span class="ix-status ix-idle" style="margin-left: auto"><i></i>Listed in statement</span></span>
+</article><article class="ix-card" style="text-align: left; cursor: default; font: inherit; color: inherit; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px; width: 100%"><span class="ix-logo">GC</span><span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><b style="font-weight: 500">GraphCast · GenCast</b><span class="ix-sub" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Google DeepMind</span></span></div>
+<span style="font-size: 13px; line-height: 20px; color: #4D5B63">Deterministic and ensemble AI forecasts.</span>
+<span style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%"><span class="ix-tag">Model</span><span class="ix-mono">MCP tool</span><span class="ix-mono">provider GPUs</span><span class="ix-status ix-idle" style="margin-left: auto"><i></i>Listed in statement</span></span>
+</article><article class="ix-card" style="text-align: left; cursor: default; font: inherit; color: inherit; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px; width: 100%"><span class="ix-logo">Au</span><span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><b style="font-weight: 500">Aurora</b><span class="ix-sub" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Microsoft</span></span></div>
+<span style="font-size: 13px; line-height: 20px; color: #4D5B63">Foundation model adaptable to Earth-system tasks.</span>
+<span style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%"><span class="ix-tag">Model</span><span class="ix-mono">MCP tool</span><span class="ix-mono">provider GPUs</span><span class="ix-status ix-idle" style="margin-left: auto"><i></i>Listed in statement</span></span>
+</article><article class="ix-card" style="text-align: left; cursor: default; font: inherit; color: inherit; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px; width: 100%"><span class="ix-logo">NG</span><span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><b style="font-weight: 500">NeuralGCM</b><span class="ix-sub" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Google Research</span></span></div>
+<span style="font-size: 13px; line-height: 20px; color: #4D5B63">Hybrid physics and learned dynamics.</span>
+<span style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%"><span class="ix-tag">Model</span><span class="ix-mono">MCP tool</span><span class="ix-mono">provider GPUs</span><span class="ix-status ix-idle" style="margin-left: auto"><i></i>Listed in statement</span></span>
+</article><article class="ix-card" style="text-align: left; cursor: default; font: inherit; color: inherit; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px; width: 100%"><span class="ix-logo">FW</span><span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><b style="font-weight: 500">FengWu</b><span class="ix-sub" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Shanghai AI Lab</span></span></div>
+<span style="font-size: 13px; line-height: 20px; color: #4D5B63">AI weather and ocean prediction family.</span>
+<span style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%"><span class="ix-tag">Model</span><span class="ix-mono">MCP tool</span><span class="ix-mono">provider GPUs</span><span class="ix-status ix-idle" style="margin-left: auto"><i></i>Listed in statement</span></span>
+</article><article class="ix-card" style="text-align: left; cursor: default; font: inherit; color: inherit; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px; width: 100%"><span class="ix-logo">cB</span><span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><b style="font-weight: 500">cBottle</b><span class="ix-sub" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">NVIDIA</span></span></div>
+<span style="font-size: 13px; line-height: 20px; color: #4D5B63">Generative emulation of high-resolution atmospheric states.</span>
+<span style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%"><span class="ix-tag">Model</span><span class="ix-mono">MCP tool</span><span class="ix-mono">provider GPUs</span><span class="ix-status ix-idle" style="margin-left: auto"><i></i>Listed in statement</span></span>
+</article><article class="ix-card" style="text-align: left; cursor: default; font: inherit; color: inherit; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px; width: 100%"><span class="ix-logo">OE</span><span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><b style="font-weight: 500">OlmoEarth</b><span class="ix-sub" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Ai2</span></span></div>
+<span style="font-size: 13px; line-height: 20px; color: #4D5B63">Open Earth-observation models and learned representations.</span>
+<span style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%"><span class="ix-tag">Model</span><span class="ix-mono">MCP tool</span><span class="ix-mono">provider GPUs</span><span class="ix-status ix-idle" style="margin-left: auto"><i></i>Listed in statement</span></span>
+</article></div></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><div style="display: flex; align-items: baseline; gap: 10px"><h2 class="ix-h2">Scientific assistants</h2><span class="ix-sub">peers that use the same capabilities</span></div><div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px"><button class="ix-card" type="button" onClick="{{ pickClaw }}" style="text-align: left; cursor: pointer; font: inherit; color: inherit; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px; width: 100%"><span class="ix-logo">CC</span><span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><b style="font-weight: 500">ClimateClaw</b><span class="ix-sub" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">freva-org</span></span></div>
+<span style="font-size: 13px; line-height: 20px; color: #4D5B63">Agentic climate-data analysis with local scientific and HPC environments.</span>
+<span style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%"><span class="ix-tag">Assistant</span><span class="ix-mono">A2A peer</span><span class="ix-mono">runs at its host</span><span class="ix-status ix-idle" style="margin-left: auto"><i></i>Listed in statement</span></span>
+</button><article class="ix-card" style="text-align: left; cursor: default; font: inherit; color: inherit; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px; width: 100%"><span class="ix-logo">CS</span><span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><b style="font-weight: 500">ClimSight</b><span class="ix-sub" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">CliDyn</span></span></div>
+<span style="font-size: 13px; line-height: 20px; color: #4D5B63">Climate data, retrieval and specialised agents for contextual climate questions.</span>
+<span style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%"><span class="ix-tag">Assistant</span><span class="ix-mono">A2A peer</span><span class="ix-mono">runs at its host</span><span class="ix-status ix-idle" style="margin-left: auto"><i></i>Listed in statement</span></span>
+</article><article class="ix-card" style="text-align: left; cursor: default; font: inherit; color: inherit; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px; width: 100%"><span class="ix-logo">CA</span><span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><b style="font-weight: 500">ClimAgent / HydroAgent</b><span class="ix-sub" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">[provider]</span></span></div>
+<span style="font-size: 13px; line-height: 20px; color: #4D5B63">Domain agents combining knowledge, tools, simulations and feedback.</span>
+<span style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%"><span class="ix-tag">Assistant</span><span class="ix-mono">A2A peer</span><span class="ix-mono">runs at its host</span><span class="ix-status ix-idle" style="margin-left: auto"><i></i>Listed in statement</span></span>
+</article></div></div>
+</section>
+<aside class="ix-panel" aria-label="Capability card">
+<header class="ix-top" style="background: #F4F0E6"><b style="font-weight: 500">Card</b><span class="ix-sub" style="margin-left: auto">select a connector</span></header>
+<sc-if value="{{ sIcon }}" hint-placeholder-val="{{ true }}">
+<div class="ix-pbody">
+<div style="display: flex; align-items: center; gap: 12px"><span class="ix-logo" style="width: 44px; height: 44px">DK</span><div style="display: flex; flex-direction: column; flex: 1; min-width: 0"><b style="font: 400 22px/28px var(--font-serif)">ICON d3hp003 on HEALPix</b><span class="ix-sub">MPI-M · served by DKRZ object storage</span></div><span class="ix-tag">Dataset</span></div>
+<div style="display: flex; align-items: center; gap: 8px"><span class="ix-status ix-ok"><i></i>Connected · read</span><button class="ix-primary" type="button" style="margin-left: auto; height: 32px">Open hub card</button></div>
+<div class="ix-sheet"><div class="ix-label" style="padding-bottom: 8px">Capability card · kcp/0.1</div><dl style="display: grid; grid-template-columns: 112px 1fr; gap: 8px 14px; margin: 0; font-size: 13px; line-height: 19px"><dt>Purpose</dt><dd>km-scale atmosphere fields for intercomparison</dd><dt>Provider</dt><dd>MPI-M; DKRZ storage</dd><dt>Input / output</dt><dd>zoom, variable, records → Zarr chunks</dd><dt>Interface</dt><dd>Zarr v2 over HTTPS</dd><dt>Version</dt><dd>catalogue sha256:d267d3ce…</dd><dt>Compute</dt><dd>none to read; reductions on the reader</dd><dt>Locality</dt><dd>stays at DKRZ; aggregates may leave</dd><dt>Access</dt><dd>public read</dd><dt>Licence · cite</dt><dd>CC BY 4.0 · Takasuka et al.</dd><dt>Validation</dt><dd>2 substitutions tested · replayed</dd></dl></div>
+<div class="ix-sheet"><div class="ix-label" style="padding-bottom: 8px">Five answers (Supplement D)</div><ol style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 19px"><li>Daily-mean atmosphere fields of one ICON run on HEALPix.</li><li>Consolidated Zarr stores per zoom level.</li><li>The full fields; only reductions should leave.</li><li>Object paths and SHA-256 of every chunk read.</li><li>Nothing beyond the citation and licence.</li></ol></div>
+</div>
+</sc-if><sc-if value="{{ sEsm }}" hint-placeholder-val="{{ false }}">
+<div class="ix-pbody">
+<div style="display: flex; align-items: center; gap: 12px"><span class="ix-logo" style="width: 44px; height: 44px">EV</span><div style="display: flex; flex-direction: column; flex: 1; min-width: 0"><b style="font: 400 22px/28px var(--font-serif)">ESMValTool</b><span class="ix-sub">ESMValTool community</span></div><span class="ix-tag">Diagnostic</span></div>
+<div style="display: flex; align-items: center; gap: 8px"><span class="ix-status ix-idle"><i></i>Listed in statement</span><button class="ix-primary" type="button" style="margin-left: auto; height: 32px">Request to connect</button></div>
+<div class="ix-sheet"><div class="ix-label" style="padding-bottom: 8px">Capability card · kcp/0.1</div><dl style="display: grid; grid-template-columns: 112px 1fr; gap: 8px 14px; margin: 0; font-size: 13px; line-height: 19px"><dt>Purpose</dt><dd>established diagnostics and metrics for model evaluation</dd><dt>Provider</dt><dd>ESMValTool community</dd><dt>Input / output</dt><dd>recipe + datasets → plots, metrics, provenance</dd><dt>Interface</dt><dd>recipes; MCP adapter proposed</dd><dt>Version</dt><dd><span class="ix-mono">[provider to fill]</span></dd><dt>Compute</dt><dd>runs where the data are</dd><dt>Locality</dt><dd>data stay at the hosting centre</dd><dt>Access</dt><dd>centre account</dd><dt>Licence · cite</dt><dd>Apache-2.0 · <span class="ix-mono">[provider to fill]</span></dd><dt>Validation</dt><dd>community-reviewed recipes</dd></dl></div>
+<div class="ix-sheet"><div class="ix-label" style="padding-bottom: 8px">Five answers (Supplement D)</div><ol style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 19px"><li><span class="ix-mono">[provider to fill]</span></li><li><span class="ix-mono">[provider to fill]</span></li><li><span class="ix-mono">[provider to fill]</span></li><li><span class="ix-mono">[provider to fill]</span></li><li><span class="ix-mono">[provider to fill]</span></li></ol></div>
+</div>
+</sc-if><sc-if value="{{ sClaw }}" hint-placeholder-val="{{ false }}">
+<div class="ix-pbody">
+<div style="display: flex; align-items: center; gap: 12px"><span class="ix-logo" style="width: 44px; height: 44px">CC</span><div style="display: flex; flex-direction: column; flex: 1; min-width: 0"><b style="font: 400 22px/28px var(--font-serif)">ClimateClaw</b><span class="ix-sub">freva-org</span></div><span class="ix-tag">Assistant</span></div>
+<div style="display: flex; align-items: center; gap: 8px"><span class="ix-status ix-idle"><i></i>Listed in statement</span><button class="ix-primary" type="button" style="margin-left: auto; height: 32px">Invite as assistant</button></div>
+<div class="ix-sheet"><div class="ix-label" style="padding-bottom: 8px">Capability card · kcp/0.1</div><dl style="display: grid; grid-template-columns: 112px 1fr; gap: 8px 14px; margin: 0; font-size: 13px; line-height: 19px"><dt>Purpose</dt><dd>agentic climate-data analysis with local and HPC environments</dd><dt>Provider</dt><dd>freva-org</dd><dt>Joins as</dt><dd>a peer assistant (agent-to-agent), not a tool</dd><dt>Interface</dt><dd><span class="ix-mono">[provider to fill]</span></dd><dt>Version</dt><dd><span class="ix-mono">[provider to fill]</span></dd><dt>Compute</dt><dd>its own host</dd><dt>Locality</dt><dd>uses capabilities in place</dd><dt>Access</dt><dd>its operator's identity</dd><dt>Licence · cite</dt><dd><span class="ix-mono">[provider to fill]</span></dd><dt>Validation</dt><dd>benchmark runs pending</dd></dl></div>
+<div class="ix-sheet"><div class="ix-label" style="padding-bottom: 8px">Five answers (Supplement D)</div><ol style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 19px"><li>Discover and call the same capabilities as Indra's assistant.</li><li>Its own conversation surface, kept independent.</li><li>Its operator's credentials.</li><li>The same evidence records as any other assistant.</li><li>Join the hackathon experiment as assistant B.</li></ol></div>
+</div>
+</sc-if>
+</aside>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = (this.state && this.state.sel) || 'icon';
+return { sIcon: s === 'icon', sEsm: s === 'esm', sClaw: s === 'claw',
+pickIcon: () => this.setState({ sel: 'icon' }), pickEsmval: () => this.setState({ sel: 'esm' }), pickClaw: () => this.setState({ sel: 'claw' }) };
+}
+}
+</script>
+</body>
+</html>

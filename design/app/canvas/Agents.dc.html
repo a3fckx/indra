@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agents</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#FBF9F3}
+a{color:#264F6E}
+</style>
+</helmet>
+<div class="ix">
+<div class="ix-shell">
+<div style="flex: 0 0 256px; display: flex"><dc-import name="Sidebar" active="agents" hint-size="256px,900px"></dc-import></div>
+<main class="ix-main">
+<style>
+.ag{display:flex;flex-direction:column;flex:1;min-height:0}
+.ag-top{display:flex;align-items:center;gap:10px;padding:18px 32px 0}
+.ag-top h1{margin:0;font:400 26px/32px var(--font-serif);flex:1}
+.ag-body{flex:1;overflow:auto}
+.ag-page{max-width:1080px;margin:0 auto;padding:24px 32px 48px;display:flex;flex-direction:column;gap:22px}
+.av-lead{background:#264F6E;color:#FFFFFF}.av-pl{background:#DCE6EE;color:#264F6E}.av-co{background:#F3E6CC;color:#6E480D}.av-rv{background:#DDE8DA;color:#2F5537}.av-me{background:#E9E2D2;color:#1B2A33}.av-sub{background:#FBF9F3;color:#4D5B63;border:1px dashed #B5AB96}.av-sc{background:#F5DDD5;color:#8E3222}
+.org{display:flex;flex-direction:column;align-items:center;gap:0}
+.org-row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;position:relative}
+.org-v{width:1.5px;height:22px;background:#C9C0AD}
+.org-h{height:1.5px;background:#C9C0AD;width:76%}
+.ag-card{width:220px;border:1px solid #DDD5C4;border-radius:14px;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:8px;position:relative}
+.ag-card.lead{width:300px;border-color:#264F6E}
+.ag-card .hd{display:flex;align-items:center;gap:10px}
+.ag-card .hd b{font-weight:500;font-size:15px}
+.ag-card .meta{display:flex;flex-wrap:wrap;gap:6px}
+.ag-subs{display:flex;flex-direction:column;gap:6px;border-top:1px dashed #DDD5C4;padding-top:8px}
+.ag-subs div{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#4D5B63}
+.ag-subs .ix-avatar{width:20px;height:20px;font-size:9px}
+.ag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.ag-form{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:start}
+.ag-field{display:flex;flex-direction:column;gap:6px;font:500 13px/18px var(--font-sans)}
+.ag-field input,.ag-field select,.ag-field textarea{border:1px solid #D3CBB9;border-radius:8px;background:#FFFFFF;font:400 14px/20px var(--font-sans);color:#1B2A33;padding:8px 10px}
+.ag-field textarea{min-height:96px;resize:vertical}
+.ag-field .help{font-weight:400;color:#5E6A70;font-size:12px}
+.ag-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ag-kv{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #E6DFCF;font-size:14px}
+.ag-kv:first-of-type{border-top:0}
+.ag-preview{border:1px solid #DDD5C4;border-radius:14px;background:#FBF9F3;padding:16px;display:flex;flex-direction:column;gap:10px;position:sticky;top:0}
+.tz{display:grid;grid-template-columns:minmax(0,1fr) 150px 150px 70px;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #E6DFCF;font-size:14px;line-height:20px}
+.tz:first-of-type{border-top:0}
+.tz .src{font:400 12px/16px var(--font-mono);color:#5E6A70}
+.layers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.layer{border:1px solid #DDD5C4;border-radius:14px;padding:14px;background:#FFFFFF;display:flex;flex-direction:column;gap:6px}
+.layer b{font-weight:500}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:#4D5B63}
+.flow span.s{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:7px;background:#F4F0E6;border:1px solid #DDD5C4;color:#1B2A33}
+</style><div class="ag"><div class="ag-top"><h1>Agents &amp; teams</h1><button type="button" class="ix-pill">Import A2A agent</button><button type="button" class="ix-primary">New agent</button></div><nav class="ix-subtabs" role="tablist" style="padding:0 32px;margin-top:12px"><sc-if value="{{ t_team }}" hint-placeholder-val="{{ true }}"><button class="on" type="button" role="tab" aria-selected="true">Team</button></sc-if><sc-if value="{{ t_not_team }}" hint-placeholder-val="{{ false }}"><button type="button" role="tab" aria-selected="false" onClick="{{ t_go_team }}">Team</button></sc-if><sc-if value="{{ t_new }}" hint-placeholder-val="{{ false }}"><button class="on" type="button" role="tab" aria-selected="true">New agent</button></sc-if><sc-if value="{{ t_not_new }}" hint-placeholder-val="{{ true }}"><button type="button" role="tab" aria-selected="false" onClick="{{ t_go_new }}">New agent</button></sc-if><sc-if value="{{ t_mem }}" hint-placeholder-val="{{ false }}"><button class="on" type="button" role="tab" aria-selected="true">Memory &amp; taste</button></sc-if><sc-if value="{{ t_not_mem }}" hint-placeholder-val="{{ true }}"><button type="button" role="tab" aria-selected="false" onClick="{{ t_go_mem }}">Memory &amp; taste</button></sc-if></nav><div class="ag-body"><sc-if value="{{ t_team }}" hint-placeholder-val="{{ true }}"><div class="ag-page">
+<div class="flow"><span>A team is a lead agent with members. Members can spawn short-lived sub-agents for one task; each has its own key, permissions and audit trail, the way people do.</span></div>
+<div class="org">
+<div class="org-row"><div class="ag-card lead"><div class="hd"><span class="ix-avatar av-lead" style="">In</span><div style="display:flex;flex-direction:column"><b>Indra lead</b><span class="ix-mono">Claude Opus 5.5</span></div></div><div class="ix-sub" style="line-height:19px">Takes the question, splits it, assigns members, writes the answer back to the room.</div><div class="meta"><span class="ix-tag">can spawn</span><span class="ix-tag">depth 2</span><span class="ix-tag">this project</span></div></div></div>
+<div class="org-v"></div><div class="org-h"></div>
+<div class="org-row" style="margin-top:0">
+<div style="display:flex;flex-direction:column;align-items:center"><div class="org-v"></div><div class="ag-card"><div class="hd"><span class="ix-avatar av-pl" style="">Pl</span><div style="display:flex;flex-direction:column"><b>planner</b><span class="ix-mono">Claude Opus 5.5</span></div></div><div class="ix-sub" style="line-height:19px">Hypotheses with tolerances, written before any run.</div><div class="meta"><span class="ix-tag">project memory</span><span class="ix-tag">proposes runs</span></div></div></div>
+<div style="display:flex;flex-direction:column;align-items:center"><div class="org-v"></div><div class="ag-card"><div class="hd"><span class="ix-avatar av-co" style="">Co</span><div style="display:flex;flex-direction:column"><b>coder</b><span class="ix-mono">Claude Sonnet 5.5</span></div></div><div class="ix-sub" style="line-height:19px">Terminal, notebooks, kernels; runs checks and records evidence.</div><div class="meta"><span class="ix-tag">terminal</span><span class="ix-tag">≤ 20 core-h gated</span></div><div class="ag-subs"><span class="ix-mono">spawns on demand</span><div><span class="ix-avatar av-sub" style="">zr</span>zarr-reader · read-only data</div><div><span class="ix-avatar av-sub" style="">pt</span>plotter · figures from runs</div></div></div></div>
+<div style="display:flex;flex-direction:column;align-items:center"><div class="org-v"></div><div class="ag-card"><div class="hd"><span class="ix-avatar av-rv" style="">Rv</span><div style="display:flex;flex-direction:column"><b>reviewer</b><span class="ix-mono">Claude Sonnet 5.5</span></div></div><div class="ix-sub" style="line-height:19px">Reads every verdict, narrows findings, flags weak claims.</div><div class="meta"><span class="ix-tag">writes findings</span></div></div></div>
+<div style="display:flex;flex-direction:column;align-items:center"><div class="org-v"></div><div class="ag-card"><div class="hd"><span class="ix-avatar av-sc" style="">Sc</span><div style="display:flex;flex-direction:column"><b>scout</b><span class="ix-mono">Claude Haiku 5.5</span></div></div><div class="ix-sub" style="line-height:19px">Finds papers, datasets and prior runs across the commons.</div><div class="meta"><span class="ix-tag">literature</span><span class="ix-tag">catalogue</span></div><div class="ag-subs"><span class="ix-mono">spawns on demand</span><div><span class="ix-avatar av-sub" style="">pd</span>paper-digest · one paper each</div></div></div></div>
+</div></div>
+<div class="ix-card" style="flex-direction:row;align-items:center;gap:14px"><span class="ix-avatar av-me" style="width:36px;height:36px">U</span><div style="flex:1"><b style="font-weight:500">Your personal agent</b><div class="ix-sub">Joins any room you join and carries your memory and taste in. Other members see what it applies; your raw memory stays private.</div></div><button type="button" class="ix-pill">Open</button></div>
+</div></sc-if><sc-if value="{{ t_new }}" hint-placeholder-val="{{ false }}"><div class="ag-page"><div class="ag-form"><div style="display:flex;flex-direction:column;gap:16px">
+<label class="ag-field">Name<input value="plotter"></label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label class="ag-field">Role<select><option>Sub-agent of coder</option><option>Team member</option><option>Team lead</option><option>Personal agent</option></select></label><label class="ag-field">Model<select><option>Claude Sonnet 5.5</option><option>Claude Opus 5.5</option><option>Claude Haiku 5.5</option><option>Local open-weight model</option></select></label></div>
+<label class="ag-field">Instructions<textarea>Turn run evidence into figures. Use the warming-stripes scale for temperature, label units on every axis, and attach the plan digest of the run to each figure.</textarea><span class="help">Written in plain language. The lead can draft this for you from a sentence.</span></label>
+<div class="ag-field">Skills<div class="ag-chips"><span class="ix-chip on">icon-coarsen-check 1.1.0</span><span class="ix-chip on">matplotlib-figures</span><span class="ix-chip">healpix-maps</span><span class="ix-chip">+ Add skill</span></div></div>
+<div class="ag-field">Connectors<div class="ag-chips"><span class="ix-chip on">Project files</span><span class="ix-chip">GitHub</span><span class="ix-chip">ESGF</span></div></div>
+<div class="ix-card" style="gap:0;padding:4px 16px"><div class="ag-kv"><span>Can spawn its own sub-agents</span><button type="button" class="ix-switch" aria-label="Can spawn sub-agents"></button></div><div class="ag-kv"><span>Rooms</span><span class="ix-mono">inherits from coder</span></div><div class="ag-kv"><span>Compute</span><span class="ix-mono">none · asks coder</span></div><div class="ag-kv"><span>Memory</span><span class="ix-mono">task only · ends with the task</span></div><div class="ag-kv"><span>Lifetime</span><span class="ix-mono">until the figure lands</span></div></div>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="ix-ghost">Test in a scratch room</button><button type="button" class="ix-primary">Create agent</button></div>
+</div>
+<div class="ag-preview"><span class="ix-mono">identity on create</span><div style="display:flex;align-items:center;gap:10px"><span class="ix-avatar av-sub" style="width:36px;height:36px">pt</span><div><b style="font-weight:500">plotter</b><div class="ix-mono">sub-agent · coder → plotter</div></div></div>
+<div class="ix-sub" style="line-height:19px">A signing key is generated on create. Every message, file and run the agent produces carries its signature, so the audit log and History show exactly which agent did what.</div>
+<div class="ix-sub" style="line-height:19px">Permissions narrow as you go down: a sub-agent receives a subset of its parent's rooms, tools and budget.</div>
+<div style="border-top:1px solid #DDD5C4;padding-top:10px;display:flex;flex-direction:column;gap:6px"><span class="ix-mono">reachable as</span><span class="ix-mono" style="color:#1B2A33">@plotter in rooms · A2A agent card · MCP tool for other orgs</span></div></div>
+</div></div></sc-if><sc-if value="{{ t_mem }}" hint-placeholder-val="{{ false }}"><div class="ag-page">
+<div class="layers">
+<div class="layer"><span class="ix-mono">layer 1</span><b>Personal memory</b><span class="ix-sub" style="line-height:19px">What you told your agent. Private to you; it travels into rooms through your personal agent.</span></div>
+<div class="layer"><span class="ix-mono">layer 2</span><b>Taste</b><span class="ix-sub" style="line-height:19px">Generated from what you accept, edit and reject across threads. Becomes active once you confirm it.</span></div>
+<div class="layer"><span class="ix-mono">layer 3</span><b>Team and project memory</b><span class="ix-sub" style="line-height:19px">Shared decisions, findings and the taste members choose to pool.</span></div></div>
+<div class="flow"><span class="s">signals: accept, edit, reject, resolve</span>→<span class="s">candidate taste</span>→<span class="s">you confirm</span>→<span class="s">applied, shown as a chip in chat</span>→<span class="s">pooled to the team if you opt in</span></div>
+<div class="ix-card" style="gap:0;padding:4px 18px"><div class="tz" style="font:500 12px/16px var(--font-sans);color:#5E6A70"><span>Your taste</span><span>State</span><span>Shared with</span><span></span></div>
+<div class="tz"><span>Verdict first, then a table<div class="src">from your edits to agent replies</div></span><span class="ix-status ix-ok"><i></i>confirmed</span><span class="ix-mono">team</span><button type="button" class="ix-pill ix-sm">Edit</button></div>
+<div class="tz"><span>Keep 300 K as the hot-tail threshold unless told otherwise<div class="src">from the conflict you resolved on Dec 12</div></span><span class="ix-status ix-ok"><i></i>confirmed</span><span class="ix-mono">project</span><button type="button" class="ix-pill ix-sm">Edit</button></div>
+<div class="tz"><span>Warming-stripes scale for temperature figures<div class="src">from 3 figures you kept, 2 you redrew</div></span><span class="ix-status ix-ok"><i></i>confirmed</span><span class="ix-mono">only you</span><button type="button" class="ix-pill ix-sm">Edit</button></div>
+<div class="tz"><span>Describe hypotheses before any run<div class="src">from how you start threads</div></span><span class="ix-status ix-ok"><i></i>confirmed</span><span class="ix-mono">team</span><button type="button" class="ix-pill ix-sm">Edit</button></div>
+<div class="tz"><span>Prefer replays on a second identity before calling a finding settled<div class="src">from 2 reviews you asked for</div></span><span class="ix-status ix-ask"><i></i>candidate</span><span class="ix-mono">only you</span><button type="button" class="ix-pill ix-sm">Confirm</button></div>
+</div>
+<div class="ix-card" style="gap:8px"><b style="font-weight:500">Team taste</b><div class="ix-sub">Pooled from members who opt in. Each line shows how many members share it; agents apply only lines everyone on the thread has confirmed or inherited.</div>
+<div class="ag-kv" style="border-top:0"><span>Verdict first, then a table</span><span class="ix-mono">3 of 4 members</span></div><div class="ag-kv"><span>Describe hypotheses before any run</span><span class="ix-mono">4 of 4 members</span></div></div>
+</div></sc-if></div></div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {}; const v = {};
+const t = (s.t) || 'team';
+['team', 'new', 'mem'].forEach((k) => { v['t_' + k] = t === k; v['t_not_' + k] = t !== k; v['t_go_' + k] = () => this.setState({ t: k }); });
+return v;
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Indra pilot — project</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="iv">
+<dc-import name="AppNav" active="project" hint-size="256px,960px"></dc-import>
+<main class="iv-main">
+<header class="iv-bar">
+<nav class="iv-crumb" aria-label="Breadcrumb"><a href="AppProjects.dc.html">Projects</a><span class="sep">/</span><b>Indra pilot</b></nav>
+<button class="iv-ib" type="button" aria-label="More actions"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r=".9"/><circle cx="8" cy="8" r=".9"/><circle cx="12.5" cy="8" r=".9"/></svg></button>
+<button class="iv-ib {{ dataOn }}" type="button" aria-label="Show this screen as data" aria-pressed="{{ dataPressed }}" onClick="{{ toggleData }}">{ }</button>
+<button class="ix-pill" type="button"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2.5M5 5.5l3-3 3 3M3 9v3.5h10V9"/></svg>Share</button>
+</header>
+
+<div class="iv-body">
+<sc-if value="{{ showData }}" hint-placeholder-val="{{ false }}"><dc-import name="AppData" addr="indra://phi9/indra-pilot/chats" cli="indra chats ls -p indra-pilot --status all --json" gql="project(id: &quot;indra-pilot&quot;) { chats(first: 20, orderBy: LAST_ACTIVE) { id title status updatedAt hypotheses { id } } }" mcp="indra.chats.list { project: &quot;indra-pilot&quot;, status: &quot;all&quot; }" hint-size="100%,200px"></dc-import></sc-if>
+
+<div class="iv-cols">
+<div class="iv-col">
+<div>
+<h1 class="iv-h1">Indra pilot</h1>
+<p class="iv-lede">Prove the smallest common layer on one real question before asking anyone to adopt it.</p>
+</div>
+
+<form class="iv-comp" aria-label="Start a chat in Indra pilot" onSubmit="{{ noop }}">
+<label for="pc" class="iv-sr">Message</label>
+<textarea id="pc" rows="2" placeholder="Start a chat in Indra pilot…"></textarea>
+<div class="bar">
+<button class="iv-ib" type="button" aria-label="Attach files"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+<button class="ix-chip on" type="button">Hub</button>
+<button class="ix-chip" type="button">Web</button>
+<button class="ix-chip" type="button">Compute ≤ 5 core-h</button>
+<span class="sp"></span>
+<span class="mdl">Opus 5.5</span>
+<button class="ix-send" type="submit" aria-label="Send"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button>
+</div>
+</form>
+
+<section aria-labelledby="chats-h" style="display: flex; flex-direction: column; gap: 12px">
+<div class="iv-sh">
+<h2 class="iv-h2" id="chats-h">Chats</h2><span class="iv-n">{{ shownCount }} of {{ totalCount }}</span>
+<span style="flex: 1"></span>
+<label class="iv-search"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" placeholder="Search chats" aria-label="Search chats" value="{{ q }}" onInput="{{ onQ }}"></label>
+</div>
+<div class="iv-seg" role="group" aria-label="Filter chats">
+<sc-for list="{{ filters }}" as="f" hint-placeholder-count="5"><button type="button" class="{{ f.cls }}" aria-pressed="{{ f.pressed }}" onClick="{{ f.pick }}">{{ f.label }}</button></sc-for>
+</div>
+<div class="iv-rows">
+<sc-for list="{{ chats }}" as="c" hint-placeholder-count="8">
+<a class="iv-r" href="AppChat.dc.html" data-id="{{ c.id }}">
+<span class="iv-d {{ c.s }}" aria-hidden="true"></span>
+<span class="x"><span class="t">{{ c.title }}</span><span class="m">{{ c.meta }}</span></span>
+<span class="end"><span class="iv-st {{ c.s }}"><i></i>{{ c.word }}</span><span class="iv-when">{{ c.when }}</span></span>
+</a>
+</sc-for>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 20px 12px; color: var(--ink-muted)">No chats match. Clear the search or pick another filter.</p></sc-if>
+</div>
+<p class="iv-note">Older chats load as you scroll. Each chat keeps its hypotheses, runs and artifacts; the rail on the right shows what the whole project shares.</p>
+</section>
+</div>
+
+<aside class="iv-rail" aria-label="Shared with every chat in this project">
+<a class="iv-rr" href="AppSettings.dc.html"><svg class="ix-ic ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.5h10M3 6.5h10M3 9.5h6M3 12.5h4"/></svg><span class="x"><span class="n">Instructions</span><span class="m">Fix tolerances before reading results…</span></span><span class="act">Edit</span></a>
+<a class="iv-rr" href="AppProject.dc.html"><svg class="ix-ic ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h5l3 3v9H4z"/><path d="M9 2v3h3"/></svg><span class="x"><span class="n">Files</span><span class="m">4 files · statement, contract, design</span></span><span class="act">Add</span></a>
+<a class="iv-rr" href="AppAgents.dc.html"><svg class="ix-ic ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5h6l2.5 2.5v8.5h-11v-11z"/><path d="M5.5 8h5M5.5 10.5h3"/></svg><span class="x"><span class="n">Memory</span><span class="m">project · each item with its source</span></span><span class="act">View</span></a>
+<a class="iv-rr" href="AppHypotheses.dc.html"><svg class="ix-ic ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="4.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="5.5" r="1.5"/><path d="M4.5 5v6M11.5 7c0 2.6-2.2 3.4-7 4"/></svg><span class="x"><span class="n">Hypotheses</span><span class="m">3 theories · 7 hypotheses · 1 gate</span></span><span class="act">Open</span></a>
+<a class="iv-rr" href="AppHistory.dc.html"><svg class="ix-ic ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="3.5" r="1.5"/><circle cx="5" cy="12.5" r="1.5"/><circle cx="11" cy="8" r="1.5"/><path d="M5 5v6M5 8h2.5a2 2 0 0 0 2-2"/></svg><span class="x"><span class="n">History</span><span class="m">2 heads · 1 conflict</span></span><span class="act">Open</span></a>
+<a class="iv-rr" href="AppProject.dc.html"><svg class="ix-ic ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg><span class="x"><span class="n">Scheduled</span><span class="m">daily · watch the ICON catalogue</span></span><span class="act">Add</span></a>
+<a class="iv-rr" href="AppCompute.dc.html"><svg class="ix-ic ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1"/><path d="M6 1.5v2.5M10 1.5v2.5M6 12v2.5M10 12v2.5"/></svg><span class="x"><span class="n">Compute</span><span class="m">ask above 5 core-h · 1 waiting</span></span><span class="act">Open</span></a>
+<a class="iv-rr" href="AppProject.dc.html"><svg class="ix-ic ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="4.5" cy="4" r="1.5"/><circle cx="4.5" cy="12" r="1.5"/><circle cx="11.5" cy="6" r="1.5"/><path d="M4.5 5.5v5M11.5 7.5c0 2-2 2.5-5.5 3.5"/></svg><span class="x"><span class="n">Repository</span><span class="m">[owner/indra] · Attri/projects/indra</span></span><span class="act">Connect</span></a>
+<a class="iv-rr" href="AppSettings.dc.html"><svg class="ix-ic ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5.5" r="2.2"/><path d="M2 13c.6-2.3 2.1-3.5 4-3.5s3.4 1.2 4 3.5"/><circle cx="11.5" cy="6" r="1.7"/><path d="M11 9.5c1.6 0 2.7 1 3 3"/></svg><span class="x"><span class="n">Members</span><span class="m">Shubham · indra/threads agent</span></span><span class="act">Invite</span></a>
+<p class="iv-note" style="margin-top: 14px">Private to Phi9</p>
+</aside>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const filter = s.filter || 'all';
+const q = (s.q || '').toLowerCase();
+const W = { 's-need': 'Needs you', 's-bad': 'Conflict', 's-run': 'Running', 's-done': 'Done', 's-idle': 'Planned' };
+const all = [
+{ id: 'c-0412', title: 'Can we use the smaller grid?', meta: 'Gate open · H2.1 on dkrz-levante · 18 core-h', s: 's-need', when: '09:14' },
+{ id: 'c-0415', title: 'Resolve the threshold in coarsen-check', meta: 'skill 1.1.0 vs your 300 K · stored as a conflict', s: 's-bad', when: '09:13' },
+{ id: 'c-0416', title: 'Draft paper §3 from F-0002', meta: 'Outline done · writing results', s: 's-run', when: 'now' },
+{ id: 'c-0417', title: 'Test T2.1: the gap tracks lost variance', meta: 'Uses the cached r-icon-0312 · about 2 core-h', s: 's-run', when: '3 min' },
+{ id: 'c-0409', title: 'Which datasets publish hourly precipitation?', meta: 'Find data · 3 catalogues searched', s: 's-run', when: '12 min' },
+{ id: 'c-0408', title: 'Replay r-icon-0312 as the DKRZ guest', meta: '64 of 64 rows matched · F-0002 now immutable', s: 's-done', when: 'Yesterday' },
+{ id: 'c-0405', title: 'GMST anomaly across the kScale ensemble', meta: 'Planned · no runs yet', s: 's-idle', when: 'Yesterday' },
+{ id: 'c-0403', title: 'Watch the ICON catalogue for new revisions', meta: 'Scheduled daily · restacks descendants', s: 's-idle', when: 'Dec 11' },
+{ id: 'c-0401', title: 'Pin the environment for check.py', meta: '6 packages pinned inline · uv run rebuilds it', s: 's-done', when: 'Dec 11' },
+{ id: 'c-0398', title: 'Map the kScale26 statement onto Indra', meta: 'Connector directory and card fields', s: 's-done', when: 'Dec 10' }
+];
+const groups = { all: () => true, need: (c) => c.s === 's-need' || c.s === 's-bad', run: (c) => c.s === 's-run', done: (c) => c.s === 's-done', idle: (c) => c.s === 's-idle' };
+const labels = [['all', 'All'], ['need', 'Needs you'], ['run', 'Running'], ['done', 'Done'], ['idle', 'Planned']];
+const filters = labels.map(([k, l]) => {
+const n = all.filter(groups[k]).length;
+return { label: k === 'all' ? l : l + ' ' + n, cls: filter === k ? 'on' : '', pressed: filter === k ? 'true' : 'false', pick: () => this.setState({ filter: k }) };
+});
+const chats = all.filter(groups[filter]).filter((c) => !q || (c.title + ' ' + c.meta).toLowerCase().includes(q)).map((c) => ({ ...c, word: W[c.s] }));
+const data = !!s.data;
+return {
+chats, filters, q: s.q || '', empty: chats.length === 0,
+shownCount: chats.length, totalCount: all.length,
+onQ: (e) => this.setState({ q: e.target.value }),
+noop: (e) => { e.preventDefault(); },
+showData: data, dataOn: data ? 'on' : '', dataPressed: data ? 'true' : 'false',
+toggleData: () => this.setState({ data: !data })
+};
+}
+}
+</script>
+</body>
+</html>

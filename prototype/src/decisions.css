@@ -1,0 +1,101 @@
+.report .decision {
+  margin: var(--space-4) 0 var(--space-6);
+  font-size: 14px;
+}
+.decision .in-gate__body {
+  gap: var(--space-3);
+}
+.decision-line {
+  display: grid;
+  grid-template-columns: minmax(120px, 29%) 1fr;
+  gap: var(--space-3);
+  color: var(--ink-muted);
+}
+.report .decision details,
+.decision .between .row,
+.decision details summary {
+  margin: 0;
+  padding: 0;
+}
+.decision .in-trace {
+  word-break: break-word;
+}
+.decision [aria-pressed='true'] {
+  color: var(--fern-text);
+  background: var(--fern-wash);
+}
+.tasks-screen {
+  max-width: 800px;
+  margin: auto;
+}
+.tasks-screen .task-entry {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+.task-entry input {
+  font: 15px/24px var(--font-sans);
+  border: none;
+  padding: var(--space-1);
+  background: transparent;
+  width: 100%;
+  min-width: 0;
+}
+.task-entry select {
+  font: 13px/18px var(--font-sans);
+  background: var(--ground-0);
+  border: 1px solid var(--line);
+  padding: var(--space-1);
+  border-radius: var(--space-2);
+  width: auto;
+  max-width: 246px;
+  text-overflow: ellipsis;
+}
+.tasks-screen section {
+  margin: var(--space-8) 0;
+}
+.tasks-screen h3 {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  font: 500 15px/24px var(--font-sans);
+  margin-bottom: var(--space-2);
+}
+.action-code {
+  border-bottom: 1px solid var(--line);
+  padding: var(--space-4) 0;
+}
+.action-code summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.action-code summary::-webkit-details-marker {
+  display: none;
+}
+.action-code[open] summary > svg {
+  transform: rotate(90deg);
+}
+.action-code .binding-title {
+  font: 500 16px/24px var(--font-sans);
+  color: var(--ink);
+  display: block;
+}
+.action-code .binding-title + span {
+  color: var(--ai);
+  font: 13px/18px var(--font-mono);
+}
+.action-code .in-trace {
+  margin: var(--space-3) 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 730px) {
+  .decision-line {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+  .task-entry select {
+    max-width: 146px;
+  }
+}

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>indra CLI session</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#F4F0E6}
+</style>
+</helmet>
+<div style="width: 1100px; height: 780px; box-sizing: border-box; padding: 32px; background: #F4F0E6; font-family: var(--font-sans); color: #1B2A33; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: baseline; gap: 12px"><h1 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 600">indra, the command line</h1><span style="color: #4D5B63; font-size: 13px">every screen has a command; every command is a GraphQL operation</span></div>
+<div class="in-term" style="flex: 1">
+<div class="in-term__bar">~/projects/indra · zsh</div>
+<pre style="font-size: 13px; line-height: 20px"><span class="p">$</span> indra hub search "icon healpix tas daily"
+<span class="m">DATASET</span>  mpim/icon-d3hp003         MPI-M · DKRZ     <span class="ok">✓ 2 substitutions tested</span>
+<span class="m">KNOWLEDGE</span> easygems/healpix-guide   DKRZ             <span class="m">○ community</span>
+
+<span class="p">$</span> indra thread new --uses mpim/icon-d3hp003 "Can we use the smaller grid?"
+created inv-icon-grid · baseline H0 on branch indra/h0
+
+<span class="p">$</span> indra hyp branch H2 --claim "threshold on native grid, then reduce" --mode exploratory
+created H2.1 on indra/h2-1 <span class="m"># inherits H2's run contract</span>
+
+<span class="p">$</span> indra plan H2.1 --on dkrz-levante
+estimate e-0417  ≤ 18 core-h · 0 GPU-h · ≤ 2 MB egress  plan sha256:7f3a91c0…e2
+<span class="ask">◆ needs approval</span> (above your 5 core-h threshold) → indra gate approve e-0417
+
+<span class="p">$</span> indra gate approve e-0417
+<span class="ok">✓ decision d-0417</span> signed for sha256:7f3a91c0…e2 · run r-icon-0419 queued
+
+<span class="p">$</span> indra hyp tree
+H0    <span class="ok">✓ within</span>    replay matches archive           64/64
+├─ H1    <span class="ok">✓ within</span>    mean survives z3→z0       max 7.212e-06 K
+└─ H2    <span class="bad">✕ outside</span>   hot-area share survives   max 18.10 pp
+   └─ H2.1 <span class="p">● queued</span>    threshold, then reduce    r-icon-0419
+
+<span class="p">$</span> indra replay r-icon-0312 --as another-researcher
+fetched 38 hashed objects · <span class="ok">✓ 64/64 rows identical</span> to archived table</pre>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1100,"height":780}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

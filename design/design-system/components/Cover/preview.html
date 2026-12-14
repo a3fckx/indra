@@ -1,0 +1,36 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400&display=swap">
+<style>
+body{margin:0;background:var(--ground-0)}
+.cover{position:relative;width:960px;height:288px;background:var(--ground-0);overflow:hidden}
+.art{position:absolute;inset:0}
+.s1{fill:var(--stripe-1)}.s2{fill:var(--stripe-2)}.s3{fill:var(--stripe-3)}.s4{fill:var(--stripe-4)}.s5{fill:var(--stripe-5)}.s6{fill:var(--stripe-6)}
+.ai{fill:var(--ai)}
+.sand{fill:var(--sand)}
+.stone{fill:var(--sumi)}
+.moss{fill:var(--moss)}
+.ripple{fill:none;stroke:var(--ground-1);stroke-width:2}
+.name{position:absolute;left:40px;bottom:60px;margin:0;font-family:"Newsreader",var(--font-serif);font-size:120px;line-height:.92;font-weight:400;letter-spacing:-0.02em;color:var(--ink)}
+.tag{position:absolute;left:44px;bottom:30px;margin:0;max-width:420px;font-family:var(--font-sans);font-size:13px;line-height:18px;color:var(--ink-muted)}
+</style></head>
+<body>
+<div class="cover">
+<svg class="art" viewBox="0 0 960 288" width="960" height="288" aria-hidden="true">
+<!-- blocks: six warming-stripe bands (stripe-1..stripe-6), 48px wide (space-12) x full height, bleeding top and bottom at the right; a sand field 288x288 holding one sumi stone; an ai indigo slab; a small moss stone
+     arrangement: the stripes run as one strip of unequal-looking bands at the right edge; the gravel garden sits between the name and the stripes
+     pattern: karesansui ripples, six concentric rings at a 16px pitch (space-4) around the stone, cut in ground-1: the literal motif of Indra's garden, where each stone is a jewel of the net
+     steps and radii: space-4 ring pitch, space-12 stripe width, radius-full stone -->
+<rect class="sand" x="592" y="32" width="288" height="288" rx="20"/>
+<circle class="ripple" cx="736" cy="176" r="28"/><circle class="ripple" cx="736" cy="176" r="44"/><circle class="ripple" cx="736" cy="176" r="60"/><circle class="ripple" cx="736" cy="176" r="76"/><circle class="ripple" cx="736" cy="176" r="92"/><circle class="ripple" cx="736" cy="176" r="108"/>
+<ellipse class="stone" cx="736" cy="176" rx="16" ry="11"/>
+<ellipse class="moss" cx="640" cy="88" rx="9" ry="6"/>
+<rect class="ai" x="496" y="0" width="72" height="288"/>
+<rect class="s1" x="888" y="0" width="12" height="288"/><rect class="s2" x="900" y="0" width="12" height="288"/><rect class="s3" x="912" y="0" width="12" height="288"/><rect class="s4" x="924" y="0" width="12" height="288"/><rect class="s5" x="936" y="0" width="12" height="288"/><rect class="s6" x="948" y="0" width="12" height="288"/>
+</svg>
+<h1 class="name">Indra</h1>
+<p class="tag">A garden of evidence for Earth-system science.</p>
+</div>
+<script>/* cover */</script>
+</body></html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Indra — notebook</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#FBF9F3}
+a{color:#264F6E}
+</style>
+</helmet>
+<div class="ix">
+<div class="ix-shell">
+<div style="flex: 0 0 256px; display: flex"><dc-import name="Sidebar" active="notebook" hint-size="256px,900px"></dc-import></div>
+<main class="ix-main">
+<header class="ix-top"><a class="ix-iconbtn" href="ProjectHome.dc.html" aria-label="Back to project"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></a><div style="display: flex; flex-direction: column"><h1 class="ix-title">coarsen-check.ipynb</h1><span class="ix-sub">Indra pilot · branch indra/h2</span></div><span class="ix-status ix-ok" style="margin-left: 8px"><i></i>Reproducible</span>
+<div style="margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap"><span class="ix-chip">python 3.12 · 6 pinned packages</span><button class="ix-ghost" type="button" style="height: 34px"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v3h3"/></svg>Replay all</button><button class="ix-ghost" type="button" style="height: 34px">Fork</button><a class="ix-primary" href="Paper.dc.html" style="height: 34px">Send to paper</a></div></header>
+<nav class="ix-subtabs"><button class="on" type="button">Notebook</button><button type="button">Diff vs main</button><button type="button">Runs <span class="ix-count">2</span></button><button type="button">Comments <span class="ix-count">2</span></button></nav>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; flex: 1">
+<section style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 14px; max-width: 900px"><div class="ix-cell"><div class="gut"><span>[1]</span><span>markdown</span><span style="margin-left: auto"></span></div><div style="padding: 14px 16px; font-size: 15px; line-height: 24px"><b style="font: 400 22px/28px var(--font-serif)">Can we use the smaller grid?</b><br>Decision fixed before reading temperatures: compare records 0–31 at zoom 0 and zoom 3; pass only if every daily difference is within tolerance (H1: 0.001 K; H2: 1 pp).</div></div><div class="ix-cell"><div class="gut"><span>[2]</span><span>python · pinned</span><span style="margin-left: auto">0.4 s · 38 objects verified</span></div><pre class="ix-code"><span class="c"># every object is fetched by path and checked by SHA-256</span>
+<span class="k">def</span> materialize(base, path):
+    data = session.get(ROOT.format(z=z) + key, timeout=<span class="s">30</span>).content
+    require(sha256(data).hexdigest() == MANIFEST[path][<span class="s">"sha256"</span>],
+            <span class="s">"Source changed "</span> + path)</pre></div><div class="ix-cell"><div class="gut"><span>[3]</span><span>python</span><span style="margin-left: auto">cross-checked</span></div><pre class="ix-code">means = field.mean(<span class="s">"cell"</span>).values
+area  = (field &gt; <span class="s">300</span>).mean(<span class="s">"cell"</span>).values * <span class="s">100</span>
+<span class="c"># second route: raw chunks with struct + math.fsum must agree to 1e-10</span></pre></div><div class="ix-cell"><div class="gut"><span>[4]</span><span>output</span><span style="margin-left: auto">figure 1</span></div><div style="padding: 12px"><svg viewBox="0 0 400 190" role="img" aria-label="Share of area above 300 K per daily record: zoom 3 between 6 and 18 percent, zoom 0 at 0 percent in every record" style="width: 100%; height: auto; display: block"><line x1="34" x2="392" y1="162.0" y2="162.0" stroke="#DDD5C4" stroke-width="1"/><text x="28" y="166.0" text-anchor="end" font-size="10" fill="#5E6A70" font-family="Geist Mono, monospace">0</text><line x1="34" x2="392" y1="124.0" y2="124.0" stroke="#DDD5C4" stroke-width="1"/><text x="28" y="128.0" text-anchor="end" font-size="10" fill="#5E6A70" font-family="Geist Mono, monospace">5</text><line x1="34" x2="392" y1="86.0" y2="86.0" stroke="#DDD5C4" stroke-width="1"/><text x="28" y="90.0" text-anchor="end" font-size="10" fill="#5E6A70" font-family="Geist Mono, monospace">10</text><line x1="34" x2="392" y1="48.0" y2="48.0" stroke="#DDD5C4" stroke-width="1"/><text x="28" y="52.0" text-anchor="end" font-size="10" fill="#5E6A70" font-family="Geist Mono, monospace">15</text><line x1="34" x2="392" y1="10.0" y2="10.0" stroke="#DDD5C4" stroke-width="1"/><text x="28" y="14.0" text-anchor="end" font-size="10" fill="#5E6A70" font-family="Geist Mono, monospace">20</text><polygon points="34.0,73.2 39.5,83.1 45.0,86.2 50.5,86.2 56.1,89.1 61.6,88.1 67.1,91.1 72.6,94.1 78.1,93.1 83.6,96.0 89.2,102.0 94.7,94.1 100.2,101.0 105.7,99.0 111.2,108.9 116.7,102.0 122.3,96.0 127.8,96.0 133.3,92.1 138.8,93.1 144.3,98.0 149.8,90.1 155.4,89.1 160.9,85.2 166.4,87.1 171.9,87.1 177.4,89.1 182.9,94.1 188.5,89.1 194.0,91.1 199.5,90.1 205.0,87.1 205.0,102.3 199.5,105.3 194.0,106.3 188.5,104.3 182.9,109.3 177.4,104.3 171.9,102.3 166.4,102.3 160.9,100.4 155.4,104.3 149.8,105.3 144.3,113.2 138.8,108.3 133.3,107.3 127.8,111.2 122.3,111.2 116.7,117.2 111.2,124.1 105.7,114.2 100.2,116.2 94.7,109.3 89.2,117.2 83.6,111.2 78.1,108.3 72.6,109.3 67.1,106.3 61.6,103.3 56.1,104.3 50.5,101.4 45.0,101.4 39.5,98.3 34.0,88.4" fill="#DCE6EE"/><polyline points="34.0,80.8 39.5,90.7 45.0,93.8 50.5,93.8 56.1,96.7 61.6,95.7 67.1,98.7 72.6,101.7 78.1,100.7 83.6,103.6 89.2,109.6 94.7,101.7 100.2,108.6 105.7,106.6 111.2,116.5 116.7,109.6 122.3,103.6 127.8,103.6 133.3,99.7 138.8,100.7 144.3,105.6 149.8,97.7 155.4,96.7 160.9,92.8 166.4,94.7 171.9,94.7 177.4,96.7 182.9,101.7 188.5,96.7 194.0,98.7 199.5,97.7 205.0,94.7" fill="none" stroke="#264F6E" stroke-width="1.8"/><line x1="34.0" x2="205.0" y1="162.0" y2="162.0" stroke="#A93C2A" stroke-width="2.2"/><text x="119.5" y="182" text-anchor="middle" font-size="11" fill="#4D5B63" font-family="Geist, sans-serif">Jan 2 – Feb 2</text><polygon points="221.0,28.7 226.5,25.7 232.0,22.8 237.5,26.7 243.1,26.7 248.6,30.7 254.1,27.7 259.6,27.7 265.1,21.8 270.6,22.8 276.2,27.7 281.7,21.8 287.2,20.8 292.7,24.7 298.2,23.8 303.7,31.7 309.3,30.7 314.8,24.7 320.3,23.8 325.8,23.8 331.3,27.7 336.8,28.7 342.4,24.7 347.9,20.8 353.4,17.8 358.9,18.8 364.4,20.8 369.9,19.8 375.5,16.8 381.0,22.8 386.5,25.7 392.0,27.7 392.0,42.9 386.5,40.9 381.0,38.0 375.5,32.0 369.9,35.0 364.4,36.0 358.9,34.0 353.4,33.0 347.9,36.0 342.4,39.9 336.8,43.9 331.3,42.9 325.8,39.0 320.3,39.0 314.8,39.9 309.3,45.9 303.7,46.9 298.2,39.0 292.7,39.9 287.2,36.0 281.7,37.0 276.2,42.9 270.6,38.0 265.1,37.0 259.6,42.9 254.1,42.9 248.6,45.9 243.1,41.9 237.5,41.9 232.0,38.0 226.5,40.9 221.0,43.9" fill="#DCE6EE"/><polyline points="221.0,36.3 226.5,33.3 232.0,30.4 237.5,34.3 243.1,34.3 248.6,38.3 254.1,35.3 259.6,35.3 265.1,29.4 270.6,30.4 276.2,35.3 281.7,29.4 287.2,28.4 292.7,32.3 298.2,31.4 303.7,39.3 309.3,38.3 314.8,32.3 320.3,31.4 325.8,31.4 331.3,35.3 336.8,36.3 342.4,32.3 347.9,28.4 353.4,25.4 358.9,26.4 364.4,28.4 369.9,27.4 375.5,24.4 381.0,30.4 386.5,33.3 392.0,35.3" fill="none" stroke="#264F6E" stroke-width="1.8"/><line x1="221.0" x2="392.0" y1="162.0" y2="162.0" stroke="#A93C2A" stroke-width="2.2"/><text x="306.5" y="182" text-anchor="middle" font-size="11" fill="#4D5B63" font-family="Geist, sans-serif">Jul 20 – Aug 20</text></svg></div></div><div class="ix-cell"><div class="gut"><span>[5]</span><span>markdown</span><span style="margin-left: auto"></span></div><div style="padding: 14px 16px; font-size: 15px; line-height: 24px">H1 passes on all 64 records (max 0.000007212 K). H2 fails on all 64 (max 18.10 pp). Thresholding after averaging discards within-cell variation.</div></div></section>
+<aside class="ix-panel" aria-label="Comments and notes">
+<header class="ix-top" style="background: #F4F0E6"><b style="font-weight: 500">Comments &amp; notes</b></header>
+<div class="ix-pbody">
+<div class="ix-sheet" style="display: flex; flex-direction: column; gap: 6px"><span class="ix-mono">on cell [3]</span><div style="display: flex; gap: 8px; align-items: center"><span class="ix-avatar" style="width: 24px; height: 24px; background: #F3E6CC; color: #8A5B12">In</span><b style="font-weight: 500; font-size: 14px">indra/reviewer</b></div><span style="font-size: 14px; line-height: 22px">Both routes share the Blosc decoder and the source. Note this as a limit: the cross-check is arithmetic, not independent data.</span></div>
+<div class="ix-sheet" style="display: flex; flex-direction: column; gap: 6px"><span class="ix-mono">on cell [5]</span><div style="display: flex; gap: 8px; align-items: center"><span class="ix-avatar" style="width: 24px; height: 24px; background: #DCE6EE; color: #264F6E">S</span><b style="font-weight: 500; font-size: 14px">Shubham</b></div><span style="font-size: 14px; line-height: 22px">Good enough for the pilot. Add the 82-of-768 detail to the paper notes.</span></div>
+<div class="ix-sheet" style="display: flex; flex-direction: column; gap: 8px"><span class="ix-label">Notes for the paper</span><div class="ix-list"><div class="r"><span style="flex: 1">82 of 768 fine cells above 300 K on record 0; none of 12 coarse cells</span><span class="ix-mono">cell 5</span></div><div class="r"><span style="flex: 1">Substitutions are admissible per quantity and operation order</span><span class="ix-mono">F-0002</span></div></div><a class="ix-pill" href="Paper.dc.html" style="align-self: flex-start">Open draft</a></div>
+</div></aside>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

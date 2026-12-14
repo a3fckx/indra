@@ -1,0 +1,101 @@
+# Indra change graph — the jj model. Extends research/contract.graphql and schema/knowledge.graphql.
+
+"""Stable identity of a piece of work. Survives every rewrite."""
+scalar ChangeId
+"""Content hash of one version of a change."""
+scalar VersionId
+"""Hash of inputs, code, parameters, packages and data revision of a run plan."""
+scalar PlanDigest
+
+enum ChangeKind { HYPOTHESIS RUN_PLAN RUN EVIDENCE FINDING NOTEBOOK SKILL FIGURE PAPER_SECTION NOTE INPUT }
+enum Mutability { MUTABLE IMMUTABLE }
+enum ImmutableReason { REPLAYED CITED PUBLISHED INPUT }
+enum Freshness { FRESH STALE CACHE_HIT }
+
+type Change {
+  id: ChangeId!
+  kind: ChangeKind!
+  description: String!
+  current: ChangeVersion!
+  "Every version of this change, newest first (evolog)."
+  evolution: [ChangeVersion!]!
+  parents: [Change!]!
+  children: [Change!]!
+  bookmarks: [Bookmark!]!
+  mutability: Mutability!
+  immutableBecause: [ImmutableReason!]!
+  conflict: Conflict
+  "Run plans and runs only."
+  planDigest: PlanDigest
+  freshness: Freshness
+  author: Actor!
+  workspace: String
+}
+
+type ChangeVersion {
+  id: VersionId!
+  change: Change!
+  description: String!
+  createdBy: Operation!
+  "Content-addressed objects this version points at."
+  objects: [ObjectRef!]!
+}
+
+type ObjectRef { hash: String! bytes: Int! mediaType: String! }
+
+type Conflict {
+  change: Change!
+  path: String!
+  sides: [ConflictSide!]!
+  "Set once a person or agent resolves it; the resolution flows to descendants."
+  resolvedBy: Operation
+}
+
+type ConflictSide { label: String! source: Change! content: String! }
+
+type Bookmark {
+  name: String!
+  target: Change!
+  "Tags never move; bookmarks follow their change through rewrites."
+  isTag: Boolean!
+  remote: String
+}
+
+enum OperationKind { NEW DESCRIBE REWRITE RESTACK SPLIT SQUASH ABSORB RESOLVE APPROVE RUN REPLAY PUBLISH FETCH PUSH UNDO ABANDON }
+
+type Operation {
+  id: ID!
+  kind: OperationKind!
+  actor: Actor!
+  at: String!
+  parents: [Operation!]!
+  "Changes created or rewritten by this operation."
+  touched: [Change!]!
+  "Effects reach outside the graph and stay on the ledger after undo."
+  effects: [Effect!]!
+  undoable: Boolean!
+}
+
+enum EffectKind { COMPUTE_SPENT MESSAGE_SENT DOI_MINTED SUBMITTED PUSHED }
+type Effect { kind: EffectKind! detail: String! coreHours: Float }
+
+type Actor { id: ID! name: String! isAgent: Boolean! }
+
+type Query {
+  change(id: ChangeId!): Change
+  "jj revset language over the knowledge graph, e.g. conflicts() | stale(), descendants(icon@d3hp003) & findings()."
+  revset(expr: String!, project: ID!): [Change!]!
+  operations(project: ID!, last: Int = 50): [Operation!]!
+}
+
+type Mutation {
+  newChange(parents: [ChangeId!]!, kind: ChangeKind!, description: String!): Change!
+  describe(change: ChangeId!, description: String!): Change!
+  restack(onto: ChangeId!, revset: String!): Operation!
+  resolve(change: ChangeId!, path: String!, keepSide: String, content: String): Change!
+  split(change: ChangeId!, paths: [String!]!): [Change!]!
+  squash(from: ChangeId!, into: ChangeId!): Change!
+  setBookmark(name: String!, target: ChangeId!): Bookmark!
+  "Restores the view before the operation. Effects remain on the ledger."
+  undo(operation: ID!): Operation!
+}

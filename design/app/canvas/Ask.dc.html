@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Indra — Ask</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#FBF9F3}
+a{color:#264F6E}
+</style>
+</helmet>
+<div class="ix">
+<div class="ix-shell">
+<div style="flex: 0 0 256px; display: flex"><dc-import name="Sidebar" active="ask" hint-size="256px,900px"></dc-import></div>
+<main class="ix-main">
+<header class="ix-top"><h1 class="ix-title">Ask</h1><span class="ix-sub">Answers from the net's own evidence first, then papers and the web</span><div style="margin-left: auto; display: flex; gap: 6px"><span class="ix-chip on">Evidence</span><span class="ix-chip on">Hub cards</span><span class="ix-chip on">Papers</span><span class="ix-chip">Web</span></div></header>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; flex: 1">
+<section style="flex: 999 1 560px; min-width: 0; padding: 28px 40px 40px; display: flex; flex-direction: column; gap: 22px; max-width: 900px">
+<h2 class="ix-h1" style="font-size: 30px; line-height: 38px">Has anyone already measured how much hot area ICON loses at coarse HEALPix zoom?</h2>
+
+<div style="display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1px solid #DDD5C4; border-radius: 16px; background: #F4F0E6">
+<span class="ix-mark" style="width: 28px; height: 28px; flex: none"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg></span>
+<div style="display: flex; flex-direction: column; gap: 4px; flex: 1"><b style="font-weight: 500">Already run. Reusing the existing result instead of recomputing.</b>
+<span class="ix-sub">Your plan has the same digest as run r-icon-0312: same dataset revision, zoom levels, records, threshold and code. No new compute is needed.</span>
+<span class="ix-mono">plan sha256:3c9e…41 = r-icon-0312 · replayed by another identity · 64 of 64 rows identical</span></div>
+<button class="ix-ghost" type="button" style="height: 32px">Run anyway</button>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 14px; font-size: 16px; line-height: 27px">
+<p style="margin: 0">Yes, for one simulation and two windows. Comparing ICON d3hp003 at zoom 0 (12 cells) with zoom 3 (768 cells), the share of global area with daily-mean 2 m temperature above 300 K was 0% at zoom 0 on every one of 64 days, while zoom 3 ranged from 5.99% to 18.10% <a href="#src1" style="display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; margin: 0 2px; border-radius: 6px; background: #DCE6EE; color: #264F6E; font: 500 11px/1 var(--font-mono); text-decoration: none; vertical-align: 2px">1</a>. The global mean, by contrast, agreed within 0.000007212 K <a href="#src1" style="display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; margin: 0 2px; border-radius: 6px; background: #DCE6EE; color: #264F6E; font: 500 11px/1 var(--font-mono); text-decoration: none; vertical-align: 2px">1</a>.</p>
+<p style="margin: 0">The cause is the order of operations. HEALPix cells have equal area, so averaging nested cells preserves the global sum <a href="#src3" style="display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; margin: 0 2px; border-radius: 6px; background: #DCE6EE; color: #264F6E; font: 500 11px/1 var(--font-mono); text-decoration: none; vertical-align: 2px">3</a>, but thresholding after averaging discards the variation inside each coarse cell <a href="#src1" style="display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; margin: 0 2px; border-radius: 6px; background: #DCE6EE; color: #264F6E; font: 500 11px/1 var(--font-mono); text-decoration: none; vertical-align: 2px">1</a>. The dataset's hub card records this as a substitution that is admissible for means and not admissible for exceedance shares <a href="#src2" style="display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; margin: 0 2px; border-radius: 6px; background: #DCE6EE; color: #264F6E; font: 500 11px/1 var(--font-mono); text-decoration: none; vertical-align: 2px">2</a>.</p>
+<p style="margin: 0">Open gap: nobody has yet tested intermediate zooms (1, 2) or other simulations. H2.1 (threshold on the native grid, then reduce) is planned and waiting for approval.</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div class="ix-label">Sources</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<a id="src1" class="ix-art" href="Main.dc.html"><span class="box" style="font: 500 12px var(--font-mono)">1</span><span style="display: flex; flex-direction: column; min-width: 0"><b style="font-weight: 500">Evidence · r-icon-0312</b><span class="ix-sub">inv-icon-grid · H1, H2 · replayable</span></span></a>
+<a id="src2" class="ix-art" href="Hub.dc.html"><span class="box" style="font: 500 12px var(--font-mono)">2</span><span style="display: flex; flex-direction: column; min-width: 0"><b style="font-weight: 500">Hub card · mpim/icon-d3hp003</b><span class="ix-sub">Admissible substitutions table</span></span></a>
+<a id="src3" class="ix-art" href="Hub.dc.html"><span class="box" style="font: 500 12px var(--font-mono)">3</span><span style="display: flex; flex-direction: column; min-width: 0"><b style="font-weight: 500">easy.gems · HEALPix guide</b><span class="ix-sub">Knowledge · DKRZ</span></span></a>
+<a id="src4" class="ix-art" href="Hub.dc.html"><span class="box" style="font: 500 12px var(--font-mono)">4</span><span style="display: flex; flex-direction: column; min-width: 0"><b style="font-weight: 500">Takasuka et al.</b><span class="ix-sub">Paper · dataset citation</span></span></a>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div class="ix-label">Ask next</div>
+<div style="display: flex; flex-direction: column">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #DDD5C4; color: #1B2A33; text-decoration: none"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>At which zoom does the hot-area share first stay within 1 pp?</a>
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #DDD5C4; color: #1B2A33; text-decoration: none"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>Does the same loss appear in IFS-FESOM on HEALPix?</a>
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 12px 0; color: #1B2A33; text-decoration: none"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>Turn this into a skill other assistants can call</a>
+</div>
+</div>
+
+<div class="ix-composer" style="padding: 0; margin: 4px 0 0"><div class="in"><label for="q" style="position: absolute; left: -9999px">Ask a follow-up</label><textarea id="q" rows="1" placeholder="Ask a follow-up"></textarea><div class="bar"><span class="ix-chip on"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>Check for prior runs</span><span class="ix-chip"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.8 3.9 4.2.5-3.1 2.9.8 4.2L8 10.9 4.3 13l.8-4.2L2 5.9l4.2-.5z"/></svg>Use skills</span><button class="ix-send" type="button" aria-label="Ask"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button></div></div></div>
+</section>
+
+<aside class="ix-panel" aria-label="What this adds to the net">
+<header class="ix-top" style="background: #F4F0E6"><b style="font-weight: 500">Knowledge, compounding</b></header>
+<div class="ix-pbody">
+<div class="ix-sheet" style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><span class="ix-tag">Finding</span><b class="ix-mono" style="color: #1B2A33; font-size: 13px">F-0002 · rev 3</b><span class="ix-status ix-ok" style="margin-left: auto"><i></i>Replayed</span></div>
+<p style="margin: 0; font-size: 14px; line-height: 22px">Thresholding after HEALPix averaging loses hot area: z0 vs z3, ICON d3hp003, 64 days, gap up to 18.10 pp.</p>
+<span class="ix-mono">scope: 1 simulation · 2 windows of 2020 · tas daily mean</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 0">
+<div class="ix-label" style="padding-bottom: 8px">History</div>
+<div style="display: grid; grid-template-columns: 16px 1fr; gap: 0 10px">
+<span style="display: flex; flex-direction: column; align-items: center"><span class="ix-dot" style="background: #264F6E; margin-top: 7px"></span><span style="flex: 1; width: 1px; background: #B5AB96"></span></span>
+<div style="padding-bottom: 14px"><b style="font-weight: 500; font-size: 14px">rev 3 · cited in this answer</b><div class="ix-sub">linked to H2.1 as the motivating finding</div></div>
+<span style="display: flex; flex-direction: column; align-items: center"><span class="ix-dot" style="background: #3C6844; margin-top: 7px"></span><span style="flex: 1; width: 1px; background: #B5AB96"></span></span>
+<div style="padding-bottom: 14px"><b style="font-weight: 500; font-size: 14px">rev 2 · second window added</b><div class="ix-sub">records 200–231, chosen before reading values</div></div>
+<span style="display: flex; flex-direction: column; align-items: center"><span class="ix-dot" style="background: #B5AB96; margin-top: 7px"></span></span>
+<div><b style="font-weight: 500; font-size: 14px">rev 1 · first window</b><div class="ix-sub">records 0–31 · tolerance fixed in advance</div></div>
+</div>
+</div>
+
+<div class="ix-sheet" style="display: flex; flex-direction: column; gap: 10px">
+<b style="font-weight: 500">What each answer feeds</b>
+<div class="ix-list">
+<div class="r"><span style="flex: 1">Hub card substitution table</span><span class="ix-mono">updated</span></div>
+<div class="r"><span style="flex: 1">Planner: avoid coarse zoom for thresholds</span><span class="ix-mono">rule added</span></div>
+<div class="r"><span style="flex: 1">Skill icon-coarsen-check</span><span class="ix-mono">test case</span></div>
+<div class="r"><span style="flex: 1">Benchmark task T4 (weighting)</span><span class="ix-mono">reference</span></div>
+</div>
+</div>
+<p class="ix-sub" style="margin: 0">Every run, answer and review is stored as a versioned record. Later questions start from it, so the net gets cheaper and sharper with use.</p>
+</div>
+</aside>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

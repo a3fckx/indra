@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Everything and tasks</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#FBF9F3}
+a{color:#264F6E}
+</style>
+</helmet>
+<div class="ix">
+<div class="ix-shell">
+<div style="flex: 0 0 256px; display: flex"><dc-import name="Sidebar" active="everything" hint-size="256px,900px"></dc-import></div>
+<main class="ix-main">
+<style>
+.fd{display:flex;flex-direction:column;flex:1;min-height:0}
+.fd-top{display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid #DDD5C4;min-height:56px}
+.fd-on{display:inline-flex;align-items:center;gap:8px;font:500 13px/1 var(--font-sans);color:#17574A;background:#DCEDE6;height:28px;padding:0 10px;border-radius:7px}
+.fd-on i{width:7px;height:7px;border-radius:50%;background:#1E6B57;animation:fdp 1.6s ease-in-out infinite}
+@keyframes fdp{50%{opacity:.35}}
+.fd-grid{display:grid;flex:1;min-height:0}
+.fd-ev{grid-template-columns:minmax(0,1fr) 400px}
+.fd-tk{grid-template-columns:380px minmax(0,1fr)}
+.fd-col{display:flex;flex-direction:column;min-height:0;overflow:auto}
+.fd-list{border-left:1px solid #DDD5C4;background:#FBF9F3}
+.fd-tk .fd-list{border-left:0;border-right:1px solid #DDD5C4}
+.fd-lh{display:flex;align-items:center;gap:6px;padding:14px 18px 6px}
+.fd-lh h2{margin:0;font:500 16px/22px var(--font-sans);flex:1}
+.fd-add{display:flex;align-items:center;gap:10px;margin:6px 10px;padding:9px 10px;border-radius:8px;color:#4D5B63;font-size:14px;cursor:pointer}
+.fd-add:hover{background:#EFEADF}
+.fd-grp{display:flex;align-items:center;gap:6px;padding:14px 18px 6px;font:500 13px/18px var(--font-sans);color:#4D5B63}
+.fd-t{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:2px 10px;margin:2px 8px;padding:10px;border-radius:10px;cursor:pointer}
+.fd-t:hover{background:#F4F0E6}
+.fd-t.on{background:#EFEADF}
+.fd-t .ti{font:500 14px/20px var(--font-sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd-t .su{grid-column:2;font-size:13px;line-height:18px;color:#4D5B63;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd-t .age{font:400 12px/20px var(--font-mono);color:#5E6A70}
+.fd-st{width:14px;height:14px;border-radius:50%;border:1.75px solid #1E6B57;margin-top:3px;box-sizing:border-box}
+.fd-st.wait{border-color:#264F6E;border-style:dashed}
+.fd-st.run{border-color:#8A5B12;border-right-color:transparent;animation:fds 1.2s linear infinite}
+@keyframes fds{to{transform:rotate(360deg)}}
+.fd-st.need{border-color:#A93C2A}
+.k-ready{color:#1E6B57;font-weight:500}.k-wait{color:#264F6E;font-weight:500}.k-run{color:#8A5B12;font-weight:500}.k-need{color:#A93C2A;font-weight:500}
+.fd-thumb{grid-column:2;margin-top:8px;width:150px;border:1px solid #DDD5C4;border-radius:10px;background:#FFFFFF;padding:10px;font-size:12px;line-height:16px;display:flex;flex-direction:column;gap:6px}
+.fd-thumb b{font-weight:500;font-size:12.5px}
+.fd-sg{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:2px 10px;margin:2px 8px;padding:10px;align-items:start}
+.fd-feed{max-width:720px;margin:0 auto;padding:20px 28px;display:flex;flex-direction:column;gap:12px;width:100%;box-sizing:border-box}
+.fd-day{text-align:center;font:400 12px/16px var(--font-sans);color:#5E6A70;padding:10px 0 2px}
+.fd-b{background:#FFFFFF;border:1px solid #E6DFCF;border-radius:14px;padding:12px 16px;font-size:15px;line-height:24px;align-self:flex-start;max-width:600px}
+.fd-b a{color:#17574A}
+.fd-ref{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:#1B2A33}
+.fd-ref a{color:#1B2A33;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#B5AB96}
+.fd-me{align-self:flex-end;background:#EFEADF;border-color:transparent}
+.fd-comp{max-width:720px;width:100%;margin:0 auto 16px;padding:0 28px;box-sizing:border-box}
+.fd-in{display:flex;align-items:center;gap:8px;border:1px solid #D3CBB9;border-radius:14px;background:#FFFFFF;padding:6px 6px 6px 10px}
+.fd-in input{flex:1;border:0;outline:none;font:400 15px/24px var(--font-sans);background:none;color:#1B2A33}
+.fd-r{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:8px;border:0;background:none;color:#4D5B63;cursor:pointer}
+.fd-r:hover{background:#EFEADF}
+.fd-d{max-width:820px;margin:0 auto;padding:36px 40px 24px;display:flex;flex-direction:column;gap:14px;width:100%;box-sizing:border-box;flex:1}
+.fd-d h1{margin:0;font:400 28px/34px var(--font-serif)}
+.fd-d .lede{font-size:15px;line-height:24px;color:#4D5B63;margin:0}
+.fd-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:#4D5B63}
+.fd-meta a{color:#17574A}
+.fd-art{display:flex;flex-direction:column;gap:8px;width:170px;padding:12px;border:1px solid #DDD5C4;border-radius:12px;background:#FFFFFF;font-size:12.5px;line-height:17px;color:#4D5B63}
+.fd-steps{display:flex;flex-direction:column;gap:8px}
+.fd-sh{display:flex;align-items:center;gap:8px;font-size:14px;color:#4D5B63;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.fd-step{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:21px}
+.fd-dot{width:16px;height:16px;border-radius:50%;background:#1E6B57;color:#FFFFFF;display:grid;place-items:center;flex:none;margin-top:2px}
+.fd-dot .ix-ic{width:10px;height:10px}
+.fd-out{margin-left:26px;background:#FFFFFF;border:1px solid #E6DFCF;border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:23px}
+.fd-foot{max-width:820px;width:100%;margin:0 auto;padding:0 40px 18px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px}
+.fd-state{display:flex;align-items:center;gap:10px;border:1px solid #DDD5C4;border-radius:12px;background:#FFFFFF;padding:6px 6px 6px 14px;font:500 14px/20px var(--font-sans)}
+.fd-state i{width:8px;height:8px;border-radius:50%;background:#1E6B57}
+</style><div class="fd"><div class="fd-top"><b style="font:400 20px/26px var(--font-serif)">{{ heading }}</b><span class="fd-on"><i></i>Always on · 1 task working</span><span style="flex:1"></span>
+<div class="ix-seg"><sc-if value="{{ isEv }}" hint-placeholder-val="{{ true }}"><button class="on" type="button">Everything</button><button type="button" onClick="{{ goTk }}">Tasks</button></sc-if><sc-if value="{{ isTk }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ goEv }}">Everything</button><button class="on" type="button">Tasks</button></sc-if></div></div>
+<sc-if value="{{ isEv }}" hint-placeholder-val="{{ true }}"><div class="fd-grid fd-ev"><section class="fd-col"><div class="fd-feed">
+<div class="fd-day">Friday 09:02</div>
+<div class="fd-b fd-me">Can the zoom 0 grid stand in for zoom 3 when we check ICON output?</div>
+<div class="fd-b">I made this a task and split it across the team: planner, coder and reviewer. I'll post here when something changes or needs you.</div>
+<div class="fd-day">Friday 09:13</div>
+<div class="fd-b"><span class="fd-ref"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg><a href="#">Compare zoom 0 and zoom 3</a></span> is ready for review. Means hold in all 64 windows; the share of area above 300 K misses by up to 18.10 pp. The finding is <a href="#">F-0002</a>.</div>
+<div class="fd-b"><span class="fd-ref"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg><a href="#">Rerun H2.1 at zoom 5</a></span> is waiting for your approval: 18 core-h on dkrz-levante. The card is in the task.</div>
+<div class="fd-b">Skill icon-coarsen-check 1.1.0 renamed its threshold. Restacking your notebook stored both sides as a conflict, so <span class="fd-ref"><a href="#">Draft paper §3</a></span> kept going on the 300 K version meanwhile.</div>
+<div class="fd-day">Today</div>
+<div class="fd-b">The ICON catalogue has no new revision since Dec 11, so nothing needed restacking.</div>
+</div>
+<div class="fd-comp"><div class="fd-in"><button type="button" class="fd-r" aria-label="Add"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button><input aria-label="Message Indra" placeholder="Message Indra"><button type="button" class="fd-r" aria-label="Dictate"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="2" width="4" height="8" rx="2"/><path d="M3.5 8a4.5 4.5 0 0 0 9 0M8 12.5V14"/></svg></button><button type="button" class="ix-send" aria-label="Send"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button></div></div></section><aside class="fd-col fd-list"><div class="fd-lh"><h2>Tasks</h2><div class="ix-seg"><button class="on" type="button">All</button><button type="button">Suggested</button><button type="button">Scheduled</button></div></div>
+<div class="fd-add"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Add a task and Indra starts on it</div>
+<div class="fd-grp">Important · 4</div>
+<sc-if value="{{ on_cmp }}" hint-placeholder-val="{{ false }}"><div class="fd-t on"><span class="fd-st "></span><span class="ti">Compare zoom 0 and zoom 3 for ICON checks</span><span class="age">09:13</span><span class="su"><span class="k-ready">Ready for review</span> · Means hold; the 300 K tail fails 0 of 64</span><div class="fd-thumb"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h5.5L12 4.5V14H4z"/><path d="M6 7h4M6 9.5h4"/></svg><b>F-0002 finding</b><span>coarse grid fit for means</span></div></div></sc-if><sc-if value="{{ off_cmp }}" hint-placeholder-val="{{ true }}"><div class="fd-t" onClick="{{ pick_cmp }}"><span class="fd-st "></span><span class="ti">Compare zoom 0 and zoom 3 for ICON checks</span><span class="age">09:13</span><span class="su"><span class="k-ready">Ready for review</span> · Means hold; the 300 K tail fails 0 of 64</span><div class="fd-thumb"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h5.5L12 4.5V14H4z"/><path d="M6 7h4M6 9.5h4"/></svg><b>F-0002 finding</b><span>coarse grid fit for means</span></div></div></sc-if>
+<sc-if value="{{ on_gate }}" hint-placeholder-val="{{ false }}"><div class="fd-t on"><span class="fd-st wait"></span><span class="ti">Rerun H2.1 at zoom 5</span><span class="age">09:14</span><span class="su"><span class="k-wait">Needs your approval</span> · 18 core-h on dkrz-levante</span></div></sc-if><sc-if value="{{ off_gate }}" hint-placeholder-val="{{ true }}"><div class="fd-t" onClick="{{ pick_gate }}"><span class="fd-st wait"></span><span class="ti">Rerun H2.1 at zoom 5</span><span class="age">09:14</span><span class="su"><span class="k-wait">Needs your approval</span> · 18 core-h on dkrz-levante</span></div></sc-if>
+<div class="fd-t"><span class="fd-st need"></span><span class="ti">Resolve the threshold in coarsen-check</span><span class="age">09:13</span><span class="su"><span class="k-need">Conflict</span> · skill 1.1.0 vs your 300 K</span></div>
+<div class="fd-t"><span class="fd-st run"></span><span class="ti">Draft paper §3 from F-0002</span><span class="age">now</span><span class="su"><span class="k-run">Working</span> · outline done, writing results</span></div>
+<div class="fd-grp">Suggested · 2</div>
+<div class="fd-sg"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 12.5h4M6.5 14h3M8 2a4 4 0 0 0-2.5 7.1c.4.4.5.8.5 1.4h4c0-.6.1-1 .5-1.4A4 4 0 0 0 8 2z"/></svg><span><span style="font:500 14px/20px var(--font-sans)">Replay r-icon-0312 as the DKRZ guest</span><div class="ix-sub">A second identity makes F-0002 immutable</div></span><button type="button" class="ix-pill ix-sm">Start</button></div>
+<div class="fd-sg"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 12.5h4M6.5 14h3M8 2a4 4 0 0 0-2.5 7.1c.4.4.5.8.5 1.4h4c0-.6.1-1 .5-1.4A4 4 0 0 0 8 2z"/></svg><span><span style="font:500 14px/20px var(--font-sans)">Test T2.1: the gap tracks lost variance</span><div class="ix-sub">Uses the cached run · about 2 core-h</div></span><button type="button" class="ix-pill ix-sm">Start</button></div>
+<div class="fd-grp">Scheduled · 1</div>
+<div class="fd-sg"><span class="ix-mono">↻</span><span><span style="font:500 14px/20px var(--font-sans)">Watch the ICON catalogue for new revisions</span><div class="ix-sub">Daily · restacks descendants when one lands</div></span><span></span></div>
+<div class="fd-grp">Resolved · 1 ›</div></aside></div></sc-if>
+<sc-if value="{{ isTk }}" hint-placeholder-val="{{ false }}"><div class="fd-grid fd-tk"><aside class="fd-col fd-list"><div class="fd-lh"><h2>Tasks</h2><div class="ix-seg"><button class="on" type="button">All</button><button type="button">Suggested</button><button type="button">Scheduled</button></div></div>
+<div class="fd-add"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Add a task and Indra starts on it</div>
+<div class="fd-grp">Important · 4</div>
+<sc-if value="{{ on_cmp }}" hint-placeholder-val="{{ true }}"><div class="fd-t on"><span class="fd-st "></span><span class="ti">Compare zoom 0 and zoom 3 for ICON checks</span><span class="age">09:13</span><span class="su"><span class="k-ready">Ready for review</span> · Means hold; the 300 K tail fails 0 of 64</span><div class="fd-thumb"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h5.5L12 4.5V14H4z"/><path d="M6 7h4M6 9.5h4"/></svg><b>F-0002 finding</b><span>coarse grid fit for means</span></div></div></sc-if><sc-if value="{{ off_cmp }}" hint-placeholder-val="{{ false }}"><div class="fd-t" onClick="{{ pick_cmp }}"><span class="fd-st "></span><span class="ti">Compare zoom 0 and zoom 3 for ICON checks</span><span class="age">09:13</span><span class="su"><span class="k-ready">Ready for review</span> · Means hold; the 300 K tail fails 0 of 64</span><div class="fd-thumb"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h5.5L12 4.5V14H4z"/><path d="M6 7h4M6 9.5h4"/></svg><b>F-0002 finding</b><span>coarse grid fit for means</span></div></div></sc-if>
+<sc-if value="{{ on_gate }}" hint-placeholder-val="{{ false }}"><div class="fd-t on"><span class="fd-st wait"></span><span class="ti">Rerun H2.1 at zoom 5</span><span class="age">09:14</span><span class="su"><span class="k-wait">Needs your approval</span> · 18 core-h on dkrz-levante</span></div></sc-if><sc-if value="{{ off_gate }}" hint-placeholder-val="{{ true }}"><div class="fd-t" onClick="{{ pick_gate }}"><span class="fd-st wait"></span><span class="ti">Rerun H2.1 at zoom 5</span><span class="age">09:14</span><span class="su"><span class="k-wait">Needs your approval</span> · 18 core-h on dkrz-levante</span></div></sc-if>
+<div class="fd-t"><span class="fd-st need"></span><span class="ti">Resolve the threshold in coarsen-check</span><span class="age">09:13</span><span class="su"><span class="k-need">Conflict</span> · skill 1.1.0 vs your 300 K</span></div>
+<div class="fd-t"><span class="fd-st run"></span><span class="ti">Draft paper §3 from F-0002</span><span class="age">now</span><span class="su"><span class="k-run">Working</span> · outline done, writing results</span></div>
+<div class="fd-grp">Suggested · 2</div>
+<div class="fd-sg"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 12.5h4M6.5 14h3M8 2a4 4 0 0 0-2.5 7.1c.4.4.5.8.5 1.4h4c0-.6.1-1 .5-1.4A4 4 0 0 0 8 2z"/></svg><span><span style="font:500 14px/20px var(--font-sans)">Replay r-icon-0312 as the DKRZ guest</span><div class="ix-sub">A second identity makes F-0002 immutable</div></span><button type="button" class="ix-pill ix-sm">Start</button></div>
+<div class="fd-sg"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 12.5h4M6.5 14h3M8 2a4 4 0 0 0-2.5 7.1c.4.4.5.8.5 1.4h4c0-.6.1-1 .5-1.4A4 4 0 0 0 8 2z"/></svg><span><span style="font:500 14px/20px var(--font-sans)">Test T2.1: the gap tracks lost variance</span><div class="ix-sub">Uses the cached run · about 2 core-h</div></span><button type="button" class="ix-pill ix-sm">Start</button></div>
+<div class="fd-grp">Scheduled · 1</div>
+<div class="fd-sg"><span class="ix-mono">↻</span><span><span style="font:500 14px/20px var(--font-sans)">Watch the ICON catalogue for new revisions</span><div class="ix-sub">Daily · restacks descendants when one lands</div></span><span></span></div>
+<div class="fd-grp">Resolved · 1 ›</div></aside><section class="fd-col">
+<sc-if value="{{ on_cmp }}" hint-placeholder-val="{{ true }}"><div class="fd-d"><h1>Compare zoom 0 and zoom 3 for ICON checks</h1>
+<p class="lede">The coarse grid keeps area-weighted means within 0.000007212 K in all 64 windows. The share of area above 300 K misses in every window, by up to 18.10 pp. F-0002 records the finding with its evidence.</p>
+<div class="fd-meta"><span class="k-ready">Ready for review</span>· Updated 09:13 ·<span class="ix-tag">#indra-pilot</span>·<a href="Chat.dc.html">Open thread</a></div>
+<div class="fd-art"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h5.5L12 4.5V14H4z"/><path d="M6 7h4M6 9.5h4"/></svg><b style="color:#1B2A33;font-weight:500">F-0002 finding</b><span>coarse grid fit for means, unfit for 300 K</span></div>
+<div class="fd-steps"><sc-if value="{{ stepsOpen }}" hint-placeholder-val="{{ false }}"><button type="button" class="fd-sh" onClick="{{ toggleSteps }}">⌄ 5 earlier steps</button>
+<div class="fd-step"><span class="fd-dot"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span>Planner wrote H1 and H2 with tolerances before any run</div>
+<div class="fd-step"><span class="fd-dot"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span>Found ICON d3hp003 in the DKRZ catalogue (project bb1153)</div>
+<div class="fd-step"><span class="fd-dot"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span>Coder spawned zarr-reader and hashed 38 objects, 246,808 bytes</div>
+<div class="fd-step"><span class="fd-dot"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span>Ran both checks across 64 daily windows</div>
+<div class="fd-step"><span class="fd-dot"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span>Reviewer read both verdicts</div></sc-if><sc-if value="{{ stepsClosed }}" hint-placeholder-val="{{ true }}"><button type="button" class="fd-sh" onClick="{{ toggleSteps }}">› 5 earlier steps</button></sc-if>
+<div class="fd-step"><span class="fd-dot"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span><b style="font-weight:500">Write it up as finding F-0002</b></div>
+<div class="fd-out">Means survive the coarse grid; the hot tail does not. Use zoom 0 for mean-state checks and keep zoom 3 or finer for threshold statistics. A zoom 5 rerun would show whether the gap closes; it is a separate task waiting for your approval.</div></div></div>
+<div class="fd-foot"><div class="fd-state"><i></i><span style="flex:1">Ready for review</span><button type="button" class="ix-primary ix-sm">Mark as done</button></div>
+<div class="fd-in"><button type="button" class="fd-r" aria-label="Add"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button><input aria-label="Reply to task" placeholder="Reply to task"><button type="button" class="fd-r" aria-label="Dictate"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="2" width="4" height="8" rx="2"/><path d="M3.5 8a4.5 4.5 0 0 0 9 0M8 12.5V14"/></svg></button><button type="button" class="ix-send" aria-label="Send"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button></div></div></sc-if><sc-if value="{{ on_gate }}" hint-placeholder-val="{{ false }}"><div class="fd-d"><h1>Rerun H2.1 at zoom 5</h1>
+<p class="lede">Tests whether the 300 K gap closes at finer resolution. The plan digest is new, so no cached result exists.</p>
+<div class="fd-meta"><span class="k-wait">Needs your approval</span>· Created 09:14 by planner ·<span class="ix-tag">#indra-pilot</span>·<a href="History.dc.html">ymtrxqnk in History</a></div>
+<div class="ix-gate"><div class="hd">Approve compute</div><div class="bd"><dl><dt>Where</dt><dd>dkrz-levante</dd><dt>Cost</dt><dd>18 core-h</dd><dt>Inputs</dt><dd>ICON d3hp003 · zoom 5</dd><dt>Writes</dt><dd>new run, evidence for H2.1</dd></dl></div><div class="ft"><button type="button" class="ix-primary">Approve 18 core-h</button><button type="button" class="ix-pill">Change plan</button><button type="button" class="ix-plain">Deny</button></div></div></div>
+<div class="fd-foot"><div class="fd-state"><i style="background:#264F6E"></i><span style="flex:1">Waiting for you</span></div>
+<div class="fd-in"><button type="button" class="fd-r" aria-label="Add"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button><input aria-label="Reply to task" placeholder="Reply to task"><button type="button" class="fd-r" aria-label="Dictate"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="2" width="4" height="8" rx="2"/><path d="M3.5 8a4.5 4.5 0 0 0 9 0M8 12.5V14"/></svg></button><button type="button" class="ix-send" aria-label="Send"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button></div></div></sc-if></section></div></sc-if>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {}; const v = {};
+const view = s.view || 'ev';
+const sel = s.sel || 'cmp';
+v.isEv = view === 'ev'; v.isTk = view === 'tk';
+v.heading = view === 'ev' ? 'Everything' : 'Tasks';
+v.goEv = () => this.setState({ view: 'ev' }); v.goTk = () => this.setState({ view: 'tk' });
+['cmp', 'gate'].forEach((k) => { const on = view === 'tk' && sel === k; v['on_' + k] = on; v['off_' + k] = !on; v['pick_' + k] = () => this.setState({ view: 'tk', sel: k }); });
+v.stepsOpen = !!s.steps; v.stepsClosed = !s.steps; v.toggleSteps = () => this.setState({ steps: !s.steps });
+return v;
+}
+}
+</script>
+</body>
+</html>

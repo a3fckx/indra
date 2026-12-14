@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Indra — Projects</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#FBF9F3}
+a{color:#264F6E}
+</style>
+</helmet>
+<div class="ix">
+<div class="ix-shell">
+<div style="flex: 0 0 256px; display: flex"><dc-import name="Sidebar" active="projects" hint-size="256px,900px"></dc-import></div>
+<main class="ix-main">
+<header class="ix-top"><button class="ix-pill" type="button"><span style="display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: #264F6E; color: #fff; font: 500 11px/1 var(--font-sans)">P9</span>Phi9 <svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.5L8 10l3.5-3.5"/></svg></button><h1 class="ix-title">Projects</h1><div style="margin-left: auto; display: flex; gap: 8px"><button class="ix-ghost" type="button">Organisation</button><button class="ix-primary" type="button"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>New project</button></div></header>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; flex: 1">
+<section style="flex: 999 1 520px; min-width: 0; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px"><article class="ix-card" style="border-color: #264F6E; box-shadow: 0 0 0 1px #264F6E inset">
+<div style="display: flex; align-items: center; gap: 8px"><b style="font: 400 20px/26px var(--font-serif)">Indra pilot</b><span class="ix-status ix-ok" style="margin-left: auto"><i></i>Active</span></div>
+<span style="font-size: 14px; line-height: 22px; color: #4D5B63">Prove the smallest common layer on one real question before asking anyone to adopt it.</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><span class="ix-tag">1 investigation</span><span class="ix-tag">4 skills</span><span class="ix-tag">3 connectors</span><span class="ix-tag">2 findings</span></div>
+</article><article class="ix-card" style="">
+<div style="display: flex; align-items: center; gap: 8px"><b style="font: 400 20px/26px var(--font-serif)">kScale hackathon experiment</b><span class="ix-status ix-idle" style="margin-left: auto"><i></i>Planned</span></div>
+<span style="font-size: 14px; line-height: 22px; color: #4D5B63">One agreed question, three institutions, two assistants, two language models, one replay.</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><span class="ix-tag">0 investigations</span><span class="ix-tag">needs 3 institutions</span><span class="ix-tag">reference to agree</span></div>
+</article><article class="ix-card" style="">
+<div style="display: flex; align-items: center; gap: 8px"><b style="font: 400 20px/26px var(--font-serif)">Agent benchmark</b><span class="ix-status ix-run" style="margin-left: auto"><i></i>Drafting</span></div>
+<span style="font-size: 14px; line-height: 22px; color: #4D5B63">Tasks T1–T9 with references and tolerances, run across assistants and models.</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><span class="ix-tag">9 draft tasks</span><span class="ix-tag">0 submissions</span></div>
+</article></div>
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: baseline; gap: 10px"><h2 class="ix-h2">Institutions in the net</h2><span class="ix-sub">each keeps its data, sign-in and rules</span></div>
+<div class="ix-card" style="gap: 0; padding: 4px 18px">
+<div class="ix-row"><span class="ix-logo">P9</span><div style="flex: 1; display: flex; flex-direction: column"><b style="font-weight: 500">Phi9</b><span class="ix-sub">Your organisation · runs Indra's reference client</span></div><span class="ix-mono">4 skills · 1 node</span><span class="ix-status ix-ok"><i></i>Member</span></div>
+<div class="ix-row"><span class="ix-logo">DK</span><div style="flex: 1; display: flex; flex-direction: column"><b style="font-weight: 500">DKRZ</b><span class="ix-sub">Serves the ICON HEALPix stores used by the pilot</span></div><span class="ix-mono">1 dataset read publicly</span><span class="ix-status ix-idle"><i></i>Not onboarded</span></div>
+<div class="ix-row"><span class="ix-logo">+</span><div style="flex: 1; display: flex; flex-direction: column"><b style="font-weight: 500">[Institution]</b><span class="ix-sub">Invite a data, diagnostic, model or compute provider</span></div><button class="ix-ghost" type="button" style="height: 32px">Send five questions</button></div>
+</div>
+</div>
+</section>
+
+<aside class="ix-panel" aria-label="Project details">
+<header class="ix-top" style="background: #F4F0E6"><b style="font: 400 20px/26px var(--font-serif)">Indra pilot</b><span class="ix-status ix-ok" style="margin-left: auto"><i></i>Active</span></header>
+<div class="ix-pbody">
+<div class="ix-sheet" style="display: flex; flex-direction: column; gap: 8px"><div class="ix-label">Project instructions</div><p style="margin: 0; font-size: 14px; line-height: 22px">Fix tolerances before reading results. Prefer provider-side computation. Cite every number with its run. Ask before any compute above 5 core-h.</p></div>
+<div class="ix-sheet"><div class="ix-label" style="padding-bottom: 6px">Knowledge</div><div class="ix-list"><div class="r"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5l3 3v10H4z"/></svg><span style="flex: 1; min-width: 0">kScale26 summit statement.pdf</span><span class="ix-mono">13 pages</span></div><div class="r"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5l3 3v10H4z"/></svg><span style="flex: 1; min-width: 0">research/icon/README.md</span><span class="ix-mono">study</span></div><div class="r"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5l3 3v10H4z"/></svg><span style="flex: 1; min-width: 0">research/contract.graphql</span><span class="ix-mono">API</span></div><div class="r"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5l3 3v10H4z"/></svg><span style="flex: 1; min-width: 0">research/design.md</span><span class="ix-mono">proposal</span></div></div></div>
+<div class="ix-sheet"><div class="ix-label" style="padding-bottom: 6px">Members</div><div class="ix-list">
+<div class="r"><span style="display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; background: #DCE6EE; color: #264F6E; font: 500 12px var(--font-sans)">S</span><span style="flex: 1">Shubham</span><span class="ix-sub">Owner</span></div>
+<div class="r"><span class="ix-mark" style="width: 26px; height: 26px"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 2v2.5M8 11.5V14M2 8h2.5M11.5 8H14"/></svg></span><span style="flex: 1">indra/threads</span><span class="ix-sub">Agent · acts for Shubham</span></div>
+<div class="r"><span style="display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; border: 1px dashed #B5AB96; color: #5E6A70">+</span><span style="flex: 1; color: #4D5B63">Invite a reviewer</span></div>
+</div></div>
+<div class="ix-sheet" style="display: flex; flex-direction: column; gap: 8px"><div class="ix-label">Shared with every thread here</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><span class="ix-tag">Indra Hub</span><span class="ix-tag">Open Terminal</span><span class="ix-tag">DKRZ Levante</span><span class="ix-tag">icon-coarsen-check</span><span class="ix-tag">pinned-replay</span></div>
+<a class="ix-pill" href="Settings.dc.html" style="align-self: flex-start">Manage in settings</a></div>
+</div>
+</aside>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

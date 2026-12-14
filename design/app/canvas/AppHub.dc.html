@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Indra — hub</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="iv">
+<dc-import name="AppNav" active="hub" hint-size="256px,960px"></dc-import>
+<main class="iv-main">
+<header class="iv-bar">
+<nav class="iv-crumb" aria-label="Breadcrumb"><b>Hub</b></nav>
+<button class="iv-ib {{ dataOn }}" type="button" aria-label="Show this screen as data" aria-pressed="{{ dataPressed }}" onClick="{{ toggleData }}">{ }</button>
+</header>
+<div class="iv-body">
+<sc-if value="{{ showData }}" hint-placeholder-val="{{ false }}"><dc-import name="AppData" addr="indra://hub/{{ tab }}" cli="indra hub ls {{ tab }} --json" gql="hub { {{ tab }} { id name provider kind lifecycle card { fields } } }" mcp="indra.hub.list { kind: &quot;{{ tab }}&quot; }" hint-size="100%,200px"></dc-import></sc-if>
+<div class="iv-head">
+<div><h1 class="iv-h1">Hub</h1><p class="iv-lede">Everything the commons can call: data and tools, models, assistants and skills. Each has one card, and every project can use it.</p></div>
+<button class="ix-ghost" type="button">Publish a card</button>
+</div>
+<div class="iv-tabs" role="tablist">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><button type="button" role="tab" class="{{ t.cls }}" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}">{{ t.label }}<span class="ix-count">{{ t.n }}</span></button></sc-for>
+</div>
+<div class="iv-sh">
+<label class="iv-search"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" placeholder="Search the hub" aria-label="Search the hub"></label>
+<span style="flex: 1"></span>
+<span style="font-size: 13px; color: var(--ink-muted)">Listed → Card published → Connected → Validated</span>
+</div>
+<div class="iv-rows">
+<sc-for list="{{ items }}" as="i" hint-placeholder-count="6">
+<a class="iv-r" href="AppHub.dc.html" data-id="{{ i.id }}">
+<span class="iv-logo">{{ i.ab }}</span>
+<span class="x"><span class="t">{{ i.name }} <span style="font-weight: 400; color: var(--ink-muted)">· {{ i.who }}</span></span><span class="m">{{ i.what }}</span></span>
+<span class="end"><span class="ix-tag">{{ i.life }}</span></span>
+</a>
+</sc-for>
+</div>
+<p class="iv-note">Anything a provider has yet to fill shows as [provider to fill] on its card.</p>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const tab = s.tab || 'tools';
+const data = !!s.data;
+const D = {
+tools: [
+{ id: 'icon-healpix', ab: 'IC', name: 'ICON on HEALPix', who: 'DKRZ', what: 'km-scale model output on nested HEALPix zooms · read near the data', life: 'Connected' },
+{ id: 'esmvaltool', ab: 'EV', name: 'ESMValTool', who: 'ESMValGroup', what: 'Community diagnostics and metrics for Earth-system models', life: 'Card published' },
+{ id: 'pangeo', ab: 'PG', name: 'Pangeo', who: 'Pangeo community', what: 'Cloud-native Zarr catalogues and xarray tooling', life: 'Listed' },
+{ id: 'esgf', ab: 'ES', name: 'ESGF / CMIP', who: 'ESGF', what: 'Federated archive of CMIP model output', life: 'Listed' },
+{ id: 'levante', ab: 'LV', name: 'DKRZ Levante', who: 'DKRZ', what: 'Compute node · runs plans behind an approval gate', life: 'Connected' }
+],
+models: [
+{ id: 'aifs-ens', ab: 'AF', name: 'AIFS ENS', who: 'ECMWF', what: 'Operational since 1 July 2025 · 51-member ensemble at 31 km', life: 'Listed' },
+{ id: 'gencast', ab: 'GC', name: 'GenCast', who: 'Google DeepMind', what: '15-day ensembles at 0.25° in 12-hour steps', life: 'Listed' },
+{ id: 'aurora', ab: 'AU', name: 'Aurora', who: 'Microsoft', what: '1.3 billion parameters · about 11 km', life: 'Listed' },
+{ id: 'neuralgcm', ab: 'NG', name: 'NeuralGCM', who: 'Google Research', what: 'Hybrid model · precipitation model at 2.8°', life: 'Listed' },
+{ id: 'cbottle', ab: 'cB', name: 'cBottle', who: 'NVIDIA', what: 'Emulates 5 km simulations on HEALPix', life: 'Card published' }
+],
+assistants: [
+{ id: 'climateclaw', ab: 'CC', name: 'ClimateClaw', who: '[provider to fill]', what: 'Peer assistant · joins by A2A, keeps its own tools', life: 'Listed' },
+{ id: 'climsight', ab: 'CS', name: 'ClimSight', who: '[provider to fill]', what: 'Local climate information for decisions', life: 'Listed' },
+{ id: 'climagent', ab: 'CA', name: 'ClimAgent / HydroAgent', who: '[provider to fill]', what: 'Agents for climate and hydrology analysis', life: 'Listed' }
+],
+skills: [
+{ id: 'icon-coarsen-check', ab: 'SK', name: 'icon-coarsen-check 1.0.0', who: 'Phi9', what: 'Compare a coarse zoom against a fine one for a statistic · replayed', life: 'Validated' },
+{ id: 'pinned-replay', ab: 'SK', name: 'pinned-replay 1.0.0', who: 'Phi9', what: 'Rebuild a run from its pinned environment and hashed inputs', life: 'Validated' },
+{ id: 'icon-coarsen-check-1.1', ab: 'SK', name: 'icon-coarsen-check 1.1.0', who: 'Phi9', what: 'Proposed release · renames the threshold parameter', life: 'Card published' }
+]
+};
+const L = [['tools', 'Data & tools'], ['models', 'Models'], ['assistants', 'Assistants'], ['skills', 'Skills']];
+const tabs = L.map(([k, l]) => ({ label: l, n: D[k].length, cls: tab === k ? 'on' : '', sel: tab === k ? 'true' : 'false', pick: () => this.setState({ tab: k }) }));
+return { tab, tabs, items: D[tab], showData: data, dataOn: data ? 'on' : '', dataPressed: data ? 'true' : 'false', toggleData: () => this.setState({ data: !data }) };
+}
+}
+</script>
+</body>
+</html>

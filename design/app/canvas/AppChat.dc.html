@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Can we use the smaller grid? — chat</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>body{margin:0}</style>
+<style>
+.dx{border:1px solid var(--line-strong);border-radius:var(--radius-md);background:var(--field);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.dx .lb{font:500 12px/16px var(--font-sans);color:var(--fern-text)}
+.dx h3{margin:0;font:500 16px/22px var(--font-sans)}
+.dx dl{display:grid;grid-template-columns:120px 1fr;gap:6px 14px;margin:0;font-size:14px;line-height:20px}
+.dx dt{color:var(--ink-muted)}.dx dd{margin:0}
+.dx .fb{display:flex;align-items:center;gap:8px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-muted)}
+.pr{border:0;border-radius:var(--radius-md);background:var(--fern-wash);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.pr .lb{font:500 12px/16px var(--font-sans);color:var(--fern-text)}
+.pr .ch{display:flex;gap:6px;flex-wrap:wrap}
+.hd2{border:1px solid var(--line);border-radius:var(--radius-md);background:var(--ground-1);overflow:hidden}
+.hd2 .h{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font:500 14px/20px var(--font-sans)}
+.hd2 .l{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px;line-height:20px}
+.hd2 .l:last-child{border-bottom:0}
+.hd2 .ok{font:500 12px/16px var(--font-sans);color:var(--moss)}
+</style></helmet>
+<div class="iv">
+<dc-import name="AppNav" active="c1" hint-size="256px,960px"></dc-import>
+<main class="iv-main" style="flex-direction: row; flex-wrap: wrap">
+<div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column">
+<header class="iv-bar">
+<nav class="iv-crumb" aria-label="Breadcrumb"><a href="AppProjects.dc.html">Projects</a><span class="sep">/</span><a href="AppProject.dc.html">Indra pilot</a><span class="sep">/</span><b>Can we use the smaller grid?</b></nav>
+<span class="iv-st {{ stCls }}" style="margin-right: 6px"><i></i>{{ stWord }}</span>
+<button class="iv-ib {{ dataOn }}" type="button" aria-label="Show this screen as data" aria-pressed="{{ dataPressed }}" onClick="{{ toggleData }}">{ }</button>
+<button class="iv-ib {{ panelOn }}" type="button" aria-label="Toggle side panel" aria-pressed="{{ panelPressed }}" onClick="{{ togglePanel }}"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M10 2.5v11"/></svg></button>
+<button class="ix-pill" type="button">Share</button>
+</header>
+
+<div style="width: 100%; max-width: 760px; margin: 0 auto; padding: 28px 24px 8px; display: flex; flex-direction: column; gap: 26px; flex: 1">
+<sc-if value="{{ showData }}" hint-placeholder-val="{{ false }}"><dc-import name="AppData" addr="indra://phi9/indra-pilot/chats/c-0412" cli="indra chat show c-0412 --json" gql="chat(id: &quot;c-0412&quot;) { title status messages { id author body } gates { id cost state } artifacts { id kind run } }" mcp="indra.chat.get { id: &quot;c-0412&quot; }" hint-size="100%,200px"></dc-import></sc-if>
+
+<div class="iv-msg">
+<div class="iv-who"><span class="mk">In</span>Indra · while you were away</div>
+<div class="dx" data-id="d-0418"><span class="lb">Decision for you · translator view</span><h3>Run H2.1 at zoom 5 for 18 core-h?</h3>
+<dl><dt>What changed</dt><dd>H2 failed again on the second window: 0 of 32 days, gaps up to 18.10 pp against 1 pp. H1 held, 32 of 32.</dd>
+<dt>If you approve</dt><dd>H2.1 shows whether the gap closes at finer resolution. Result in about 2 h.</dd>
+<dt>If you wait</dt><dd>F-0002 stays narrowed to means; extremes stay unchecked.</dd>
+<dt>Would change it</dt><dd>A cached zoom 5 run, or the gap shrinking to under 3 pp in the summer window.</dd></dl>
+<div class="fb">Would you decide the same with the full trace?<button class="ix-pill ix-sm" type="button" onClick="{{ fbYes }}">Yes</button><button class="ix-pill ix-sm" type="button" onClick="{{ fbNo }}">No, show it</button><span style="margin-left:auto" class="ix-mono">{{ fbWord }}</span></div></div>
+</div>
+
+<div class="iv-bub me">Why does H2 fail when H1 holds? And has anyone done this before?</div>
+
+<div class="iv-msg">
+<div class="iv-who"><span class="mk">In</span>Indra<span style="color: var(--ink-faint); font-weight: 400">· planner, coder, reviewer</span></div>
+<button class="iv-tog" type="button" aria-expanded="{{ stepsExp }}" onClick="{{ toggleSteps }}"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ chev }}"/></svg>Used 4 capabilities · 4 s</button>
+<sc-if value="{{ stepsOpen }}" hint-placeholder-val="{{ false }}"><div class="iv-trace"><span>memory.recall project "indra-pilot"</span><span>prior(plan) → r-icon-0312 exact match, reused</span><span>similar.search → 3 related items</span><span>hyp.branch H2 → H2.1</span></div></sc-if>
+<p>Averaging nested HEALPix cells keeps the global sum, so the mean survives coarsening. Thresholding after averaging loses the variation inside each cell: on the first day, 82 of 768 fine cells were above 300 K and none of the 12 coarse cells were<span class="iv-fn">1</span>.</p>
+<p>Nobody in the commons has tested intermediate zooms yet<span class="iv-fn">2</span>. The closest work is cBottle, which generates km-scale states directly on HEALPix<span class="iv-fn">3</span>, so its coarse levels would face the same effect. I branched <button class="iv-task wait" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>H2.1</button>: threshold on the native grid, then reduce, on DKRZ's node.</p>
+<a class="iv-art" href="AppChat.dc.html"><span class="iv-logo"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13.5h12M3.5 11l3-4 2.5 2 3.5-5"/></svg></span><span class="x"><span class="t">Share of area above 300 K, by day</span><span class="ix-mono">Chart · 64 records · from r-icon-0312</span></span><span class="ix-pill">Open</span></a>
+
+<div class="pr" data-id="practice-h2.1-tolerance"><span class="lb">Your call · practice budget ε 10%</span><span style="font-size:14px;line-height:21px">The reviewer could set the tolerance for H2.1. This project routes one judgment in ten to people on purpose, so this one is yours.</span>
+<div class="ch"><sc-for list="{{ tols }}" as="o" hint-placeholder-count="3"><button type="button" class="ix-chip {{ o.cls }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for><span class="ix-mono" style="margin-left:auto;align-self:center">logged to the practice ledger</span></div></div>
+<section class="iv-gate" aria-label="Approval needed">
+<div class="hd"><span class="iv-st s-need"><i></i></span>Run H2.1 on DKRZ Levante?<span style="margin-left: auto; font: 400 12px/1 var(--font-mono); color: var(--ink-faint)">expires in 14 min</span></div>
+<dl><dt>Estimate</dt><dd>≤ 18 core-h · 0 GPU-h · ≤ 2 MB egress</dd><dt>Prior runs</dt><dd>none with this plan digest</dd><dt>Acts as</dt><dd>Shubham, via indra/threads</dd><dt>Who approves</dt><dd>you, as project lead (up to 20 core-h) · above that, Phi9 · shared nodes, the commons</dd></dl>
+<div class="ft">
+<sc-if value="{{ pending }}" hint-placeholder-val="{{ true }}"><button class="ix-primary" type="button" onClick="{{ approve }}">Approve 18 core-h</button><button class="ix-ghost" type="button">Edit plan</button><button class="ix-plain" type="button">Deny</button></sc-if>
+<sc-if value="{{ approved }}" hint-placeholder-val="{{ false }}"><span class="iv-st s-run"><i></i>Running</span><span class="ix-mono">r-icon-0419 · dkrz-levante · queued behind 0 jobs</span><button class="ix-plain" type="button" style="margin-left: auto" onClick="{{ undo }}">Undo</button></sc-if>
+</div>
+</section>
+<div class="hd2" data-id="huddle-0412-1"><div class="h"><span class="iv-st s-done"><i></i></span>Huddle · 6 min · you, DKRZ guest, reviewer<span class="ix-mono" style="margin-left:auto">{{ hudCount }} of 3 confirmed</span></div>
+<sc-for list="{{ hud }}" as="h" hint-placeholder-count="3"><div class="l"><span>{{ h.text }}</span><span style="display:flex;gap:6px"><sc-if value="{{ h.done }}" hint-placeholder-val="{{ false }}"><span class="ok">Confirmed</span></sc-if><sc-if value="{{ h.todo }}" hint-placeholder-val="{{ true }}"><button class="ix-pill ix-sm" type="button" onClick="{{ h.confirm }}">Confirm</button><button class="ix-plain ix-sm" type="button">Correct</button></sc-if></span></div></sc-for>
+<div class="l" style="background:var(--ground-0)"><span class="ix-sub">Indra proposed these readings of the call. Only confirmed lines enter the record and History.</span><span></span></div></div>
+</div>
+</div>
+
+<form class="iv-comp" style="width: calc(100% - 48px); max-width: 712px; margin: 12px auto 24px" aria-label="Message Indra" onSubmit="{{ noop }}">
+<label for="cc" class="iv-sr">Message</label>
+<textarea id="cc" rows="1" placeholder="Reply, or @planner @coder @reviewer…" style="min-height: 26px"></textarea>
+<div class="bar">
+<button class="iv-ib" type="button" aria-label="Attach files"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+<button class="ix-chip on" type="button">Hub</button>
+<button class="ix-chip" type="button">Terminal</button>
+<span class="sp"></span>
+<span class="mdl">Opus 5.5</span>
+<button class="ix-send" type="submit" aria-label="Send"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button>
+</div>
+</form>
+</div>
+
+<sc-if value="{{ panelOpen }}" hint-placeholder-val="{{ true }}">
+<aside class="iv-side" aria-label="Chat side panel">
+<div class="tabsbar"><div class="iv-tabs" role="tablist">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><button type="button" role="tab" class="{{ t.cls }}" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}">{{ t.label }}</button></sc-for>
+</div></div>
+<div class="scroll">
+<sc-if value="{{ tabEvidence }}" hint-placeholder-val="{{ true }}">
+<table class="iv-t boxed">
+<thead><tr><th scope="col" style="width: 46%">Check</th><th scope="col" style="width: 26%">Within</th><th scope="col" style="width: 28%; text-align: right">Largest gap</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="text-align: left; font-weight: 500">H1 · area-weighted mean</th><td><span class="iv-st s-done"><i></i>64 of 64</span></td><td class="iv-num">0.000007212 K</td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 500">H2 · area above 300 K</th><td><span class="iv-st s-bad"><i></i>0 of 64</span></td><td class="iv-num">18.10 pp</td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 500">H2.1 · zoom 5</th><td><span class="iv-st s-need"><i></i>Gate</span></td><td class="iv-num">—</td></tr>
+</tbody>
+</table>
+<div class="iv-rows" style="border-top: 0">
+<a class="iv-r" href="AppHistory.dc.html" style="padding: 10px 2px"><span class="iv-d s-done" aria-hidden="true"></span><span class="x"><span class="t">F-0002 rev 3</span><span class="m">coarse grid fit for means, unfit for 300 K</span></span><span class="id">finding</span></a>
+<a class="iv-r" href="AppHistory.dc.html" style="padding: 10px 2px"><span class="iv-d s-done" aria-hidden="true"></span><span class="x"><span class="t">r-icon-0312</span><span class="m">64 windows · 38 hashed inputs · replayed</span></span><span class="id">run</span></a>
+</div>
+<ol style="margin: 0; padding-left: 18px; font-size: 13px; line-height: 20px; color: var(--ink-muted); display: flex; flex-direction: column; gap: 6px">
+<li>r-icon-0312, day 1 cell counts</li>
+<li>Similar-work index, 3 nearest items</li>
+<li>cBottle (NVIDIA), HEALPix emulation of 5 km simulations</li>
+</ol>
+</sc-if>
+<sc-if value="{{ tabArtifacts }}" hint-placeholder-val="{{ false }}">
+<div class="iv-rows">
+<a class="iv-r" href="AppChat.dc.html" style="padding: 10px 2px"><span class="iv-logo">SVG</span><span class="x"><span class="t">Share of area above 300 K, by day</span><span class="m">Chart · r-icon-0312</span></span><span class="ix-plain ix-sm">Save as skill</span></a>
+<a class="iv-r" href="AppChat.dc.html" style="padding: 10px 2px"><span class="iv-logo">CSV</span><span class="x"><span class="t">daily.csv</span><span class="m">Table · 64 rows</span></span><span class="ix-plain ix-sm">Fork</span></a>
+<a class="iv-r" href="AppChat.dc.html" style="padding: 10px 2px"><span class="iv-logo">NB</span><span class="x"><span class="t">coarsen-check.ipynb</span><span class="m">Notebook · reproducible · 1 fork</span></span><span class="ix-plain ix-sm">Open</span></a>
+<a class="iv-r" href="AppChat.dc.html" style="padding: 10px 2px"><span class="iv-logo">RO</span><span class="x"><span class="t">Evidence record</span><span class="m">RO-Crate export ready</span></span><span class="ix-plain ix-sm">Export</span></a>
+</div>
+</sc-if>
+<sc-if value="{{ tabTerminal }}" hint-placeholder-val="{{ false }}">
+<pre class="ix-term"><span class="p">$</span> indra replay r-icon-0312
+<span class="m">plan digest matches · reusing 38 objects</span>
+H1 area-weighted mean   <span class="ok">64/64 within</span>  max 7.212e-06 K
+H2 area above 300 K     <span class="bad">0/64 within</span>   max 18.10 pp
+<span class="p">$</span> indra plan H2.1 --node dkrz-levante
+<span class="m">estimate ≤ 18 core-h · waiting for approval</span></pre>
+</sc-if>
+<sc-if value="{{ tabPeople }}" hint-placeholder-val="{{ false }}">
+<div class="iv-rows">
+<div class="iv-r" style="padding: 10px 2px"><span class="ix-avatar" style="background: var(--ai-wash); color: var(--ai)">S</span><span class="x"><span class="t">Shubham</span><span class="m">owner · approves compute</span></span><span class="id">you</span></div>
+<div class="iv-r" style="padding: 10px 2px"><span class="ix-avatar" style="background: var(--ai-wash); color: var(--ai)">Pl</span><span class="x"><span class="t">planner</span><span class="m">Claude Opus 5.5 · plans, hypotheses</span></span><span class="id">agent</span></div>
+<div class="iv-r" style="padding: 10px 2px"><span class="ix-avatar" style="background: var(--ai-wash); color: var(--ai)">Co</span><span class="x"><span class="t">coder</span><span class="m">Claude Sonnet 5.5 · terminal, notebooks</span></span><span class="id">agent</span></div>
+<div class="iv-r" style="padding: 10px 2px"><span class="ix-avatar" style="background: var(--ai-wash); color: var(--ai)">Rv</span><span class="x"><span class="t">reviewer</span><span class="m">Claude Sonnet 5.5 · writes findings</span></span><span class="id">agent</span></div>
+</div>
+</sc-if>
+</div>
+</aside>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const tab = s.tab || 'evidence';
+const approved = !!s.approved;
+const panel = s.panel === undefined ? true : s.panel;
+const data = !!s.data;
+const steps = !!s.steps;
+const tabs = [['evidence', 'Evidence'], ['artifacts', 'Artifacts'], ['terminal', 'Terminal'], ['people', 'People']].map(([k, l]) => ({ label: l, cls: tab === k ? 'on' : '', sel: tab === k ? 'true' : 'false', pick: () => this.setState({ tab: k }) }));
+return {
+tabs, tabEvidence: tab === 'evidence', tabArtifacts: tab === 'artifacts', tabTerminal: tab === 'terminal', tabPeople: tab === 'people',
+pending: !approved, approved,
+approve: () => this.setState({ approved: true }), undo: () => this.setState({ approved: false }),
+stCls: approved ? 's-run' : 's-need', stWord: approved ? 'Running' : 'Needs you',
+panelOpen: panel, panelOn: panel ? 'on' : '', panelPressed: panel ? 'true' : 'false', togglePanel: () => this.setState({ panel: !panel }),
+showData: data, dataOn: data ? 'on' : '', dataPressed: data ? 'true' : 'false', toggleData: () => this.setState({ data: !data }),
+stepsOpen: steps, stepsExp: steps ? 'true' : 'false', chev: steps ? 'M4.5 6.5L8 10l3.5-3.5' : 'M6.5 4.5L10 8l-3.5 3.5', toggleSteps: () => this.setState({ steps: !steps }),
+noop: (e) => { e.preventDefault(); },
+fbYes: () => this.setState({ fb: 'yes' }), fbNo: () => this.setState({ fb: 'no' }),
+fbWord: s.fb === 'yes' ? 'thanks · counts toward fidelity' : (s.fb === 'no' ? 'full trace opened · noted' : ''),
+tols: ['1 pp', '3 pp', '5 pp'].map((l) => ({ label: l, cls: s.tol === l ? 'on' : '', pick: () => this.setState({ tol: l }) })),
+hud: [['h1', 'Summer windows matter most; run H2.1 on Jul 20 – Aug 20 first.'], ['h2', 'DKRZ can host the zoom 5 run without moving data.'], ['h3', 'Keep 300 K; add 295 and 305 only as a sensitivity check.']].map(([id, text]) => { const c = !!(s.hc || {})[id]; return { text, done: c, todo: !c, confirm: () => this.setState({ hc: Object.assign({}, s.hc || {}, { [id]: true }) }) }; }),
+hudCount: Object.keys(s.hc || {}).length
+};
+}
+}
+</script>
+</body>
+</html>

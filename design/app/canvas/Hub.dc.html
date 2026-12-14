@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Indra Hub — mpim/icon-d3hp003</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#FBF9F3}
+a{color:#264F6E}a:hover{color:#163449}
+</style>
+</helmet>
+<div class="ix"><div class="ix-shell"><div style="flex: 0 0 256px; display: flex"><dc-import name="Sidebar" active="hub" hint-size="256px,900px"></dc-import></div><div class="ix-main in-app">
+
+<header class="ix-top"><h1 class="ix-title">Hub</h1><div class="ix-pill" style="flex: 0 1 360px; color: #5E6A70; cursor: text"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>Search datasets, models, diagnostics, knowledge</div><nav style="margin-left: auto" class="ix-seg" aria-label="Hub sections"><button class="on" type="button">Datasets</button><button type="button">Models</button><button type="button">Diagnostics</button><button type="button">Knowledge</button></nav></header>
+
+<div style="max-width: 1280px; margin: 0 auto; padding: 28px 32px; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<span class="in-cap__kind" style="width: 36px; height: 36px"><svg viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="4" rx="5.5" ry="2"/><path d="M2.5 4v8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2V4M2.5 8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2"/></svg></span>
+<h1 style="margin: 0; font: 500 26px/32px var(--font-mono); letter-spacing: -0.01em"><span style="color: #4D5B63">mpim /</span> icon-d3hp003</h1>
+<span class="in-badge in-badge--pending">Dataset</span>
+<span class="in-badge in-badge--within"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M5 8.2l2 2 4-4.2"/></svg>2 tested substitutions</span>
+<div style="margin-left: auto; display: flex; gap: 8px"><button class="in-btn" type="button">Use in a thread</button><button class="in-btn in-btn--primary" type="button">Use this</button></div>
+</div>
+<p style="margin: -8px 0 0; color: #4D5B63">Operated by the Max Planck Institute for Meteorology · served from DKRZ object storage · listed in the Digital Earths Global Hackathon catalogue</p>
+
+<nav class="in-tabs" aria-label="Capability views"><a class="on" href="Hub.dc.html">Card</a><a href="Hub.dc.html">Interface</a><a href="Hub.dc.html">Evidence</a><a href="Hub.dc.html">Runs</a><a href="Hub.dc.html">Discussions</a></nav>
+
+<div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+
+<article style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<section style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 20px; line-height: 26px">ICON km-scale atmosphere, mapped to HEALPix</h2>
+<p style="margin: 0">An ICON simulation with a nominal 2.5 km atmosphere grid, remapped to the hierarchical, equal-area HEALPix grid and aggregated to coarser zoom levels. Each zoom level is a consolidated Zarr v2 store. Daily-mean 2 m air temperature (<code class="in-mono">tas</code>, K) uses the proleptic Gregorian calendar.</p>
+<p style="margin: 0; color: #4D5B63">Note from replay: record 0 is stamped January 2 although the simulation starts January 1, and time attributes give no interval bounds. Use record indices with time labels.</p>
+</section>
+
+<section class="in-card" style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><span class="in-eyebrow">Admissible substitutions</span><span style="margin-left: auto; font-size: 12px; color: #5E6A70">from inv-icon-grid · tested scope only</span></div>
+<div style="overflow-x: auto">
+<table class="in-table">
+<thead><tr><th>Quantity</th><th>Operation order</th><th>Use</th><th>Instead of</th><th class="in-num">Tolerance</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>global mean tas</td><td>mean of cells</td><td class="in-mono">z0</td><td class="in-mono">z3</td><td class="in-num">0.001 K</td><td><span class="in-badge in-badge--within">Admissible</span></td></tr>
+<tr><td>area share tas &gt; 300 K</td><td>threshold after mean</td><td class="in-mono">z0</td><td class="in-mono">z3</td><td class="in-num">1 pp</td><td><span class="in-badge in-badge--outside">Not admissible</span></td></tr>
+</tbody></table></div>
+<p style="margin: 0; font-size: 13px; color: #4D5B63">64 daily records in two windows of 2020, one simulation. Agents planning with this dataset read this table before choosing a cheaper grid.</p>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px">
+<div class="in-eyebrow">Works well with</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<article class="in-cap" style="padding: 12px"><div class="in-cap__head"><span class="in-cap__kind"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3h4A1.5 1.5 0 0 1 8 4.5V13a1 1 0 0 0-1-1H2.5zM13.5 3h-4A1.5 1.5 0 0 0 8 4.5V13a1 1 0 0 1 1-1h4.5z"/></svg></span><div class="in-cap__id" style="font-size: 12px">easygems/healpix-guide</div></div><p class="in-muted" style="margin: 0; font-size: 13px">How to select zoom levels and regions; equal-area weighting.</p></article>
+<article class="in-cap" style="padding: 12px"><div class="in-cap__head"><span class="in-cap__kind"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h3l2-4.5 3 9 2-4.5h3"/></svg></span><div class="in-cap__id" style="font-size: 12px">indra/threshold-then-reduce</div></div><p class="in-muted" style="margin: 0; font-size: 13px">Indicator on the requested grid, then reduce. Proposed by H2.1.</p></article>
+<article class="in-cap" style="padding: 12px"><div class="in-cap__head"><span class="in-cap__kind"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1"/><path d="M6 1.5v2.5M10 1.5v2.5M6 12v2.5M10 12v2.5M1.5 6h2.5M1.5 10h2.5M12 6h2.5M12 10h2.5"/></svg></span><div class="in-cap__id" style="font-size: 12px">dkrz/levante</div></div><p class="in-muted" style="margin: 0; font-size: 13px">HPC next to the data. Runs approved plans for project members.</p></article>
+</div>
+</section>
+</article>
+
+<aside style="flex: 1 1 340px; max-width: 400px; display: flex; flex-direction: column; gap: 16px">
+<section class="in-card" style="display: flex; flex-direction: column; gap: 10px">
+<div class="in-eyebrow">Capability profile · kcp/0.1</div>
+<dl class="in-gate__table" style="font-size: 12px">
+<dt>Kind</dt><dd>DATASET</dd>
+<dt>Provides</dt><dd>daily-mean atmosphere (P1D), z0 and z3 tested</dd>
+<dt>Interface</dt><dd>zarr v2 over https · graphql</dd>
+<dt>Locality</dt><dd>stays at DKRZ; aggregates may leave</dd>
+<dt>Access</dt><dd>public read</dd>
+<dt>Licence</dt><dd>CC BY 4.0</dd>
+<dt>Cite</dt><dd>Takasuka et al., doi:10.1186/s40645-024-00668-1</dd>
+<dt>Catalogue</dt><dd>sha256:d267d3ce…795eef</dd>
+</dl>
+</section>
+
+<section class="in-term">
+<div class="in-term__bar">Use this<span style="margin-left: auto; display: flex; gap: 10px"><span style="color: #1B2A33">CLI</span><span>GraphQL</span><span>Python</span></span></div>
+<pre><span class="p">$</span> indra hub show mpim/icon-d3hp003
+<span class="p">$</span> indra hub card mpim/icon-d3hp003 --substitutions
+<span class="p">$</span> indra thread new \
+    --uses mpim/icon-d3hp003 \
+    "Does the hot-area gap shrink at z5?"</pre>
+</section>
+
+<section class="in-card" style="display: flex; flex-direction: column; gap: 8px">
+<div class="in-eyebrow">Used in</div>
+<a href="Main.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 8px"><span class="in-badge in-badge--approval">Gate</span><span style="color: #1B2A33">Can we use the smaller grid?</span></a>
+</section>
+</aside>
+</div>
+</div>
+</div>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

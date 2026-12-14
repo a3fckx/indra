@@ -1,0 +1,101 @@
+"""Proposed extension to research/contract.graphql: findings, prior-run reuse, skills,
+connectors, projects and the improvement loop. Design artifact; not deployed."""
+
+enum FindingStatus { CURRENT SUPERSEDED DISPUTED WITHDRAWN }
+enum Relation { SUPERSEDES REFINES CONTRADICTS REPLAYS DERIVED_FROM }
+enum ConnectorKind { DATASET KNOWLEDGE DIAGNOSTIC MODEL COMPUTE ASSISTANT }
+enum ConnectorStatus { LISTED CARD_PUBLISHED CONNECTED VALIDATED }
+enum Transport { MCP_STDIO MCP_HTTP A2A GRAPHQL ADAPTER }
+enum ProposalKind { SKILL_VERSION PLANNER_RULE HYPOTHESIS MODEL_SWAP }
+enum ProposalState { PROPOSED TESTED PARKED AWAITING_REVIEW PROMOTED REJECTED }
+
+type Finding {
+  id: ID!
+  revision: Int!
+  claim: String!
+  scope: String!
+  limits: String!
+  status: FindingStatus!
+  evidence: [Evidence!]!
+  links: [FindingLink!]!
+  history: [Finding!]!
+}
+type FindingLink { relation: Relation! target: ID! }
+
+"Exact or near matches for a plan, found before any compute is spent."
+type PriorMatch {
+  run: Run!
+  exact: Boolean!
+  differences: [String!]!   # empty when exact
+}
+
+type Skill {
+  id: ID!
+  version: String!          # semver
+  description: String!
+  trigger: String!          # when an agent should use it
+  files: [Artifact!]!
+  reference: Artifact!      # what a test must reproduce
+  lastTest: Evidence
+  sharing: String!          # private | organisation | public
+  autoLoad: Boolean!
+}
+
+type Connector {
+  id: ID!
+  kind: ConnectorKind!
+  transport: Transport!
+  status: ConnectorStatus!
+  card: Capability          # null while only LISTED
+  fiveAnswers: [String!]!
+  defaultPermission: String!   # read | ask-before-write | allow
+}
+
+type Project {
+  id: ID!
+  name: String!
+  instructions: String!
+  knowledge: [Artifact!]!
+  members: [ID!]!            # people and their delegated agents
+  connectors: [Connector!]!
+  skills: [Skill!]!
+  investigations: [Investigation!]!
+}
+
+type Proposal {
+  id: ID!
+  kind: ProposalKind!
+  proposedBy: ID!            # agent id
+  summary: String!
+  basedOn: [ID!]!            # findings or runs
+  test: Evidence
+  state: ProposalState!
+  decidedBy: ID
+}
+
+type Answer {
+  id: ID!
+  question: String!
+  text: String!
+  citations: [ID!]!          # evidence, cards, papers
+  reused: [PriorMatch!]!
+  wroteFindings: [Finding!]!
+}
+
+extend type Query {
+  prior(planDigest: String!): [PriorMatch!]!
+  findings(query: String!, first: Int = 20): [Finding!]!
+  skills(query: String, first: Int = 50): [Skill!]!
+  connectors(kind: ConnectorKind, status: ConnectorStatus): [Connector!]!
+  project(id: ID!): Project
+  proposals(state: ProposalState): [Proposal!]!
+}
+
+extend type Mutation {
+  ask(question: String!, sources: [String!]!, key: ID!): Answer!
+  saveSkillFromArtifact(artifactId: ID!, name: String!, trigger: String!, key: ID!): Skill!
+  testSkill(skillId: ID!, key: ID!): Evidence!
+  promote(proposalId: ID!, key: ID!): Proposal!
+  reject(proposalId: ID!, reason: String!, key: ID!): Proposal!
+  connect(connectorId: ID!, permission: String!, key: ID!): Connector!
+}

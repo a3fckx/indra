@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chat</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./indra.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap">
+<style>
+body{margin:0;background:#FBF9F3}
+a{color:#264F6E}
+</style>
+</helmet>
+<div class="ix">
+<div class="ix-shell">
+<div style="flex: 0 0 256px; display: flex"><dc-import name="Sidebar" active="chat" hint-size="256px,900px"></dc-import></div>
+<main class="ix-main">
+<style>
+.ch{display:grid;grid-template-columns:minmax(0,1fr) 320px;flex:1;min-height:0}
+.ch-col{display:flex;flex-direction:column;min-height:0}
+.ch-top{display:flex;align-items:center;gap:10px;padding:10px 20px;border-bottom:1px solid #DDD5C4;min-height:56px}
+.ch-team{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 10px 0 6px;border:1px solid #DDD5C4;border-radius:8px;background:#FFFFFF;font:500 14px/1 var(--font-sans);color:#1B2A33;cursor:pointer}
+.ch-stack{display:inline-flex}
+.ch-stack .ix-avatar{width:22px;height:22px;font-size:10px;margin-left:-6px;box-shadow:0 0 0 2px #FFFFFF}
+.ch-stack .ix-avatar:first-child{margin-left:0}
+.av-lead{background:#264F6E;color:#FFFFFF}.av-pl{background:#DCE6EE;color:#264F6E}.av-co{background:#F3E6CC;color:#6E480D}.av-rv{background:#DDE8DA;color:#2F5537}.av-me{background:#E9E2D2;color:#1B2A33}.av-sub{background:#FBF9F3;color:#4D5B63;border:1px dashed #B5AB96}
+.ch-scroll{flex:1;overflow:auto}
+.ch-msgs{max-width:780px;margin:0 auto;padding:24px 28px 8px;display:flex;flex-direction:column;gap:26px}
+.ch-m{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px}
+.ch-name{display:flex;align-items:center;gap:8px;font:500 14px/20px var(--font-sans);margin-bottom:4px}
+.ch-model{font:400 12px/1 var(--font-mono);color:#5E6A70}
+.ch-body{font-size:15px;line-height:24px;color:#1B2A33}
+.ch-body p{margin:0 0 8px}
+.ch-me .ch-body{background:#EFEADF;border-radius:14px;padding:10px 14px;display:inline-block}
+.ch-acts{display:flex;align-items:center;gap:2px;margin-top:6px;color:#5E6A70}
+.ch-acts .ix-iconbtn{width:28px;height:28px}
+.ch-br{display:inline-flex;align-items:center;gap:4px;font:400 12px/1 var(--font-mono);margin-right:6px}
+.ch-cite{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:6px;background:#F4F0E6;border:1px solid #DDD5C4;font:400 12px/1 var(--font-sans);color:#4D5B63;margin:0 6px 6px 0}
+.ch-cite b{font:500 11px/1 var(--font-mono);color:#264F6E}
+.ch-del{border:1px solid #DDD5C4;border-radius:12px;background:#FBF9F3;margin:6px 0 4px;overflow:hidden}
+.ch-del .h{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border:0;background:none;font:500 13px/18px var(--font-sans);color:#1B2A33;cursor:pointer;text-align:left}
+.ch-del .r{display:grid;grid-template-columns:22px 110px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid #E6DFCF;font-size:13px;line-height:19px}
+.ch-del .r.sub{padding-left:34px}
+.ch-taste{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:6px;background:#DCEDE6;color:#17574A;font:500 11.5px/1 var(--font-sans)}
+.ch-tbl{border:1px solid #DDD5C4;border-radius:10px;overflow:hidden;margin:6px 0 10px;font-size:13px}
+.ch-tbl table{width:100%;border-collapse:collapse}
+.ch-tbl th,.ch-tbl td{padding:7px 12px;text-align:left;border-bottom:1px solid #E6DFCF}
+.ch-tbl th{font:500 12px/16px var(--font-sans);color:#5E6A70;background:#F4F0E6}
+.ch-tbl tr:last-child td{border-bottom:0}
+.ch-tbl td.n{font-family:var(--font-mono);text-align:right}
+.ch-comp{max-width:780px;width:100%;margin:8px auto 18px;padding:0 28px;box-sizing:border-box}
+.ch-in{border:1px solid #D3CBB9;border-radius:18px;background:#FFFFFF;padding:10px 10px 8px 14px;box-shadow:0 1px 2px rgba(27,42,51,.04)}
+.ch-in textarea{width:100%;border:0;outline:none;resize:none;font:400 15px/24px var(--font-sans);color:#1B2A33;background:none;padding:2px 0}
+.ch-bar{display:flex;align-items:center;gap:6px}
+.ch-round{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:8px;border:0;background:none;color:#4D5B63;cursor:pointer}
+.ch-round:hover{background:#EFEADF;color:#1B2A33}
+.ch-hint{font:400 12px/16px var(--font-sans);color:#5E6A70;padding:6px 4px 0}
+.ch-rec{display:flex;align-items:center;gap:12px;min-height:44px}
+.ch-dot{width:9px;height:9px;border-radius:50%;background:#A93C2A;animation:chp 1.2s ease-in-out infinite}
+@keyframes chp{50%{opacity:.35}}
+.ch-wave{display:flex;align-items:center;gap:3px;height:28px;flex:0 0 auto}
+.ch-wave i{display:block;width:3px;border-radius:2px;background:#1E6B57;animation:chw 1s ease-in-out infinite}
+@keyframes chw{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.ch-live{flex:1;font:400 14px/21px var(--font-sans);color:#4D5B63}
+.ch-live b{color:#1B2A33;font-weight:400}
+.ch-side{border-left:1px solid #DDD5C4;background:#FBF9F3;overflow:auto;display:flex;flex-direction:column}
+.ch-sec{padding:16px 18px;border-bottom:1px solid #DDD5C4;display:flex;flex-direction:column;gap:10px}
+.ch-sec h3{margin:0;font:500 12px/16px var(--font-sans);color:#5E6A70;letter-spacing:.02em}
+.ch-mem{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;font-size:13px;line-height:18px}
+.ch-mem b{font-weight:500;font-size:14px}
+.ch-kv{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;line-height:18px}
+</style><div class="ch"><section class="ch-col"><div class="ch-top"><b style="font:400 19px/24px var(--font-serif);flex:1;min-width:0">Can we use the smaller grid?</b>
+<button type="button" class="ch-team"><span class="ch-stack"><span class="ix-avatar av-lead">In</span><span class="ix-avatar av-pl">Pl</span><span class="ix-avatar av-co">Co</span><span class="ix-avatar av-rv">Rv</span></span>Indra team<span class="ix-mono">▾</span></button>
+<button type="button" class="ix-tinted"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 9a5 5 0 0 1 10 0"/><rect x="2.5" y="9" width="2.5" height="4" rx="1"/><rect x="11" y="9" width="2.5" height="4" rx="1"/></svg>Huddle</button><button type="button" class="ix-pill">Share</button></div><div class="ch-scroll"><div class="ch-msgs">
+<div class="ch-m ch-me"><span class="ix-avatar av-me">U</span><div><div class="ch-name">You<span class="ix-mono">09:02</span><span class="ix-tag"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="2" width="4" height="8" rx="2"/><path d="M3.5 8a4.5 4.5 0 0 0 9 0M8 12.5V14"/></svg> dictated · 0:14</span></div><div class="ch-body">@lead can the zoom 0 grid stand in for zoom 3 when we check ICON output? Use the hackathon run.</div></div></div>
+<div class="ch-m"><span class="ix-avatar av-lead">In</span><div><div class="ch-name">Indra lead<span class="ch-model">Claude Opus 5.5</span><span class="ix-mono">09:02</span></div><div class="ch-body"><p>I split this into a plan, a comparison and a review.</p><div class="ch-del">
+<sc-if value="{{ delOpen }}" hint-placeholder-val="{{ true }}"><button type="button" class="h" onClick="{{ toggleDel }}"><span style="flex:1">Delegated to 3 agents · 1 sub-agent spawned</span><span class="ix-mono">Hide</span></button>
+<div class="r"><span class="ix-avatar av-pl">Pl</span><b style="font-weight:500">planner</b><span>Wrote H1 and H2 before any run, with tolerances</span><span class="ix-status ix-ok"><i></i>done</span></div>
+<div class="r"><span class="ix-avatar av-co">Co</span><b style="font-weight:500">coder</b><span>Compared zoom 0 and zoom 3 across 64 daily windows</span><span class="ix-status ix-ok"><i></i>done</span></div>
+<div class="r sub"><span class="ix-avatar av-sub">zr</span><span class="ix-mono">zarr-reader</span><span>Sub-agent of coder · opened d3hp003, hashed 38 objects</span><span class="ix-mono">ended 09:12</span></div>
+<div class="r"><span class="ix-avatar av-rv">Rv</span><b style="font-weight:500">reviewer</b><span>Checked both verdicts and the wording of F-0002</span><span class="ix-status ix-ok"><i></i>done</span></div></sc-if>
+<sc-if value="{{ delClosed }}" hint-placeholder-val="{{ false }}"><button type="button" class="h" onClick="{{ toggleDel }}"><span style="flex:1">Delegated to 3 agents · 1 sub-agent spawned</span><span class="ix-mono">Show</span></button></sc-if></div></div></div></div>
+<div class="ch-m"><span class="ix-avatar av-co">Co</span><div><div class="ch-name">coder<span class="ch-model">Claude Sonnet 5.5</span><span class="ix-mono">09:12</span></div><div class="ch-body"><p><b style="font-weight:600">Means survive the coarse grid; the hot tail does not.</b></p>
+<div class="ch-tbl"><table><thead><tr><th>Check</th><th>Within tolerance</th><th style="text-align:right">Largest gap</th></tr></thead><tbody><tr><td>H1 · area-weighted mean</td><td>64 of 64</td><td class="n">0.000007212 K</td></tr><tr><td>H2 · area above 300 K</td><td>0 of 64</td><td class="n">18.10 pp</td></tr></tbody></table></div>
+<div><span class="ch-cite"><b>1</b>r-icon-0312</span><span class="ch-cite"><b>2</b>ICON d3hp003 · DKRZ bb1153</span><span class="ch-cite"><b>3</b>kScale26 Supplement C</span></div>
+<span class="ch-taste"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg> Shaped by your taste: verdict first, then a table</span></div><div class="ch-acts"><span class="ch-br"><button type="button" class="ix-iconbtn" aria-label="Previous version" style="width:22px;height:22px">‹</button>2 / 2<button type="button" class="ix-iconbtn" aria-label="Next version" style="width:22px;height:22px">›</button></span><button type="button" class="ix-iconbtn" aria-label="Copy"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 10.5V3.5A.5.5 0 0 1 3.5 3H10"/></svg></button><button type="button" class="ix-iconbtn" aria-label="Read aloud"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6.5h2.5L9 3.5v9L5.5 9.5H3z"/><path d="M11.5 6a3 3 0 0 1 0 4"/></svg></button><button type="button" class="ix-iconbtn" aria-label="Edit"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3l2.5 2.5L6 12.5H3.5V10z"/></svg></button><button type="button" class="ix-iconbtn" aria-label="Regenerate"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.5 8a4.5 4.5 0 1 1-1.3-3.2M12.5 3v2.5H10"/></svg></button><button type="button" class="ix-iconbtn" aria-label="Good answer"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7l2.5-4.5c.8 0 1.5.7 1.5 1.5V6h3.2c.6 0 1 .5.9 1.1l-.8 5c-.1.5-.5.9-1 .9H5zM2.5 7H5v6H2.5z"/></svg></button><button type="button" class="ix-iconbtn" aria-label="Details"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 7.5v3.5M8 5.2v.3"/></svg></button><span class="ix-mono" style="margin-left:6px">4.1 s · 1,284 tokens</span></div></div></div>
+<div class="ch-m"><span class="ix-avatar av-rv">Rv</span><div><div class="ch-name">reviewer<span class="ch-model">Claude Sonnet 5.5</span><span class="ix-mono">09:13</span></div><div class="ch-body"><p>Both verdicts hold. I narrowed F-0002 to threshold statistics and asked the planner for a zoom 5 rerun, which waits at an 18 core-h gate.</p></div><div class="ch-acts"><button type="button" class="ix-iconbtn" aria-label="Copy"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 10.5V3.5A.5.5 0 0 1 3.5 3H10"/></svg></button><button type="button" class="ix-iconbtn" aria-label="Read aloud"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6.5h2.5L9 3.5v9L5.5 9.5H3z"/><path d="M11.5 6a3 3 0 0 1 0 4"/></svg></button><button type="button" class="ix-iconbtn" aria-label="Edit"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3l2.5 2.5L6 12.5H3.5V10z"/></svg></button><button type="button" class="ix-iconbtn" aria-label="Regenerate"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.5 8a4.5 4.5 0 1 1-1.3-3.2M12.5 3v2.5H10"/></svg></button><button type="button" class="ix-iconbtn" aria-label="Good answer"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7l2.5-4.5c.8 0 1.5.7 1.5 1.5V6h3.2c.6 0 1 .5.9 1.1l-.8 5c-.1.5-.5.9-1 .9H5zM2.5 7H5v6H2.5z"/></svg></button><button type="button" class="ix-iconbtn" aria-label="Details"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 7.5v3.5M8 5.2v.3"/></svg></button><span class="ix-mono" style="margin-left:6px">4.1 s · 1,284 tokens</span></div></div></div>
+</div></div><div class="ch-comp"><div class="ch-in">
+<sc-if value="{{ typing }}" hint-placeholder-val="{{ true }}"><label for="cm" style="position:absolute;left:-9999px">Message the room</label><textarea id="cm" rows="2" placeholder="Message the room. @ an agent, # a file, / a skill"></textarea>
+<div class="ch-bar"><button type="button" class="ch-round" aria-label="Add files, capture or tools"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button><span class="ix-chip on">Prior runs</span><span class="ix-chip">Web search</span><span class="ix-chip">Code interpreter</span><span style="flex:1"></span>
+<button type="button" class="ch-round" aria-label="Dictate" onClick="{{ startRec }}"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="2" width="4" height="8" rx="2"/><path d="M3.5 8a4.5 4.5 0 0 0 9 0M8 12.5V14"/></svg></button><button type="button" class="ch-round" aria-label="Start a voice huddle"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 9a5 5 0 0 1 10 0"/><rect x="2.5" y="9" width="2.5" height="4" rx="1"/><rect x="11" y="9" width="2.5" height="4" rx="1"/></svg></button><button type="button" class="ix-send" aria-label="Send"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button></div></sc-if>
+<sc-if value="{{ recording }}" hint-placeholder-val="{{ false }}"><div class="ch-rec"><span class="ch-dot"></span><span class="ix-mono" style="color:#1B2A33">0:{{ recSecs }}</span><span class="ch-wave"><i style="height:10px;animation-delay:0s"></i><i style="height:18px;animation-delay:0.1s"></i><i style="height:26px;animation-delay:0.2s"></i><i style="height:14px;animation-delay:0.3s"></i><i style="height:22px;animation-delay:0.15s"></i><i style="height:28px;animation-delay:0.05s"></i><i style="height:12px;animation-delay:0.25s"></i><i style="height:20px;animation-delay:0.35s"></i><i style="height:16px;animation-delay:0.12s"></i><i style="height:24px;animation-delay:0.22s"></i><i style="height:10px;animation-delay:0.32s"></i><i style="height:18px;animation-delay:0.08s"></i></span><span class="ch-live"><b>check whether the 300 kelvin gap closes at zoom five</b> and keep the</span>
+<button type="button" class="ch-round" aria-label="Discard recording" onClick="{{ stopRec }}"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button><button type="button" class="ix-send" aria-label="Use transcript" onClick="{{ stopRec }}" style="margin-left:0"><svg class="ix-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></button></div></sc-if>
+</div><div class="ch-hint">Dictation fills the box for you to edit. Huddles keep a transcript in the thread. Anything that spends compute or reaches outside waits for you.</div></div></section><aside class="ch-side">
+<div class="ch-sec"><h3>People</h3><div class="ch-mem"><span class="ix-avatar av-me">U</span><div><b>You</b><div class="ix-sub">owner · personal memory on</div><div class="ix-mono">taste: 4 confirmed</div></div></div><div class="ch-mem"><span class="ix-avatar av-me">DK</span><div><b>DKRZ guest</b><div class="ix-sub">read-only · this thread</div><div class="ix-mono">joined from org access</div></div></div></div>
+<div class="ch-sec"><h3>Agents in this room</h3>
+<div class="ch-mem"><span class="ix-avatar av-lead">In</span><div><b>Indra lead</b><div class="ix-sub">Claude Opus 5.5 · can spawn agents</div><div class="ix-mono">key 7f3a…c21 · signs every message</div></div></div>
+<div class="ch-mem"><span class="ix-avatar av-pl">Pl</span><div><b>planner</b><div class="ix-sub">Claude Opus 5.5 · plans, hypotheses</div><div class="ix-mono">reads project memory</div></div></div>
+<div class="ch-mem"><span class="ix-avatar av-co">Co</span><div><b>coder</b><div class="ix-sub">Claude Sonnet 5.5 · terminal, notebooks</div><div class="ix-mono">compute ≤ 20 core-h, gated</div></div></div>
+<div class="ch-mem"><span class="ix-avatar av-rv">Rv</span><div><b>reviewer</b><div class="ix-sub">Claude Sonnet 5.5 · reviews, findings</div><div class="ix-mono">writes findings, proposes only</div></div></div>
+<button type="button" class="ix-pill" style="align-self:flex-start">Add an agent</button></div>
+<div class="ch-sec"><h3>Room controls</h3>
+<div class="ch-kv"><span>Read replies aloud</span><button type="button" class="ix-switch" aria-label="Read replies aloud"></button></div>
+<div class="ch-kv"><span>Agents may talk to each other</span><button type="button" class="ix-switch on" aria-label="Agents may talk to each other"></button></div>
+<div class="ch-kv"><span>Sub-agent depth</span><span class="ix-mono">2</span></div>
+<div class="ch-kv"><span>Spend before asking</span><span class="ix-mono">0 core-h</span></div>
+<div class="ch-kv"><span>Audit log</span><a href="History.dc.html" class="ix-plain ix-sm" style="height:26px">Open</a></div></div>
+</aside></div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {}; const v = {};
+const open = s.del === undefined ? true : s.del;
+v.delOpen = open; v.delClosed = !open; v.toggleDel = () => this.setState({ del: !open });
+const rec = !!s.rec;
+v.recording = rec; v.typing = !rec;
+v.recSecs = String((s.t || 0) % 60).padStart(2, '0');
+v.startRec = () => { this.setState({ rec: true, t: 0 }); clearInterval(this._iv); this._iv = setInterval(() => this.setState({ t: (this.state.t || 0) + 1 }), 1000); };
+v.stopRec = () => { clearInterval(this._iv); this.setState({ rec: false }); };
+return v;
+}
+}
+</script>
+</body>
+</html>

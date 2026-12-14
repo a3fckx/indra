@@ -1,0 +1,11 @@
+{
+  "id": "delta",
+  "name": "Delta Climate Lab",
+  "title": "Grid comparison",
+  "blocks": [
+    "verdict",
+    "series",
+    "lineage",
+    "receipt"
+  ]
+}

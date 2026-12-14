@@ -1,0 +1,19 @@
+# Local research state, model weights, credentials and generated output
+.indra/
+*.runtime/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.gguf
+*.log
+node_modules/
+dist/
+coverage/
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+.DS_Store

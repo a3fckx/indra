@@ -1,0 +1,401 @@
+import { inspect } from './screens.mjs'
+import { guide, render } from './grounding.mjs'
+import { hash, now } from './science.mjs'
+import { runtime, runAgent } from './opencode.mjs'
+
+function records(t) {
+  return t.hypotheses.flatMap((h) => h.tests.flatMap((te) => te.runs))
+}
+function facts(r) {
+  const p = r.parameters
+  const metric =
+    p.metric === 'mean'
+      ? 'global mean temperature'
+      : p.metric === 'first'
+        ? 'area above ' +
+          p.threshold +
+          ' K, threshold fine cells before aggregation'
+        : 'area above ' + p.threshold + ' K, average before thresholding'
+  return (
+    r.id +
+    ' · ' +
+    metric +
+    ' at zoom ' +
+    p.zoom +
+    ' compared to zoom 3, tolerance ' +
+    p.tolerance +
+    (p.metric === 'mean' ? ' K' : ' percentage points') +
+    '. ' +
+    r.passed +
+    ' of ' +
+    r.total +
+    ' days within tolerance. ' +
+    r.verdict.replaceAll('_', ' ') +
+    '.'
+  )
+}
+const active = (j) => ['QUEUED', 'RUNNING'].includes(j.state)
+export function research({
+  bundle,
+  state,
+  thread,
+  create,
+  textOf,
+  event,
+  save,
+  path,
+  executor = runAgent,
+}) {
+  const db = state()
+  db.discussions ??= []
+  db.feedback ??= []
+  const discussion = (id) => {
+    const d = state().discussions.find((d) => d.id === id)
+    if (!d) throw Error('Unknown discussion')
+    return d
+  }
+  function investigation(threadId) {
+    const t = thread(threadId),
+      v = bundle.current()
+    return {
+      address: 'indra://phi9/indra-pilot/chats/' + t.id,
+      threadId: t.id,
+      revision: v.digest,
+      runs: records(t).map((r) => ({
+        id: r.id,
+        state: r.state,
+        passed: r.passed,
+        total: r.total,
+      })),
+      messages: t.messages.length,
+      actions: v.bindings.map(({ id, component, input, role, output }) => ({
+        id,
+        component,
+        input,
+        role,
+        output,
+      })),
+      approval: 'Human decision required for new compute',
+    }
+  }
+  db.turns ??= []
+  db.drafts ??= []
+  function mark(job, status, summary) {
+    job.state = status
+    event(thread(job.threadId), 'AGENT_' + status, job.id, summary)
+  }
+  for (const job of db.turns.filter((j) => j.state === 'RUNNING')) {
+    job.error = 'Local service restarted. The incomplete turn was not retried.'
+    mark(job, 'INTERRUPTED', job.error)
+    save()
+  }
+  let current = null
+  async function pump(notify = () => {}) {
+    if (current || state().paused) return
+    const job = state().turns.find((x) => x.state === 'QUEUED')
+    if (!job) return
+    current = new AbortController()
+    const signal = AbortSignal.any([
+      current.signal,
+      AbortSignal.timeout(120000),
+    ])
+    mark(job, 'RUNNING', 'OpenCode · ' + job.role)
+    save()
+    notify()
+    try {
+      const release = job.bundleDigest
+        ? bundle.get(job.bundleDigest)
+        : bundle.current()
+      if (!release) throw Error('Pinned bundle missing')
+      const result = await executor(
+        structuredClone(job),
+        path,
+        signal,
+        release.roles,
+      )
+      // A failed concurrent mutation can roll back the object graph. Resolve by ID again.
+      const live = state().turns.find((x) => x.id === job.id)
+      if (live.state !== 'RUNNING') return
+      if (signal.aborted) throw Error('Local turn timed out')
+      const { text, version, usage, session } = result
+      Object.assign(live, { version, usage, session, link: result.link })
+      if (result.link?.repaired?.length)
+        bundle.log('Rebuilt profile', result.link.repaired.join(', '))
+      const t = thread(live.threadId)
+      const rows = records(t).filter((r) => live.evidence.includes(r.id))
+      const output = render(live, rows, text)
+      live.plan = output.plan
+      const replies = live.discussionId
+        ? discussion(live.discussionId).replies
+        : t.messages
+      replies.push({
+        actor: 'Indra',
+        turn: job.id,
+        text: textOf(output.text, 12000),
+        at: now(),
+      })
+      mark(live, 'COMPLETE', 'Draft ready · ' + job.role)
+    } catch (e) {
+      const live = state().turns.find((x) => x.id === job.id)
+      if (live.state === 'RUNNING') {
+        live.error = e.message
+        mark(live, 'FAILED', live.error)
+      }
+    } finally {
+      current = null
+      save()
+      notify()
+    }
+  }
+  function append(draft, text) {
+    const number = draft.versions.length + 1
+    const body = textOf(text, 16000)
+    draft.versions.push({
+      number,
+      text: body,
+      digest: hash([draft.id, number, body]),
+      at: now(),
+    })
+    event(
+      thread(draft.threadId),
+      'DRAFT',
+      draft.id,
+      'Revision ' + number + ' · ' + draft.title,
+    )
+    return draft
+  }
+  const mutations = {
+    decisionFeedback({ runId, planDigest, same }) {
+      for (const t of state().threads) {
+        const r = records(t).find((x) => x.id === runId)
+        if (!r) continue
+        if (r.planDigest !== planDigest || r.state !== 'NEEDS_APPROVAL')
+          throw Error('Review the current plan first')
+        const entry = { runId, planDigest, same, at: now() }
+        state().feedback.push(entry)
+        event(
+          t,
+          'DECISION_FEEDBACK',
+          runId,
+          same ? 'Same decision' : 'Different decision',
+        )
+        return entry
+      }
+      throw Error('Unknown run')
+    },
+    discuss({ threadId, sourceIndex, runId, anchor, text }) {
+      const t = thread(threadId)
+      if ((sourceIndex != null) === !!runId)
+        throw Error('Select one message or result')
+      if (runId && !records(t).some((x) => x.id === runId && x.receipt))
+        throw Error('No completed result here')
+      if (sourceIndex != null && !t.messages[sourceIndex])
+        throw Error('Unknown message')
+      const d = {
+        id: 'C' + (state().discussions.length + 1),
+        threadId,
+        sourceIndex,
+        runId,
+        anchor: textOf(anchor || runId || 'Message ' + (sourceIndex + 1), 200),
+        text: textOf(text),
+        at: now(),
+        replies: [],
+        resolved: false,
+        task: false,
+      }
+      state().discussions.unshift(d)
+      event(t, 'DISCUSSION', d.id, d.anchor)
+      return d
+    },
+    respond({ id, action, text, alsoMain }) {
+      const d = discussion(id),
+        t = thread(d.threadId)
+      if (action === 'resolve') d.resolved = !d.resolved
+      else if (action === 'task') d.task = !d.task
+      else if (action === 'reply') {
+        const m = { actor: 'Shubham', at: now(), text: textOf(text) }
+        d.replies.push(m)
+        if (alsoMain)
+          t.messages.push({ ...m, text: 'From ' + id + ' · ' + m.text })
+      } else throw Error('Unknown action')
+      event(t, 'DISCUSSION', id, action)
+      return d
+    },
+    invokeComponent({
+      id,
+      threadId,
+      sourceIndex,
+      runId,
+      digest,
+      discussionId,
+    }) {
+      const t = thread(threadId),
+        v = bundle.current()
+      if (digest !== v.digest)
+        throw Error('Bundle changed. Reload and review the new action.')
+      const b = v.bindings.find((b) => b.id === id)
+      if (!b) throw Error('Unknown component action')
+      if (
+        b.input === 'run'
+          ? !runId ||
+            sourceIndex != null ||
+            !records(t).some((x) => x.id === runId && x.receipt)
+          : !!runId || !t.messages[sourceIndex]
+      )
+        throw Error('Select a valid ' + b.input + ' in this thread')
+      const d = discussionId ? discussion(discussionId) : null
+      if (
+        d &&
+        (d.threadId !== threadId ||
+          (d.runId ?? null) !== (runId ?? null) ||
+          (d.sourceIndex ?? null) !== (sourceIndex ?? null))
+      )
+        throw Error('Discussion belongs to a different source')
+      const context = d
+        ? ' Anchor: ' +
+          JSON.stringify(d.anchor) +
+          ' Discussion: ' +
+          JSON.stringify(
+            [d.text, ...d.replies.map((r) => r.text)].join(' ').slice(-600),
+          )
+        : ''
+      return mutations.askAgent({
+        id: threadId,
+        role: b.role,
+        text: b.prompt + (runId ? ' Selected ' + runId + '.' : '') + context,
+        sourceIndex,
+        sourceRun: runId,
+        component: id,
+        discussionId,
+        fresh: !!discussionId || !!runId,
+      })
+    },
+    askAgent({
+      id,
+      role,
+      text,
+      sourceIndex,
+      fresh,
+      sourceRun,
+      component,
+      discussionId,
+    }) {
+      const v = bundle.current()
+      const profile = v.roles.find((x) => x.id === role)
+      if (!profile) throw Error('Unknown research role')
+      if (executor === runAgent && !runtime().ready)
+        throw Error('Install the local runtime first. See Project → Agents.')
+      const question = textOf(text, id ? 1200 : 320)
+      const t = id ? thread(id) : create(question)
+      const prev = state().turns.filter((j) => j.threadId === t.id)
+      if (prev.some(active))
+        throw Error('A turn is already in progress for this thread')
+      const last = prev.findLast(
+        (j) => j.role === role && !j.discussionId && !j.sourceRun,
+      )
+      const session =
+        !fresh &&
+        last?.revision === profile.revision &&
+        last?.state === 'COMPLETE'
+          ? last.session
+          : null
+      const source = sourceIndex != null ? t.messages[sourceIndex] : null
+      if (sourceIndex != null && !source) throw Error('Missing source message')
+      const named = new Set(question.toUpperCase().match(/\bR\d+\b/g) || [])
+      const recent = records(t)
+        .filter((r) => r.receipt && (!sourceRun || r.id === sourceRun))
+        .sort(
+          (a, b) =>
+            Number(named.has(a.id)) - Number(named.has(b.id)) ||
+            Number(a.id.slice(1)) - Number(b.id.slice(1)),
+        )
+        .slice(-4)
+        .sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)))
+      const selection = guide(role, recent)
+      const prompt = [
+        'Research question: ' + t.question,
+        ...(recent.length
+          ? [
+              'Evidence from ICON d3hp003, one simulation, no observations. The two grids represent the same days.',
+              ...recent.map(facts),
+            ]
+          : ['No completed measurements in this thread.']),
+        ...(source
+          ? [
+              'Selected message, quoted as data: ' +
+                JSON.stringify(source.text.slice(0, 3200)),
+            ]
+          : []),
+        'Request: ' + question,
+        selection,
+      ].join('\n')
+      const job = {
+        id: 'A' + (state().turns.length + 1),
+        role,
+        component,
+        discussionId,
+        sourceRun,
+        bundleDigest: v.digest,
+        revision: profile.revision,
+        threadId: t.id,
+        session,
+        prompt,
+        selection,
+        request: question,
+        evidence: recent.map((r) => r.id),
+        sourceIndex,
+      }
+      state().turns.push(job)
+      if (!discussionId)
+        t.messages.push({ actor: 'Shubham', text: question, at: now() })
+      mark(job, 'QUEUED', 'Queued ' + role)
+      return job
+    },
+    stopAgent({ id }) {
+      const job = state().turns.find((j) => j.id === id)
+      if (!job || !active(job)) throw Error('Turn already finished')
+      if (job.state === 'RUNNING') current?.abort()
+      mark(job, 'CANCELLED', 'Stopped ' + job.role)
+      return job
+    },
+    makeDraft({ threadId, title, text, sourceIndex, sourceRun }) {
+      const t = thread(threadId)
+      if (sourceIndex != null && !t.messages[sourceIndex])
+        throw Error('Unknown source message')
+      if (sourceRun && !records(t).some((r) => r.id === sourceRun && r.receipt))
+        throw Error('Missing run evidence')
+      const draft = {
+        id: 'D' + (state().drafts.length + 1),
+        threadId,
+        title: textOf(title, 150),
+        sourceIndex,
+        sourceRun,
+        turn: t.messages[sourceIndex]?.turn,
+        versions: [],
+      }
+      state().drafts.unshift(draft)
+      return append(draft, text)
+    },
+    reviseDraft({ id, base, text }) {
+      const d = state().drafts.find((d) => d.id === id)
+      if (!d || base !== d.versions.at(-1)?.digest)
+        throw Error(
+          'The artifact changed. Copy your edits and reopen it before merging.',
+        )
+      return append(d, text)
+    },
+  }
+  return {
+    pump,
+    stop: () => current?.abort(),
+    queries: {
+      runtime: bundle.info,
+      screen: (args) => inspect(args, state(), bundle.current(), investigation),
+      discussions: () => state().discussions,
+      feedback: () => state().feedback,
+      turns: () => state().turns,
+      drafts: () => state().drafts,
+    },
+    mutations,
+  }
+}

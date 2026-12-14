@@ -1,0 +1,27 @@
+#!/usr/bin/env node
+import { command } from './src/client.mjs'
+import { spawn } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+const args = process.argv.slice(2)
+if (args[0] === 'up') {
+  spawn(
+    process.execPath,
+    [fileURLToPath(new URL('service/server.mjs', import.meta.url))],
+    { stdio: 'inherit' },
+  )
+} else {
+  try {
+    const result =
+      args[0] === 'connect'
+        ? await (await import('./service/connect.mjs')).connectClient(args[1])
+        : await command(args.join(' '), true)
+    console.log(JSON.stringify(result, null, 2))
+  } catch (e) {
+    console.error(
+      e.message === 'fetch failed'
+        ? 'Start the local service with ./indra.mjs up'
+        : e.message,
+    )
+    process.exitCode = 1
+  }
+}
