@@ -500,6 +500,7 @@ export async function runAgent(job, store, signal, roles, progress) {
     if (job.search?.hits.length) {
       progress?.({
         stage: 'Reviewing sources',
+        sourceCount: job.search.hits.length,
         agents: tasksFor(job.search).map((t) => t.agent),
       })
       delegation = await delegate(
@@ -508,6 +509,7 @@ export async function runAgent(job, store, signal, roles, progress) {
         opencode,
         key,
         signal,
+        progress,
       )
     }
     if (job.search && !job.conversation) {
@@ -524,6 +526,7 @@ export async function runAgent(job, store, signal, roles, progress) {
     if (job.search) {
       progress?.({
         stage: 'Composing answer',
+        completed: delegation?.children.map((c) => c.agent),
         agents: delegation?.children.map((c) => c.agent),
       })
       const evidence = answer(job.search, delegation)

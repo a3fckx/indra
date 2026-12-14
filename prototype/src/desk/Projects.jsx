@@ -1,5 +1,5 @@
 import { CloseButton } from './Widgets.jsx'
-import React, { useRef, useState } from 'react'
+import React, { useState } from 'react'
 import {
   Archive,
   ArchiveRestore,
@@ -14,9 +14,29 @@ import {
 } from 'lucide-react'
 import { directory } from '../scope.mjs'
 
-export function Projects({ ctx }) {
+export function ProjectSwitch({ dialog, current, project }) {
+  if (!project) return null
+  return (
+    <button
+      className="dk-switch"
+      aria-label="Workspaces and projects"
+      onClick={() => dialog.current.showModal()}
+    >
+      <Layers />
+      <span>
+        <small>{current.name}</small>
+        <b>
+          {project.name}
+          {project.archived ? ' · Archived' : ''}
+        </b>
+      </span>
+      <ChevronsUpDown />
+    </button>
+  )
+}
+
+export function Projects({ ctx, dialog }) {
   const { scope } = ctx.data
-  const dialog = useRef(null)
   const [busy, lock] = useState(false)
   const [error, fail] = useState('')
   const [notice, setNotice] = useState(null)
@@ -25,7 +45,6 @@ export function Projects({ ctx }) {
   const current = workspaces.find((s) =>
     s.projects.some((p) => p.id === active),
   )
-  const project = current.projects.find((p) => p.id === active)
   function projectRow(space, p) {
     const archived = p.archived
     return (
@@ -135,21 +154,6 @@ export function Projects({ ctx }) {
   }
   return (
     <>
-      <button
-        className="dk-switch"
-        aria-label="Workspaces and projects"
-        onClick={() => dialog.current.showModal()}
-      >
-        <Layers />
-        <span>
-          <small>{current.name}</small>
-          <b>
-            {project.name}
-            {project.archived ? ' · Archived' : ''}
-          </b>
-        </span>
-        <ChevronsUpDown />
-      </button>
       <dialog
         className="dk-directory"
         ref={dialog}

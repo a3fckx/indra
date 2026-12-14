@@ -3,6 +3,7 @@ import React from 'react'
 import {
   ArrowUpRight,
   Globe,
+  Check,
   CheckSquare,
   Square,
   LoaderCircle,
@@ -168,28 +169,53 @@ const labels = {
 }
 export function LiveReply({ active, stream, paused, children }) {
   const frame = stream?.id === active.id ? stream : null
+  const count = frame?.sourceCount
+  const complete = frame?.completed || []
+  const phase =
+    active.state === 'QUEUED'
+      ? paused
+        ? 'Queue paused'
+        : 'Queued'
+      : frame?.stage === 'Writing'
+        ? 'Writing answer'
+        : frame?.stage === 'Reviewing sources' && count
+          ? 'Reviewing ' + count + (count === 1 ? ' source' : ' sources')
+          : frame?.stage || 'Working on your question'
   return (
     <div className="dk-reply dk-live" role="status" aria-live="off">
       <div className="dk-progress">
-        <LoaderCircle />
+        <LoaderCircle aria-hidden="true" />
         <span aria-live="polite">
           {active.goalId && 'Step ' + active.step + ' of 3 · '}
-          {active.state === 'QUEUED'
-            ? paused
-              ? 'Queue paused'
-              : 'Queued for OpenCode…'
-            : frame?.stage || 'Indra is working…'}
+          {phase}
         </span>
         {children}
       </div>
-      {!!frame?.agents?.length && (
+      {(!!frame?.agents?.length || !!frame?.recalled) && (
         <div className="dk-reviewers">
+          {!!frame.recalled && (
+            <span>
+              <Check /> {frame.recalled} related{' '}
+              {frame.recalled === 1 ? 'chat' : 'chats'}
+            </span>
+          )}
           {frame.agents.map((a) => (
-            <span key={a}>{labels[a] || a}</span>
+            <span key={a} data-complete={complete.includes(a)}>
+              {complete.includes(a) ? (
+                <Check aria-label="Done" />
+              ) : (
+                <LoaderCircle aria-label="Working" />
+              )}
+              {labels[a] || a}
+            </span>
           ))}
         </div>
       )}
-      {frame?.text && <div dir="auto">{frame.text}</div>}
+      {frame?.text && (
+        <div dir="auto">
+          <Reply text={frame.text} />
+        </div>
+      )}
     </div>
   )
 }

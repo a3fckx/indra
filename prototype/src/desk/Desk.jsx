@@ -1,5 +1,15 @@
+import { useDictation } from './Voice.jsx'
+import { Commands, ReplyContext } from './Commands.jsx'
+import { shortcut } from './intent.mjs'
+import { Plus } from 'lucide-react'
 import { CloseButton, Segments } from './Widgets.jsx'
-import { History, ProjectNotebook, ReplyTools, locationOf } from './Project.jsx'
+import {
+  branchChat,
+  History,
+  ProjectNotebook,
+  ReplyTools,
+  locationOf,
+} from './Project.jsx'
 import { tasksFor } from './tasks.mjs'
 import { ListChecks } from 'lucide-react'
 import { Companion } from './Companion.jsx'
@@ -10,13 +20,12 @@ import React, { useEffect, useRef, useState } from 'react'
 import {
   Search,
   CircleUserRound,
-  Target,
   Sparkles,
   ArrowUp,
   ArrowUpRight,
   ArrowRight,
   MessageSquarePlus,
-  NotebookText,
+  BookOpen,
   PanelLeft,
   Sun,
   Moon,
@@ -36,11 +45,12 @@ import { auto, mutate, allRuns } from '../client.mjs'
 import { PlanCard, sorted } from '../controls.jsx'
 import { Evidence, repo, gap, Curve } from './Evidence.jsx'
 import { SpacePanel, TerminalDock } from './Panels.jsx'
-import { Projects } from './Projects.jsx'
+import { Projects, ProjectSwitch } from './Projects.jsx'
 import './desk.css'
 import './companion.css'
 import './project.css'
 import './widgets.css'
+import './assistant.css'
 
 function Emblem() {
   return (
@@ -103,6 +113,15 @@ export function Desk({ ctx, dark, toggleTheme }) {
     hypotheses: [],
   }
   const text = drafts[tid] || ''
+  const choosing = /^\/[a-z]*$/i.test(text)
+  const field = useRef(null),
+    projects = useRef(null),
+    sources = useRef(null)
+  const voice = useDictation(
+    storageKey + ' / ' + tab + ' / ' + tid,
+    type,
+    field,
+  )
   function type(value) {
     setDrafts((d) => ({
       ...d,
@@ -285,11 +304,132 @@ export function Desk({ ctx, dark, toggleTheme }) {
       document.querySelector('[aria-label="Message Indra"]')?.focus(),
     )
   }
+  const lastReply = t.messages.findLast((m) => m.actor === 'Indra' && m.turn)
+  function openControl(name, args = '') {
+    switch (name) {
+      case 'profile':
+      case 'search':
+        show({ kind: name, query: args })
+        break
+      case 'tasks':
+        show({ kind: 'goals' })
+        break
+      case 'projects':
+        projects.current?.showModal()
+        break
+      case 'sources':
+        sources.current?.showModal()
+        break
+      case 'datasets':
+      case 'notebook':
+      case 'plugins':
+      case 'environment':
+        open(name)
+        break
+      case 'feedback':
+        setFeedback({})
+        break
+      case 'terminal':
+        showTerm(true)
+        break
+      default:
+        return false
+    }
+    return true
+  }
   async function ask(request) {
     const q = request.trim()
-    if (q.startsWith('/')) {
-      issue({ command: q.slice(1).trim() || 'help' })
-      showTerm(true)
+    if (voice.active || busy) return
+    const command = shortcut(q)
+    if (command) {
+      const { name, args } = command
+      if ((!args || name === 'search') && openControl(name, args))
+        return type('')
+      if (name === 'note' && args)
+        return act(
+          () =>
+            mutate(
+              'saveEntry',
+              { threadId: 'ID', text: 'String!' },
+              { threadId: t.id, text: args },
+            ),
+          (n) => {
+            type('')
+            open('notebook/' + n.id)
+          },
+        )
+      if (name === 'note') {
+        type('/note ')
+        field.current?.focus()
+        return
+      }
+      if (name === 'new' && args)
+        return act(
+          () => auto(null, args),
+          (job) => {
+            type('')
+            selectThread(job.threadId)
+          },
+        )
+      if (name === 'new') newChat()
+      else if (name === 'theme') toggleTheme()
+      else if (name === 'goal' || name === 'watch')
+        show({
+          kind: 'goals',
+          offer: { text: args, cadence: name === 'watch' ? 'chats' : 'once' },
+        })
+      else if (name === 'learn' && lastReply)
+        show({ kind: 'learn', id: lastReply.turn, text: lastReply.text })
+      else if (name === 'branch' && t.messages.length)
+        return act(
+          () => branchChat(t.id, t.messages.length - 1),
+          (r) => {
+            type('')
+            selectThread(r.id)
+          },
+        )
+      else if (name === 'archive' && t.id)
+        return act(
+          () =>
+            mutate(
+              'archiveChat',
+              { threadId: 'ID!', archived: 'Boolean!' },
+              { threadId: t.id, archived: true },
+            ),
+          () => {
+            type('')
+            newChat()
+          },
+        )
+      else if (name === 'save' && lastReply)
+        return act(
+          () =>
+            mutate(
+              'saveEntry',
+              { threadId: 'ID!', turnId: 'ID!' },
+              { threadId: t.id, turnId: lastReply.turn },
+            ),
+          () => type(''),
+        )
+      else if (name === 'track' && lastReply)
+        return act(
+          () =>
+            mutate('trackReply', { turnId: 'ID!' }, { turnId: lastReply.turn }),
+          () => type(''),
+        )
+      else if (name === 'stop' && active)
+        return act(
+          () => mutate('stopAgent', { id: 'ID!' }, { id: active.id }, 'id'),
+          () => type(''),
+        )
+      else if (!q.startsWith('/')) {
+        return act(async () => {
+          throw Error('Open a chat with an answer first.')
+        })
+      } else {
+        issue({ command: q.slice(1).trim() || 'help' })
+        showTerm(true)
+      }
       type('')
       return
     }
@@ -376,7 +516,13 @@ export function Desk({ ctx, dark, toggleTheme }) {
             onClick={() => showRail(false)}
           />
         </div>
-        {!preview && <Projects ctx={ctx} />}
+        {!preview && (
+          <ProjectSwitch
+            current={workspace}
+            project={space}
+            dialog={projects}
+          />
+        )}
         {!preview && (
           <div className="dk-shortcuts">
             <button className="dk-new" onClick={newChat}>
@@ -469,7 +615,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
               className="dk-link dk-see-results"
               onClick={() => inspect(results.at(-1).id)}
             >
-              <NotebookText />
+              <BookOpen />
               Notebook results · {results.length}
             </button>
           )}
@@ -515,6 +661,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
           )}
         </div>
       </aside>
+      {!preview && <Projects ctx={ctx} dialog={projects} />}
       <main className="dk-main" data-screen="desk">
         <header className="dk-header">
           <button
@@ -678,7 +825,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
                         Search project
                       </button>
                       <button onClick={() => show({ kind: 'goals' })}>
-                        <Target />
+                        <ListChecks />
                         {ongoing
                           ? ongoing +
                             ' active ' +
@@ -689,7 +836,9 @@ export function Desk({ ctx, dark, toggleTheme }) {
                   )}
                   <p>
                     Shared with {workspace?.name || 'your workspace'}. The host
-                    and their AI assistant can review chats and feedback.
+                    and their AI assistant can review chats and feedback.{' '}
+                    {data.myProfile?.recall !== false &&
+                      'Indra can use related project chats.'}
                     {data.runtime.hosted && (
                       <>
                         {' '}
@@ -802,11 +951,18 @@ export function Desk({ ctx, dark, toggleTheme }) {
                           className="dk-link"
                           onClick={() => show({ kind: 'goals' })}
                         >
-                          <Target />
+                          <ListChecks />
                           Goal · Step {turn.step}
                         </button>
                       )}
                       {turn?.role === 'chat' ? <Reply text={m.text} /> : m.text}
+                      {!preview && turn && (
+                        <ReplyContext
+                          turn={turn}
+                          choose={openControl}
+                          selectThread={selectThread}
+                        />
+                      )}
                       {turn?.goalOffer && !preview && (
                         <button
                           className="dk-bookmark dk-offer"
@@ -814,7 +970,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
                             show({ kind: 'goals', offer: turn.goalOffer })
                           }
                         >
-                          <Target />
+                          <ListChecks />
                           <span>
                             <strong>
                               Review goal · {turn.goalOffer.cadence}
@@ -840,7 +996,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
                               key={id}
                               onClick={() => navigate('desk/notebook/' + id)}
                             >
-                              <NotebookText />
+                              <BookOpen />
                               {id}
                             </button>
                           ))}
@@ -1011,8 +1167,22 @@ export function Desk({ ctx, dark, toggleTheme }) {
                   <ArrowUpRight />
                 </button>
               )}
+              {voice.notice}
+              {!voice.active && (
+                <Commands
+                  text={text}
+                  choose={ask}
+                  dismiss={() => {
+                    type('')
+                    field.current?.focus()
+                  }}
+                  thread={t.id}
+                  reply={lastReply}
+                />
+              )}
               <div className="dk-compose-row">
                 <Sources
+                  modal={sources}
                   ctx={ctx}
                   key={tid}
                   thread={t.id}
@@ -1025,7 +1195,33 @@ export function Desk({ ctx, dark, toggleTheme }) {
                     ask(text)
                   }}
                 >
+                  {choosing && !voice.active ? (
+                    <CloseButton
+                      aria-label="Close commands"
+                      onClick={() => {
+                        type('')
+                        field.current?.focus()
+                      }}
+                    />
+                  ) : (
+                    !text &&
+                    !voice.active && (
+                      <button
+                        type="button"
+                        className="dk-icon dk-command-button"
+                        aria-label="Chat commands"
+                        title="Chat commands (/)"
+                        onClick={() => {
+                          type('/')
+                          field.current?.focus()
+                        }}
+                      >
+                        <Plus />
+                      </button>
+                    )
+                  )}
                   <textarea
+                    ref={field}
                     rows="1"
                     placeholder="Ask Indra…"
                     aria-description="Type / for commands"
@@ -1035,6 +1231,14 @@ export function Desk({ ctx, dark, toggleTheme }) {
                     maxLength={1200}
                     onChange={(e) => type(e.target.value)}
                     onKeyDown={(e) => {
+                      if (e.key === 'ArrowDown' && choosing) {
+                        e.preventDefault()
+                        field.current
+                          .closest('.dk-compose')
+                          .querySelector('.dk-commands button')
+                          ?.focus()
+                      }
+                      if (e.key === 'Escape' && choosing) type('')
                       if (
                         e.key === 'Enter' &&
                         !e.shiftKey &&
@@ -1045,19 +1249,14 @@ export function Desk({ ctx, dark, toggleTheme }) {
                       }
                     }}
                   />
-                  {!text && (
-                    <span aria-hidden="true" className="dk-command-hint">
-                      Type / for commands
-                    </span>
-                  )}
-                  <span className="dk-auto">Auto</span>
+                  {!choosing && voice.button}
                   <button
                     className="dk-send"
                     aria-label="Send"
                     disabled={
+                      voice.active ||
                       !text.trim() ||
-                      (!text.trim().startsWith('/') &&
-                        (!ready || busy || !!active))
+                      (!shortcut(text) && (!ready || busy || !!active))
                     }
                   >
                     <ArrowUp />

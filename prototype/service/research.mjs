@@ -1,3 +1,4 @@
+import { recall, withRecall } from './recall.mjs'
 import { coachReply, personalTurn, styleFor } from './companion.mjs'
 import { route, local } from './inference.mjs'
 import { actionService } from './actions.mjs'
@@ -201,10 +202,19 @@ export function research({
         : bundle.current()
       if (!release) throw Error('Pinned bundle missing')
       if (job.conversation) {
+        if (job.requestedBy && !canRun(job.requestedBy))
+          throw Error('Project access ended')
         // A project chat may change hands. Resume private instructions only
         // for the same researcher and the same approved version.
         const style = styleFor(state(), job.requestedBy)
-        job.styleKey = style ? hash([job.requestedBy, style]) : null
+        job.styleKey = job.requestedBy
+          ? hash([
+              job.requestedBy,
+              style,
+              state().personal?.[hash(job.requestedBy)]?.recall !== false,
+              state().archives?.[hash(job.requestedBy)] || [],
+            ])
+          : null
         const prior =
           job.session &&
           state().turns.findLast(
@@ -229,25 +239,39 @@ export function research({
             job.prompt
         }
       }
-      const request = personalTurn(job, state())
-      let agents = []
+      const hits = recall(state(), job)
+      const request = withRecall(personalTurn(job, state()), hits)
+      const links = hits.map(({ id, target, title }) => ({ id, target, title }))
+      let agents = [],
+        completed = [],
+        sourceCount = 0
       const progress = job.conversation
         ? (update) => {
             if (signal.aborted) return
             if (update.agents) agents = update.agents
+            if (update.completed) completed = update.completed
+            if (update.sourceCount) sourceCount = update.sourceCount
             const text = (update.text || '')
-              .replace(/\[\[(?:next|goal):[\s\S]*$/i, '')
-              .replace(/\[\[?(?:n|ne|nex|next|g|go|goa|goal)?$/i, '')
+              .replace(/\[\[(?:next|goal|open):[\s\S]*$/i, '')
+              .replace(
+                /\[\[(?:n|ne|nex|next|g|go|goa|goal|o|op|ope|open)?$/i,
+                '',
+              )
+              .replace(/\[$/, '')
             notify({
               id: job.id,
               threadId: job.threadId,
               step: job.step,
               stage: update.stage,
+              recalled: links.length,
+              completed,
+              sourceCount,
               text,
               agents,
             })
           }
         : undefined
+      if (links.length) progress?.({ stage: 'Reading related chats' })
       const result =
         !job.conversation && job.search?.hits.length === 0
           ? {}
@@ -259,8 +283,15 @@ export function research({
       const { version, usage, session } = result
       let text = result.text
       if (live.conversation && !live.goalId && text) {
+        const open = text.match(
+          /\n\s*\[\[open:\s*(notebook|datasets|search|sources|tasks|projects|profile|plugins|environment|terminal|feedback)\s*\]\]\s*$/i,
+        )
+        if (open) {
+          live.openOffer = open[1].toLowerCase()
+          text = text.slice(0, open.index).trim()
+        }
         const offer = text.match(
-          /\n\s*\[\[goal:\s*(once|daily|weekly)\s*\|\s*([^\]\n]{1,400})\]\]\s*$/i,
+          /\n\s*\[\[goal:\s*(once|daily|weekly|changes|chats)\s*\|\s*([^\]\n]{1,400})\]\]\s*$/i,
         )
         if (offer && offer[2].trim()) {
           live.goalOffer = {
@@ -279,6 +310,7 @@ export function research({
           if (live.step < 3) live.followup = next[1].trim()
         }
       }
+      if (links.length) live.recalled = links
       Object.assign(live, { version, usage, session, link: result.link })
       if (result.link?.repaired?.length)
         bundle.log('Rebuilt profile', result.link.repaired.join(', '))

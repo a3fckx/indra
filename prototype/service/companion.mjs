@@ -2,6 +2,7 @@ import { hash } from './science.mjs'
 
 const intervals = {
   changes: 3600000,
+  chats: 3600000,
   once: 0,
   daily: 86400000,
   weekly: 604800000,
@@ -11,6 +12,7 @@ const blank = () => ({
   depth: 'Auto',
   skill: '',
   specialist: false,
+  recall: true,
   version: 0,
 })
 const person = (ctx) => {
@@ -53,7 +55,25 @@ export function companion({
   const time = () => new Date(clock()).toISOString()
   // Only researcher inputs and verified outputs wake a watch. Assistant
   // messages, including its own follow-ups, must never trigger another cycle.
-  function inputs() {
+  function inputs(g) {
+    if (g.cadence === 'chats') {
+      const db = state(),
+        hidden = db.archives?.[hash(g.owner)] || []
+      const last = db.turns.findLast(
+        (t) =>
+          t.conversation &&
+          !t.goalId &&
+          t.requestedBy &&
+          !hidden.includes(t.threadId),
+      )
+      const before = db.turns.findIndex((t) => t.id === g.seen?.turn)
+      return {
+        turn:
+          last && db.turns.indexOf(last) > before
+            ? last.id
+            : g.seen?.turn || null,
+      }
+    }
     const db = state()
     const sources = db.sources || [],
       journal = db.journal || []
@@ -102,9 +122,29 @@ export function companion({
   }
   function start(g) {
     g.step = 0
+    if (g.cadence === 'chats') {
+      const db = state(),
+        hidden = db.archives?.[hash(g.owner)] || []
+      const since = db.turns.findIndex((t) => t.id === g.seen?.turn)
+      const questions = db.turns
+        .slice(since + 1)
+        .filter(
+          (t) =>
+            t.conversation &&
+            !t.goalId &&
+            t.requestedBy &&
+            !hidden.includes(t.threadId),
+        )
+        .slice(-6)
+        .map((t) => [t.threadId, t.request.slice(0, 320)])
+      const seen = inputs(g)
+      launch(g, g.text, { questions })
+      g.seen = seen
+      return
+    }
     if (g.cadence !== 'changes') return launch(g, g.text)
     const before = g.seen,
-      after = inputs()
+      after = inputs(g)
     const db = state()
     const updates = before && {
       runs: after.runs.filter((id) => !before.runs.includes(id)),
@@ -135,8 +175,8 @@ export function companion({
       if (g.status === 'Scheduled' && g.next > clock()) continue
       if (
         g.status === 'Scheduled' &&
-        g.cadence === 'changes' &&
-        hash(g.seen) === hash(inputs())
+        ['changes', 'chats'].includes(g.cadence) &&
+        hash(g.seen) === hash(inputs(g))
       )
         continue
       if (state().turns.some((j) => j.threadId === g.threadId && busy(j)))
@@ -164,7 +204,7 @@ export function companion({
       myProfile: (_, ctx) => (ctx?.user ? profile(ctx.user) : blank()),
     },
     mutations: {
-      setPreferences({ depth, skill, specialist, version }, ctx) {
+      setPreferences({ depth, skill, specialist, version, recall }, ctx) {
         const p = profile(person(ctx))
         if (version !== p.version)
           throw Error('Profile changed. Reopen your profile.')
@@ -176,6 +216,7 @@ export function companion({
         Object.assign(p, {
           depth,
           skill: skill.trim(),
+          recall: recall ?? p.recall ?? true,
           specialist: !!(skill.trim() && specialist),
           version: version + 1,
         })

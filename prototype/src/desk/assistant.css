@@ -1,0 +1,158 @@
+/* Keep the icon drawing size independent from its touch target. */
+.desk .lucide:not(.dk-mark) {
+  flex-shrink: 0;
+  stroke-width: 1.75;
+}
+.desk :is(.dk-tools, .dk-shortcuts, .dk-compose-row, .dk-rail) .lucide {
+  width: 18px;
+  height: 18px;
+}
+.desk .dk-reply-actions .lucide {
+  width: 16px;
+  height: 16px;
+}
+.dk-recalled,
+.dk-citations details {
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+.dk-thread details {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.dk-thread details summary {
+  color: var(--ink-muted);
+}
+.dk-compose {
+  position: relative;
+}
+.dk-compose-row > form .dk-icon {
+  background: none;
+  color: var(--ink-muted);
+}
+.dk-compose-row > form .dk-icon:hover {
+  background: var(--fern-wash);
+}
+.dk-compose-row > form .dk-mic[aria-pressed='true'] {
+  color: var(--fern-text);
+  background: var(--fern-wash);
+  box-shadow: 0 0 0 var(--space-1) var(--glass);
+}
+.dk-compose-row > form .dk-mic[aria-pressed='true'] svg {
+  width: 14px;
+  height: 14px;
+}
+.dk-recording,
+.dk-commands {
+  font-size: 14px;
+  border: 1px solid var(--stroke);
+  background: var(--field);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop);
+  margin-bottom: var(--space-2);
+}
+.dk-recording {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: var(--space-4);
+}
+.dk-commands {
+  position: absolute;
+  inset: auto 0 100%;
+  z-index: 5;
+  max-height: min(42dvh, 355px);
+  padding: var(--space-2);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.dk-commands button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-inline: var(--space-3);
+  min-height: var(--touch, 38px);
+  border-radius: var(--radius-control);
+  width: 100%;
+}
+.dk-commands button:hover,
+.dk-commands button:focus-visible {
+  background: var(--fern-wash);
+}
+.dk-commands button svg {
+  color: var(--fern-text);
+}
+.dk-commands small {
+  color: var(--ink-muted);
+  margin-left: auto;
+  font: 12px var(--font-mono);
+}
+.dk-recalled {
+  margin-top: var(--space-3);
+  padding-top: var(--space-1);
+  white-space: normal;
+  border-top: 1px solid var(--stroke);
+}
+.dk-recalled .dk-link {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  min-height: var(--touch, 36px);
+}
+.dk-recalled .dk-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-live {
+  width: min(100%, 560px);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-lg);
+}
+.dk-progress {
+  white-space: normal;
+  color: var(--fern-text);
+}
+.dk-progress > span {
+  font-weight: 520;
+}
+.dk-progress button {
+  min-height: var(--touch, 34px);
+  color: var(--ink-muted);
+}
+.dk-reviewers span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.dk-reviewers span[data-complete='false'] {
+  background: var(--ground-2);
+  color: var(--ink-muted);
+}
+.desk .dk-reviewers svg {
+  width: 13px;
+  height: 13px;
+}
+.dk-live .dk-answer {
+  border-top: 1px solid var(--stroke);
+  padding-top: var(--space-3);
+  margin-top: var(--space-2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dk-reviewers .lucide-loader-circle,
+  .dk-mic .lucide-loader-circle {
+    animation: dk-working 1.6s linear infinite;
+  }
+}
+@media (max-width: 580px) {
+  .dk-compose-row > form {
+    gap: 0;
+  }
+  .dk-compose-row > form textarea {
+    padding-inline-start: var(--space-2);
+  }
+  .dk-reply-actions .dk-link {
+    min-height: 44px;
+  }
+}

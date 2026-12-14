@@ -1,3 +1,4 @@
+import { readAudio, transcribe, pcmType } from './voice.mjs'
 // The Mac's OpenCode process owns provider login. The app only gets an
 // Indra-specific bridge key. No user-supplied paths, models or tools.
 import { createServer } from 'node:http'
@@ -43,9 +44,21 @@ const server = createServer(async (req, res) => {
     req.headers.authorization !== 'Bearer ' + key ||
     req.headers.origin ||
     req.method !== 'POST' ||
-    req.url !== '/turn'
+    !['/turn', '/dictate'].includes(req.url)
   )
     return reply(403, {})
+  if (req.url === '/dictate') {
+    if (req.headers['content-type'] !== pcmType) return reply(415, {})
+    const abort = new AbortController()
+    res.on('close', () => abort.abort())
+    try {
+      return reply(200, {
+        text: await transcribe(await readAudio(req), abort.signal),
+      })
+    } catch {
+      return reply(503, {})
+    }
+  }
   let job, project
   try {
     let body = ''

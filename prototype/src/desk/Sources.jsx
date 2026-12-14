@@ -12,8 +12,7 @@ import {
 import { gql, mutate } from '../client.mjs'
 import { scoped } from '../scope.mjs'
 
-export function Sources({ ctx, thread, busy, selectThread }) {
-  const modal = useRef(null)
+export function Sources({ ctx, thread, busy, selectThread, modal }) {
   const [query, type] = useState(''),
     [body, write] = useState(''),
     [title, name] = useState('')

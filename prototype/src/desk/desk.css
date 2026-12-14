@@ -703,27 +703,6 @@ button.dk-railcard:hover {
 .desk .dk-send {
   background: var(--climate);
 }
-.dk-command-hint {
-  color: var(--ink-muted);
-  font-size: 13px;
-  white-space: nowrap;
-  margin-right: var(--space-2);
-}
-.dk-auto {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-size: 13px;
-  font-weight: 550;
-  color: var(--fern-text);
-}
-.dk-auto:before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  background: var(--climate);
-  border-radius: var(--radius-full);
-}
 .dk-switch,
 .dk-project {
   display: flex;
@@ -1091,7 +1070,6 @@ button.dk-railcard:hover {
   .desk button:active:not(:disabled) {
     opacity: 0.78;
   }
-  .dk-command-hint,
   .dk-thread:has(+ .dk-question) {
     display: none;
   }
@@ -1156,9 +1134,6 @@ button.dk-railcard:hover {
     background: none;
     box-shadow: none;
     border: none;
-  }
-  .dk-auto {
-    font-size: 12px;
   }
   .dk-doc details {
     padding: 0;

@@ -1,3 +1,4 @@
+import { readAudio, dictate, pcmType } from './voice.mjs'
 import { browserAccess } from './guest.mjs'
 import { directory } from './directory.mjs'
 import { harness } from './harness.mjs'
@@ -170,6 +171,30 @@ const serve = async (req, res, remote = false, guest = null) => {
       )
         return send('Use the local approval control', 403)
       return send(replay.start(), 202)
+    }
+    if (pathname === '/dictate' && req.method === 'POST') {
+      if (
+        req.headers.origin !== origin ||
+        req.headers['content-type'] !== pcmType
+      )
+        return send('Use the microphone in chat.', 403)
+      const abort = new AbortController()
+      res.on('close', () => abort.abort())
+      const pcm = await readAudio(req)
+      if (!registry.view(user, context.active, guest?.workspace))
+        return send('Access revoked', 403)
+      try {
+        const text = await dictate(
+          pcm,
+          AbortSignal.any([abort.signal, AbortSignal.timeout(28000)]),
+        )
+        return send({ text })
+      } catch {
+        return send(
+          { error: 'Local dictation is unavailable. Try again shortly.' },
+          503,
+        )
+      }
     }
     if (
       ['/graphql', '/directory'].includes(pathname) &&

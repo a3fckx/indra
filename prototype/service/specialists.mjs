@@ -97,7 +97,14 @@ function completion(res, delta, reason) {
     )
   res.end('data: [DONE]\n\n')
 }
-export async function delegate(search, config, opencode, key, signal) {
+export async function delegate(
+  search,
+  config,
+  opencode,
+  key,
+  signal,
+  progress,
+) {
   const { digest, ...plan } = search
   if (hash(plan) !== digest)
     throw Error('Source review plan changed. Ask again.')
@@ -304,6 +311,12 @@ export async function delegate(search, config, opencode, key, signal) {
       if (session) {
         parent = event.sessionID
         sessions.set(part.state.input.agent, session)
+        progress?.({
+          stage: 'Reviewing sources',
+          completed: tasks
+            .filter((t) => sessions.has('indra-' + t.agent))
+            .map((t) => t.agent),
+        })
       }
     })
     const [exit] = await once(child, 'close')

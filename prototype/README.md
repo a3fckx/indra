@@ -31,8 +31,7 @@ browser and CLI, and at 4318 for [Tailscale Serve](https://tailscale.com/docs/fe
 on HTTPS port 8443. Keep both ports and Docker port 4327 on loopback.
 The Mac account and local processes are trusted. The relay checks the
 remote identity and origin, builds a fresh upstream request and streams
-responses and events to the browser. The only host computation available
-through the relay is the owner's explicitly approved, fixed ORX replay.
+responses and events to the browser. The relay also forwards project-scoped dictation to the Mac worker and supports the owner's approved, fixed ORX replay.
 
 **Choose Spaces under Indra in the sidebar.** Each Space represents one project. Personal opens the
 original Mac investigation. Climate lab opens the earlier Docker pilot.
@@ -41,7 +40,7 @@ the sign-in email for the browser workspace or the exact Tailscale login
 for private workspaces. Members can read and edit all projects
 in that workspace and approve computations. Only the host manages access.
 Removing a member closes their event streams. Copies they downloaded remain
-on their devices. Project members share chat history and agent sessions.
+on their devices. Project members share visible chat history. OpenCode resumes a conversation only for the same user and compatible settings.
 Personal browser notes stay in that browser profile and origin.
 
 The [directory](service/directory.mjs) resolves the signed-in user's memberships
@@ -133,6 +132,26 @@ when no work is running. The relay uses its own installed copy in
 restart it with `launchctl kill SIGTERM "gui/$(id -u)/work.attri.indra"`.
 To disable Tailscale access alone, run `tailscale serve --https=8443 off`.
 Restore it with `tailscale serve --bg --https=8443 http://127.0.0.1:4318`.
+
+## Chat controls and dictation
+
+Tap **+** in Chat or type **/**. Filter by typing, then use the arrow keys and Enter. Try “Open my notebook”, “Search my chats for storms”, “Write a note: check July data”, “Save this answer to my notebook”, or “Watch project chats for new EERIE questions”. The last one opens a goal for review. The command menu includes projects, sources, settings, tasks, feedback, plugins and the terminal. Use `/new <question>` to start a separate conversation. Agent-generated navigation cards open a bounded list of views. They cannot submit forms or run commands.
+
+Indra applies the current user's profile across chats within a project. **Profile → Use related chats in this project** lets Indra select up to three shared exchanges for the model, excluding the current chat and chats archived by that user. A reply shows links to the chats supplied. Selection uses word matches and recent history, not embeddings. Disabling recall stops new lookups. It does not remove earlier shared replies. Changing users, archives or recall settings starts a fresh OpenCode context on the next request.
+
+**Tasks → New goal → On new chat questions** starts a watch after you choose **Start goal**. It checks the latest six shared research questions initially, then groups new questions into at most one cycle per hour. A cycle can take up to three agent steps plus specialists and spends model credits. Watches persist while the browser is closed, pause if the owner loses access and ignore other scheduled turns. They run only while the Mac and services are online.
+
+The microphone captures up to 30 seconds on HTTPS or localhost. Stop to transcribe, review and send. Cancel to discard. The server accepts bounded 16 kHz mono PCM from a project member. The Mac pipes it into Whisper without writing an audio file. Only the edited message enters the normal chat or command path. Audio sent through the hosted address traverses the gateway. Dictation uses the Mac worker and does not require a realtime model.
+
+For a new Apple Silicon host, install Homebrew's whisper.cpp (tested with 1.9.6) and the pinned multilingual base model before starting the worker.
+
+```sh
+brew install whisper-cpp
+mkdir -p ~/.local/share/indra/flash
+cd ~/.local/share/indra/flash
+curl -fsSL https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.bin -o ggml-base.part
+echo "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe  ggml-base.part" | shasum -a 256 -c - && mv ggml-base.part ggml-base.bin
+```
 
 ## OpenCode and the personal library
 

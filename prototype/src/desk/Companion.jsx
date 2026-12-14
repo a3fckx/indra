@@ -126,7 +126,8 @@ function Learn({ panel, busy, save, show }) {
 }
 function Profile({ data, save, close, busy }) {
   const p = data.myProfile
-  const [{ depth, skill, specialist, version }, edit] = useState(p)
+  const [{ depth, skill, specialist, version, recall = true }, edit] =
+    useState(p)
   const update = (changes) => edit((old) => ({ ...old, ...changes }))
   const coach = p.coach
   const pending = ['RUNNING', 'QUEUED'].includes(coach?.state)
@@ -169,11 +170,12 @@ function Profile({ data, save, close, busy }) {
                 'setPreferences',
                 {
                   depth: 'String!',
+                  recall: 'Boolean!',
                   skill: 'String!',
                   specialist: 'Boolean!',
                   version: 'Int!',
                 },
-                { depth, skill, specialist, version },
+                { depth, skill, specialist, version, recall },
               ),
             close,
           )
@@ -189,6 +191,18 @@ function Profile({ data, save, close, busy }) {
             <option key={x}>{x}</option>
           ))}
         </select>
+        <label className="dk-invite-toggle">
+          <input
+            type="checkbox"
+            checked={recall}
+            onChange={(e) => update({ recall: e.target.checked })}
+          />
+          Use related chats in this project
+        </label>
+        <small>
+          Indra can quote shared chats in replies. Archived chats are excluded
+          from new searches.
+        </small>
         <label htmlFor="skill">Personal skill</label>
         <textarea
           id="skill"
@@ -323,6 +337,7 @@ function Goals({ ctx, review, close, data, busy, save, open, panel }) {
               onChange={(e) => set(e.target.value)}
             >
               <option value="once">Run once</option>
+              <option value="chats">On new chat questions</option>
               <option value="changes">On project changes</option>
               <option value="daily">Every day</option>
               <option value="weekly">Every week</option>
@@ -336,6 +351,8 @@ function Goals({ ctx, review, close, data, busy, save, open, panel }) {
             </button>
           </div>
           <small>
+            {cadence === 'chats' &&
+              'Reviews new questions in shared project chats. Posts at most one update cycle per hour. '}
             {cadence === 'changes' &&
               'Checks new notebook entries, sources and completed runs. Groups changes into at most one follow-up per hour. '}
             Starts now. Up to three steps per run plus source reviewers. Uses
@@ -355,16 +372,21 @@ function Goals({ ctx, review, close, data, busy, save, open, panel }) {
             </button>
             <small>
               {g.owner} ·{' '}
-              {g.cadence === 'changes' ? 'On project changes' : g.cadence}
+              {g.cadence === 'chats'
+                ? 'On new chat questions'
+                : g.cadence === 'changes'
+                  ? 'On project changes'
+                  : g.cadence}
             </small>
             <div className="dk-line">
               <span>
                 <Clock3 />
-                {g.cadence === 'changes' && g.status === 'Scheduled'
+                {['changes', 'chats'].includes(g.cadence) &&
+                g.status === 'Scheduled'
                   ? 'Watching'
                   : g.status}
                 {g.status === 'Running' ? ' · Step ' + g.step : ''}
-                {g.next && g.cadence !== 'changes'
+                {g.next && !['changes', 'chats'].includes(g.cadence)
                   ? ' · ' + new Date(g.next).toLocaleString()
                   : ''}
               </span>
@@ -402,8 +424,8 @@ function Goals({ ctx, review, close, data, busy, save, open, panel }) {
     </>
   )
 }
-function Find({ data, open, save, busy }) {
-  const [q, type] = useState(''),
+function Find({ data, open, save, busy, panel }) {
+  const [q, type] = useState(panel.query || ''),
     [results, set] = useState(null),
     [selected, select] = useState(0)
   const find = useMemo(() => chatIndex(data.threads), [data.threads])

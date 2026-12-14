@@ -31,6 +31,30 @@ def test_desk(base):
 
         page.locator('.dk-welcome').wait_for()
         assert not page.locator('.dk-reply').count()
+        field=page.get_by_label('Message Indra')
+        page.set_viewport_size({'width':320,'height':760})
+        button('Chat commands').click()
+        expect(page.locator('.dk-commands')).to_be_visible()
+        field.press('ArrowDown')
+        page.keyboard.press('Escape')
+        expect(field).to_have_value('')
+        for phrase, close in [('Open my projects.', 'Close workspaces'),
+                              ('/sources', 'Close sources'),
+                              ('/profile', 'Close panel'),
+                              ('/watch ocean temperature', 'Close panel'),
+                              ('Search my chats for EERIE.', 'Close panel')]:
+            field.fill(phrase)
+            field.press('Enter')
+            expect(button(close)).to_be_visible()
+            if phrase.startswith('/watch'):
+                expect(page.get_by_label('Repeat')).to_have_value('chats')
+                expect(page.get_by_label('Research goal')).to_have_value('ocean temperature')
+            if phrase.startswith('Search'):
+                expect(page.locator('.dk-find input')).to_have_value('EERIE')
+            button(close).click()
+            expect(page.locator('dialog[open]')).to_have_count(0)
+        assert not query()['turns']
+        page.set_viewport_size({'width':1360,'height':880})
         page.keyboard.press('Control+k')
         page.locator('.dk-find input').fill('EERIE')
         page.locator('a.dk-result').first.wait_for()
@@ -149,7 +173,7 @@ def test_desk(base):
                             e.offsetHeight <= 44 && e.scrollHeight <= e.clientHeight + 1"""), width
                         assert page.locator('.dk-comparison small').first.evaluate(
                             "e => e.offsetHeight <= parseFloat(getComputedStyle(e).lineHeight) + 1"), width
-                        for name in ['Project sources', 'Send', 'Toggle terminal', 'Show sidebar']:
+                        for name in ['Project sources', 'Dictate message', 'Chat commands', 'Send', 'Toggle terminal', 'Show sidebar']:
                             box = button(name).bounding_box()
                             assert box['width'] >= 44 and box['height'] >= 44, (width, name, box)
         button('Night theme').click()
