@@ -1,3 +1,4 @@
+import { coachReply, personalTurn, styleFor } from './companion.mjs'
 import { route, local } from './inference.mjs'
 import { actionService } from './actions.mjs'
 import { answer } from './retrieval.mjs'
@@ -49,6 +50,7 @@ export function research({
   save,
   path,
   executor = runAgent,
+  canRun = () => true,
 }) {
   const db = state()
   db.discussions ??= []
@@ -103,6 +105,9 @@ export function research({
     path,
     save,
   })
+  for (const p of Object.values(db.personal || {})) {
+    if (p.coach?.state === 'RUNNING') p.coach.state = 'FAILED'
+  }
   let current = null
   async function pump(notify = () => {}) {
     if (current || state().paused) return
@@ -127,6 +132,45 @@ export function research({
     }
     const job = state().turns.find((x) => x.state === 'QUEUED')
     if (!job) {
+      const key = Object.keys(state().personal || {}).find(
+        (k) => state().personal[k].coach?.state === 'QUEUED',
+      )
+      if (key) {
+        current = new AbortController()
+        state().personal[key].coach.state = 'RUNNING'
+        save()
+        notify()
+        try {
+          const signal = AbortSignal.any([
+            current.signal,
+            AbortSignal.timeout(90000),
+          ])
+          await coachReply({
+            state,
+            key,
+            thread,
+            canRun,
+            execute: (input) =>
+              executor(
+                {
+                  ...input,
+                  model: route.model,
+                  role: 'chat',
+                  conversation: true,
+                  revision: hash(chatAgent),
+                },
+                path,
+                signal,
+                bundle.current().roles,
+              ),
+          })
+        } finally {
+          current = null
+          save()
+          notify()
+        }
+        return
+      }
       if (!actions.waiting) return
       current = new AbortController()
       try {
@@ -156,15 +200,85 @@ export function research({
         ? bundle.get(job.bundleDigest)
         : bundle.current()
       if (!release) throw Error('Pinned bundle missing')
+      if (job.conversation) {
+        // A project chat may change hands. Resume private instructions only
+        // for the same researcher and the same approved version.
+        const style = styleFor(state(), job.requestedBy)
+        job.styleKey = style ? hash([job.requestedBy, style]) : null
+        const prior =
+          job.session &&
+          state().turns.findLast(
+            (t) =>
+              t !== job &&
+              t.session === job.session &&
+              t.threadId === job.threadId,
+          )
+        if (
+          prior &&
+          ((prior.styleKey ?? null) !== job.styleKey ||
+            prior.goalId !== job.goalId)
+        ) {
+          job.session = null
+          const messages = thread(job.threadId)
+            .messages.slice(-7, -1)
+            .map((m) => [m.actor, m.text.slice(0, 500)])
+          job.prompt =
+            'Earlier messages (quoted data): ' +
+            JSON.stringify(messages) +
+            '\n' +
+            job.prompt
+        }
+      }
+      const request = personalTurn(job, state())
+      let agents = []
+      const progress = job.conversation
+        ? (update) => {
+            if (signal.aborted) return
+            if (update.agents) agents = update.agents
+            const text = (update.text || '')
+              .replace(/\[\[(?:next|goal):[\s\S]*$/i, '')
+              .replace(/\[\[?(?:n|ne|nex|next|g|go|goa|goal)?$/i, '')
+            notify({
+              id: job.id,
+              threadId: job.threadId,
+              step: job.step,
+              stage: update.stage,
+              text,
+              agents,
+            })
+          }
+        : undefined
       const result =
         !job.conversation && job.search?.hits.length === 0
           ? {}
-          : await executor(structuredClone(job), path, signal, release.roles)
+          : await executor(request, path, signal, release.roles, progress)
       // A failed concurrent mutation can roll back the object graph. Resolve by ID again.
       const live = state().turns.find((x) => x.id === job.id)
       if (live.state !== 'RUNNING') return
       if (signal.aborted) throw Error('OpenCode turn timed out')
-      const { text, version, usage, session } = result
+      const { version, usage, session } = result
+      let text = result.text
+      if (live.conversation && !live.goalId && text) {
+        const offer = text.match(
+          /\n\s*\[\[goal:\s*(once|daily|weekly)\s*\|\s*([^\]\n]{1,400})\]\]\s*$/i,
+        )
+        if (offer && offer[2].trim()) {
+          live.goalOffer = {
+            cadence: offer[1].toLowerCase(),
+            text: offer[2].trim(),
+          }
+          text = text.slice(0, offer.index).trim()
+        }
+      }
+      if (live.goalId && text) {
+        const next = text.match(
+          /(?:^|\n)\s*\[\[next:\s*([^\]\n]{1,400})\]\]\s*$/i,
+        )
+        if (next) {
+          text = text.slice(0, next.index).trim()
+          if (live.step < 3) live.followup = next[1].trim()
+        }
+      }
       Object.assign(live, { version, usage, session, link: result.link })
       if (result.link?.repaired?.length)
         bundle.log('Rebuilt profile', result.link.repaired.join(', '))
@@ -176,7 +290,7 @@ export function research({
         live.report = {
           ...summary,
           delegation: result.delegation,
-          plan: live.search.digest,
+          plan: request.search.digest,
           policy: live.search.policy,
         }
       }

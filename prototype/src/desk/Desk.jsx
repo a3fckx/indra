@@ -1,7 +1,13 @@
+import { Companion } from './Companion.jsx'
+import { Reply, LiveReply } from './Reply.jsx'
 import { Feedback } from './Feedback.jsx'
 import { Sources, Citations } from './Sources.jsx'
 import React, { useEffect, useRef, useState } from 'react'
 import {
+  Search,
+  CircleUserRound,
+  Target,
+  Sparkles,
   ArrowUp,
   ArrowUpRight,
   ArrowRight,
@@ -32,6 +38,7 @@ import { Evidence, Notebook, repo, gap, Curve } from './Evidence.jsx'
 import { SpacePanel, TerminalDock } from './Panels.jsx'
 import { Projects } from './Projects.jsx'
 import './desk.css'
+import './companion.css'
 
 function Emblem() {
   return (
@@ -61,6 +68,20 @@ export function Desk({ ctx, dark, toggleTheme }) {
     .find((p) => p.id === data.scope.active)
   const route = ctx.page.split('/')[1] || 'chat'
   const tab = route === 'commons' ? 'datasets' : route
+  const [panel, show] = useState(null)
+  const goals = data.goals || []
+  const ongoing = goals.filter((g) =>
+    ['Running', 'Scheduled'].includes(g.status),
+  ).length
+  const coach = data.myProfile?.coach
+  useEffect(() => {
+    if (preview) return
+    const search = () => {
+      if (!document.querySelector('dialog[open]')) show({ kind: 'search' })
+    }
+    window.addEventListener('indra-search', search)
+    return () => window.removeEventListener('indra-search', search)
+  }, [preview])
   const [feedback, setFeedback] = useState(null)
   const target = tab === 'chat' ? ctx.page.split('/')[3] : null
   const [rail, showRail] = useState(false),
@@ -117,10 +138,25 @@ export function Desk({ ctx, dark, toggleTheme }) {
   const results = sorted(allRuns(t).filter((x) => x.receipt))
   const jobs = data.turns.filter((j) => j.threadId === t.id && !j.discussionId)
   const active = jobs.find(running)
+  const away = data.turns.find(
+    (j) => j.threadId !== t.id && j.state === 'RUNNING' && !j.discussionId,
+  )
+  const awayChat = away && data.threads.find((x) => x.id === away.threadId)
   const focus = ctx.runs.find((r) => r.id === plan)
   const watching = data.watching.includes(t.id)
   const scroll = useRef(null)
   const end = useRef(null)
+  const follow = useRef(true)
+  useEffect(() => {
+    if (
+      follow.current &&
+      active &&
+      active.id === ctx.stream?.id &&
+      tab === 'chat' &&
+      !target
+    )
+      end.current?.scrollIntoView({ block: 'end' })
+  }, [ctx.stream, active, tab, target])
   const ready = data.runtime.ready && !ctx.offline
   const queue = ctx.runs.filter(
     (r) => r.tid === t.id && (r.state === 'NEEDS_APPROVAL' || running(r)),
@@ -337,13 +373,40 @@ export function Desk({ ctx, dark, toggleTheme }) {
         </div>
         {!preview && <Projects ctx={ctx} />}
         {!preview && (
-          <button className="dk-new" onClick={newChat}>
-            <SquarePen /> New chat
-          </button>
+          <div className="dk-shortcuts">
+            <button className="dk-new" onClick={newChat}>
+              <SquarePen /> New chat
+            </button>
+            <button
+              className="dk-icon"
+              aria-label="Search project"
+              title="Search project (⌘ K)"
+              onClick={() => show({ kind: 'search' })}
+            >
+              <Search />
+            </button>
+            <button
+              className="dk-icon"
+              aria-label="Your profile"
+              title="Your profile"
+              onClick={() => show({ kind: 'profile' })}
+            >
+              <CircleUserRound />
+              {coach?.draft && <span className="dk-dot" />}
+            </button>
+          </div>
         )}
         <div className="dk-railbody">
           {!preview && (
             <>
+              <button
+                className="dk-goals"
+                onClick={() => show({ kind: 'goals' })}
+              >
+                <Target /> Goals{' '}
+                {ongoing > 0 && <small>{ongoing} active</small>}
+                <ChevronRight />
+              </button>
               <div className="dk-caption">Space chats</div>
               <div className="dk-history">
                 {history.map((x) => (
@@ -554,7 +617,15 @@ export function Desk({ ctx, dark, toggleTheme }) {
             </button>
           </div>
         </header>
-        <div className="dk-scroll" ref={scroll}>
+        <div
+          className="dk-scroll"
+          ref={scroll}
+          onScroll={(e) => {
+            const box = e.currentTarget
+            follow.current =
+              box.scrollHeight - box.scrollTop - box.clientHeight < 90
+          }}
+        >
           {tab === 'notebook' ? (
             <Notebook
               key={selected}
@@ -565,9 +636,28 @@ export function Desk({ ctx, dark, toggleTheme }) {
               ask={preview ? null : attach}
             />
           ) : ['datasets', 'plugins', 'environment'].includes(tab) ? (
-            <SpacePanel key={tab} ctx={ctx} tab={tab} actions={suggestions} />
+            <SpacePanel
+              show={show}
+              key={tab}
+              ctx={ctx}
+              tab={tab}
+              actions={suggestions}
+            />
           ) : (
             <section className="dk-chat">
+              {awayChat && (
+                <button
+                  className="dk-away"
+                  onClick={() => selectThread(awayChat.id)}
+                >
+                  <Clock3 />
+                  <span>
+                    {ctx.stream?.id === away.id ? ctx.stream.stage : 'Working'}{' '}
+                    · {awayChat.question}
+                  </span>
+                  <ArrowUpRight />
+                </button>
+              )}
               {t.id ? (
                 <div className="dk-thread">
                   {seeded ? (
@@ -592,6 +682,22 @@ export function Desk({ ctx, dark, toggleTheme }) {
                 <div className="dk-welcome">
                   <Emblem />
                   <h1>What would you like to explore?</h1>
+                  {!preview && (
+                    <div className="dk-starters">
+                      <button onClick={() => show({ kind: 'search' })}>
+                        <Search />
+                        Search project
+                      </button>
+                      <button onClick={() => show({ kind: 'goals' })}>
+                        <Target />
+                        {ongoing
+                          ? ongoing +
+                            ' active ' +
+                            (ongoing === 1 ? 'goal' : 'goals')
+                          : 'Set a goal'}
+                      </button>
+                    </div>
+                  )}
                   <p>
                     Chats are shared with members of{' '}
                     {space?.name || 'this space'}. The host and their AI
@@ -676,22 +782,50 @@ export function Desk({ ctx, dark, toggleTheme }) {
                       v.id === p?.runId &&
                       v.receipt.outputs[0].sha256 === p.output,
                   )
+                const anchor = turn?.id || 'm' + (i + (seeded ? 4 : 0))
                 return (
                   <React.Fragment key={i}>
                     <div
-                      id={turn ? 'reply-' + turn.id : undefined}
+                      id={'reply-' + anchor}
                       className={
                         m.actor === 'Indra'
                           ? 'dk-reply' +
-                            (turn && target === turn.id ? ' dk-highlight' : '')
-                          : 'dk-user'
+                            (target === anchor ? ' dk-highlight' : '')
+                          : 'dk-user' +
+                            (target === anchor ? ' dk-highlight' : '')
                       }
                     >
                       {m.author && <div className="dk-meta">{m.author}</div>}
                       {turn?.automatic && (
                         <div className="dk-meta">New result · Watched run</div>
                       )}
-                      {m.text}
+                      {turn?.goalId && (
+                        <button
+                          className="dk-link"
+                          onClick={() => show({ kind: 'goals' })}
+                        >
+                          <Target />
+                          Goal · Step {turn.step}
+                        </button>
+                      )}
+                      {turn?.role === 'chat' ? <Reply text={m.text} /> : m.text}
+                      {turn?.goalOffer && !preview && (
+                        <button
+                          className="dk-bookmark dk-offer"
+                          onClick={() =>
+                            show({ kind: 'goals', offer: turn.goalOffer })
+                          }
+                        >
+                          <Target />
+                          <span>
+                            <strong>
+                              Review goal · {turn.goalOffer.cadence}
+                            </strong>
+                            <small>{turn.goalOffer.text}</small>
+                          </span>
+                          <ArrowRight />
+                        </button>
+                      )}
                       {turn?.report && (
                         <Citations
                           ctx={ctx}
@@ -701,14 +835,38 @@ export function Desk({ ctx, dark, toggleTheme }) {
                         />
                       )}
                       {!preview && turn && (
-                        <button
-                          className="dk-link dk-give-feedback"
-                          onClick={() =>
-                            setFeedback({ turnId: turn.id, quote: m.text })
-                          }
-                        >
-                          <MessageSquarePlus /> Give feedback
-                        </button>
+                        <div className="dk-reply-actions">
+                          <button
+                            className="dk-link dk-give-feedback"
+                            onClick={() =>
+                              setFeedback({ turnId: turn.id, quote: m.text })
+                            }
+                          >
+                            <MessageSquarePlus /> Give feedback
+                          </button>
+                          <button
+                            className="dk-link dk-give-feedback"
+                            onClick={() =>
+                              show(
+                                coach?.draft ||
+                                  ['RUNNING', 'QUEUED'].includes(coach?.state)
+                                  ? { kind: 'profile' }
+                                  : {
+                                      kind: 'learn',
+                                      id: turn.id,
+                                      text: m.text,
+                                    },
+                              )
+                            }
+                          >
+                            <Sparkles />
+                            {coach?.draft
+                              ? 'Review skill'
+                              : coach?.state === 'RUNNING'
+                                ? 'Drafting skill'
+                                : 'Learn from reply'}
+                          </button>
+                        </div>
                       )}
                       {turn?.child && turn.child !== 'REVIEW' && (
                         <button
@@ -737,12 +895,11 @@ export function Desk({ ctx, dark, toggleTheme }) {
                 <div className="dk-reply dk-error">{latest.error}</div>
               )}
               {active && (
-                <div className="dk-reply" role="status">
-                  {data.paused
-                    ? 'Queue paused'
-                    : active.state === 'QUEUED'
-                      ? 'Queued for OpenCode…'
-                      : 'Indra is working…'}{' '}
+                <LiveReply
+                  active={active}
+                  stream={ctx.stream}
+                  paused={data.paused}
+                >
                   <button
                     className="dk-link"
                     onClick={() =>
@@ -758,7 +915,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
                   >
                     Stop
                   </button>
-                </div>
+                </LiveReply>
               )}
               {focus && (
                 <div className="dk-box">
@@ -868,6 +1025,15 @@ export function Desk({ ctx, dark, toggleTheme }) {
               </div>
             </div>
           ))}
+        {panel && (
+          <Companion
+            key={panel.kind}
+            ctx={ctx}
+            panel={panel}
+            show={show}
+            selectThread={selectThread}
+          />
+        )}
         {feedback && (
           <Feedback
             ctx={ctx}

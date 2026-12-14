@@ -21,18 +21,35 @@ const sessions = new Map()
 function syncProjects() {
   for (const [id, path] of registry.paths()) {
     if (sessions.has(id)) continue
-    const db = workspace(path)
+    const db = workspace(path, undefined, {
+      canRun: (user) => !!registry.view(user, id),
+    })
     const clients = new Map()
-    function inform() {
+    let current = null
+    function inform(update) {
+      if (update?.stage) current = update
+      if (
+        current &&
+        !db.root
+          .turns()
+          .some((t) => t.id === current.id && t.state === 'RUNNING')
+      )
+        current = null
+      const payload =
+        update?.stage && current
+          ? 'event: turn\ndata: ' + JSON.stringify(current) + '\n\n'
+          : 'data: refresh\n\n'
+
       for (const [client, user] of clients) {
         if (!registry.view(user, id))
           client.end('event: revoked\ndata: closed\n\n')
-        else client.write('data: refresh\n\n')
+        else client.write(payload)
       }
     }
     sessions.set(id, {
       db,
       clients,
+      stream: () => current,
       inform,
       replay: harness(inform, db.root.paused),
     })
@@ -207,6 +224,9 @@ const serve = async (req, res, remote = false, guest = null) => {
       })
       clients.set(res, user)
       res.write(': connected\n\n')
+      const current = sessions.get(context.active).stream()
+      if (current)
+        res.write('event: turn\ndata: ' + JSON.stringify(current) + '\n\n')
       const expiry =
         guest &&
         setTimeout(

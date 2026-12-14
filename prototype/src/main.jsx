@@ -285,6 +285,7 @@ function App() {
   const serial = useRef(0)
   const unsent = useRef(new Map())
   const inspections = useRef(new Map())
+  const [stream, setStream] = useState(null)
   const feedTarget = useRef(null)
   async function refresh() {
     const i = ++serial.current
@@ -313,6 +314,7 @@ function App() {
     refresh()
     const feed = new EventSource(scoped('/events'))
     feed.addEventListener('revoked', () => location.replace('/'))
+    feed.addEventListener('turn', (e) => setStream(JSON.parse(e.data)))
     feed.onmessage = refresh
     feed.onopen = refresh
     feed.onerror = () => setOffline(true)
@@ -325,7 +327,9 @@ function App() {
     const keys = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault()
-        pop({ kind: 'search' })
+        if (!location.hash || location.hash.startsWith('#desk'))
+          window.dispatchEvent(new Event('indra-search'))
+        else pop({ kind: 'search' })
       }
       if (e.key === 'Escape') {
         toggle(false)
@@ -378,6 +382,7 @@ function App() {
     )
   const value = {
     activeChat,
+    stream,
     unsent,
     inspections,
     feedTarget,

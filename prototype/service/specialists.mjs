@@ -19,7 +19,7 @@ import {
 } from 'node:fs'
 import { hash } from './science.mjs'
 
-const agents = ['orx', 'commons', 'librarian', 'evidence', 'eerie']
+const agents = ['orx', 'commons', 'librarian', 'evidence', 'eerie', 'lens']
 const files = new Map(
   agents.map((id) => {
     const body = readFileSync(
@@ -38,7 +38,7 @@ const files = new Map(
 )
 export const specialistVersion = hash([...files])
 export function tasksFor(search) {
-  return [...new Set(search.hits.map((h) => h.agent))]
+  const tasks = [...new Set(search.hits.map((h) => h.agent))]
     .slice(0, 3)
     .map((agent) => ({
       agent,
@@ -46,10 +46,14 @@ export function tasksFor(search) {
         .map((h, i) => (h.agent === agent ? i + 1 : null))
         .filter(Boolean),
     }))
+  if (search.lens)
+    tasks.push({ agent: 'lens', ids: search.hits.map((_, i) => i + 1) })
+  return tasks
 }
 function taskCall(task, search, index) {
   const prompt = JSON.stringify({
     question: search.question,
+    ...(task.agent === 'lens' ? { preference: search.lens } : {}),
     passages: task.ids.map((n) => ({
       label: n,
       title: search.hits[n - 1].title,

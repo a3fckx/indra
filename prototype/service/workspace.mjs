@@ -1,3 +1,4 @@
+import { companion } from './companion.mjs'
 import { library } from './retrieval.mjs'
 import { commons, tree } from './commons.mjs'
 import { federation } from './federation.mjs'
@@ -475,6 +476,7 @@ export function workspace(path, executor, options = {}) {
     save,
     path,
     executor,
+    canRun: options.canRun,
   })
   const shared = commons({
     state: () => db,
@@ -506,7 +508,16 @@ export function workspace(path, executor, options = {}) {
     peerIds: options.peerIds,
     exchange: options.exchange,
   })
+  const assistant = companion({
+    state: () => db,
+    lab,
+    network,
+    thread,
+    canRun: options.canRun,
+    clock: options.clock,
+  })
   const mutations = {
+    ...assistant.mutations,
     ...network.mutations,
     ...shared.mutations,
     ...knowledgeBase.mutations,
@@ -713,6 +724,7 @@ export function workspace(path, executor, options = {}) {
     return t.messages.at(-1)
   }
   const root = {
+    ...assistant.queries,
     lookupTitle: ({ title }) => lookup(title),
     ...knowledgeBase.queries,
     ...sources.queries,
@@ -806,7 +818,15 @@ export function workspace(path, executor, options = {}) {
   return {
     tick,
     async pump(notify = () => {}) {
+      if (assistant.settle()) {
+        save()
+        notify()
+      }
       await lab.pump(notify)
+      if (assistant.settle()) {
+        save()
+        notify()
+      }
       if (!db.paused && shared.materialise()) {
         save()
         notify()

@@ -17,7 +17,21 @@ const roles = compile(load()).roles
 const allowed = new Set([...roles.map((r) => r.id), 'chat', 'actions'])
 const active = new Set()
 const server = createServer(async (req, res) => {
+  const streaming = req.headers.accept === 'application/x-ndjson'
+  const frame = (value) => {
+    if (res.destroyed || res.writableEnded) return
+    if (!res.headersSent)
+      res.writeHead(200, {
+        'content-type': 'application/x-ndjson',
+        'cache-control': 'no-store',
+      })
+    res.write(JSON.stringify(value) + '\n')
+  }
   const reply = (status, data) => {
+    if (streaming && (res.headersSent || status === 200)) {
+      frame(status === 200 ? { result: data } : data)
+      return res.end()
+    }
     if (res.destroyed) return
     res.writeHead(status, {
       'content-type': 'application/json',
@@ -74,7 +88,13 @@ const server = createServer(async (req, res) => {
     )
       return reply(400, { error: 'Unknown Indra session' })
     const signal = AbortSignal.any([abort.signal, AbortSignal.timeout(115000)])
-    const result = await runAgent(job, join(dir, 'study'), signal, roles)
+    const result = await runAgent(
+      job,
+      join(dir, 'study'),
+      signal,
+      roles,
+      streaming ? (progress) => frame({ progress }) : undefined,
+    )
     if (result.session)
       writeFileSync(receipt(result.session), '', { mode: 0o600 })
     reply(200, result)

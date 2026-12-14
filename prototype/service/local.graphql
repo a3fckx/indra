@@ -269,3 +269,15 @@ extend type Query { productFeedback: [ProductFeedback!]! }
 extend type Mutation {
   shareFeedback(turnId: ID, text: String!, key: ID!): ProductFeedback!
 }
+
+extend type Query {
+  myProfile: JSON!
+  goals: JSON!
+}
+extend type AgentTurn { goalId: ID step: Int goalOffer: JSON }
+extend type Mutation {
+  setPreferences(depth: String!, skill: String!, specialist: Boolean!, version: Int!, key: ID!): Boolean!
+  learnReply(turnId: ID!, note: String!, key: ID!): Boolean!
+  startGoal(text: String!, cadence: String!, key: ID!): JSON!
+  manageGoal(id: ID!, action: String!, key: ID!): JSON!
+}

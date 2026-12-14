@@ -15,7 +15,7 @@ import { scoped } from '../scope.mjs'
 import { command, auto, gql, mutate } from '../client.mjs'
 import { repo } from './Evidence.jsx'
 
-export function SpacePanel({ ctx, tab, actions }) {
+export function SpacePanel({ ctx, tab, actions, show }) {
   const { data, preview } = ctx
   const { runtime, federation, commons, sourceLibrary } = data
   const [filter, type] = useState('')
@@ -123,6 +123,25 @@ export function SpacePanel({ ctx, tab, actions }) {
         </div>
         <section className="dk-box">
           <h2>Connected tools</h2>
+          {!preview && data.myProfile && (
+            <details>
+              <summary>
+                <BookOpen />
+                Personal reviewer
+                <span>{data.myProfile.specialist ? 'Enabled' : 'Off'}</span>
+              </summary>
+              <p>
+                OpenCode can add a reviewer to compare sources using the skill
+                you approve. It can nominate one relevant passage or abstain.
+              </p>
+              <button
+                className="dk-link"
+                onClick={() => show({ kind: 'profile' })}
+              >
+                Manage skill <ArrowUpRight />
+              </button>
+            </details>
+          )}
           <details>
             <summary>
               <Puzzle />

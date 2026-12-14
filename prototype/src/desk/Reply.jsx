@@ -1,0 +1,186 @@
+import React from 'react'
+import {
+  ArrowUpRight,
+  Globe,
+  CheckSquare,
+  Square,
+  LoaderCircle,
+} from 'lucide-react'
+
+const cells = (line) =>
+  line
+    .trim()
+    .replace(/^\||\|$/g, '')
+    .split('|')
+    .map((s) => s.trim())
+const rule = (line) =>
+  line?.includes('|') && cells(line).every((c) => /^:?-{3,}:?$/.test(c))
+const inlinePattern =
+  /(\[[^\]\n]{1,180}\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s<>()]+|\*\*[^*\n]+\*\*|\x60[^\x60\n]+\x60)/g
+export function Reply({ text }) {
+  const links = new Map()
+  function inline(s) {
+    return s.split(inlinePattern).map((part, i) => {
+      if (i % 2 === 0) return part
+      if (part.startsWith('**'))
+        return <strong key={i}>{part.slice(2, -2)}</strong>
+      if (part.startsWith('\x60'))
+        return <code key={i}>{part.slice(1, -1)}</code>
+      const named = part.match(/^\[(.+)\]\((.+)\)$/)
+      const href = named ? named[2] : part.replace(/[.,;!]+$/, '')
+      let url
+      try {
+        url = new URL(href)
+      } catch {
+        return part
+      }
+      if (
+        !['https:', 'http:'].includes(url.protocol) ||
+        url.username ||
+        url.password
+      )
+        return part
+      const label = named?.[1] || href
+      links.set(url.href, { label, host: url.host })
+      return (
+        <React.Fragment key={i}>
+          <a
+            href={url.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={url.host}
+          >
+            {label}
+          </a>
+          {!named && part.slice(href.length)}
+        </React.Fragment>
+      )
+    })
+  }
+  const lines = text.split('\n'),
+    blocks = []
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i],
+      k = i
+    if (line.startsWith('\x60\x60\x60')) {
+      const body = []
+      while (i + 1 < lines.length && !lines[++i].startsWith('\x60\x60\x60'))
+        body.push(lines[i])
+      blocks.push(<pre key={k}>{body.join('\n')}</pre>)
+    } else if (
+      line.includes('|') &&
+      rule(lines[i + 1]) &&
+      cells(line).length === cells(lines[i + 1]).length
+    ) {
+      const head = cells(line),
+        rows = []
+      i++
+      while (
+        lines[i + 1]?.includes('|') &&
+        cells(lines[i + 1]).length === head.length
+      )
+        rows.push(cells(lines[++i]))
+      blocks.push(
+        <div key={k} className="dk-answer-grid" tabIndex={0}>
+          <table>
+            <thead>
+              <tr>
+                {head.map((c, j) => (
+                  <th key={j}>{inline(c)}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, j) => (
+                <tr key={j}>
+                  {row.map((c, h) => (
+                    <td key={h}>{inline(c)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>,
+      )
+    } else if (/^#{1,5} /.test(line))
+      blocks.push(<h3 key={k}>{inline(line.replace(/^#+ /, ''))}</h3>)
+    else if (/^[-*] \[[ xX]\] /.test(line))
+      blocks.push(
+        <div className="dk-check" key={k}>
+          {line[3] === ' ' ? <Square /> : <CheckSquare />}
+          <span>{inline(line.slice(6))}</span>
+        </div>,
+      )
+    else if (/^[-*] /.test(line))
+      blocks.push(
+        <div className="dk-check" key={k}>
+          •<span>{inline(line.slice(2))}</span>
+        </div>,
+      )
+    else
+      blocks.push(
+        line ? (
+          <div key={k}>{inline(line)}</div>
+        ) : (
+          <div key={k} className="dk-break" />
+        ),
+      )
+  }
+  return (
+    <div className="dk-answer">
+      {blocks}
+      {[...links].slice(0, 3).map(([href, { host, label }]) => (
+        <a
+          className="dk-bookmark"
+          key={href}
+          href={href}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          <Globe />
+          <span>
+            <strong>{label}</strong>
+            <small>{host}</small>
+          </span>
+          <ArrowUpRight />
+        </a>
+      ))}
+    </div>
+  )
+}
+
+const labels = {
+  orx: 'Replay',
+  commons: 'Catalog',
+  lens: 'Personal reviewer',
+  librarian: 'Library',
+  eerie: 'EERIE',
+  evidence: 'Evidence',
+}
+export function LiveReply({ active, stream, paused, children }) {
+  const frame = stream?.id === active.id ? stream : null
+  return (
+    <div className="dk-reply dk-live" role="status" aria-live="off">
+      <div className="dk-progress">
+        <LoaderCircle />
+        <span aria-live="polite">
+          {active.goalId && 'Step ' + active.step + ' of 3 · '}
+          {active.state === 'QUEUED'
+            ? paused
+              ? 'Queue paused'
+              : 'Queued for OpenCode…'
+            : frame?.stage || 'Indra is working…'}
+        </span>
+        {children}
+      </div>
+      {!!frame?.agents?.length && (
+        <div className="dk-reviewers">
+          {frame.agents.map((a) => (
+            <span key={a}>{labels[a] || a}</span>
+          ))}
+        </div>
+      )}
+      {frame?.text && <div dir="auto">{frame.text}</div>}
+    </div>
+  )
+}

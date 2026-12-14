@@ -309,13 +309,21 @@ export function federation({
       )
     )
   }
-  function chat({ id, text, sourceId, capability, lookup = false }) {
+  function chat({
+    id,
+    text,
+    sourceId,
+    capability,
+    background = false,
+    lookup = false,
+  }) {
     const question = textOf(text, 1200)
     const t = id
       ? thread(id)
       : create(question.replace(/\s+/g, ' ').slice(0, 90), capability)
     let proposal, search
     if (
+      background ||
       lookup ||
       wantsSources(question) ||
       (/\bR\d+\b/i.test(question) && !/\b(simplify|rewrite)\b/i.test(question))

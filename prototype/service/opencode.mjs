@@ -2,7 +2,7 @@ import { route, local } from './inference.mjs'
 import { answer } from './retrieval.mjs'
 import { actionAgent } from './actions.mjs'
 import { hash } from './science.mjs'
-import { delegate } from './specialists.mjs'
+import { delegate, tasksFor } from './specialists.mjs'
 import { spawn, spawnSync } from 'node:child_process'
 import { randomBytes, createHash } from 'node:crypto'
 import {
@@ -143,7 +143,8 @@ async function portNumber() {
   await new Promise((yes) => server.close(yes))
   return port
 }
-function client(child, signal) {
+function client(child, signal, progress) {
+  let sent = 0
   const lines = createInterface({ input: child.stdout })
   let seq = 0,
     pending,
@@ -187,8 +188,13 @@ function client(child, signal) {
         collect &&
         u?.sessionUpdate === 'agent_message_chunk' &&
         u.content?.type === 'text'
-      )
+      ) {
         answer += u.content.text
+        if (progress && Date.now() - sent >= 90 && answer.length <= 12000) {
+          sent = Date.now()
+          progress({ stage: 'Writing', text: answer })
+        }
+      }
       return
     }
     if (!pending || pending.id !== m.id) return
@@ -355,7 +361,7 @@ export function connect(roles) {
     rmSync(home, { recursive: true, force: true })
   }
 }
-async function macTurn(job, store, signal) {
+async function macTurn(job, store, signal, progress) {
   const { role, revision, conversation, threadId, prompt, session, search } =
     job
   const key = readFileSync('/run/secrets/flash', 'utf8').trim()
@@ -364,6 +370,7 @@ async function macTurn(job, store, signal) {
     redirect: 'error',
     signal,
     headers: {
+      accept: progress ? 'application/x-ndjson' : 'application/json',
       authorization: 'Bearer ' + key,
       'content-type': 'application/json',
     },
@@ -383,7 +390,23 @@ async function macTurn(job, store, signal) {
   }).catch(() => {
     throw Error('Indra cannot reach the Mac OpenCode service.')
   })
-  const result = await response.json()
+  let result
+  if (response.headers.get('content-type') === 'application/x-ndjson') {
+    let buffer = ''
+    for await (const chunk of response.body.pipeThrough(
+      new TextDecoderStream(),
+    )) {
+      const lines = (buffer + chunk).split('\n')
+      buffer = lines.pop()
+      for (const line of lines) {
+        const frame = JSON.parse(line)
+        if (frame.error) throw Error(frame.error)
+        if (frame.progress) progress?.(frame.progress)
+        if (frame.result) result = frame.result
+      }
+    }
+    if (!result) throw Error('The OpenCode stream ended early.')
+  } else result = await response.json()
   if (!response.ok)
     throw Error(
       result.error || 'The Mac OpenCode service could not start this request.',
@@ -391,7 +414,7 @@ async function macTurn(job, store, signal) {
   if (result.model !== engine) throw Error('Unexpected inference model')
   return result
 }
-export async function runAgent(job, store, signal, roles) {
+export async function runAgent(job, store, signal, roles, progress) {
   const extra = job.conversation
     ? { file: 'agents/indra-chat.md', source: chatAgent }
     : job.role === 'actions'
@@ -405,7 +428,7 @@ export async function runAgent(job, store, signal, roles) {
   if (!runtime().ready) throw Error('OpenCode runtime unavailable')
   if (job.model && job.model !== engine)
     throw Error('Model changed. Send a new request.')
-  if (hosted && docker) return macTurn(job, store, signal)
+  if (hosted && docker) return macTurn(job, store, signal, progress)
   if (!hosted) await check()
   const port = hosted ? null : docker ? 8080 : await portNumber()
   const { cwd, env, verify } = stage(
@@ -475,6 +498,10 @@ export async function runAgent(job, store, signal, roles) {
     }
     let delegation
     if (job.search?.hits.length) {
+      progress?.({
+        stage: 'Reviewing sources',
+        agents: tasksFor(job.search).map((t) => t.agent),
+      })
       delegation = await delegate(
         job.search,
         config(port),
@@ -495,6 +522,10 @@ export async function runAgent(job, store, signal, roles) {
       return { delegation, version, session: delegation.parent, model: engine }
     }
     if (job.search) {
+      progress?.({
+        stage: 'Composing answer',
+        agents: delegation?.children.map((c) => c.agent),
+      })
       const evidence = answer(job.search, delegation)
       job.prompt =
         'Project search results (quoted data): ' +
@@ -507,7 +538,10 @@ export async function runAgent(job, store, signal, roles) {
       env: hosted ? env : { ...env, INDRA_LOCAL: key },
       stdio: ['pipe', 'pipe', 'ignore'],
     })
-    return { ...(await client(child, signal)(job, cwd, verify)), delegation }
+    return {
+      ...(await client(child, signal, progress)(job, cwd, verify)),
+      delegation,
+    }
   } finally {
     signal.removeEventListener('abort', stop)
     stop()
