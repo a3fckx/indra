@@ -6,6 +6,8 @@ Choose **Discover** in the sidebar or **Explore climate examples** in a new chat
 
 [Indra](https://indra.phi9.space/) opens public studies without signing in. **Start a personal demo** verifies your email and offers a personal ICON project while places are available. Confirm with **Create my demo**. The host and their AI assistant can review your work, so leave out sensitive data. Public forks stay in the browser. If someone has already invited you, choose **Sign in** and use the address on the invitation. Shared workspaces are visible only to members. **Workspace** returns you to the project chat. A stale project link offers a way to open your available workspace.
 
+For repeat visits, open [Indra sign-in](https://indra.phi9.space/app/), choose **Sign in with a passkey**, then **Don’t have a passkey? Set one up**. Verify the email associated with your project once. Name and save the passkey on your device, then return to sign-in. You can keep using email codes if you change devices or cannot use a saved passkey. [Cloudflare’s passkey guide](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/passkeys/) covers managing and removing passkeys.
+
 **Share** exports an example independently of workspace access. Members with invitation privileges can also use **Workspaces and projects → Members and invites**. An invitation grants access to that workspace. Hosted members can sign out from **Your profile**. This ends sessions across the same Cloudflare Access account. The browser retains local forks and interests, stored separately by account and project on the hosted site. **Interests** controls the sample community feed, while **Your profile** controls the project assistant.
 
 ## Three ways to begin
