@@ -556,6 +556,7 @@ export function workspace(path, executor, options = {}) {
     path,
     executor,
     workspaceId: options.workspaceId,
+    directoryFor: options.directoryFor,
     consentFor: options.consentFor,
     canRun: options.canRun,
   });

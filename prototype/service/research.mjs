@@ -2,6 +2,7 @@ import { publicSearch, publicResults } from './public-search.mjs'
 import { pythonService, declinePython } from './python.mjs'
 import { offeredSelection } from './figure-agent.mjs'
 import { chooseTool, toolPrompt, toolText } from './chat-tools.mjs'
+import { inspectionPrompt, workspaceDiscovery } from './workspace-discovery.mjs'
 import { runFigure, figureData } from './graph.mjs'
 import { checkSource } from './figure-sources.mjs'
 import { deflateSync, inflateSync } from 'node:zlib'
@@ -115,6 +116,7 @@ export function research({
   workspaceId,
   consentFor,
   searchResearch,
+  directoryFor,
   canRun = () => true,
 }) {
   const python = pythonService({
@@ -556,10 +558,33 @@ export function research({
       if (job.tools) {
         if (request.search?.hits?.length)
           request.search = planTeam(state(), job, request.search)
-        const prompt = request.prompt + '\n' + toolPrompt(job)
+        const user = job.requestedBy
+        const discovery = () => {
+          if (!user) return
+          const view = directoryFor?.(user)
+          if (!canRun(user) || (directoryFor && !view))
+            throw Error('Project access ended')
+          return workspaceDiscovery({
+            db: state(),
+            job,
+            view,
+            roles: release.roles,
+            python: pythonEnabled(user),
+            online: publicEnabled(user),
+          })
+        }
+        const context = discovery()
+        let prompt = [request.prompt, context?.summary, toolPrompt(job)]
+          .filter(Boolean)
+          .join('\n')
+        let inspected = false
         const select = async (prompt) => {
           const response = await dispatch(
-            { ...request, prompt },
+            {
+              ...request,
+              prompt,
+              ...(inspected && { session: null, search: undefined }),
+            },
             path,
             signal,
             release.roles,
@@ -570,7 +595,7 @@ export function research({
           if (job?.state !== 'RUNNING') throw Error('Chat cancelled')
           if (job.requestedBy && !canRun(job.requestedBy))
             throw Error('Project access ended')
-          return response
+          return inspected ? { ...response, session: null } : response
         }
         let evidence = ''
         if (job.figureProposal?.inventory) {
@@ -587,7 +612,41 @@ export function research({
           job.evidence = [checked.source]
         }
 
-        decision = await select(prompt + evidence)
+        const guide = context && !job.fileIssue ? '\n' + context.guide : ''
+        decision = await select(prompt + guide + evidence)
+        if (guide && decision.text?.trim().startsWith('INSPECT_WORKSPACE ')) {
+          const current = discovery()
+          const details = current.inspect(decision.text)
+          if (details) {
+            progress({ stage: 'Checking workspace capabilities' })
+            // Never store the inventory in a chat, reusable session or tool
+            // arguments. Keep existing evidence without rerunning specialists.
+            const quotes = request.search?.hits?.length
+              ? answer(request.search, decision.delegation).text.slice(0, 3000)
+              : undefined
+            const history = request.session
+              ? thread(job.threadId)
+                  .messages.slice(-7, -1)
+                  .map((m) => [m.actor, m.text.slice(0, 500)])
+              : undefined
+            inspected = true
+            prompt = inspectionPrompt(
+              [request.prompt, current.summary, toolPrompt(job), evidence].join(
+                '\n',
+              ),
+              job.request,
+              details,
+              history,
+              quotes,
+            )
+            const next = await select(prompt)
+            decision = {
+              ...next,
+              delegation: decision.delegation,
+              usage: addUsage(decision.usage, next.usage),
+            }
+          }
+        }
         let action = chooseTool(job, decision.text || '')
         if (action?.issue) {
           const commands = Object.keys(job.tools).filter(
@@ -680,6 +739,7 @@ export function research({
               job.pythonPlan = true
               job.acquire = true
               break
+            case 'RUN_FILE':
             case 'RUN_PYTHON':
               job.pythonPlan = true
               delete job.recipe

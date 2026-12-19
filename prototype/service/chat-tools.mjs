@@ -277,6 +277,19 @@ export function candidates({
   if (figure?.plan) tools.RUN_FIGURE = figure
   if (analysis?.code) tools.RUN_FIGURE = analysis
   if (canPython && !restricted) tools.RUN_PYTHON = data
+  // A follow-up can reference the one CSV identified in the preceding
+  // answer. Never infer a selection from another researcher or a catalogue.
+  if (
+    tools.RUN_PYTHON &&
+    sameTurn &&
+    !figure &&
+    !Object.keys(data).length &&
+    lastReply
+  ) {
+    const csv = (db.sources || []).filter((f) => /\.csv$/i.test(f.title))
+    if (csv.length === 1 && lastReply.text.includes(csv[0].title))
+      tools.RUN_FILE = { inputFile: csv[0].id, title: csv[0].title }
+  }
   if (canCompute && !canPython && !restricted && !figure) tools.GRID = true
   return {
     tools,
@@ -326,6 +339,10 @@ export function toolPrompt(job) {
     tools.RUN_DATASET &&
       'Prefer RUN_DATASET for this request unless additional statistics or styling are needed. It fetches, validates and produces this result directly: ' +
         JSON.stringify(tools.RUN_DATASET),
+    tools.RUN_FILE &&
+      'For a requested calculation referring to the previously identified project file, use RUN_FILE. It runs offline Python with this CSV selected: ' +
+        JSON.stringify(tools.RUN_FILE.title) +
+        '. For other calculations use the relevant tool without this file.',
     tools.RUN_PYTHON &&
       'RUN_PYTHON writes and runs a custom offline Python analysis, including plots, statistics and revisions. Use it for any requested calculation or plot without an exact registered match, including any added statistic, style change, or follow-up. It supports the built-in NCEP/NCAR, ERA5 temperature, ICON and NextGEMS snapshots as well as the following inputs. Use only available data. ' +
         (tools.RUN_PYTHON.acquire
@@ -363,6 +380,7 @@ export function toolPrompt(job) {
 }
 
 const commands = [
+  'RUN_FILE',
   'RUN_PYTHON',
   'RUN_FIGURE',
   'RUN_DATASET',
@@ -376,9 +394,13 @@ export function toolText(text, streaming = false) {
   const token = text.trim().toUpperCase()
   return (
     (streaming && commands.some((c) => c.startsWith(token))) ||
+    (streaming && 'INSPECT_WORKSPACE'.startsWith(token)) ||
+    /\bINSPECT_WORKSPACE\b/i.test(text) ||
     gridDirective(text) ||
     /^\s*PANEL\s+R\d+/i.test(text) ||
-    /\b(?:RUN_(?:PYTHON|FIGURE|DATASET|STUDY|SEARCH)|PROPOSE_RUN)\b/i.test(text)
+    /\b(?:RUN_(?:PYTHON|FILE|FIGURE|DATASET|STUDY|SEARCH)|PROPOSE_RUN)\b/i.test(
+      text,
+    )
   )
 }
 
@@ -405,7 +427,9 @@ export function chooseTool(job, text) {
     !['GRID', 'PANEL'].includes(name) &&
     Object.hasOwn(job.tools, name)
   )
-    return { name, input: job.tools[name] }
+    return name === 'RUN_FILE'
+      ? { name, input: { inputFile: job.tools.RUN_FILE.inputFile } }
+      : { name, input: job.tools[name] }
   if (toolText(text))
     return { issue: 'No matching tool call was authorized for this selection.' }
 }

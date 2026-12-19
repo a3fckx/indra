@@ -44,7 +44,7 @@ const points = {
   chennai: [13.08, 80.27],
   kolkata: [22.57, 88.36],
 }
-const hosts = [
+export const csvHosts = [
   'raw.githubusercontent.com',
   'zenodo.org',
   'data.nasa.gov',
@@ -85,7 +85,7 @@ export function datasetIntent(value) {
         url.password ||
         url.search ||
         url.hash ||
-        !hosts.includes(url.hostname) ||
+        !csvHosts.includes(url.hostname) ||
         !/^\/[a-zA-Z0-9_./~%-]+\.csv$/i.test(url.pathname) ||
         /%(?!20)/i.test(url.pathname) ||
         (url.hostname === 'zenodo.org' &&

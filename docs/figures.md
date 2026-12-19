@@ -8,6 +8,14 @@ Ask in your own words. For example, “How variable was annual rainfall over Ind
 
 Connected chat asks the agent before a public search, import, calculation, study or experiment proposal. The server limits downloads to the public destination selected by your request and checks the data before analysis. A proposed experiment still needs your approval. Explicit study commands, manually run cells and scheduled measurements retain their own execution controls.
 
+## Check your workspace
+
+Ask “Which project am I in, what files are here and what can I run?” The agent gets the active project and enabled services each turn. It can inspect project uploads, nearby project names for navigation, registered capabilities, climate data and schemas, plugin status, and your recent work. Inspection reads local metadata and can add one model round trip. It runs no calculations or public requests by itself.
+
+Recent work covers up to ten of your turns in this chat and other chats allowed by your recall and archive settings. A requested chart counts only when a saved output exists. File listings show up to twenty recent sources. If the project has one CSV and the agent identifies it, you can refer to that file in your next calculation. Name the files when there are several.
+
+Project chats are shared. Inspection excludes other workspaces, private plugin names in shared projects, member lists and credentials. The catalogue describes available records. Only the listed snapshots, selected project inputs and successful imports supply values for analysis. Configured tools can still fail if a worker or provider is unavailable.
+
 ## Working with a grid
 
 1. Ask “Plot zonal mean precipitation for 1961–1990 and 1991–2020”.

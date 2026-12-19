@@ -59,6 +59,7 @@ function syncProjects() {
       consentFor: registry.consentFor,
       reserveTurn: (login) => reserveTurn(sessions, login),
       canRun: (user) => !!registry.view(user, id),
+      directoryFor: (user) => registry.view(user, id),
       canApprovePlugin: (user) => {
         const space = registry
           .view(user, id)
