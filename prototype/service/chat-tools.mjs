@@ -1,4 +1,5 @@
 import { offerDomain } from './domain-plugins.mjs'
+import { workflowSource } from './project-workflow.mjs'
 // Compile possible inputs. Nothing in this module runs code, sends a
 // request, or writes to the project. Only a later agent choice can do so.
 import { modelRequest, inventory } from './climate/analysis.mjs'
@@ -282,6 +283,10 @@ export function candidates({
   if (figure?.plan) tools.RUN_FIGURE = figure
   if (analysis?.code) tools.RUN_FIGURE = analysis
   if (canPython && !restricted) tools.RUN_PYTHON = data
+  if (canPython && !resume) {
+    const source = workflowSource(previous, t.id, user, question)
+    if (source) tools.PREPARE_WORKFLOW = source
+  }
   // A follow-up can reference the one CSV identified in the preceding
   // answer. Never infer a selection from another researcher or a catalogue.
   if (
@@ -341,6 +346,10 @@ export function toolPrompt(job) {
     tools.RUN_SEARCH &&
       'RUN_SEARCH looks up the requested public catalogue metadata: ' +
         JSON.stringify(tools.RUN_SEARCH),
+    tools.PREPARE_WORKFLOW &&
+      'Use PREPARE_WORKFLOW when asked to turn the existing result ' +
+        tools.PREPARE_WORKFLOW.id +
+        ' into a reusable workflow or plugin, package reproducible artifacts or share the analysis in this project. It replays the saved cell in isolation and creates a project-only download and link. It cannot invite anyone, publish or message others. Never use for a question about capabilities, a new analysis or a private draft.',
     tools.RUN_PLUGIN &&
       'Use RUN_PLUGIN for this explicit import and analysis when the exact selection matches. The result includes a saved table and editable Python. ' +
         tools.RUN_PLUGIN.operation +
@@ -390,6 +399,7 @@ export function toolPrompt(job) {
 }
 
 const commands = [
+  'PREPARE_WORKFLOW',
   'RUN_PLUGIN',
   'RUN_FILE',
   'RUN_PYTHON',
@@ -407,6 +417,7 @@ export function toolText(text, streaming = false) {
     (streaming && commands.some((c) => c.startsWith(token))) ||
     (streaming && 'INSPECT_WORKSPACE'.startsWith(token)) ||
     /\bINSPECT_WORKSPACE\b/i.test(text) ||
+    /\bPREPARE_WORKFLOW\b/i.test(text) ||
     gridDirective(text) ||
     /^\s*PANEL\s+R\d+/i.test(text) ||
     /\b(?:RUN_(?:PLUGIN|PYTHON|FILE|FIGURE|DATASET|STUDY|SEARCH)|PROPOSE_RUN)\b/i.test(

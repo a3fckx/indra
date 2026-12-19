@@ -111,6 +111,8 @@ export function workspaceDiscovery({ db, job, view, python, online, roles }) {
     sources: sources.length,
     notebookNotes: db.journal?.length || 0,
     projectRecall: recall,
+    workflowSharing:
+      'Plugins → Shared lists verified workflows in this project. A researcher can ask to package their saved Python result or rendered figure in this chat. Only a successful clean replay creates a project link and offline ZIP. No external delivery or membership changes.',
     python,
     publicSearch: online,
     domainPlugins: providers.map((p) => ({
@@ -198,6 +200,16 @@ export function workspaceDiscovery({ db, job, view, python, online, roles }) {
       const plugins = pluginLibrary(() => db, user)
       const manifest = ({ name, status }) => ({ name, status })
       return {
+        projectWorkflows: sample(
+          db.turns
+            .filter((t) => t.state === 'COMPLETE' && t.workflow)
+            .reverse()
+            .map(({ id, workflow }) => ({
+              id,
+              title: short(workflow.title),
+              source: workflow.source,
+            })),
+        ),
         domainPlugins: plugins.domains.map(
           ({ name, status, capabilities, permissions }) => ({
             name,

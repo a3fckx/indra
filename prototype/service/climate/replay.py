@@ -4,6 +4,20 @@ import hashlib
 import json
 import os
 import runpy
+import ast
+from contextlib import redirect_stdout, redirect_stderr
+from io import StringIO
+
+os.chdir(Path(__file__).resolve().parent)
+workflow = None
+if Path("workflow.json").exists():
+    workflow = json.loads(Path("workflow.json").read_text())
+    if workflow["version"] != "indra.workflow/1":
+        raise ValueError("Unsupported workflow version")
+    for name, expected in workflow["checksums"].items():
+        path = Path(name).resolve()
+        if not path.is_relative_to(Path.cwd()) or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            raise ValueError(f"Changed workflow file {name}")
 
 import matplotlib
 matplotlib.use("Agg")
@@ -13,7 +27,6 @@ import pandas as pd
 import xarray as xr
 from climate_data import rain, mpi, ifs, eerie, nextgems, era5, coasts
 
-os.chdir(Path(__file__).resolve().parent)
 for line in Path("inputs.sha256").read_text().splitlines():
     digest, name = line.split("  ")
     if hashlib.sha256((Path("inputs") / name).read_bytes()).hexdigest() != digest:
@@ -29,8 +42,31 @@ if Path("dataset.json").exists():
         raise ValueError("Dataset differs from the saved snapshot")
 if record["csv"]:
     data = pd.read_csv(record["csv"])
-runpy.run_path("analysis.py", run_name="__main__", init_globals=globals())
+if workflow:
+    # Match the kernel's final expression display and bounded output.
+    tree = ast.parse(Path("analysis.py").read_text(), filename="cell.py")
+    last = tree.body.pop().value if tree.body and isinstance(tree.body[-1], ast.Expr) else None
+    scope = dict(__name__="__main__", np=np, pd=pd, xr=xr, plt=plt, rain=rain, mpi=mpi,
+                 ifs=ifs, eerie=eerie, nextgems=nextgems, era5=era5, coasts=coasts)
+    if record["csv"]:
+        scope["data"] = data
+    log = StringIO()
+    with redirect_stdout(log), redirect_stderr(log):
+        exec(compile(tree, "cell.py", "exec"), scope)
+        if last is not None:
+            value = eval(compile(ast.Expression(last), "cell.py", "eval"), scope)
+            if value is not None and not plt.get_fignums():
+                print(repr(value)[:3000])
+    print(log.getvalue()[:6000], end="")
+    if log.getvalue()[:6000] != record["output"] or len(plt.get_fignums()) != workflow["plots"]:
+        raise ValueError("Replay text or figure count differs from the saved run")
+else:
+    runpy.run_path("analysis.py", run_name="__main__", init_globals=globals())
 for i, n in enumerate(plt.get_fignums(), 1):
     fig = plt.figure(n)
     fig.savefig(f"replay-{i}.png", dpi=120, bbox_inches="tight")
+    if workflow and Path(f"replay-{i}.png").read_bytes() != Path(f"original-{i}.png").read_bytes():
+        raise ValueError(f"Figure {i} differs from the saved PNG. Check dependencies and fonts.")
     fig.savefig(f"replay-{i}.pdf", dpi=300, bbox_inches="tight")
+if workflow:
+    print("Verified workflow inputs, saved text and PNGs.")

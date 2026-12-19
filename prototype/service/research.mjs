@@ -1,4 +1,5 @@
 import { checkDomain } from './domain-plugins.mjs'
+import { prepareWorkflow } from './project-workflow.mjs'
 import { publicSearch, publicResults } from './public-search.mjs'
 import { pythonService, declinePython } from './python.mjs'
 import { offeredSelection } from './figure-agent.mjs'
@@ -685,6 +686,33 @@ export function research({
           delete request.search
           request.session = null
           switch (name) {
+            case 'PREPARE_WORKFLOW':
+              progress({
+                stage: 'Replaying the saved analysis in a fresh session',
+              })
+              result = await prepareWorkflow({
+                path,
+                job,
+                input,
+                turns: () => state().turns,
+                artifact: python.artifact,
+                kernel,
+                signal,
+                check: () => {
+                  signal.throwIfAborted()
+                  if (
+                    !canRun(user) ||
+                    !pythonEnabled(user) ||
+                    job.goalId ||
+                    job.automatic ||
+                    !state().turns.some(
+                      (t) => t.id === job.id && t.state === 'RUNNING',
+                    )
+                  )
+                    throw Error('Workflow replay unavailable.')
+                },
+              })
+              break
             case 'PANEL': {
               const run = records(thread(job.threadId)).find(
                 (r) => r.id === input.id,
@@ -1120,6 +1148,10 @@ export function research({
       let live = state().turns.find((x) => x.id === job.id)
       if (live.state !== 'RUNNING') return
       if (signal.aborted) throw Error('Indra turn timed out')
+      if (result.workflow && job.selectedTool === 'PREPARE_WORKFLOW') {
+        live.workflow = result.workflow
+        live.evidence = [result.workflow.artifact, result.workflow.digest]
+      }
       if (result.python) {
         live.python = result.python
         live.evidence = [result.python.digest]

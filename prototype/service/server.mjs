@@ -1,4 +1,5 @@
 import { pythonBundle } from './climate/bundle.mjs'
+import { workflowDownload } from './project-workflow.mjs'
 import { calculateGrid } from './grid.mjs'
 import { researchProfiles } from './research-profile.mjs'
 import { publicRuns } from './public-runs.mjs'
@@ -90,6 +91,7 @@ function syncProjects() {
       }
     }
     sessions.set(id, {
+      path,
       profiles: researchProfiles(path + '.researchers.json'),
       demo: options.demo,
       models,
@@ -223,6 +225,27 @@ const serve = async (req, res, remote = false, guest = null) => {
           { error: 'Public GEMS metadata unavailable. Try again later.' },
           503,
         )
+      }
+    }
+    if (
+      req.method === 'GET' &&
+      /^\/workflow\/A\d+\/[a-f0-9]{64}$/.test(pathname)
+    ) {
+      const [, , id, digest] = pathname.split('/')
+      try {
+        const zip = workflowDownload(
+          db,
+          sessions.get(context.active).path,
+          id,
+          digest,
+        )
+        res.setHeader(
+          'Content-Disposition',
+          'attachment; filename="indra-workflow-' + id + '.zip"',
+        )
+        return send(zip, 200, 'application/zip')
+      } catch {
+        return send('Workflow unavailable for this project or version', 404)
       }
     }
     if (req.method === 'GET' && /^\/python-bundle\/A\d+$/.test(pathname)) {

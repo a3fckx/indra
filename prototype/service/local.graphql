@@ -111,6 +111,7 @@ extend type Mutation {
   runPython(id: ID, reuse: ID, source: ID, file: ID, code: String!, reset: Boolean, key: ID!): JSON!
 }
 type AgentTurn {
+  workflow: JSON
   python: JSON
   pythonPlan: Boolean
   inputTurn: ID

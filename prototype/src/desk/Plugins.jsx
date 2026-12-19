@@ -2,6 +2,7 @@ import { useQuery } from './useQuery.mjs'
 import { domainPrompt, domainIntent } from '../../service/domain-intent.mjs'
 import { Segments } from './Widgets.jsx'
 import { mutate } from '../client.mjs'
+import { scoped } from '../scope.mjs'
 import { download } from './download.mjs'
 import React, { useState } from 'react'
 import { ArrowUpRight, Download, Plus, Puzzle } from 'lucide-react'
@@ -195,8 +196,10 @@ function AddLocal({ workspace, reload }) {
   )
 }
 
-function DomainExample({ plugin, draftPlot, busy }) {
-  const [values, setValues] = useState(plugin.fields.map((f) => f.value))
+function DomainExample({ plugin, draftPlot, busy, initial }) {
+  const [values, setValues] = useState(
+    initial || plugin.fields.map((f) => f.value),
+  )
   const prompt = domainPrompt(plugin, values)
   const proposed = domainIntent(prompt)
   const valid = proposed?.id === plugin.id
@@ -247,13 +250,127 @@ function DomainExample({ plugin, draftPlot, busy }) {
   )
 }
 
+export function WorkflowCard({ ctx, turn, domains, draftPlot }) {
+  const { data, navigate } = ctx
+  const { workflow: w, id, threadId } = turn
+  const [notice, say] = useState('')
+  const provider = domains?.find(
+    (p) => p.id === w.domain && p.digest === w.provider,
+  )
+  const route = 'desk/chat/' + threadId + '/' + id
+  async function copyLink() {
+    const scope = data.scope
+    const space = scope.workspaces?.find((s) =>
+      s.projects.some((p) => p.id === scope.active),
+    )
+    const origin = space?.browserOrigin || scope.shareOrigin
+    const url = new URL(
+      origin ? origin + '/' : location.pathname,
+      location.origin,
+    )
+    url.searchParams.set('project', scope.active)
+    url.hash = route
+    try {
+      await navigator.clipboard.writeText(url.href)
+      say('Project link copied. Members need access to this project.')
+    } catch {
+      say(url.href)
+    }
+  }
+  return (
+    <article className="dk-plugin" data-id={id} data-workflow={id}>
+      <div className="dk-plugin-head">
+        <strong>{w.title}</strong>
+        <span className="dk-plugin-state" data-state="READY">
+          Replay matched
+        </span>
+      </div>
+      <small className="dk-plugin-meta">
+        {w.source} · {turn.requestedBy} · Python 3.12 · {w.plots}{' '}
+        {w.plots === 1 ? 'figure' : 'figures'}
+      </small>
+      <details>
+        <summary>Code, inputs and verification</summary>
+        <p>
+          Includes the executed cell, offline climate library, pinned
+          dependencies, captured text and original figures. Review files before
+          sharing outside the project.
+        </p>
+        {!!w.files.length && <p>Attached inputs · {w.files.join(', ')}</p>}
+        <p>
+          Compare the ZIP checksum before extracting. Review the scripts and
+          follow README.txt to run the checks.
+        </p>
+        <small>
+          ZIP SHA-256 · <code>{w.digest}</code>
+        </small>
+      </details>
+      <div className="dk-plot-links">
+        <a
+          className="dk-link"
+          href={scoped('/workflow/' + id + '/' + w.digest)}
+          download
+        >
+          <Download /> Workflow ZIP
+        </a>
+        <button type="button" className="dk-link" onClick={copyLink}>
+          Copy project link
+        </button>
+        <button
+          type="button"
+          className="dk-link"
+          onClick={() => navigate('desk/data/' + w.source)}
+        >
+          View code
+        </button>
+        {domains ? (
+          <button
+            type="button"
+            className="dk-link"
+            onClick={() => navigate(route)}
+          >
+            Source chat
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="dk-link"
+            onClick={() => navigate('desk/plugins/' + id)}
+          >
+            Open workflow
+          </button>
+        )}
+      </div>
+      {notice && <small role="status">{notice}</small>}
+      {provider &&
+        (provider.status === 'ENABLED' &&
+        data.pythonEnabled &&
+        data.publicSearchEnabled ? (
+          <details>
+            <summary>Try different inputs</summary>
+            <DomainExample
+              plugin={provider}
+              initial={w.parameters}
+              draftPlot={draftPlot}
+            />
+          </details>
+        ) : (
+          <small>
+            Enable {provider.name}, Python and public imports for new inputs.
+          </small>
+        ))}
+    </article>
+  )
+}
+
 export function Plugins({ ctx, label: scopeLabel, draftPlot }) {
   const { data, preview } = ctx
   const workspace = data.scope?.workspaces?.find((w) =>
     w.projects.some((p) => p.id === data.scope.active),
   )
   const workspaceName = workspace?.name || 'your workspace'
-  const [tab, choose] = useState('installed')
+  const target = ctx.page?.split('/')[2]
+  const [tab, choose] = useState(target ? 'shared' : 'installed')
   const [revision, bump] = useState(0)
   const [busy, lock] = useState('')
   const [error, fail] = useState('')
@@ -281,6 +398,16 @@ export function Plugins({ ctx, label: scopeLabel, draftPlot }) {
   const domains = library?.domains || []
   const local = library?.local || []
   const shared = library?.shared || []
+  const displayed = new Set()
+  const workflows = data.turns
+    .filter((t) => t.state === 'COMPLETE' && t.workflow)
+    .reverse()
+    .sort((a, b) => Number(b.id === target) - Number(a.id === target))
+    .filter(({ workflow }) => {
+      if (displayed.has(workflow.digest)) return false
+      displayed.add(workflow.digest)
+      return true
+    })
   const enabled = local.filter((plugin) => plugin.status === 'ENABLED')
   const sharedMine = (id) => shared.some((plugin) => plugin.id === id)
   const installedShared = (plugin) =>
@@ -531,14 +658,26 @@ export function Plugins({ ctx, label: scopeLabel, draftPlot }) {
       )}
       {tab === 'shared' && (
         <>
+          <h2>Project workflows</h2>
+          <p>
+            Ask Indra to share a saved analysis. It checks the result in a fresh
+            Python session first. Links work for project members.
+          </p>
+          {workflows.map((turn) => (
+            <WorkflowCard
+              key={turn.id}
+              {...{ ctx, turn, domains, draftPlot }}
+            />
+          ))}
+          <h2>Plugin descriptions</h2>
           <p>
             Shared with {workspaceName}. A workspace owner approves a member's
             share before other members can add it to a project.
           </p>
           {!shared.length && (
             <p className="dk-plugin-empty">
-              Nothing is shared in {workspaceName} yet. Enable a local plugin
-              and choose Share.
+              No plugin descriptions in {workspaceName} yet. Enable a local
+              plugin and choose Share.
             </p>
           )}
           {shared.map((plugin) => {

@@ -2,6 +2,7 @@ import { datasetIntent } from "../../service/dataset-intent.mjs";
 import { domainIntent } from "../../service/domain-intent.mjs";
 import { publicIntent } from "../../service/public-intent.mjs";
 import { PythonResult } from "./PythonCell.jsx";
+import { WorkflowCard } from "./Plugins.jsx";
 import { ProjectHome } from "./ProjectHome.jsx";
 import { gridDirective, retryMap } from "../../service/grid-intent.mjs";
 import { Agents } from "./Agents.jsx";
@@ -1293,6 +1294,24 @@ export function Desk({ ctx, dark, toggleTheme }) {
                         )}
                       {turn?.figure && m.actor === "Indra" && (
                         <ClimateFigure turn={turn} navigate={navigate} />
+                      )}
+                      {!preview && m.actor === "Indra" && turn?.state === "COMPLETE" && (
+                        turn.workflow ? (
+                          <WorkflowCard ctx={ctx} turn={turn} />
+                        ) : data.pythonEnabled && turn.requestedBy === data.scope.user &&
+                          (turn.figure?.render || (turn.python && !turn.python.failed)) && (
+                          <button
+                            type="button"
+                            className="dk-link"
+                            disabled={busy || !!active || !!text.trim()}
+                            onClick={() => {
+                              type("Package " + turn.id + " as a reproducible workflow and share it with this project.");
+                              field.current?.focus();
+                            }}
+                          >
+                            Prepare workflow <ArrowUpRight />
+                          </button>
+                        )
                       )}
                       {!preview && turn && (
                         <ReplyContext

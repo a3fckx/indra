@@ -6,6 +6,10 @@ import { climateHash, layoutHash, visualHash } from './analysis.mjs'
 // Ship the pinned offline helpers with this cell only. No chat history or
 // other project files are resolved while preparing a download.
 export function pythonBundle(record) {
+  return zipFiles(pythonFiles(record))
+}
+
+export function pythonFiles(record, workflow) {
   if (record.climateHash !== climateHash)
     throw Error('Input version unavailable')
   if (record.layoutHash && record.layoutHash !== layoutHash)
@@ -42,14 +46,29 @@ export function pythonBundle(record) {
     ),
     'README.txt': strToU8(
       [
+        ...(workflow
+          ? [
+              'Check the ZIP SHA-256 against the project. Review the scripts and inputs before running in an isolated environment.',
+            ]
+          : []),
         'Review analysis.py before running. Use a fresh Python 3.12 environment.',
         'python -m pip install -r requirements.txt',
         'python run.py',
+        ...(workflow
+          ? [
+              'workflow.json pins the source run and files. The replay compares captured text and PNGs byte for byte.',
+              'Rendering can vary with system libraries and fonts. Keep an unedited copy for verification.',
+            ]
+          : []),
         '',
         'The saved images are original-*.png. The replay writes replay-*.png and PDF.',
         'The inputs folder contains the offline climate library, including source metadata.',
         'analysis.py is the executed cell. run.py supplies the same helper names and checksums.',
-        'The download includes files supplied to this cell. Variables or files created by earlier cells may need to be recreated.',
+        ...(workflow
+          ? []
+          : [
+              'The download includes files supplied to this cell. Variables or files created by earlier cells may need to be recreated.',
+            ]),
         'Review any attached project CSVs before sharing.',
       ].join('\n'),
     ),
@@ -75,5 +94,21 @@ export function pythonBundle(record) {
   record.images.forEach((image, i) => {
     files['original-' + (i + 1) + '.png'] = Buffer.from(image, 'base64')
   })
-  return zipSync(files, { level: 0 })
+  if (workflow) {
+    const checksums = Object.fromEntries(
+      Object.entries(files).map(([name, body]) => [
+        name,
+        hash(Buffer.from(body)),
+      ]),
+    )
+    files['workflow.json'] = strToU8(
+      JSON.stringify({ ...workflow, checksums }, null, 2),
+    )
+  }
+  return files
+}
+
+export function zipFiles(files) {
+  // ZIP dates are local time. Use a fixed local date for stable downloads.
+  return zipSync(files, { level: 0, mtime: new Date(2000, 0, 1) })
 }
