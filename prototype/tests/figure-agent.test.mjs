@@ -1,10 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { workspace } from '../service/workspace.mjs'
-import { figureData } from '../service/figures.mjs'
-import { unavailableInput, offeredSelection } from '../service/figure-agent.mjs'
+import { offeredSelection } from '../service/figure-agent.mjs'
+import { loadTable, tableCatalog } from '../service/tables.mjs'
+import { chooseTool } from '../service/chat-tools.mjs'
+import { hash } from '../service/science.mjs'
+import { pathToFileURL } from 'node:url'
 
 const question =
   'Plot zonal mean precipitation for 1961–1990 and 1991–2020 using ERA5'
@@ -39,7 +42,7 @@ function project(model, options = {}, path) {
     assert.equal(turn.state, 'COMPLETE', turn.error)
     assert.doesNotMatch(
       [...frames, message.text].join(' '),
-      /RUN_(FIGURE|DATASET|SEARCH|STUDY|PYTHON)|PROPOSE_RUN|GRID\s*\{/,
+      /RUN_(TABLE|FIGURE|DATASET|SEARCH|STUDY|PYTHON)|PROPOSE_RUN|GRID\s*\{/,
     )
     return { ...turn, reply: message.text }
   }
@@ -52,33 +55,75 @@ function fixturePath(t) {
   return dir + '/workspace'
 }
 
-test('the original ERA5 question reaches the agent with audit evidence, then consent runs the original periods', async () => {
-  const { ask, calls } = project((job) =>
-    job.tools?.RUN_FIGURE ? 'RUN_FIGURE' : offer,
+test('the agent selects the ERA5 table and writes its own cell on the original turn', async (t) => {
+  const cells = []
+  const { ask, calls } = project(
+    (job) =>
+      job.pythonPlan
+        ? '```python\nprint(data.shape)\n```'
+        : 'RUN_TABLE era5-tp',
+    {
+      kernel: async (cell) => {
+        cells.push(cell)
+        return {
+          output: 'table loaded',
+          images: [],
+          error: '',
+          session: cell.key,
+          image: 'test',
+        }
+      },
+    },
+    fixturePath(t),
   )
-  const first = await ask(question)
-  assert.equal(first.reply, offer)
-  assert.equal(first.figure, undefined)
-  assert.equal(first.figureRequest.plan, undefined)
-  assert.equal(calls.length, 1)
-  assert.equal(calls[0].request, question)
-  assert.match(calls[0].prompt, /Earlier import audit/)
-  assert.match(calls[0].prompt, /207.*8640/)
-  assert.match(calls[0].prompt, /Copernicus/)
-  assert.equal(calls[0].measureOnly, undefined)
-  const next = await ask('yes', first.threadId)
-  assert.equal(calls.length, 2)
-  assert.equal(next.selectedTool, 'RUN_FIGURE')
-  assert.deepEqual(next.figure.plan.years, [1961, 1990, 1991, 2020])
-  assert.equal(next.figure.plan.field, 'prate')
-  assert.equal(next.figure.plan.view, 'profile')
-  assert.equal(figureData(next.figure).length, 94)
-  assert.match(
-    next.figure.title +
-      next.figure.methods +
-      JSON.stringify(next.figure.provenance),
-    /NCEP/,
+  const turn = await ask(question)
+  assert.equal(turn.selectedTool, 'RUN_TABLE')
+  assert.equal(cells.length, 1)
+  assert.match(calls[0].prompt, /ERA5 total precipitation/)
+  assert.doesNotMatch(calls[0].prompt, /Earlier import audit|excludedImport/)
+  assert.match(calls.at(-1).prompt, /equal-area HEALPix/)
+  assert.doesNotMatch(calls.at(-1).prompt, /rain\(\) returns/)
+  const { dataset, body } = loadTable(turn.table)
+  assert.equal(cells[0].files['dataset.csv'], body)
+  assert.ok(Number.isFinite(Date.parse(dataset.fetchedAt)))
+  assert.equal(dataset.rows, 3072)
+  assert.equal(dataset.columns.length, 62)
+  assert.deepEqual(
+    dataset.columns.slice(2),
+    Array.from({ length: 60 }, (_, i) => String(1961 + i)),
   )
+  assert.equal(dataset.checks.daily, 21915 * 12)
+  assert.equal(dataset.checks.monthly, 720 * 12)
+  assert.ok(
+    dataset.checks.dailyMax <= 0.05 && dataset.checks.monthlyMax <= 0.05,
+  )
+  assert.equal(turn.python.dataset, dataset.sha256)
+})
+
+test('a new table needs only reviewed metadata and bytes, and selection is pinned', (t) => {
+  const dir = fixturePath(t).replace(/workspace$/, '')
+  const body = 'sample,mass\nA,1.5\nB,3.0\n'
+  writeFileSync(dir + 'samples.csv', body)
+  writeFileSync(
+    dir + 'samples.json',
+    JSON.stringify({
+      label: 'Samples',
+      note: 'Mass per sample',
+      unit: 'g',
+      rows: 2,
+      sha256: hash(Buffer.from(body)),
+      url: 'https://example.org/samples',
+    }),
+  )
+  const catalog = tableCatalog(pathToFileURL(dir))
+  const job = { tools: { RUN_TABLE: catalog.availableTables() } }
+  const { input } = chooseTool(job, 'RUN_TABLE samples')
+  assert.equal(catalog.loadTable(input).body, body)
+  assert.ok(chooseTool(job, 'RUN_TABLE ../samples').issue)
+  assert.ok(chooseTool(job, 'RUN_TABLE era5-tp').issue)
+  assert.throws(() => catalog.loadTable({ ...input, digest: 'changed' }))
+  writeFileSync(dir + 'samples.csv', body + 'C,4\n')
+  assert.throws(() => tableCatalog(pathToFileURL(dir)), /checksum/)
 })
 
 test('agent can decline a proposed preset or call it, and another unsupported request gets an original answer', async () => {
@@ -176,16 +221,17 @@ test('a self-contained plot after a Python cell is independent of example wordin
   assert.deepEqual(next.figure.plan.years, [2021])
 })
 
-test('an explicit source change can recover the periods from a legacy blocked chat', async () => {
-  const { db, ask } = project((job) =>
-    job.tools?.RUN_FIGURE ? 'RUN_FIGURE' : offer,
+test('tables require Python access and permission to compute', async (t) => {
+  const offline = project(() => 'No calculation.')
+  await offline.ask(question)
+  assert.equal(offline.calls[0].tools.RUN_TABLE, undefined)
+  const chat = project(
+    () => 'No calculation.',
+    { kernel: async () => assert.fail() },
+    fixturePath(t),
   )
-  const first = await ask(question)
-  const prior = db.root.turns().at(-1)
-  delete prior.figureProposal
-  prior.figureRequest = { issue: 'Old validation message' }
-  const accepted = await ask('use NCEP', first.threadId)
-  assert.deepEqual(accepted.figure.plan.years, [1961, 1990, 1991, 2020])
+  await chat.ask('Do not run code. ' + question)
+  assert.equal(chat.calls[0].tools.RUN_TABLE, undefined)
 })
 
 test('dataset gaps reach the agent without retries, executing code or sending a rejected URL', async (t) => {
@@ -260,22 +306,22 @@ test('consent is scoped to the same researcher and immediate turn, with no dates
   assert.equal((await ask('yes', first.threadId, 'Bob')).figure, undefined)
   assert.equal((await ask('yes', first.threadId)).figure, undefined)
   assert.equal((await ask('yes')).figure, undefined)
-  const proposal = unavailableInput(question)
+  const proposal = {
+    alternative: {
+      field: 'prate',
+      view: 'profile',
+      box: [-180, 180, -90, 90],
+      years: [1961, 1990, 1991, 2020],
+      unit: 'mm/day',
+    },
+  }
   for (const text of [
     offer.replace('1991', '1995'),
     offer.replace('NCEP/NCAR', 'ERA5'),
     offer.replace('instead', 'or a map'),
     'No output.',
-  ]) {
+  ])
     assert.equal(offeredSelection(proposal, text), undefined)
-  }
-  for (const q of [
-    question.replace('1961', '1959'),
-    question + ' for Europe',
-    question + ' in summer',
-  ]) {
-    assert.equal(unavailableInput(q).alternative, undefined)
-  }
 })
 
 test('the agent can compute a question with no plot keyword and revise it in the same session', async (t) => {

@@ -656,11 +656,13 @@ export function research({
             (name) => name !== 'GRID' && decision.text.includes(name),
           )
           const retry =
-            commands.length === 1
-              ? 'If that tool is correct, reply with only the exact word ' +
-                commands[0] +
-                ', no arguments. Otherwise explain the missing input.'
-              : 'Explain the missing input and next step. Do not call a tool.'
+            commands.length === 1 && commands[0] === 'RUN_TABLE'
+              ? 'Choose an offered table ID using RUN_TABLE followed by a space and that ID, or explain the gap.'
+              : commands.length === 1
+                ? 'If that tool is correct, reply with only the exact word ' +
+                  commands[0] +
+                  ', no arguments. Otherwise explain the missing input.'
+                : 'Explain the missing input and next step. Do not call a tool.'
           const correction = await select(
             prompt +
               '\nTool declined. ' +
@@ -764,6 +766,11 @@ export function research({
                     input.digest,
                   )
               }
+              break
+            case 'RUN_TABLE':
+              job.table = input
+              job.pythonPlan = true
+              delete job.recipe
               break
             case 'RUN_PLUGIN':
               job.plugin = input

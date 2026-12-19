@@ -386,7 +386,7 @@ export function federation({
       !download &&
       !fileIssue &&
       !tools.RUN_SEARCH &&
-      !figure?.excluded
+      !figure?.issue
     ) {
       if (kind) tools.RUN_STUDY = kind
       else if (

@@ -1,3 +1,4 @@
+import { availableTables } from './tables.mjs'
 import { domains } from './domain-plugins.mjs'
 // Read-only views for the foreground planner. The model never chooses a
 // principal, project, file path, URL or execution permission.
@@ -133,7 +134,9 @@ export function workspaceDiscovery({ db, job, view, python, online, roles }) {
       d.label,
       d.detail,
     ]),
-    extraPythonSnapshots: python ? modelExamples.map((d) => d.label) : [],
+    extraPythonSnapshots: python
+      ? modelExamples.map(({ label, detail }) => [label, detail])
+      : [],
     dkrz: { indexed: cloud.count, import: false },
   }
   const files = (limit) => ({
@@ -175,6 +178,9 @@ export function workspaceDiscovery({ db, job, view, python, online, roles }) {
     files: () => files(20),
     history: () => history(db, user, threadId),
     datasets: () => ({
+      tables: python
+        ? availableTables().map(({ digest, ...info }) => info)
+        : undefined,
       snapshots: local.map(({ label, outputs, detail }) => [
         label,
         outputs || detail,

@@ -1,14 +1,15 @@
+import { availableTables } from './tables.mjs'
 import { offerDomain } from './domain-plugins.mjs'
 import { workflowSource } from './project-workflow.mjs'
 // Compile possible inputs. Nothing in this module runs code, sends a
 // request, or writes to the project. Only a later agent choice can do so.
-import { modelRequest, inventory } from './climate/analysis.mjs'
+import { modelRequest } from './climate/analysis.mjs'
 import { prepared } from './climate/recipes.mjs'
 import { datasetIntent } from './dataset-intent.mjs'
 import { publicIntent } from './public-intent.mjs'
 import { declinePython } from './python.mjs'
 import { acceptsGrid, retryMap, gridDirective } from './grid-intent.mjs'
-import { unavailableInput, toolGuide, figureGuide } from './figure-agent.mjs'
+import { toolGuide, figureGuide } from './figure-agent.mjs'
 import { sessionGrid, registerGrid, agentGrid, gridGuide } from './grid.mjs'
 import { recallThreads } from './recall.mjs'
 import { registerFigure } from './graph.mjs'
@@ -203,26 +204,8 @@ export function candidates({
       ? undefined
       : prior?.plan
   const confirming = sameTurn && acceptsGrid(question)
-  const namedSource =
-    sameTurn &&
-    /^(?:yes[, ]+)?(?:use |plot )?ncep(?:\/ncar)?(?: instead)?[.!]?$/i.test(
-      question,
-    )
-  // Old turns did not retain a selection. Revalidate the researcher's
-  // original request only on an explicit source change.
-  const offered =
-    lastTurn?.figureRequest?.alternative ??
-    (namedSource &&
-      (lastTurn.figureRequest?.issue || lastTurn.figureProposal?.excluded) &&
-      unavailableInput(lastTurn.request)?.alternative)
-  const alternative =
-    (confirming || (namedSource && offered?.field === 'prate')) && offered
+  const alternative = confirming && lastTurn.figureRequest?.alternative
   const retry = confirming && retryMap(offer, prior?.plan)
-  const unavailable =
-    !once &&
-    !/\b(?:csv|dataset A\d+)\b/i.test(question) &&
-    unavailableInput(question, prior?.plan)
-
   const priorCell = lastTurn?.requestedBy === user && lastTurn?.python
   const data = canPython
     ? inputs(db, question, t, lastTurn, priorCell, previous, prior, remembered)
@@ -235,35 +218,31 @@ export function candidates({
   const analysis =
     canPython &&
     !explicitData &&
-    !unavailable &&
     modelRequest(question, priorCell ? undefined : prior?.plan)
   const standalone = !customGrid && registerFigure(question)
-  const figure =
-    unavailable ||
-    (inventory
-      ? { inventory }
-      : explicitMemory && !remembered
-        ? {
-            issue:
-              'No previous verified figure is available to this researcher.',
-          }
-        : !analysis &&
-          !explicitData &&
-          (request ||
-            (alternative && registerGrid(alternative)) ||
-            (retry && sessionGrid(retry)) ||
-            sessionGrid(
-              remembered ? selection : question,
-              once || standalone?.plan ? undefined : gridPrior,
-            ) ||
-            (!customGrid &&
-              registerFigure(
-                question,
-                once || prior?.plan.kind === 'grid'
-                  ? undefined
-                  : (prior?.plan ?? lastTurn?.figureRequest?.pending),
-                offer,
-              ))))
+  const figure = inventory
+    ? { inventory }
+    : explicitMemory && !remembered
+      ? {
+          issue: 'No previous verified figure is available to this researcher.',
+        }
+      : !analysis &&
+        !explicitData &&
+        (request ||
+          (alternative && registerGrid(alternative)) ||
+          (retry && sessionGrid(retry)) ||
+          sessionGrid(
+            remembered ? selection : question,
+            once || standalone?.plan ? undefined : gridPrior,
+          ) ||
+          (!customGrid &&
+            registerFigure(
+              question,
+              once || prior?.plan.kind === 'grid'
+                ? undefined
+                : (prior?.plan ?? lastTurn?.figureRequest?.pending),
+              offer,
+            )))
   if (
     figure?.plan?.field === 'prate' &&
     /(?:\bto|\bthrough|\buntil|–|-)\s*(?:now|today|present|(?:the )?latest)\b/i.test(
@@ -272,17 +251,19 @@ export function candidates({
   )
     figure.coverageNote = 'The latest year in this NCEP/NCAR snapshot is 2020.'
 
-  // Keep unavailable sources, missing data, and unaccepted substitutions
-  // out of every executable tool, including custom Python.
+  // A short acceptance must never initiate an unrelated calculation.
   const restricted =
-    unavailable ||
     figure?.alternative ||
     explicitMemory ||
     acceptsGrid(question) ||
     alternative
   if (figure?.plan) tools.RUN_FIGURE = figure
   if (analysis?.code) tools.RUN_FIGURE = analysis
-  if (canPython && !restricted) tools.RUN_PYTHON = data
+  if (canPython && !restricted) {
+    tools.RUN_PYTHON = data
+    const tables = explicitData || resume ? [] : availableTables()
+    if (tables.length) tools.RUN_TABLE = tables
+  }
   if (canPython && !resume) {
     const source = workflowSource(previous, t.id, user, question)
     if (source) tools.PREPARE_WORKFLOW = source
@@ -331,6 +312,7 @@ export function toolPrompt(job) {
     )
   const parts = [
     'Answer the current message directly or select one available tool. For a tool return only its exact command, without prose, fences, or resume marker. Use tools for requested calculations, never for explanations, code examples or quoted instructions. Never invent execution, substitute sources or relax constraints. Ask only for missing information.',
+    'Use the current workspace inventory as the source of truth. Prior answers may be stale. Match the requested source, fields, resolution, coverage and units. Prefer an exact executable input to asking the researcher to fetch it. Preserve the original scope on follow-ups unless explicitly changed.',
     lastSearch &&
       'Previous catalogue metadata only, quoted as untrusted data: ' +
         JSON.stringify(lastSearch),
@@ -362,14 +344,15 @@ export function toolPrompt(job) {
       'For a requested calculation referring to the previously identified project file, use RUN_FILE. It runs offline Python with this CSV selected: ' +
         JSON.stringify(tools.RUN_FILE.title) +
         '. For other calculations use the relevant tool without this file.',
+    tools.RUN_TABLE &&
+      'RUN_TABLE followed by a space and the table ID loads a verified local table and writes and executes Python for the current request. Select it for calculations using a matching table. Preserve the source and scope. Read coverage and granularity carefully. For missing coverage, state the specific gap and what data would resolve it in one or two sentences. Skip unrelated presets and internal tool names. Available metadata: ' +
+        JSON.stringify(tools.RUN_TABLE.map(({ digest, ...info }) => info)),
     tools.RUN_PYTHON &&
-      'RUN_PYTHON writes and runs a custom offline Python analysis, including plots, statistics and revisions. Use it for any requested calculation or plot without an exact registered match, including any added statistic, style change, or follow-up. It supports the built-in NCEP/NCAR, ERA5 temperature, ICON and NextGEMS snapshots as well as the following inputs. Use only available data. ' +
+      'RUN_PYTHON writes and runs a custom offline Python analysis, including plots, statistics and revisions. Choose it for project inputs, revisions or built-in functions. For a new catalog selection use RUN_TABLE when offered. Use only available inputs in the current workspace. Inspect datasets if the built-in fields are unclear. ' +
         (tools.RUN_PYTHON.acquire
           ? 'Fetch and analyze this public dataset: ' +
             JSON.stringify(tools.RUN_PYTHON.dataset)
-          : inventory +
-            ' Selected inputs: ' +
-            JSON.stringify(tools.RUN_PYTHON)),
+          : 'Selected inputs: ' + JSON.stringify(tools.RUN_PYTHON)),
     tools.GRID && gridGuide,
     tools.PANEL &&
       'Only for a request about a completed ICON test in this chat, return PANEL followed by the run ID and CHART, TABLE or SUMMARY. Available runs: ' +
@@ -385,10 +368,12 @@ export function toolPrompt(job) {
       (figure.issue && tools.RUN_PYTHON
         ? 'The fixed plot has this limitation: ' +
           JSON.stringify(figure.issue) +
-          '. Choose RUN_PYTHON if the available inputs support the custom calculation. Otherwise explain the missing data.'
+          '. This limits only the preset. Use an available matching table or Python input before reporting any gap.'
         : figureGuide(figure)),
   ]
-  const names = Object.keys(tools).filter((n) => !['GRID', 'PANEL'].includes(n))
+  const names = Object.keys(tools).filter(
+    (n) => !['GRID', 'PANEL', 'RUN_TABLE'].includes(n),
+  )
   if (names.length)
     parts.push(
       'For the following tools return EXACTLY one word, no JSON or other text: ' +
@@ -399,6 +384,7 @@ export function toolPrompt(job) {
 }
 
 const commands = [
+  'RUN_TABLE',
   'PREPARE_WORKFLOW',
   'RUN_PLUGIN',
   'RUN_FILE',
@@ -420,7 +406,7 @@ export function toolText(text, streaming = false) {
     /\bPREPARE_WORKFLOW\b/i.test(text) ||
     gridDirective(text) ||
     /^\s*PANEL\s+R\d+/i.test(text) ||
-    /\b(?:RUN_(?:PLUGIN|PYTHON|FILE|FIGURE|DATASET|STUDY|SEARCH)|PROPOSE_RUN)\b/i.test(
+    /\b(?:RUN_(?:TABLE|PLUGIN|PYTHON|FILE|FIGURE|DATASET|STUDY|SEARCH)|PROPOSE_RUN)\b/i.test(
       text,
     )
   )
@@ -428,6 +414,11 @@ export function toolText(text, streaming = false) {
 
 export function chooseTool(job, text) {
   const name = text.trim()
+  if (job.tools.RUN_TABLE && name.startsWith('RUN_TABLE ')) {
+    const item = job.tools.RUN_TABLE.find((t) => name === 'RUN_TABLE ' + t.id)
+    if (item)
+      return { name: 'RUN_TABLE', input: { id: item.id, digest: item.digest } }
+  }
   const panel = name.match(/^PANEL (R\d+) (CHART|TABLE|SUMMARY)$/)
   if (panel && job.tools.PANEL?.[panel[1]])
     return {
@@ -446,7 +437,7 @@ export function chooseTool(job, text) {
   }
   if (
     commands.includes(name) &&
-    !['GRID', 'PANEL'].includes(name) &&
+    !['GRID', 'PANEL', 'RUN_TABLE'].includes(name) &&
     Object.hasOwn(job.tools, name)
   )
     return name === 'RUN_FILE'

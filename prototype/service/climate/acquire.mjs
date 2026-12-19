@@ -216,7 +216,7 @@ function climate(text, spec) {
       '. Daily precipitation totals in mm or daily mean 2 m temperature in °C. Simulations, including future projections, are not observations or area means.',
   }
 }
-function csv(text) {
+export function csv(text) {
   const [columns, ...rows] = parse(text, {
     skip_empty_lines: true,
     max_record_size: 32768,

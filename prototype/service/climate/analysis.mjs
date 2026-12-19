@@ -11,8 +11,6 @@ export const climateHash = hash([
   read('kernel/requirements.txt').toString(),
   read('climate/climate_data.py').toString(),
 ])
-export const inventory =
-  'Python has MPI-M MPI-ESM1-2-LR CMIP6 annual precipitation pr in mm/day for 1961–2020 on its native 96 × 192 grid. Member r1i1p1f1 uses historical through 2014 and SSP2-4.5 for 2015–2020. It can be compared with NCEP/NCAR reanalysis on separate grids. EERIE IFS-FESOM2-SR has monthly global 2 m temperature for 2023, members r2 and r3 under SSP2-4.5. No IFS precipitation or spatial IFS field is loaded.'
 
 // Only use an exact scientific workflow when the complete selection is known.
 // Custom model requests go to the coding agent with the actual input contract.

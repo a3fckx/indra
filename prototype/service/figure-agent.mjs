@@ -1,32 +1,8 @@
 // Language belongs to the agent. Only server-selected plans can be executed
 // with RUN_FIGURE. A proposed alternative is never an executable candidate.
-import {
-  unavailableRain,
-  requestsExcludedRain,
-  figureExamples,
-} from './figure-intent.mjs'
+import { figureExamples } from './figure-intent.mjs'
 import { registerGrid } from './grid.mjs'
-import { gridIntent, boxName } from './grid-intent.mjs'
-
-export function unavailableInput(question, prior) {
-  const switching =
-    /\bera[ -]?5\b/i.test(question) &&
-    /^(?:use|using|switch|instead|same|what about|now|with|try|era)/i.test(
-      question,
-    ) &&
-    (prior?.kind === 'rain' || prior?.field === 'prate') &&
-    !/\b(?:temperature|tas)\b/i.test(question)
-  if (!requestsExcludedRain(question) && !switching) return
-  // Try the same operation on the available grid. This is a proposal
-  // only. The grid parser rejects unsupported geography and statistics.
-  const candidate = question.replace(/\bera[ -]?5\b/gi, '')
-  const spec =
-    gridIntent(candidate) ||
-    (/\bzonal\b/i.test(candidate) && gridIntent(candidate + ' global'))
-  const alternative =
-    spec?.field === 'prate' && registerGrid(spec)?.plan ? spec : undefined
-  return { ...unavailableRain, alternative }
-}
+import { boxName } from './grid-intent.mjs'
 
 function selection({ kind, field, view, years, box, unit }) {
   const preset = figureExamples.find((item) => item.kind === kind)
@@ -64,14 +40,10 @@ export function figureGuide(proposal) {
     })
   if (proposal.inventory)
     return 'Answer the question from the checked inventory supplied below. Distinguish available fields from metadata.'
-  const { excluded, alternative, issue } = proposal
+  const { alternative, issue } = proposal
   return [
     'Explain what prevents this calculation and what the researcher can do next. Use two short conversational sentences without headings, labels or bullet points. Omit audit statistics unless asked. Do not quote a validator or claim a new check or calculation.',
-    JSON.stringify(
-      excluded ? { excludedImport: excluded } : { validation: issue },
-    ),
-    excluded &&
-      'Start with why you cannot use the local copy. The earlier monthly and hourly comparison concerns only this conversion. Link the original field in the [Copernicus Climate Data Store](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels-monthly-means). Do not promise a download.',
+    JSON.stringify({ validation: issue }),
     alternative &&
       'Offer this alternative only if it is useful. Ask permission in one visible question naming the source, operation and exact dates. Do not ask the researcher for the dates again. ' +
         JSON.stringify(selection(alternative)),
@@ -99,11 +71,8 @@ export function offeredSelection(proposal, text) {
     return
   const years = (ask.match(/\b[12]\d{3}\b/g) || []).map(Number)
   if (
-    proposal.excluded &&
-    (!/\bncep\b/i.test(ask) ||
-      /\b(?:era[ -]?5|seasonal|monthly|regional|only|instead of|not|don't|avoid)\b/i.test(
-        ask,
-      ))
+    (alternative.field === 'tas' && /\bncep\b/i.test(ask)) ||
+    (alternative.field === 'prate' && /\bera[ -]?5\b/i.test(ask))
   )
     return
   if (alternative.view !== 'map' && /\bmap\b/i.test(ask)) return

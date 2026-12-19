@@ -112,31 +112,6 @@ function dailySelection(q) {
     .replace(/\b(?:2\s*m|20\d\d)\b/g, " ");
   return rest.split(/[\s,.?!()-]+/).every((w) => !w || dailyTerms.has(w));
 }
-// A rejected import is provenance, not a reply or an executable selection.
-const excludedRain = {
-  source: "DKRZ Waterpark ERA5 monthly precipitation",
-  field: "pr in Waterpark",
-  originalField: "total_precipitation (tp) in the Copernicus Climate Data Store",
-  period: [1961, 2020],
-  check: "Earlier import audit against the hourly stream, in mm/day",
-  tolerance: 0.05,
-  exceeded: 207,
-  comparisons: 8640,
-  maximumDifference: 0.15146,
-};
-
-export const unavailableRain = {
-  issue: "The local ERA5 snapshot contains 2023 temperature only.",
-  excluded: excludedRain,
-};
-
-export function requestsExcludedRain(input) {
-  return (
-    /\bera[ -]?5\b/i.test(input) &&
-    /\b(?:pr|tp|prate|precipitation|rainfall|rain)\b/i.test(input)
-  );
-}
-
 export function figureIntent(input, previous) {
   const q = input
     .toLowerCase()
@@ -219,9 +194,7 @@ export function figureIntent(input, previous) {
     )
   )
     return;
-  const rain =
-    /\b(?:pr|prate|precipitation|rainfall|rain)\b/.test(q) ||
-    requestsExcludedRain(q);
+  const rain = /\b(?:pr|tp|prate|precipitation|rainfall|rain)\b/.test(q);
   const temp = /\b(?:temperature|temperatures|tas|tas_gmean)\b/.test(q);
   const icon = /\b(?:icon|e[er]rie|ssp245|tas_gmean)\b/.test(q);
   const map = /\bmap\b/.test(q);
@@ -245,7 +218,6 @@ export function figureIntent(input, previous) {
       };
     return;
   }
-  if (kind === "rain" && era) return { ...unavailableRain };
   const issue = (message) => ({ issue: message });
   if (
     /\b(?:cmip\d*|trmm|ncep[ -]?2|gpcp|chirps|gpcc|d3hp003|fesom\d*|stations?|observed|observational|observations?|gpm|imerg|cru|historical|ssp585|era5-land)\b/.test(
@@ -253,13 +225,12 @@ export function figureIntent(input, previous) {
     ) ||
     (/\b(?:ncep|ncar)\b/.test(q) && kind !== "rain") ||
     /\breanalysis[ -]?2\b/.test(q) ||
-    (era && icon) ||
+    (era && kind !== "map") ||
     (temp && rain) ||
-    (icon && kind !== "icon") ||
-    (era && kind === "icon")
+    (icon && kind !== "icon")
   )
     return issue(
-      "That source or combination is outside the loaded figures. Choose NCEP/NCAR Reanalysis 1 for zonal precipitation, ERA5 for the 2023 temperature map, or EERIE ICON SSP2-4.5 for monthly global temperature.",
+      "The preset does not cover the requested combination.",
     );
   if (
     (map && kind !== "map") ||

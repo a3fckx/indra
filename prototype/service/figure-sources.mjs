@@ -13,7 +13,7 @@ export function checkSource(kind, pythonEnabled = false) {
   if (hash(read(plan.file)) !== plan.source)
     throw Error("Local input differs from the registered snapshot");
   const info = {
-    rain: "For zonal rainfall I use [NCEP/NCAR Reanalysis 1](https://psl.noaa.gov/data/gridded/data.ncep.reanalysis.html), monthly surface `prate`. The snapshot covers 1961–2020. Monthly rates are converted to mm/day and weighted by days. Use one interval for a timeline, latitude–time heatmap or map, or two disjoint intervals for a comparison. The India region includes surrounding land and ocean.",
+    rain: "The built-in zonal rainfall preset uses [NCEP/NCAR Reanalysis 1](https://psl.noaa.gov/data/gridded/data.ncep.reanalysis.html), monthly surface `prate`. The snapshot covers 1961–2020. Monthly rates are converted to mm/day and weighted by days. Use one interval for a timeline, latitude–time heatmap or map, or two disjoint intervals for a comparison. The India region includes surrounding land and ocean.",
     map: "The available temperature map uses [ERA5](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels-monthly-means) monthly 2 m air temperature for 2023. ERA5 is a reanalysis combining observations with a weather model. This snapshot has no individual station measurements. The annual map weights the months by days.",
     gems: "The [DKRZ Waterpark](https://waterpark.dkrz.de/) snapshot has NextGEMS ngc3028 simulated daily 2 m temperature (`tas`). Complete years run from 2021 through 2024. The daily mean and the area above 300 K use 768 equal-area cells. This coarse simulation cannot establish population exposure.",
   };

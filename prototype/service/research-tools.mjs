@@ -92,7 +92,6 @@ export const definitions = [
       if (!spec || spec.issue)
         return {
           clarification: spec?.issue || 'Specify the plot, field and years.',
-          ...(spec?.excluded && { excludedImport: spec.excluded }),
         }
       const { receipt } = await runFigure(spec)
       return {
