@@ -1,3 +1,4 @@
+import { domains } from './domain-plugins.mjs'
 // Read-only views for the foreground planner. The model never chooses a
 // principal, project, file path, URL or execution permission.
 import { figureExamples, modelExamples } from './figure-intent.mjs'
@@ -101,6 +102,10 @@ export function workspaceDiscovery({ db, job, view, python, online, roles }) {
   const sources = db.sources || []
   const recall = db.personal?.[hash(user)]?.recall !== false
   const local = python ? [...figureExamples, ...modelExamples] : figureExamples
+  const providers = domains(db, user)
+  const activePlugins = providers.filter(
+    (p) => p.status === 'ENABLED' && python && online,
+  )
   const summary = {
     ...active,
     sources: sources.length,
@@ -108,11 +113,18 @@ export function workspaceDiscovery({ db, job, view, python, online, roles }) {
     projectRecall: recall,
     python,
     publicSearch: online,
+    domainPlugins: providers.map((p) => ({
+      name: p.name,
+      status: p.status,
+      capabilities: p.operation,
+      exampleOnly: activePlugins.includes(p) ? p.starter : undefined,
+    })),
     allowedImports:
       online && python
         ? [
             ...onlineExamples.map((d) => d.label),
             'direct CSV on approved hosts',
+            ...activePlugins.map((p) => p.name),
           ]
         : [],
     registeredPlotsWithoutPython: figureExamples.map((d) => [
@@ -186,6 +198,14 @@ export function workspaceDiscovery({ db, job, view, python, online, roles }) {
       const plugins = pluginLibrary(() => db, user)
       const manifest = ({ name, status }) => ({ name, status })
       return {
+        domainPlugins: plugins.domains.map(
+          ({ name, status, capabilities, permissions }) => ({
+            name,
+            status,
+            capabilities,
+            permissions,
+          }),
+        ),
         specialistRoles: roles.map((r) => r.id),
         builtins: plugins.builtin.map(({ name, capabilities }) => ({
           name,

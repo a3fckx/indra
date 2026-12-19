@@ -5,6 +5,7 @@ import { useQuery } from "./useQuery.mjs";
 import { useSubmit } from "./useSubmit.mjs";
 import { download } from "./download.mjs";
 import { ResultFrame } from "./Widgets.jsx";
+import { EarthMap } from "./EarthMap.jsx";
 
 import { scoped } from "../scope.mjs";
 
@@ -146,10 +147,10 @@ function Output({ record, id, findings = false }) {
       <VisualNotes record={record} />
       {record.images.map((png, i) => (
         <figure key={i}>
-          <img
+          {record.domain === "earth-science" && !record.error && i === 0 ? <EarthMap record={record}/> : <img
             src={"data:image/png;base64," + png}
             alt={"Python output " + (i + 1) + " from " + id}
-          />
+          />}
           <a
             download={"indra-" + id + "-" + (i + 1) + ".png"}
             href={"data:image/png;base64," + png}

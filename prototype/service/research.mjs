@@ -1,3 +1,4 @@
+import { checkDomain } from './domain-plugins.mjs'
 import { publicSearch, publicResults } from './public-search.mjs'
 import { pythonService, declinePython } from './python.mjs'
 import { offeredSelection } from './figure-agent.mjs'
@@ -373,6 +374,7 @@ export function research({
         job.figureProposal ||
         job.pythonProposal ||
         job.fileIssue ||
+        job.tools?.RUN_PLUGIN ||
         job.tools?.RUN_SEARCH ||
         job.tools?.RUN_PYTHON?.acquire ||
         job.tools?.RUN_PYTHON?.inputFile ||
@@ -735,6 +737,12 @@ export function research({
                   )
               }
               break
+            case 'RUN_PLUGIN':
+              job.plugin = input
+              checkDomain(state(), job)
+              job.pythonPlan = true
+              job.acquire = true
+              break
             case 'RUN_DATASET':
               job.pythonPlan = true
               job.acquire = true
@@ -997,6 +1005,11 @@ export function research({
           signal.throwIfAborted()
           if (!canRun(job.requestedBy) || !pythonEnabled(job.requestedBy))
             throw Error('Python access ended')
+          if (job.plugin) {
+            if (!publicEnabled(job.requestedBy))
+              throw Error('Public import access ended')
+            checkDomain(state(), job)
+          }
           if (state().turns.find((t) => t.id === job.id)?.state !== 'RUNNING')
             throw Error('Python cancelled')
         }

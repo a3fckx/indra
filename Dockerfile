@@ -19,6 +19,7 @@ COPY design/ ../design/
 COPY prototype/src/ ./src/
 COPY prototype/service/dataset-intent.mjs prototype/service/public-intent.mjs prototype/service/grid-intent.mjs prototype/service/figure-intent.mjs prototype/service/discovery-plan.json prototype/service/dkrz.json prototype/service/icon.f32 prototype/service/experiment.mjs prototype/service/workflow.mjs ./service/
 COPY prototype/service/dsl/ ./service/dsl/
+COPY prototype/service/domain-intent.mjs ./service/
 COPY research/icon/daily.csv ../research/icon/daily.csv
 COPY prototype/public/ ./public/
 COPY prototype/index.html prototype/vite.config.mjs ./

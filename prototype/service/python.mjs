@@ -1,3 +1,4 @@
+import { runDomain } from './domain-plugins.mjs'
 import {
   mkdirSync,
   readdirSync,
@@ -229,7 +230,11 @@ export function pythonService({ state, path, kernel, rows, publicFetch }) {
       if (!publicFetch) throw Error('Public access is disabled.')
       notify({ stage: 'Fetching and validating the public dataset' })
       try {
-        imported = await acquire(job.request, signal, publicFetch, register)
+        if (job.plugin) {
+          register(job.plugin.digest)
+          imported = await runDomain(state(), job, signal, publicFetch, check)
+        } else
+          imported = await acquire(job.request, signal, publicFetch, register)
       } catch (error) {
         check()
         if (error instanceof DataIssue)
@@ -249,7 +254,9 @@ export function pythonService({ state, path, kernel, rows, publicFetch }) {
     }
     const dataset = imported?.dataset
     const fixed =
-      job.cellCode || (job.recipe && prepareCode(job.recipe, dataset))
+      imported?.code ||
+      job.cellCode ||
+      (job.recipe && prepareCode(job.recipe, dataset))
     const { saved, notes } = fixed ? { notes: [] } : contextFor(job)
     if (
       !dataset &&
@@ -562,6 +569,7 @@ export function pythonService({ state, path, kernel, rows, publicFetch }) {
       check()
     }
     const record = {
+      ...(job.plugin && { domain: job.plugin.spec.id }),
       ...(dataset ? { dataset } : {}),
       ...(retried ? { retried } : {}),
       ...(review ? { review } : {}),

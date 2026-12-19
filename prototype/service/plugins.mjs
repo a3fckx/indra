@@ -1,8 +1,9 @@
+import { domains, reservedDomain, reviewDomain } from './domain-plugins.mjs'
 // Capability packs for a project. Built-in plugins describe code shipped with
 // Indra; local plugins are manifests a researcher adds for themselves; shared
 // plugins are local manifests a workspace member shared for review.
 //
-// This screen only registers and reviews manifests. The host never executes
+// Only shipped domain providers can run. The host never executes
 // code supplied from it, and a manifest cannot grant membership, publish or
 // approve anything.
 import { hash, read } from './science.mjs'
@@ -72,7 +73,10 @@ const builtins = [
       'climate_figure, datasets, study_check, orx_check and eerie_compare tools',
       'Bounded local computations for ACP clients',
     ],
-    permissions: ['Read-only local computation', 'No project files or credentials'],
+    permissions: [
+      'Read-only local computation',
+      'No project files or credentials',
+    ],
     files: ['research-tools.mjs'],
   },
 ].map(({ files, ...plugin }) => ({
@@ -117,8 +121,10 @@ export function manifest(input = {}) {
   if (name.length < 3) throw Error('Give the plugin a name of 3–60 characters.')
   const id = slug(name)
   if (!/^[a-z][a-z0-9-]{1,47}$/.test(id))
-    throw Error('Use letters or numbers in the plugin name so it has a short ID.')
-  if (builtins.some((plugin) => plugin.id === id))
+    throw Error(
+      'Use letters or numbers in the plugin name so it has a short ID.',
+    )
+  if (reservedDomain(id) || builtins.some((plugin) => plugin.id === id))
     throw Error('That name is reserved by a built-in plugin.')
   const version = clean(input.version, 24) || '0.1.0'
   if (!VERSION.test(version)) throw Error('Version must look like 0.1.0.')
@@ -187,6 +193,7 @@ export function pluginLibrary(state, user, approver = () => false) {
   const db = state()
   const personal = user ? db.personal?.[hash(user)] : null
   return {
+    domains: domains(db, user),
     builtin: builtins.map((plugin) => ({ ...plugin })),
     local: (personal?.plugins || []).map(localView),
     shared: (db.plugins?.shared || []).map((s) =>
@@ -235,6 +242,15 @@ export function plugins({ state, approver = () => false }) {
         return localView(record)
       },
       reviewPlugin({ id, digest, enabled }, ctx) {
+        if (reservedDomain(id)) {
+          const { user } = open(ctx)
+          const db = state()
+          return reviewDomain(db, user, db.personal[hash(user)], {
+            id,
+            digest,
+            enabled,
+          })
+        }
         const { mine } = open(ctx)
         const p = findLocal(mine, id)
         if (p.digest !== digest)

@@ -4,7 +4,7 @@ import coast from './coast.json'
 
 // Load the cartesian renderer only when a figure is opened. Reuse its plot
 // for zoom, expansion and theme changes, without querying rows again.
-export function InteractivePlot({ receipt, rows, chart }) {
+export function InteractivePlot({ receipt, rows, chart, specFor = plotSpec }) {
   const host = useRef(null)
   const [error, fail] = useState('')
   useEffect(() => {
@@ -24,7 +24,7 @@ export function InteractivePlot({ receipt, rows, chart }) {
       theme = nextTheme
       if (resizeOnly) return plotly.Plots.resize(el)
       const styles = getComputedStyle(el)
-      const spec = plotSpec(
+      const spec = specFor(
         receipt,
         rows,
         coast,
@@ -79,7 +79,7 @@ export function InteractivePlot({ receipt, rows, chart }) {
       chart.current = null
       if (plotly) plotly.purge(el)
     }
-  }, [receipt.output, rows, chart])
+  }, [receipt.output, rows, chart, specFor])
   return error ? (
     <p role="alert">{error}</p>
   ) : (

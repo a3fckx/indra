@@ -140,7 +140,7 @@ export function SpacePanel({ ctx, tab, actions, show, draftPlot }) {
       </section>
     )
   if (tab === 'plugins')
-    return <Plugins {...{ ctx, show, connection, label }} />
+    return <Plugins {...{ ctx, show, connection, label, draftPlot }} />
   const results = commons.catalog.filter((c) =>
     (c.title + ' ' + c.summary).toLowerCase().includes(filter.toLowerCase()),
   )

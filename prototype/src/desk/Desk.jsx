@@ -1,4 +1,5 @@
 import { datasetIntent } from "../../service/dataset-intent.mjs";
+import { domainIntent } from "../../service/domain-intent.mjs";
 import { publicIntent } from "../../service/public-intent.mjs";
 import { PythonResult } from "./PythonCell.jsx";
 import { ProjectHome } from "./ProjectHome.jsx";
@@ -655,7 +656,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
       : 0;
   const offset = Math.max(0, start);
   const log = t.messages.slice(offset);
-  const incoming = data.pythonEnabled && !target && datasetIntent(text);
+  const incoming = data.pythonEnabled && !target && (domainIntent(text) || datasetIntent(text));
   const externalQuery =
     data.publicSearchEnabled && !target && publicIntent(text);
   const composer = (

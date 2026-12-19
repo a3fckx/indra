@@ -1,3 +1,4 @@
+import { offerDomain } from './domain-plugins.mjs'
 // Compile possible inputs. Nothing in this module runs code, sends a
 // request, or writes to the project. Only a later agent choice can do so.
 import { modelRequest, inventory } from './climate/analysis.mjs'
@@ -114,6 +115,10 @@ export function candidates({
   const tools = {}
   const canCompute = !once && !declinePython(question)
   const canPython = python && canCompute
+  if (!once && !resume && canCompute) {
+    const domain = offerDomain(db, user, question, canPython, online)
+    if (domain) return domain
+  }
   const download = canPython && !resume && datasetIntent(question)
   if (download) {
     const issue = !online
@@ -336,6 +341,11 @@ export function toolPrompt(job) {
     tools.RUN_SEARCH &&
       'RUN_SEARCH looks up the requested public catalogue metadata: ' +
         JSON.stringify(tools.RUN_SEARCH),
+    tools.RUN_PLUGIN &&
+      'Use RUN_PLUGIN for this explicit import and analysis when the exact selection matches. The result includes a saved table and editable Python. ' +
+        tools.RUN_PLUGIN.operation +
+        ' ' +
+        JSON.stringify(tools.RUN_PLUGIN.spec),
     tools.RUN_DATASET &&
       'Prefer RUN_DATASET for this request unless additional statistics or styling are needed. It fetches, validates and produces this result directly: ' +
         JSON.stringify(tools.RUN_DATASET),
@@ -380,6 +390,7 @@ export function toolPrompt(job) {
 }
 
 const commands = [
+  'RUN_PLUGIN',
   'RUN_FILE',
   'RUN_PYTHON',
   'RUN_FIGURE',
@@ -398,7 +409,7 @@ export function toolText(text, streaming = false) {
     /\bINSPECT_WORKSPACE\b/i.test(text) ||
     gridDirective(text) ||
     /^\s*PANEL\s+R\d+/i.test(text) ||
-    /\b(?:RUN_(?:PYTHON|FILE|FIGURE|DATASET|STUDY|SEARCH)|PROPOSE_RUN)\b/i.test(
+    /\b(?:RUN_(?:PLUGIN|PYTHON|FILE|FIGURE|DATASET|STUDY|SEARCH)|PROPOSE_RUN)\b/i.test(
       text,
     )
   )

@@ -1,4 +1,5 @@
 import { useQuery } from './useQuery.mjs'
+import { domainPrompt, domainIntent } from '../../service/domain-intent.mjs'
 import { Segments } from './Widgets.jsx'
 import { mutate } from '../client.mjs'
 import { download } from './download.mjs'
@@ -29,6 +30,7 @@ function PluginCard({ plugin, children }) {
   return (
     <article
       className="dk-plugin"
+      data-id={plugin.id}
       data-plugin={plugin.id}
       data-state={plugin.status}
     >
@@ -79,7 +81,8 @@ function AddLocal({ workspace, reload }) {
   const [busy, lock] = useState(false)
   const [error, fail] = useState('')
   const [done, say] = useState('')
-  const set = (key) => (event) => edit((f) => ({ ...f, [key]: event.target.value }))
+  const set = (key) => (event) =>
+    edit((f) => ({ ...f, [key]: event.target.value }))
   async function submit(event) {
     event.preventDefault()
     if (busy) return
@@ -121,8 +124,8 @@ function AddLocal({ workspace, reload }) {
       </summary>
       <p>
         Local plugins belong to you until you share one with {workspace}. A
-        manifest states what the plugin provides. Indra validates and records
-        it here; code is never run from this form.
+        manifest states what the plugin provides. Indra validates and records it
+        here; code is never run from this form.
       </p>
       {error && (
         <p role="alert" className="dk-error">
@@ -192,7 +195,59 @@ function AddLocal({ workspace, reload }) {
   )
 }
 
-export function Plugins({ ctx, label: scopeLabel }) {
+function DomainExample({ plugin, draftPlot, busy }) {
+  const [values, setValues] = useState(plugin.fields.map((f) => f.value))
+  const prompt = domainPrompt(plugin, values)
+  const proposed = domainIntent(prompt)
+  const valid = proposed?.id === plugin.id
+  return (
+    <form
+      className="dk-domain-example"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (valid) draftPlot(prompt)
+      }}
+    >
+      <div className="dk-domain-inputs">
+        {plugin.fields.map(({ label, min, max, step }, i) => (
+          <label key={label}>
+            {label}
+            <input
+              required
+              type="number"
+              step={step || 1}
+              min={min}
+              max={max}
+              value={values[i]}
+              onChange={(event) =>
+                setValues(
+                  values.map((v, k) => (k === i ? event.target.value : v)),
+                )
+              }
+            />
+          </label>
+        ))}
+      </div>
+      {!valid && (
+        <small role="alert">
+          {proposed?.issue || 'Check the selected inputs.'}
+        </small>
+      )}
+      <div className="dk-domain-prepare">
+        <button
+          className="dk-new dk-plugin-primary"
+          type="submit"
+          disabled={busy || !valid}
+        >
+          Prepare in chat <ArrowUpRight size={16} />
+        </button>
+        <small>Review the request in chat before sending.</small>
+      </div>
+    </form>
+  )
+}
+
+export function Plugins({ ctx, label: scopeLabel, draftPlot }) {
   const { data, preview } = ctx
   const workspace = data.scope?.workspaces?.find((w) =>
     w.projects.some((p) => p.id === data.scope.active),
@@ -223,6 +278,7 @@ export function Plugins({ ctx, label: scopeLabel }) {
       </section>
     )
   const builtin = library?.builtin || []
+  const domains = library?.domains || []
   const local = library?.local || []
   const shared = library?.shared || []
   const enabled = local.filter((plugin) => plugin.status === 'ENABLED')
@@ -284,7 +340,9 @@ export function Plugins({ ctx, label: scopeLabel }) {
           { id: 'ID!', digest: 'String!', approve: 'Boolean!' },
           { id: plugin.id, digest: plugin.digest, approve },
         ),
-      approve ? plugin.name + ' approved for ' + workspaceName + '.' : 'Share declined.',
+      approve
+        ? plugin.name + ' approved for ' + workspaceName + '.'
+        : 'Share declined.',
     )
   const install = (plugin) =>
     apply(
@@ -385,9 +443,8 @@ export function Plugins({ ctx, label: scopeLabel }) {
         <Puzzle />
       </div>
       <p>
-        Capability packs for this project. Built-in plugins ship with Indra,
-        local plugins belong to you and shared plugins come from{' '}
-        {workspaceName}.
+        Choose what Indra can use for your research in {workspaceName}. Your
+        choices apply to you in this project.
       </p>
       <Segments
         label="Plugin shelves"
@@ -411,13 +468,44 @@ export function Plugins({ ctx, label: scopeLabel }) {
       {note && <small role="status">{note}</small>}
       {tab === 'installed' && (
         <>
-          <p>
-            Built-in plugins are always on. Enabled plugins run with this
-            project; manage them under Local.
-          </p>
+          {domains.map((plugin) => {
+            const on = plugin.status === 'ENABLED'
+            const ready = data.pythonEnabled && data.publicSearchEnabled
+            return (
+              <PluginCard key={plugin.id} plugin={plugin}>
+                {on && ready && (
+                  <DomainExample
+                    plugin={plugin}
+                    draftPlot={draftPlot}
+                    busy={!!busy}
+                  />
+                )}
+                <button
+                  type="button"
+                  className={on ? 'dk-link' : 'dk-new dk-plugin-primary'}
+                  disabled={!!busy || (!on && !ready)}
+                  onClick={() => review(plugin, !on)}
+                >
+                  {on ? 'Disable' : 'Enable ' + plugin.name}
+                </button>
+                {!ready && (
+                  <small>
+                    Requires Python and public imports in this project.
+                  </small>
+                )}
+              </PluginCard>
+            )
+          })}
+          <h2>Built in</h2>
           {builtin.map((plugin) => (
             <PluginCard key={plugin.id} plugin={plugin} />
           ))}
+          {!!enabled.length && (
+            <p>
+              Personal manifests describe capabilities only. They cannot execute
+              code.
+            </p>
+          )}
           {enabled.map((plugin) => (
             <PluginCard key={'local-' + plugin.id} plugin={plugin} />
           ))}
@@ -573,8 +661,8 @@ export function Connections({ ctx, show, connection }) {
           {runtime.model} · {runtime.ready ? 'Ready' : 'Unavailable'}
         </p>
         <p>
-          To use Indra from your own ACP client, clone the project and run
-          these commands in the prototype directory. Choose a new folder.
+          To use Indra from your own ACP client, clone the project and run these
+          commands in the prototype directory. Choose a new folder.
         </p>
         <pre>{'npm ci\nnode indra.mjs setup my-indra'}</pre>
         <p>
@@ -593,10 +681,9 @@ export function Connections({ ctx, show, connection }) {
       </Row>
       <Row title="Research tools" status="MCP">
         <p>
-          The local profile includes the dataset catalogue and EERIE
-          comparison. Add other servers in profile/opencode.json under
-          mcp.servers. Review each tool’s permissions in
-          profile/agents/indra.md.
+          The local profile includes the dataset catalogue and EERIE comparison.
+          Add other servers in profile/opencode.json under mcp.servers. Review
+          each tool’s permissions in profile/agents/indra.md.
         </p>
         <p>
           To inspect the available local server definitions from the checkout,
@@ -608,7 +695,9 @@ export function Connections({ ctx, show, connection }) {
         title="Indra Link"
         status={connection?.verified ? 'Verified' : 'Local'}
       >
-        <p>Checks the installed agent files before a prompt reaches the model.</p>
+        <p>
+          Checks the installed agent files before a prompt reaches the model.
+        </p>
       </Row>
       <Row
         title="ClimateClaw"
@@ -618,10 +707,16 @@ export function Connections({ ctx, show, connection }) {
           The Freva client reads local simulation results. Verification covers
           the client and two output hashes.
         </p>
-        {federation.climateClaw && <code>{federation.climateClaw.revision}</code>}
+        {federation.climateClaw && (
+          <code>{federation.climateClaw.revision}</code>
+        )}
       </Row>
       {connected.map((c) => (
-        <Row key={c.id} title={c.fiveAnswers?.[0] || c.id} status={statusWord(c.status)}>
+        <Row
+          key={c.id}
+          title={c.fiveAnswers?.[0] || c.id}
+          status={statusWord(c.status)}
+        >
           <p>{c.fiveAnswers?.slice(1).join(' · ')}</p>
           <code>{c.id}</code>
         </Row>
