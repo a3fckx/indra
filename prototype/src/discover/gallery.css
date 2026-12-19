@@ -31,6 +31,22 @@ a {
 header {
   border-bottom: 1px solid var(--line);
 }
+body.embed header .brand,
+body.embed header #theme,
+body.embed header #workspace {
+  display: none;
+}
+body.embed .iv-bar {
+  justify-content: flex-start;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+}
+body.embed .iv-body {
+  padding-top: var(--space-5);
+}
+body.embed footer {
+  display: none;
+}
 .iv-bar,
 .iv-body {
   max-width: 1180px;
@@ -676,4 +692,19 @@ html {
 .join-demo small {
   color: var(--ink-muted);
   line-height: 1.5;
+}
+
+.entry form.stack label {
+  display: grid;
+  gap: var(--space-1);
+  font: 500 14px/1.5 var(--font-sans);
+}
+.entry form.stack :is(input,select) {
+  min-width: 0;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--btn-line);
+  border-radius: var(--radius-control);
 }

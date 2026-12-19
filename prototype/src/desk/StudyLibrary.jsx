@@ -427,7 +427,7 @@ export function StudyLibrary({ ctx, id, edit, open, mode, choose }) {
                 ? 'The scientist and skeptic propose forecasts, test one saved archive setting and review their scores. The study, earlier counts, method guides and review labels go to ' +
                   ctx.data.runtime.model +
                   '. Model charges may apply.'
-                : 'Connect OpenCode to run agents. You can still inspect and run the program locally.'}
+                : 'Connect the agent to run this with review. You can still inspect and run the program locally.'}
             </small>
           )}
         </div>

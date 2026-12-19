@@ -1,0 +1,180 @@
+.desk.dk-session {
+  background: var(--ground-1);
+}
+.dk-session .dk-scenery {
+  opacity: 0.24;
+}
+.dk-session .dk-rail {
+  background: var(--ground-0);
+}
+@media (min-width: 761px) {
+  .dk-session .dk-chat,
+  .dk-session .dk-compose {
+    width: min(100% - var(--space-12), 760px);
+  }
+  .dk-session
+    .dk-main:has(.dk-agent-home):not(:has(.dk-starters[open]))
+    .dk-scroll {
+    flex: 0 1 auto;
+    margin-top: auto;
+  }
+  .dk-session
+    .dk-main:has(.dk-agent-home):not(:has(.dk-starters[open]))
+    .dk-compose {
+    margin-bottom: auto;
+  }
+}
+.dk-session .dk-folder {
+  margin: var(--space-1) 0 var(--space-2) var(--space-8);
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--line);
+}
+.dk-folder > .dk-link {
+  font: 500 13px/1.5 var(--font-sans);
+  padding: var(--space-2);
+  color: var(--fern-text);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.dk-folder .dk-history {
+  overflow: visible;
+  max-height: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.dk-folder .dk-caption {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin: 0;
+  justify-content: space-between;
+}
+.dk-session .dk-folder .dk-chat-row > button:first-child {
+  padding-left: var(--space-2);
+  font-size: 13px;
+}
+.dk-session .dk-chat-row [aria-current='page'] {
+  color: var(--fern-text);
+  background: var(--fern-wash);
+  border-radius: var(--radius-control);
+}
+.dk-session .dk-chat-row .dk-file {
+  width: 28px;
+}
+.dk-session .dk-railbody details.dk-sections {
+  display: block;
+}
+.dk-session .dk-sections summary,
+.dk-starters > summary,
+.dk-actions-more > summary {
+  cursor: pointer;
+  color: var(--ink-muted);
+  font: 500 13px/1.6 var(--font-sans);
+  padding: var(--space-2);
+}
+.dk-actions-more > summary {
+  list-style: none;
+  display: inline-block;
+  letter-spacing: 0.15em;
+}
+.dk-actions-more > summary:hover,
+.dk-starters > summary:hover {
+  color: var(--fern-text);
+}
+.dk-session .dk-agent-home {
+  min-height: 0;
+  justify-content: center;
+}
+.dk-starters > summary {
+  padding: var(--space-1) 0;
+  color: var(--fern-text);
+}
+.dk-starters[open] .dk-agent-sheet {
+  margin-top: var(--space-3);
+}
+.dk-session .dk-agents .dk-line:first-child {
+  justify-content: center;
+}
+.dk-session .dk-starters:not([open]),
+.dk-session .dk-sharing:not([open]) {
+  justify-self: center;
+}
+.dk-session .dk-agents h1 {
+  text-align: center;
+  line-height: 1.2;
+}
+.dk-session .dk-agent-home .dk-sharing {
+  color: var(--ink-muted);
+}
+.dk-session .dk-compose-row > form {
+  background: var(--field);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-pop);
+  border-radius: var(--radius-lg);
+}
+.dk-session .dk-compose-row .dk-send {
+  background: var(--fern);
+  color: var(--fern-ink);
+}
+.dk-session .dk-figure {
+  background: var(--ground-1);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.dk-session .dk-figure .dk-plotly {
+  height: clamp(280px, 44dvh, 420px);
+  margin: 0;
+}
+.dk-session .dk-figure details {
+  padding-block: var(--space-2);
+  font-size: 13px;
+}
+.dk-session .dk-figure pre {
+  font: 12px/1.6 var(--font-mono);
+  padding: var(--space-4);
+  overflow: auto;
+  max-height: 24rem;
+  background: var(--ground-0);
+  white-space: pre;
+}
+.dk-session .dk-figure .dk-code-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.dk-session .dk-figure .dk-link {
+  color: var(--fern-text);
+  font-size: 13px;
+}
+.dk-session .dk-figure p {
+  margin: var(--space-2) 0;
+}
+.dk-session .dk-agent-home details,
+.dk-session .dk-actions-more {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.dk-session .dk-agents {
+  gap: var(--space-2);
+}
+.dk-session .dk-agent-home .dk-sharing summary,
+.dk-session .dk-starters > summary {
+  min-height: 0;
+  padding: var(--space-1) 0;
+}
+.dk-session .dk-actions-more > summary::after {
+  display: none;
+}
+.dk-session .dk-actions-more > summary {
+  padding: var(--space-1) 0;
+}
+.dk-session .dk-figure .dk-code-foot:empty {
+  display: none;
+}
+.dk-session .dk-agent-home .dk-line:first-child {
+  margin-bottom: var(--space-2);
+}

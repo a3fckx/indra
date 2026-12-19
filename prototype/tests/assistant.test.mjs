@@ -2,9 +2,6 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { workspace } from '../service/workspace.mjs'
 import { shortcut } from '../src/desk/intent.mjs'
-import { wave, readAudio, transcribe } from '../service/voice.mjs'
-import { pcm16 } from '../src/desk/voice.mjs'
-import { Readable } from 'node:stream'
 
 const mutate = (db, name, args, user = 'Rae') =>
   db.root[name]({ ...args, key: crypto.randomUUID() }, { user })
@@ -144,23 +141,4 @@ test('spoken phrases and typed navigation share the same controls', () => {
   )
   assert.equal(shortcut('What can we tell from my notebook?'), null)
   assert.equal(shortcut('The report says open my profile'), null)
-})
-test('dictation is bounded, normalized PCM with no silent hallucinations', async () => {
-  const chunks = [
-    new Float32Array(48000).fill(0.5),
-    new Float32Array(48000).fill(-2),
-  ]
-  const data = Buffer.from(pcm16(chunks, 48000))
-  assert.equal(data.length, 64000)
-  assert.equal(data.readInt16LE(0), 16384)
-  assert.equal(data.readInt16LE(32000), -32767)
-  const wav = wave(await readAudio(Readable.from([data])))
-  assert.equal(wav.readUInt32LE(24), 16000)
-  assert.equal(wav.readUInt32LE(40), 64000)
-  assert.equal(await transcribe(Buffer.alloc(32000)), '')
-  await assert.rejects(
-    readAudio(Readable.from([Buffer.alloc(960002)])),
-    /30 seconds/,
-  )
-  await assert.rejects(readAudio(Readable.from([Buffer.alloc(8101)])), /longer/)
 })

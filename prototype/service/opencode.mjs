@@ -73,7 +73,7 @@ export function compileRole(id, source) {
 export function runtime(roles = [], choice) {
   if (choice) {
     const missing = [
-      !existsSync(opencode) && 'OpenCode',
+      !existsSync(opencode) && 'agent runtime',
       !choice.connected && 'Reconnect API key',
     ].filter(Boolean)
     return {
@@ -94,7 +94,7 @@ export function runtime(roles = [], choice) {
       ),
     }
   }
-  const missing = [!existsSync(opencode) && 'OpenCode'].filter(Boolean)
+  const missing = [!existsSync(opencode) && 'agent runtime'].filter(Boolean)
   return {
     ready: !missing.length,
     missing,
@@ -138,7 +138,7 @@ function stage(home, roles, extra, useLogin = false, consoleKey, personal) {
   env.INDRA_LINK_NONCE = nonce
   function verify() {
     const f = join(configDir, 'indra-link.json')
-    if (!existsSync(f)) throw Error('OpenCode did not load indra.link')
+    if (!existsSync(f)) throw Error('The agent runtime did not load indra.link')
     const receipt = JSON.parse(readFileSync(f))
     if (
       (extra &&
@@ -168,7 +168,7 @@ export function connect(roles) {
       timeout: 12000,
     })
     if (result.status !== 0)
-      throw Error('OpenCode could not load candidate definitions')
+      throw Error('The agent runtime could not load candidate definitions')
     const agents = JSON.parse(result.stdout)
     for (const r of roles) {
       const a = agents.find((x) => x.id === 'indra-' + r.id)
@@ -179,7 +179,9 @@ export function connect(roles) {
           r.source.split('\n---\n').slice(1).join('\n---\n').trim() ||
         !a.permissions.some((p) => p.action === '*' && p.effect === 'deny')
       )
-        throw Error('OpenCode failed the ' + r.id + ' definition check')
+        throw Error(
+          'The agent runtime failed the ' + r.id + ' definition check',
+        )
     }
     return verify()
   } finally {
@@ -214,7 +216,7 @@ async function macTurn(job, store, signal, progress) {
       },
     }),
   }).catch(() => {
-    throw Error('Indra cannot reach the Mac OpenCode service.')
+    throw Error('Indra cannot reach the local agent service.')
   })
   let result
   if (response.headers.get('content-type') === 'application/x-ndjson') {
@@ -231,11 +233,11 @@ async function macTurn(job, store, signal, progress) {
         if (frame.result) result = frame.result
       }
     }
-    if (!result) throw Error('The OpenCode stream ended early.')
+    if (!result) throw Error('The agent stream ended early.')
   } else result = await response.json()
   if (!response.ok)
     throw Error(
-      result.error || 'The Mac OpenCode service could not start this request.',
+      result.error || 'The local agent service could not start this request.',
     )
   if (result.model !== engine) throw Error('Unexpected inference model')
   return result
@@ -261,7 +263,7 @@ export async function runAgent(
   if (!profile || profile.revision !== job.revision)
     throw Error('Agent changed. Send a new request.')
   if (personal ? !existsSync(opencode) : !runtime().ready)
-    throw Error('OpenCode runtime unavailable')
+    throw Error('Agent runtime unavailable')
   if (job.model && job.model !== (personal?.model ?? engine))
     throw Error('Model changed. Send a new request.')
   if (job.assignment) {
@@ -294,6 +296,17 @@ export async function runAgent(
   signal.addEventListener('abort', stop, { once: true })
   try {
     let delegation
+    if (job.search?.pythonReview) {
+      const delegation = await delegate(
+        job.search,
+        personal ? personal.config() : baseProfile(engine),
+        opencode,
+        signal,
+        progress,
+        consoleKey,
+      )
+      return { delegation, model: personal?.model ?? engine }
+    }
     if (job.search?.hits.length) {
       progress?.({
         stage: 'Reviewing sources',
@@ -318,7 +331,7 @@ export async function runAgent(
         delegation = { children: [], timedOut: true }
       }
     }
-    if (job.search && !job.conversation) {
+    if (job.search && (!job.conversation || job.search.publicQuery)) {
       const version = spawnSync(opencode, ['--version'], {
         cwd,
         env,

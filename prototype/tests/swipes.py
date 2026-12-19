@@ -112,6 +112,7 @@ def test_inbox(base):
         expect(page.locator('#reply-A8')).to_be_visible()
         page.reload()
         click('Show sidebar')
+        click('Settings')
         click('Timeline')
         page.get_by_label('Filter by topic').select_option(label='Oceans')
         expect(page.locator('.dk-timeline details')).to_have_count(7)
@@ -123,12 +124,9 @@ def test_inbox(base):
         click('More options')
         click('Settings')
         click('Plugins and agents')
-        click('Files')
-        page.locator('summary').filter(has_text='indra-chat.md').click()
-        click('Workflows')
-        with page.expect_download() as download:
-            click('Download workflow.md')
-        assert '~~~indra' in download.value.path().read_text()
+        page.get_by_role('heading', name='Plugins', exact=True).wait_for()
+        page.locator('.dk-plugin').filter(has_text='Climate figures').wait_for()
+        expect(page.get_by_role('button', name='Local', exact=True)).to_be_visible()
         assert not errors,errors
         browser.close()
         print('Swipe, cancellation, scheduling, profile and environment checks passed')

@@ -1,0 +1,224 @@
+.dk-project-home {
+  max-width: 1140px;
+  padding: var(--space-12) var(--space-8);
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 29%);
+  grid-template-areas: "head head" "start resources" "recent resources" ". resources";
+  gap: var(--space-6) var(--space-12);
+  align-items: start;
+  font: 14px/1.5 var(--font-sans);
+}
+.dk-project-home header {
+  grid-area: head;
+}
+.dk-project-home small,
+.dk-project-home time,
+.dk-project-home h2,
+.dk-project-home p {
+  font: 400 13px/1.5 var(--font-sans);
+  color: var(--ink-muted);
+}
+.desk .dk-project-home h1 {
+  margin: var(--space-1) 0 0;
+  font: 400 36px/1.2 var(--font-serif);
+  overflow-wrap: anywhere;
+}
+.desk .dk-project-home h2 {
+  font: 500 14px/1.5 var(--font-sans);
+  margin: var(--space-3) 0 var(--space-2);
+}
+.dk-start {
+  grid-area: start;
+}
+.dk-session .dk-start .dk-compose {
+  width: 100%;
+  padding: 0;
+}
+.dk-start .dk-compose-row > form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  padding: var(--space-3);
+}
+.desk .dk-start .dk-compose-row > form textarea {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  padding: var(--space-1);
+  min-height: var(--space-12);
+  width: 100%;
+}
+.dk-start .dk-commands {
+  top: 100%;
+  bottom: auto;
+}
+.dk-recent {
+  grid-area: recent;
+}
+.dk-project-resources {
+  grid-area: resources;
+}
+.dk-project-home :is(.dk-project-resources, .dk-recent) :is(button, summary) {
+  width: 100%;
+  min-height: var(--space-12);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: left;
+  overflow-wrap: anywhere;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  padding: var(--space-2) var(--space-1);
+  cursor: pointer;
+  border-radius: 0;
+}
+.dk-project-home
+  :is(.dk-project-resources, .dk-recent)
+  :is(button, summary):hover,
+.dk-plot-sources button:hover {
+  color: var(--fern-text);
+  background: var(--fern-wash);
+}
+.dk-project-home :is(button, summary):focus-visible,
+.dk-plot-sources button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.dk-recent button + button,
+.dk-project-resources > * + * {
+  border-top: 1px solid var(--stroke);
+}
+.dk-project-resources details {
+  margin: 0;
+  padding: 0;
+}
+.dk-project-resources summary::-webkit-details-marker {
+  display: none;
+}
+.dk-project-resources summary::after {
+  display: none;
+}
+.dk-project-resources details[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.dk-project-resources svg,
+.dk-plot-sources svg {
+  width: 17px;
+  height: 17px;
+  color: var(--ink-muted);
+}
+.dk-recent span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.dk-recent :is(time, small),
+.dk-project-resources :is(button, summary) > small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.dk-files {
+  display: flex;
+}
+.dk-project-home .dk-files button:last-child {
+  width: auto;
+  flex-shrink: 0;
+  color: var(--fern-text);
+  gap: var(--space-1);
+}
+.dk-project-home .dk-project-resources button.dk-resource-file {
+  padding-left: var(--space-8);
+  min-height: var(--space-8);
+  font-size: 13px;
+  border: none;
+}
+.dk-plot-sources button {
+  background: transparent;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  padding: var(--space-3) var(--space-1);
+  font: 500 14px/1.5 var(--font-sans);
+  color: var(--ink);
+}
+.dk-plot-sources button small {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.dk-plot-sources svg {
+  margin-left: auto;
+}
+@media (max-width: 1180px) {
+  .dk-project-home {
+    padding: var(--space-6);
+    column-gap: var(--space-6);
+  }
+}
+@media (max-width: 760px), (min-width: 941px) and (max-width: 1040px) {
+  .dk-project-home {
+    padding: var(--space-6) var(--space-4);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "head" "start" "recent" "resources";
+    gap: var(--space-4);
+  }
+}
+.dk-header .dk-project-crumb {
+  grid-area: 1 / 1;
+  justify-self: start;
+  max-width: calc(100% - var(--space-12));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: transparent;
+  font: 500 14px/1.4 var(--font-sans);
+  color: var(--ink-muted);
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+}
+.dk-collapsed .dk-project-crumb {
+  margin-left: var(--space-12);
+}
+.dk-header .dk-project-crumb:hover {
+  color: var(--fern-text);
+  background: var(--fern-wash);
+}
+@media (max-width: 940px) {
+  .dk-header .dk-project-crumb {
+    display: none;
+  }
+}
+
+.dk-start .dk-compose-row {
+  background: transparent;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+}
+.dk-project-home .dk-project-resources small {
+  margin-block: 0;
+}
+.dk-project-home .dk-files button:last-child {
+  white-space: nowrap;
+}
+.dk-project-home .dk-project-resources button svg {
+  flex-shrink: 0;
+}
+
+.desk .dk-project-resources details {
+  border: 0;
+}
+.desk .dk-project-resources details summary {
+  min-height: var(--space-12);
+}
+.dk-project-home .dk-plot-sources svg {
+  flex-shrink: 0;
+}
+
+.dk-project-home .dk-project-resources details > small {
+  display: block;
+  margin: var(--space-3) var(--space-1) var(--space-1);
+  font-weight: 500;
+}

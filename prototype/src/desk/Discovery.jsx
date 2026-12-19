@@ -195,7 +195,7 @@ export function Discover({
               Local runs use saved data and stay in this project.{' '}
               {ctx.data.runtime.ready
                 ? 'Agent review sends the study to the configured model.'
-                : 'Connect OpenCode for agent review.'}
+                : 'Connect the agent for review.'}
             </small>
             {r && <Method rules={r} />}
           </ProgramEditor>
@@ -214,7 +214,7 @@ export function Discover({
               {busy ? 'Starting…' : 'Start study'}
             </button>
             {!ctx.data.runtime.ready && (
-              <small>Connect OpenCode to start a study.</small>
+              <small>Connect the agent to start a study.</small>
             )}
           </>
         )}

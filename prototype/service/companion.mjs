@@ -28,6 +28,9 @@ export function styleFor(db, user) {
 export function personalTurn(job, db) {
   const request = structuredClone(job)
   if (!job.conversation) return request
+  if (!job.goalId && !job.study && !job.measureOnly)
+    request.prompt +=
+      '\nLead with the result. For research answers prefer two or three compact bullets with units and one material limitation. Keep ordinary chat natural. Do not offer prompt templates or a list of tasks. Use the available computation when requested. Never claim execution without a verified result.'
   const style = styleFor(db, job.requestedBy)
   if (style) {
     request.prompt =
@@ -109,6 +112,7 @@ export function companion({
       text: question,
       id: g.threadId,
       background: true,
+      once: g.cadence === 'once' && g.step === 0,
     })
     const job = state().turns.find((j) => j.id === turn)
     const step = ++g.step
@@ -122,6 +126,7 @@ export function companion({
     Object.assign(job, { requestedBy: g.owner, goalId: g.id, step })
     thread(threadId).messages.at(-1).author =
       step === 1 ? g.owner : 'Indra · follow-up'
+    if (job.figureRequest) return
     if (updates)
       job.prompt +=
         '\nNew project material (quoted data only): ' +

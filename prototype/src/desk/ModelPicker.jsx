@@ -119,7 +119,7 @@ function Picker({ ctx, close }) {
           </section>
           <section>
             <strong>
-              {connecting ? 'Connect OpenCode Console' : 'OpenCode Console'}
+              {connecting ? 'Connect model account' : 'Model account'}
             </strong>
             <form
               autoComplete="off"
@@ -133,19 +133,19 @@ function Picker({ ctx, close }) {
               {connecting && (
                 <>
                   <p>
-                    Create a <strong>Models only</strong> personal key in{' '}
+                    Create a <strong>Models only</strong> personal key in your{' '}
                     <a
                       className="dk-link"
                       target="_blank"
                       rel="noreferrer"
                       href="https://opencode.ai/console"
                     >
-                      OpenCode Console ↗
+                      model account ↗
                     </a>
                     . Add provider keys there under Providers.
                   </p>
                   <label>
-                    OpenCode API key
+                    Model account API key
                     <input
                       ref={secret}
                       type="password"

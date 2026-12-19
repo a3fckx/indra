@@ -8,6 +8,10 @@
 
 [![Indra chat alongside the open decisions and checks for the ICON study](prototype/previews/desk-spaces.png)](https://a3fckx.github.io/indra/)
 
+## Make a climate figure
+
+Open **Agents** in the local app. Choose **Graph**, **Evidence** or **Paper**, select a dataset and check the steps before clicking **Run once**. Try “Plot zonal mean precipitation for 1961–1990 and 1991–2020”. Reopen the figure in **Notebook → Saved plots**. Use **Data** to edit the Plotly Python and download the script with its CSV or a self-contained molab notebook. The [figure guide](docs/figures.md) covers NextGEMS ngc3028, ICON simulations, the ERA5 map, paper drafts, quality checks, Shunya and the standalone OpenCode tool.
+
 ## Discover climate studies
 
 Choose **Discover** in the sidebar to inspect daily ICON maps, export a grid cell's time series, compare EERIE ensemble forecasts or search the DKRZ catalogue. The [Discover guide](docs/climate-discovery.md) covers study handoff, local forks and workspace access.
@@ -37,7 +41,7 @@ An independent replay matched all 64 R2 records. Reproducing the result confirms
 
 ## Run locally
 
-Use Node 22, Python 3 and OpenCode v2. The tested native build uses OpenCode 2.4.5. Set `INDRA_OPENCODE` to the absolute path of the executable when it is outside the [default installation](prototype/README.md).
+Use Node 22, Python 3 and OpenCode v2. On Apple silicon, run `scripts/install-opencode-mac.sh` from the repository root to install a checksum-verified [OpenCode 2.5.1](https://github.com/anomalyco/opencode/releases/tag/v2.5.1) for Indra only. Set `INDRA_OPENCODE` to the absolute path of the executable when it is outside the [default installation](prototype/README.md).
 
 ```sh
 git clone https://github.com/a3fckx/indra.git
@@ -49,7 +53,7 @@ npm test
 npm start
 ```
 
-Open [Indra on this machine](http://127.0.0.1:4317/). Use the model picker under chat to [connect your own OpenCode Console key](prototype/README.md#connect-a-personal-opencode-model). By default Indra uses [DeepSeek V4.1 Flash via OpenCode](https://opencode.ai/docs/console/models/) for live chat, source reviews and suggestions. Sign in with OpenCode on the Mac first. Messages and selected evidence go to the chosen hosted model and count toward its configured account. See [Mac setup](prototype/README.md#inference-on-the-mac) for Docker setup. Typed studies run locally without a model.
+Open [Indra on this machine](http://127.0.0.1:4317/). Use **Settings → Model** to [connect your own OpenCode Console key](prototype/README.md#connect-a-personal-opencode-model). By default Indra uses [DeepSeek V4.1 Flash 1214 via OpenCode](https://opencode.ai/docs/console/models/) for live chat, source reviews and suggestions. Sign in with OpenCode on the Mac first. Messages and selected evidence go to the chosen hosted model and count toward its configured account. See [Mac setup](prototype/README.md#inference-on-the-mac) for Docker setup. Typed studies run locally without a model.
 
 Enable **Watch new runs** to have Indra review newly completed calculations while the browser is closed. The host and service must remain awake. New calculations require approval. The native pilot is designed for one trusted local researcher.
 

@@ -17,7 +17,7 @@ RUN npm ci --no-fund --no-audit
 FROM dependencies AS ui
 COPY design/ ../design/
 COPY prototype/src/ ./src/
-COPY prototype/service/discovery-plan.json prototype/service/dkrz.json prototype/service/icon.f32 prototype/service/experiment.mjs prototype/service/workflow.mjs ./service/
+COPY prototype/service/dataset-intent.mjs prototype/service/public-intent.mjs prototype/service/grid-intent.mjs prototype/service/figure-intent.mjs prototype/service/discovery-plan.json prototype/service/dkrz.json prototype/service/icon.f32 prototype/service/experiment.mjs prototype/service/workflow.mjs ./service/
 COPY prototype/service/dsl/ ./service/dsl/
 COPY research/icon/daily.csv ../research/icon/daily.csv
 COPY prototype/public/ ./public/
@@ -38,6 +38,7 @@ FROM engine AS app
 COPY --from=ui /opt/indra/prototype/dist/ ./dist/
 COPY prototype/indra.mjs ./
 COPY prototype/src/client.mjs prototype/src/scope.mjs ./src/
+COPY prototype/src/desk/coast.json prototype/src/desk/figure-export.mjs prototype/src/desk/grid-python.mjs ./src/desk/
 COPY --chown=node:node prototype/agents/ ./agents/
 COPY --chown=node:node prototype/components/ ./components/
 CMD ["node", "service/server.mjs"]

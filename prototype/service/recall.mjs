@@ -118,3 +118,48 @@ export function withRecall(request, hits) {
     request.prompt
   return request
 }
+
+// Personal continuity is projected from this user's completed work, separate
+// from explicit project searches. Never carry raw agent state between people.
+export function sessionMemory(db, job) {
+  if (
+    !job.conversation ||
+    job.goalId ||
+    job.study ||
+    job.measureOnly ||
+    !/\b(where (did|were) (we|i)|my (last|recent|previous|work|progress|day|chats|sessions)|what (was|did|have|should) i|catch me up|resume|continue|today|yesterday)\b/i.test(
+      job.request,
+    )
+  )
+    return []
+  const visible = new Map(
+    recallThreads(db, job.requestedBy).map((t) => [t.id, t]),
+  )
+  const seen = new Set(),
+    items = []
+  for (let i = db.turns.length - 1; i >= 0 && items.length < 4; i--) {
+    const previous = db.turns[i]
+    if (
+      previous.requestedBy !== job.requestedBy ||
+      previous.goalId ||
+      previous.state !== 'COMPLETE' ||
+      seen.has(previous.threadId)
+    )
+      continue
+    const thread = visible.get(previous.threadId)
+    const reply = thread?.messages.find(
+      (m) => m.actor === 'Indra' && m.turn === previous.id,
+    )
+    if (!reply) continue
+    seen.add(previous.threadId)
+    items.push({
+      chat: thread.id,
+      at: reply.at,
+      request: previous.request.slice(0, 220),
+      measurement:
+        previous.figure?.finding || previous.study?.artifact?.finding,
+      summary: previous.figure ? undefined : reply.text.slice(0, 350),
+    })
+  }
+  return items
+}

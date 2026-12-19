@@ -3,15 +3,18 @@ import {
   ThumbsUp,
   ThumbsDown,
   ArrowUpRight,
+  MessageCircle,
   Search,
 } from 'lucide-react'
 import { PanelDialog, CloseButton, ResultFrame } from './Widgets.jsx'
 import { SeriesCurve } from './Curve.jsx'
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useImperativeHandle } from 'react'
 import { gql, mutate } from '../client.mjs'
 import { scoped } from '../scope.mjs'
 
-export function Sources({ ctx, thread, busy, selectThread, modal }) {
+export function Sources({ ctx, thread, busy, selectThread, modal: controls }) {
+  const modal = useRef(null)
+  const add = useRef(null)
   const [query, type] = useState(''),
     [body, write] = useState(''),
     [title, name] = useState('')
@@ -20,6 +23,15 @@ export function Sources({ ctx, thread, busy, selectThread, modal }) {
     [error, fail] = useState(''),
     [pending, lock] = useState(false)
   const { sources, reviews, rules } = ctx.data.sourceLibrary
+  useImperativeHandle(controls, () => ({
+    open(id) {
+      choose(sources.some((s) => s.id === id) ? id : '')
+      results(null)
+      add.current.open = id === 'add'
+      modal.current.showModal()
+      if (id === 'add') add.current.querySelector('input')?.focus()
+    },
+  }))
   const input = { question: query.trim(), sourceId: source || null }
   async function submit(task) {
     if (pending) return
@@ -57,7 +69,7 @@ export function Sources({ ctx, thread, busy, selectThread, modal }) {
         name('')
         write('')
         results(null)
-        modal.current.querySelector('details').open = false
+        add.current.open = false
       }
     } catch (e) {
       fail(e.message)
@@ -77,6 +89,12 @@ export function Sources({ ctx, thread, busy, selectThread, modal }) {
         artifacts and reviewed skills. Try “Compare EERIE in 2020” or “Find
         EERIE ocean datasets”.
       </p>
+      {ctx.data.publicSearchEnabled && (
+        <small>
+          For public records, ask in chat “Find papers and datasets on Indian
+          monsoon rainfall”. The topic goes to Crossref and DataCite.
+        </small>
+      )}
       <select
         aria-label="Search scope"
         value={source}
@@ -132,7 +150,7 @@ export function Sources({ ctx, thread, busy, selectThread, modal }) {
         ) : (
           <p>No matching passages in this selection.</p>
         ))}
-      <details>
+      <details ref={add}>
         <summary>
           <FilePlus2 /> Add a source
         </summary>
@@ -200,16 +218,46 @@ export function Sources({ ctx, thread, busy, selectThread, modal }) {
   )
 }
 
-export function Citations({ ctx, turn, inspect, ask }) {
+export function Citations({
+  ctx,
+  turn,
+  inspect,
+  ask,
+  open = null,
+  onOpen,
+  selectThread,
+}) {
   const { citations, delegation, plan } = turn.report
-  const [show, select] = useState(null)
+  const [own, chooseOwn] = useState(null)
+  const show = open ?? own
+  const select = onOpen ?? chooseOwn
   const sourceId = React.useId()
   const sourceButton = useRef(null)
   const hit = citations[show]
+  const referenceTitle =
+    hit?.index && (hit.index + ' · ' + hit.title).slice(0, 100)
+  const saved =
+    referenceTitle &&
+    ctx.data.sourceLibrary.sources.some((s) => s.title === referenceTitle)
   const comparison = citations.find(
     (c) => c.id === 'eerie:comparison' && c.points?.length,
   )
   if (!citations.length) return null
+  const elsewhere = hit
+    ? (ctx.data.turns || [])
+        .filter(
+          (job) =>
+            job.id !== turn.id &&
+            job.report?.citations?.some(
+              (c) => c.id === hit.id || c.digest === hit.digest,
+            ),
+        )
+        .map((job) => ({
+          job,
+          thread: (ctx.data.threads || []).find((t) => t.id === job.threadId),
+        }))
+        .slice(0, 8)
+    : []
   const rate = (useful) =>
     ctx.act(() =>
       mutate(
@@ -245,25 +293,27 @@ export function Citations({ ctx, turn, inspect, ask }) {
         <small key={c.id} className="dk-checked">
           {c.id === 'orx_check'
             ? 'Indra verified the saved result'
-            : 'OpenCode checked ' + c.months + ' paired months'}
+            : 'Indra checked ' + c.months + ' paired months'}
         </small>
       ))}
-      <div className="dk-buttons">
-        {citations.map((h, i) => (
-          <button
-            key={h.id}
-            className="dk-citation-toggle"
-            aria-expanded={show === i}
-            aria-controls={show === i ? sourceId : undefined}
-            onClick={(e) => {
-              sourceButton.current = e.currentTarget
-              select(show === i ? null : i)
-            }}
-          >
-            [{i + 1}] {h.title}
-          </button>
-        ))}
-      </div>
+      {(!onOpen || !citations.every((c) => c.index)) && (
+        <div className="dk-buttons">
+          {citations.map((h, i) => (
+            <button
+              key={h.id}
+              className="dk-citation-toggle"
+              aria-expanded={show === i}
+              aria-controls={show === i ? sourceId : undefined}
+              onClick={(e) => {
+                sourceButton.current = e.currentTarget
+                select(show === i ? null : i)
+              }}
+            >
+              [{i + 1}] {h.title}
+            </button>
+          ))}
+        </div>
+      )}
       {hit && (
         <section id={sourceId}>
           <div className="dk-widget-heading">
@@ -276,12 +326,14 @@ export function Citations({ ctx, turn, inspect, ask }) {
               }}
             />
           </div>
-          <blockquote>{hit.quote}</blockquote>
+          <blockquote>
+            {hit.index ? hit.quote.replace(hit.title + ' · ', '') : hit.quote}
+          </blockquote>
           <small>
             {hit.studyId
               ? 'Study record'
               : hit.selected
-                ? 'OpenCode selection'
+                ? 'Selected excerpt'
                 : 'Search match'}{' '}
             · {hit.agent} · {hit.digest.slice(0, 12)}
             {hit.adjusted ? ' · Feedback applied' : ''}
@@ -302,8 +354,33 @@ export function Citations({ ctx, turn, inspect, ask }) {
                 target="_blank"
                 rel="noreferrer"
               >
-                {hit.studyId ? 'Study source' : 'DKRZ source'} <ArrowUpRight />
+                {hit.index
+                  ? 'Open DOI'
+                  : hit.studyId
+                    ? 'Study source'
+                    : 'DKRZ source'}{' '}
+                <ArrowUpRight />
               </a>
+            )}
+            {hit.index && (
+              <button
+                type="button"
+                disabled={!!saved || ctx.offline}
+                onClick={() =>
+                  ctx.act(() =>
+                    mutate(
+                      'addSource',
+                      { title: 'String!', body: 'String!' },
+                      {
+                        title: referenceTitle,
+                        body: hit.quote + '\n' + hit.url,
+                      },
+                    ),
+                  )
+                }
+              >
+                {saved ? 'Saved to project' : 'Save reference'}
+              </button>
             )}
             {hit.ids?.map((id) => (
               <a
@@ -333,7 +410,7 @@ export function Citations({ ctx, turn, inspect, ask }) {
                 Read protocol
               </a>
             )}
-            {hit.studyId ? (
+            {hit.index ? null : hit.studyId ? (
               <button
                 onClick={() => ctx.navigate('desk/notebook/' + hit.studyId)}
               >
@@ -359,12 +436,41 @@ export function Citations({ ctx, turn, inspect, ask }) {
               </>
             )}
           </div>
+          {selectThread && (!hit.index || elsewhere.length > 0) && (
+            <div className="dk-backlinks">
+              <small>Backlinks · cited in</small>
+              <button
+                type="button"
+                className="dk-link"
+                aria-current="true"
+                onClick={() => {
+                  select(null)
+                  sourceButton.current?.focus()
+                }}
+              >
+                <MessageCircle /> {turn.id} · this reply
+              </button>
+              {elsewhere.map(({ job, thread }) => (
+                <button
+                  type="button"
+                  className="dk-link"
+                  key={job.id}
+                  onClick={() => selectThread(job.threadId + '/' + job.id)}
+                >
+                  <MessageCircle />
+                  <span>
+                    {job.id} · {thread?.question || job.request || job.threadId}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
         </section>
       )}
       {delegation && (
         <details>
           <summary>
-            OpenCode · {delegation.children.map((c) => c.agent).join(' · ')}
+            Indra · {delegation.children.map((c) => c.agent).join(' · ')}
           </summary>
           <small>
             {delegation.checks?.map((c) => (

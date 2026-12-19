@@ -1,0 +1,114 @@
+.dk-research-profile,
+.dk-research-profile section,
+.dk-research-profile label,
+.dk-seed-summary {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dk-research-profile section,
+.dk-local-data {
+  border-top: 1px solid var(--line);
+  padding-block: var(--space-3);
+}
+.dk-research-profile h3,
+.dk-research-profile p {
+  margin: 0;
+}
+.dk-research-profile h3 {
+  font: 560 16px/1.5 var(--font-sans);
+}
+.dk-research-profile :is(p, small),
+.dk-local-data p {
+  color: var(--ink-muted);
+  font: 13px/1.5 var(--font-sans);
+}
+.dk-research-profile .dk-error {
+  color: var(--heat);
+}
+.dk-research-profile :is(select, input:not([type='checkbox'])),
+.dk-local-data input {
+  max-width: 100%;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--btn-line);
+  background: var(--field);
+  border-radius: var(--radius-control);
+  padding: var(--space-2);
+  color: var(--ink);
+  font: 14px/1.5 var(--font-sans);
+}
+.dk-profile-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.dk-profile-status {
+  font: 500 12px/1.4 var(--font-sans);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.dk-profile-status[data-state='connected'] {
+  color: var(--moss);
+}
+.dk-profile-status[data-state='waiting'],
+.dk-profile-status[data-state='review'] {
+  color: var(--ochre);
+}
+.dk-research-profile .dk-seed-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font: 450 13px/1.5 var(--font-sans);
+  color: var(--ink);
+}
+.dk-research-profile .dk-seed-check input[type='checkbox'] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 2px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--fern);
+}
+.dk-research-profile a,
+.dk-local-data summary {
+  color: var(--fern-text);
+  cursor: pointer;
+}
+.dk-research-profile .dk-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.dk-research-profile .dk-profile-actions .dk-new,
+.dk-research-profile .dk-new {
+  width: auto;
+  min-height: 38px;
+  padding: var(--space-2) var(--space-4);
+  justify-content: center;
+  font: 560 13px/1.4 var(--font-sans);
+}
+.dk-device-code {
+  font: 500 22px/1.5 var(--font-mono);
+  letter-spacing: 0.08em;
+}
+.dk-seed-summary,
+.dk-device-code {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--ground-1);
+  padding: var(--space-3);
+  text-align: left;
+}
+.dk-seed-stat {
+  display: grid;
+  padding-block: var(--space-2);
+  overflow-wrap: anywhere;
+}

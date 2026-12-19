@@ -106,3 +106,20 @@ test('Research agents can check a proposed study without running it', () => {
   assert.equal(invalid.result.isError, true)
   assert.match(invalid.result.content[0].text, /followed by K/)
 })
+
+test('Standalone MCP resolves real catalogue and figure requests in sequence', () => {
+  const [, catalogue, line, unsupported] = exchange('research-tools', [
+    ['datasets', { question: 'ERRIE IFS-FESOM' }],
+    [
+      'climate_figure',
+      { question: 'Plot zonal mean precipitation for 1961–1990 and 1991–2020' },
+    ],
+    ['climate_figure', { question: 'Plot ICON temperature map 2023' }],
+  ])
+  const content = (r) => JSON.parse(r.result.content[0].text)
+  assert.equal(content(catalogue).items[0].loaded, false)
+  assert.equal(content(line).rows.length, 94)
+  if (process.env.INDRA_SHUNYA_ROOT)
+    assert.equal(content(line).kernel.matches, 94)
+  assert.match(content(unsupported).clarification, /monthly global means/)
+})

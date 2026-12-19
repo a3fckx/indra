@@ -1,0 +1,112 @@
+.dk-plugins p {
+  margin: 0;
+}
+.dk-plugins .dk-segments {
+  max-width: 100%;
+  align-self: stretch;
+}
+.dk-plugins .dk-segments button {
+  min-width: 0;
+  flex: 1;
+  padding-inline: var(--space-1);
+}
+.dk-plugin {
+  width: 100%;
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--stroke);
+  overflow-wrap: anywhere;
+}
+.dk-plugin-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.dk-plugin-head strong {
+  font: 560 15px/1.4 var(--font-sans);
+  color: var(--ink);
+}
+.dk-plugin-state {
+  font: 500 12px/1.4 var(--font-sans);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.dk-plugin-state[data-state='READY'],
+.dk-plugin-state[data-state='ENABLED'],
+.dk-plugin-state[data-state='SHARED'] {
+  color: var(--moss);
+}
+.dk-plugin-state[data-state='NEEDS_REVIEW'],
+.dk-plugin-state[data-state='PENDING'] {
+  color: var(--ochre);
+}
+.dk-plugins .dk-plugin-meta,
+.dk-plugins .dk-plugin-access,
+.dk-plugins .dk-plugin-wait,
+.dk-plugins .dk-plugin-empty,
+.dk-plugins .dk-plugin-note {
+  display: block;
+  font: 12px/1.5 var(--font-sans);
+  color: var(--ink-muted);
+}
+.dk-plugins .dk-plugin-meta code {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 12px/1.5 var(--font-mono);
+  color: var(--ink-muted);
+}
+.dk-plugins .dk-plugin-caps {
+  margin: 0;
+  padding: 0 0 0 var(--space-4);
+  display: grid;
+  gap: var(--space-1);
+  font: 13px/1.45 var(--font-sans);
+  color: var(--ink);
+}
+.dk-plugins .dk-plugin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-1);
+}
+.dk-plugins .dk-plugin-actions .dk-link {
+  min-height: 40px;
+  font: 500 13px/1.4 var(--font-sans);
+}
+.dk-plugins .dk-plugin-primary {
+  width: auto;
+  min-height: 36px;
+  padding: var(--space-2) var(--space-4);
+  justify-content: center;
+  font: 560 13px/1.4 var(--font-sans);
+}
+.dk-plugins .dk-plugin-in {
+  font: 500 13px/1.4 var(--font-sans);
+  color: var(--moss);
+}
+.dk-plugins .dk-error {
+  color: var(--heat);
+}
+.dk-plugins .dk-plugin-add {
+  width: 100%;
+  margin-top: var(--space-3);
+}
+.dk-plugins .dk-plugin-add summary {
+  color: var(--fern-text);
+  gap: var(--space-2);
+  font-weight: 520;
+}
+.dk-plugins .dk-plugin-add summary svg {
+  width: 16px;
+  height: 16px;
+}
+.dk-plugins .dk-plugin-add form {
+  margin-top: var(--space-3);
+}

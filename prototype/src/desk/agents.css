@@ -1,0 +1,241 @@
+.desk .dk-agent-home {
+  padding-top: clamp(var(--space-4), 6vh, var(--space-16));
+  min-height: 100%;
+  gap: var(--space-2);
+}
+.dk-agents,
+.dk-agent-sheet,
+.dk-work {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.desk .dk-agents h1 {
+  font: 400 36px/1.15 var(--font-serif);
+  letter-spacing: -0.025em;
+}
+.dk-agents .dk-line,
+.dk-agent-pick,
+.dk-work-item,
+.dk-work-receipt div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.dk-agents .dk-line,
+.dk-agent-pick {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.dk-agents .dk-link,
+.dk-agents small,
+.dk-work-receipt {
+  font: 13px/1.5 var(--font-sans);
+}
+.dk-agents .dk-link {
+  min-height: var(--space-8);
+  color: var(--fern-text);
+}
+.dk-agents small,
+.dk-work-receipt {
+  color: var(--ink-muted);
+}
+.dk-agent-sheet {
+  padding: var(--space-4) var(--space-6);
+  background: var(--ground-1);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+}
+.dk-agent-modes {
+  display: flex;
+  gap: var(--space-6);
+  border-bottom: 1px solid var(--line);
+}
+.desk .dk-agent-modes button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-bottom: 2px solid transparent;
+  font: 500 14px/1.5 var(--font-sans);
+  padding: 0 var(--space-1) var(--space-3);
+  color: var(--ink-muted);
+}
+.desk .dk-agent-modes [aria-pressed="true"] {
+  color: var(--fern-text);
+  border-color: var(--fern);
+}
+.desk .dk-agent-modes svg,
+.dk-work-receipt svg {
+  color: var(--ai);
+}
+.desk .dk-agent-question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  gap: var(--space-3);
+  color: var(--ink);
+  font: 540 18px/1.4 var(--font-sans);
+}
+.dk-agent-question svg,
+.dk-work svg,
+.dk-work-receipt svg {
+  flex: none;
+  color: var(--fern-text);
+}
+.dk-agent-sheet ol {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  margin: 0;
+}
+.dk-agent-sheet li {
+  display: flex;
+  gap: var(--space-2);
+  font: 14px/1.5 var(--font-sans);
+  color: var(--ink-muted);
+}
+.dk-agent-sheet li span {
+  font: 12px/1.75 var(--font-mono);
+  color: var(--ai);
+  text-align: center;
+  background: var(--ai-wash);
+  border-radius: var(--radius-sm);
+  flex: none;
+  width: var(--space-6);
+  align-self: flex-start;
+}
+.dk-agent-sheet > .dk-line:last-child {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-3);
+}
+.desk .dk-agent-sheet .dk-new {
+  padding: var(--space-2) var(--space-4);
+  min-height: 36px;
+  background: var(--fern);
+  color: var(--fern-ink);
+}
+.dk-example-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.desk .dk-example-option {
+  display: grid;
+  gap: var(--space-1);
+  text-align: left;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--ground-0);
+  color: var(--ink);
+}
+.desk .dk-example-option:hover {
+  border-color: var(--fern);
+  background: var(--fern-wash-hover);
+}
+.desk .dk-example-option[aria-pressed="true"] {
+  border-color: var(--fern);
+  background: var(--fern-wash);
+}
+.dk-example-option strong {
+  font: 600 14px/1.35 var(--font-sans);
+}
+.dk-example-option span {
+  font: 12px/1.45 var(--font-sans);
+  color: var(--ink-muted);
+}
+.dk-work {
+  gap: 0;
+}
+.dk-work-item {
+  border-top: 1px solid var(--stroke);
+  padding-block: var(--space-2);
+}
+.dk-work-open {
+  flex: 1;
+  text-align: left;
+  min-width: 0;
+}
+.dk-work-open > span,
+.dk-agent-recent span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dk-work-open small {
+  display: block;
+  color: var(--ai);
+  overflow-wrap: anywhere;
+}
+.dk-work-open:hover {
+  color: var(--fern-text);
+}
+.dk-agents .dk-agent-recent {
+  min-width: 0;
+  justify-self: start;
+  max-width: 100%;
+}
+.dk-agents .dk-sharing {
+  justify-self: start;
+  text-align: left;
+}
+.dk-work-receipt summary {
+  cursor: pointer;
+  color: var(--fern-text);
+}
+.dk-work-receipt div {
+  padding-block: var(--space-1);
+}
+@media (max-width: 600px) {
+  .desk .dk-agent-home {
+    padding-block: var(--space-3);
+  }
+  .dk-agents,
+  .dk-agent-sheet {
+    gap: var(--space-2);
+  }
+  .desk .dk-agents h1 {
+    font-size: 30px;
+  }
+  .dk-agent-sheet {
+    padding: var(--space-3);
+  }
+  .dk-agent-modes {
+    justify-content: space-between;
+    gap: var(--space-1);
+  }
+  .desk .dk-agent-modes button {
+    font-size: 13px;
+    gap: var(--space-1);
+    min-height: 36px;
+  }
+  .desk .dk-agent-question {
+    font-size: 16px;
+  }
+  .dk-example-grid {
+    grid-template-columns: 1fr;
+  }
+  .dk-agent-sheet li {
+    font-size: 13px;
+  }
+}
+:is(.dk-public-projects, .dk-public-runs) label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+:is(.dk-public-projects, .dk-public-runs) p {
+  overflow-wrap: anywhere;
+  max-height: 10em;
+  overflow: auto;
+}
+:is(.dk-public-projects, .dk-public-runs) a {
+  display: block;
+}

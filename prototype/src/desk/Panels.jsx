@@ -1,7 +1,10 @@
-import { ModelPicker } from './ModelPicker.jsx'
+import { climateModels } from '../../service/dataset-intent.mjs'
+import { PlotSources } from './ProjectHome.jsx'
 import { useQuery } from './useQuery.mjs'
-import { Plugins } from './Plugins.jsx'
+import { Plugins, Connections, LocalFiles } from './Plugins.jsx'
 import { Device } from './Device.jsx'
+import { PublicRuns } from './PublicRuns.jsx'
+import { portals } from '../../service/figure-intent.mjs'
 import { CloseButton } from './Widgets.jsx'
 import { locationOf, branchChat } from './Project.jsx'
 import { tasksFor } from './tasks.mjs'
@@ -20,9 +23,9 @@ import { scoped } from '../scope.mjs'
 import { command, auto, mutate } from '../client.mjs'
 import { repo } from './Evidence.jsx'
 
-export function SpacePanel({ ctx, tab, actions, show }) {
+export function SpacePanel({ ctx, tab, actions, show, draftPlot }) {
   const { data, preview } = ctx
-  const { runtime, federation, commons, sourceLibrary } = data
+  const { federation, commons, sourceLibrary } = data
   const requested = tab === 'datasets' ? ctx.page.split('/')[2] : ''
   const initial = /^[a-z0-9_.-]{1,300}$/i.test(requested || '') ? requested : ''
   const [filter, type] = useState(initial)
@@ -45,9 +48,30 @@ export function SpacePanel({ ctx, tab, actions, show }) {
     (v) => v.digest === data.bundle.active,
   )?.connection
   const providers = federation.peers
+  if (tab === 'connections')
+    return (
+      <section className="dk-doc dk-config">
+        <div className="dk-line">
+          <div>
+            <small>{label}</small>
+            <h1>Connections</h1>
+          </div>
+          <button
+            type="button"
+            className="dk-link"
+            onClick={() => ctx.navigate('desk/plugins')}
+          >
+            Manage plugins
+          </button>
+        </div>
+        <section className="dk-box">
+          <Connections ctx={ctx} show={show} connection={connection} />
+        </section>
+      </section>
+    )
   if (tab === 'environment')
     return (
-      <section className="dk-doc">
+      <section className="dk-doc dk-config">
         <div className="dk-line">
           <div>
             <small>{label}</small>
@@ -57,11 +81,7 @@ export function SpacePanel({ ctx, tab, actions, show }) {
         </div>
         {!preview && data.scope && <Device ctx={ctx} />}
         <section className="dk-box">
-          <h2>Model and computation</h2>
-          <div>
-            {preview || !data.scope ? runtime.model : <ModelPicker ctx={ctx} />}
-            {!runtime.ready && ' · Unavailable'}
-          </div>
+          <h2>Computation</h2>
           <p>
             {data.paused ? 'Queue paused' : 'Queue active'} ·{' '}
             {
@@ -71,17 +91,22 @@ export function SpacePanel({ ctx, tab, actions, show }) {
             active turns
           </p>
           <p>
-            New calculations run locally after approval in chat. OpenCode sends
+            New calculations run locally after approval in chat. Indra sends
             chat context and selected source excerpts to the hosted model.
           </p>
-          {runtime.missing?.length > 0 && (
-            <p role="alert">{runtime.missing.join(', ')}</p>
-          )}
           <a href="#desk/plugins">
-            Plugins and agent files <ArrowUpRight />
+            Plugins <ArrowUpRight />
           </a>
         </section>
         {!preview && data.scope && <Usage data={data} act={ctx.act} />}
+        <section className="dk-box">
+          <h2>Connections</h2>
+          <p>
+            Accounts, clients and local adapters this project can use. Each row
+            states what it reads or runs.
+          </p>
+          <Connections ctx={ctx} show={show} connection={connection} />
+        </section>
         <section className="dk-box">
           <h2>Compute providers</h2>
           <p>
@@ -111,6 +136,7 @@ export function SpacePanel({ ctx, tab, actions, show }) {
             </div>
           ))}
         </section>
+        {!preview && <LocalFiles />}
       </section>
     )
   if (tab === 'plugins')
@@ -127,6 +153,27 @@ export function SpacePanel({ ctx, tab, actions, show }) {
         </div>
         <Database />
       </div>
+      {!preview && data.pythonEnabled && (
+        <button
+          className="dk-link"
+          type="button"
+          onClick={() => ctx.navigate('desk/data/new')}
+        >
+          New Python cell
+        </button>
+      )}
+      {!preview &&
+        data.turns.some(
+          (t) => (t.figure || t.python) && t.state === 'COMPLETE',
+        ) && (
+          <button
+            type="button"
+            className="dk-link"
+            onClick={() => ctx.navigate('desk/data')}
+          >
+            Plot data and Python
+          </button>
+        )}
       <section className="dk-box">
         {pins.length > 0 && (
           <>
@@ -151,6 +198,66 @@ export function SpacePanel({ ctx, tab, actions, show }) {
             ))}
           </>
         )}
+        <h2>Ready to plot in chat</h2>
+        {preview ? (
+          <p>Open the app to prepare plots from the loaded snapshots.</p>
+        ) : (
+          <>
+            <p>
+              Choose a dataset to prepare an editable request in a new chat.
+            </p>
+            <PlotSources prepare={draftPlot} python={data.pythonEnabled} />
+            {data.publicSearchEnabled && data.pythonEnabled && (
+              <>
+                <h2>Fetch public data</h2>
+                <p>
+                  Choose a request to edit the location, years or model. Sending
+                  it saves the downloaded table with the result.
+                </p>
+                <PlotSources prepare={draftPlot} online />
+                <details>
+                  <summary>More models and public CSV files</summary>
+                  <p>
+                    Use one to three Open-Meteo models for a single latitude and
+                    longitude. Choose daily mean temperature or precipitation
+                    totals.
+                  </p>
+                  <p>{climateModels.join(', ')}</p>
+                  <p>
+                    To import a table, type “Import” followed by a direct public
+                    HTTPS CSV link in Chat. Supported hosts include
+                    raw.githubusercontent.com, Zenodo records, NOAA,
+                    data.nasa.gov, Our World in Data and DataHub. Use files
+                    under 1.9 MB without credentials.
+                  </p>
+                </details>
+              </>
+            )}
+          </>
+        )}
+        {!preview && (
+          <>
+            <PublicRuns draft={draftPlot} />
+            <PublicRuns projects />
+          </>
+        )}
+        <details>
+          <summary>
+            External catalogues and evaluations · {portals.length}
+          </summary>
+          <p>
+            These links open external services. Only the snapshots listed here
+            are loaded in Indra.
+          </p>
+          {portals.map((p) => (
+            <p key={p.url}>
+              <a href={p.url} target="_blank" rel="noreferrer">
+                {p.title} ↗
+              </a>{' '}
+              · {p.description}
+            </p>
+          ))}
+        </details>
         <h2>Available in this project</h2>
         <details>
           <summary>
@@ -217,7 +324,33 @@ export function SpacePanel({ ctx, tab, actions, show }) {
           placeholder="Search by model, experiment or grid"
         />
         {error && <p role="alert">{error}</p>}
-        {matches && (
+        {matches?.cmip7 && (
+          <details key={filter} open={!!filter && matches.cmip7.total > 0}>
+            <summary>
+              CMIP7 availability · {matches.cmip7.total} of{' '}
+              {matches.cmip7.count} pairs
+            </summary>
+            <p>
+              Model and experiment counts from{' '}
+              <a href={matches.cmip7.url} target="_blank" rel="noreferrer">
+                Climate Resource
+              </a>{' '}
+              · {matches.cmip7.at.slice(0, 10)}. Metadata only.
+            </p>
+            {matches.cmip7.items.map(
+              ([model, experiment, , count, members]) => (
+                <p key={model + ':' + experiment}>
+                  <strong>
+                    {model} · {experiment}
+                  </strong>{' '}
+                  · {count} datasets · {members}{' '}
+                  {members === 1 ? 'member' : 'members'}
+                </p>
+              ),
+            )}
+          </details>
+        )}
+        {matches && !/\bcmip[ -]?7\b/i.test(filter) && (
           <>
             <p>
               {matches.total} of {matches.count} DKRZ entries ·{' '}

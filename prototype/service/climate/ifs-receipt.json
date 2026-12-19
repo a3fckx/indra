@@ -1,0 +1,313 @@
+{
+  "plan": {
+    "protocol": "indra.ifs-audit/1",
+    "question": "How do the two SSP2-4.5 IFS-FESOM2-SR members differ in monthly global mean 2 m air temperature in 2023?",
+    "check": "Cell-area and longitude-first calculations must agree per month. The integrated annual difference must equal the difference of the annual means.",
+    "tolerance_K": 1e-10,
+    "ids": [
+      "ifs-fesom2-sr.highres-future-ssp245.r2i1p1f1.atmos.gr025.2D_monthly_avg",
+      "ifs-fesom2-sr.highres-future-ssp245.r3i1p1f1.atmos.gr025.2D_monthly_avg"
+    ],
+    "year": 2023,
+    "source": "https://km-scale-cloud.dkrz.de/datasets/",
+    "variable": "mean2t",
+    "unit": "K",
+    "grid": "721 x 1440, 0.25 degree, north to south, longitude varies fastest",
+    "weighting": "Areas of spherical latitude bands bounded halfway between centers, poles clipped at 90 degrees. Annual aggregation weights Gregorian days. Contrast is r3 minus r2.",
+    "temporal": "12 complete monthly averages per member, Jan-Dec 2023",
+    "limits": "Two simulations. A descriptive contrast, with no significance test, trend estimate or observational validation."
+  },
+  "digest": "4aec6fcf818f1ebe4b4fce2d725a95ffbe62a9497408c05d5a8de9f0f9e4b285",
+  "code_sha256": "73df31f2ff8680c05c762d22501521a1a111dcdf1b2efa16ae066adbb819a33c",
+  "eccodes": "2.50.2",
+  "sources": [
+    {
+      "id": "ifs-fesom2-sr.highres-future-ssp245.r2i1p1f1.atmos.gr025.2D_monthly_avg",
+      "base": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r2i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/",
+      "metadata_sha256": "fe3be582a485bffdc2fcc6cf63f22ef79d24fe749ddc2399e17f46e09b0757c5",
+      "time_sha256": "a546e42fb3175b3703467de66af7f1b7337c3ce5cc49eb7b38525ff707a176cb",
+      "indices": [
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107
+      ]
+    },
+    {
+      "id": "ifs-fesom2-sr.highres-future-ssp245.r3i1p1f1.atmos.gr025.2D_monthly_avg",
+      "base": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r3i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/",
+      "metadata_sha256": "fa2e2dcad1aeeacd2be901e8b248568c78b38a2b7fddac0bc5eb4631d1aa9ea1",
+      "time_sha256": "a546e42fb3175b3703467de66af7f1b7337c3ce5cc49eb7b38525ff707a176cb",
+      "indices": [
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107
+      ]
+    }
+  ],
+  "annual": {
+    "r2_C": 15.019883308107694,
+    "r3_C": 15.329113138256673,
+    "difference_K": 0.3092298301488967
+  },
+  "checks": [
+    {
+      "member": 2,
+      "month": 1,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r2i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/96.0",
+      "sha256": "d3dcdfeb59a9c880a93aa21d266ce62112db8f471e7788df05f87861b69a015d",
+      "bytes": 2025965,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 285.9627661915139,
+      "validation_error_K": 5.684341886080802e-14
+    },
+    {
+      "member": 3,
+      "month": 1,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r3i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/96.0",
+      "sha256": "b472f6d5b989647b408e2f2adebe18d3cadd83b640917b2a29ea652747dbd38f",
+      "bytes": 2024491,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 286.5522067749922,
+      "validation_error_K": 5.684341886080802e-14
+    },
+    {
+      "member": 2,
+      "month": 2,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r2i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/97.0",
+      "sha256": "fdd347b3283fe8de1bfd6018cc068f1df626ab24e7e7fccee5ea217280343165",
+      "bytes": 2021233,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 286.3924443554888,
+      "validation_error_K": 1.1368683772161603e-13
+    },
+    {
+      "member": 3,
+      "month": 2,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r3i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/97.0",
+      "sha256": "97c5dd1d2f96dcc3e56119fe8dfedfe3bcdc40a0c8a44b1c02abe15d86326122",
+      "bytes": 2025806,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 286.9106312553761,
+      "validation_error_K": 1.1368683772161603e-13
+    },
+    {
+      "member": 2,
+      "month": 3,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r2i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/98.0",
+      "sha256": "ee1424d9ca42993cceb2866f4e3c580aa9bcb7c14d2ca1678f030e0cff3e0a49",
+      "bytes": 2021448,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 287.1578693508844,
+      "validation_error_K": 1.1368683772161603e-13
+    },
+    {
+      "member": 3,
+      "month": 3,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r3i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/98.0",
+      "sha256": "7710afb3209160fb53bee604d4244293fdd2a83c162031b559fac9aac7814463",
+      "bytes": 2021878,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 287.60014950539227,
+      "validation_error_K": 1.1368683772161603e-13
+    },
+    {
+      "member": 2,
+      "month": 4,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r2i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/99.0",
+      "sha256": "3f88f75d3e7812151e4f8ccbe77308669c5ecc53e1b797c79de3c6bfb02efe62",
+      "bytes": 2019339,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 288.146665281025,
+      "validation_error_K": 5.684341886080802e-14
+    },
+    {
+      "member": 3,
+      "month": 4,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r3i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/99.0",
+      "sha256": "9d90ff0068fc8358706ae0190947f2314b73519513667a212b16e64364e21981",
+      "bytes": 2023760,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 288.4883424595007,
+      "validation_error_K": 5.684341886080802e-14
+    },
+    {
+      "member": 2,
+      "month": 5,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r2i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/100.0",
+      "sha256": "476d6ed08587d5624ad21c4af3889964fdd7d9e3013f1af65a7ad298f5764bef",
+      "bytes": 2022278,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 288.98256825478495,
+      "validation_error_K": 1.1368683772161603e-13
+    },
+    {
+      "member": 3,
+      "month": 5,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r3i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/100.0",
+      "sha256": "fd0f64e48047e1898a5182cfc456005153fbe0684b7183de0755f39d75802863",
+      "bytes": 2023553,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 289.307861095981,
+      "validation_error_K": 0.0
+    },
+    {
+      "member": 2,
+      "month": 6,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r2i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/101.0",
+      "sha256": "02a2778597ced4b404d51b25cb9167d495eceb0b2a50107e053a6b0f2bac6fa0",
+      "bytes": 2022966,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 289.7270177746205,
+      "validation_error_K": 5.684341886080802e-14
+    },
+    {
+      "member": 3,
+      "month": 6,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r3i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/101.0",
+      "sha256": "88853d5ca46563f32d9ac7817786351f5fd7d68bfcc39899d16b91bdcb48000c",
+      "bytes": 2022860,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 289.9332037344701,
+      "validation_error_K": 1.7053025658242404e-13
+    },
+    {
+      "member": 2,
+      "month": 7,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r2i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/102.0",
+      "sha256": "a6de19ccc8143b79fe61b5f8338a60f46a15460f54bb486cb39a753becdf4d2a",
+      "bytes": 2024547,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 290.0674638561884,
+      "validation_error_K": 1.7053025658242404e-13
+    },
+    {
+      "member": 3,
+      "month": 7,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r3i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/102.0",
+      "sha256": "1e61b5cbd3f05e7d977846555d975d97957c5f3ffa263210ae8299d6baa023e5",
+      "bytes": 2029383,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 290.23077629566615,
+      "validation_error_K": 1.1368683772161603e-13
+    },
+    {
+      "member": 2,
+      "month": 8,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r2i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/103.0",
+      "sha256": "a36f701f9628358755d0ed1b61dff3fe93e1915e3d9c7c708034e848d6568ce4",
+      "bytes": 2019515,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 289.8820727421621,
+      "validation_error_K": 0.0
+    },
+    {
+      "member": 3,
+      "month": 8,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r3i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/103.0",
+      "sha256": "74d1425aa7d7cc916e1f122bab3a7894c9b942a0736fb9408d59a82f23a04b64",
+      "bytes": 2019361,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 290.2021611853784,
+      "validation_error_K": 5.684341886080802e-14
+    },
+    {
+      "member": 2,
+      "month": 9,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r2i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/104.0",
+      "sha256": "0c764f24f06a8611e2aa53ab1e4b4806d2ee5c4d2a6b32c65c77c9569efebd30",
+      "bytes": 2025261,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 289.3130700701287,
+      "validation_error_K": 1.1368683772161603e-13
+    },
+    {
+      "member": 3,
+      "month": 9,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r3i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/104.0",
+      "sha256": "dc3b88bfa0cb41ff8e5fa692751e33084c87c199a5d9861b273ee8cd0e7dd086",
+      "bytes": 2025458,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 289.5428051967126,
+      "validation_error_K": 5.684341886080802e-14
+    },
+    {
+      "member": 2,
+      "month": 10,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r2i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/105.0",
+      "sha256": "d91cb41cfafe1cb03f218fcd72dddcfe1e77e9b8b5a7cfdee206944298176273",
+      "bytes": 2015699,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 288.47564360373485,
+      "validation_error_K": 1.1368683772161603e-13
+    },
+    {
+      "member": 3,
+      "month": 10,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r3i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/105.0",
+      "sha256": "423e1dd8957ce465a6b623ebb42259d769c42c33d7519fd914758e4ba08679a8",
+      "bytes": 2021982,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 288.6340423550854,
+      "validation_error_K": 1.1368683772161603e-13
+    },
+    {
+      "member": 2,
+      "month": 11,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r2i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/106.0",
+      "sha256": "e3fba17ae00028694b458b8fe8e4d38eac0fe227aec8e272c3b0b55eb87a1069",
+      "bytes": 2022701,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 287.3123563884856,
+      "validation_error_K": 5.684341886080802e-14
+    },
+    {
+      "member": 3,
+      "month": 11,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r3i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/106.0",
+      "sha256": "338f29055e9f7e7faa8d53259634f8ff2d591425c73b3c40a073c9bc8106e88a",
+      "bytes": 2023999,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 287.5886138159045,
+      "validation_error_K": 5.684341886080802e-14
+    },
+    {
+      "member": 2,
+      "month": 12,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r2i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/107.0",
+      "sha256": "0eee8f2ea0e76689b9b9ea1f67183d830fde909fd426d863287dbdc358a4cc67",
+      "bytes": 2026710,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 286.5053476161454,
+      "validation_error_K": 5.684341886080802e-14
+    },
+    {
+      "member": 3,
+      "month": 12,
+      "url": "https://km-scale-cloud.dkrz.de/datasets/ifs-fesom2-sr.highres-future-ssp245.r3i1p1f1.atmos.gr025.2D_monthly_avg/kerchunk/mean2t/107.0",
+      "sha256": "7540079f8a177662f51590a3d377546ada04e37cf05477f8eef46a5c5e1fcd3a",
+      "bytes": 2023442,
+      "experimentVersionNumber": "i2hj",
+      "mean_K": 286.65956614606887,
+      "validation_error_K": 5.684341886080802e-14
+    }
+  ],
+  "csv_sha256": "324ebcc1ab195fd878376252258a4232656476f8f223b5673543b4f8ed3bc88e"
+}

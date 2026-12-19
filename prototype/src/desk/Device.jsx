@@ -1,3 +1,4 @@
+import { LocalData } from './ResearchProfile.jsx'
 import React, { useEffect, useState } from 'react'
 import { Laptop, Download } from 'lucide-react'
 import { locationOf } from './Project.jsx'
@@ -54,6 +55,7 @@ export function Device({ ctx }) {
           : 'Waiting for the project connection.'}{' '}
         The Mac continues scheduled work when this window closes.
       </p>
+      <LocalData />
       {live && (
         <div>
           <strong>Indra · {stream.stage}</strong>

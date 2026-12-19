@@ -3,6 +3,8 @@
 // Copyright 2026 Block, Inc. Apache-2.0 (licenses/buzz-app.txt).
 // Changed to persistent native links, hash routes and horizontal scrolling
 // without React. Reselecting the active tab opens its root.
+const embed = new URLSearchParams(location.search).has('embed')
+if (embed) document.body.classList.add('embed')
 function trackScrollEdges(scroller) {
   let frame = 0
   const update = () => {
@@ -34,13 +36,18 @@ function trackScrollEdges(scroller) {
 }
 
 function createNavigation(list) {
-  const items = [
-    { value: 'discover', label: 'Studies' },
-    { value: 'communities', label: 'Communities' },
-    { value: 'data', label: 'Datasets' },
-    { value: 'forks', label: 'My forks' },
-    { value: 'profile', label: 'Interests' },
-  ]
+  const items = embed
+    ? [
+        { value: 'discover', label: 'Studies' },
+        { value: 'data', label: 'Datasets' },
+      ]
+    : [
+        { value: 'discover', label: 'Studies' },
+        { value: 'communities', label: 'Communities' },
+        { value: 'data', label: 'Datasets' },
+        { value: 'forks', label: 'My forks' },
+        { value: 'profile', label: 'Interests' },
+      ]
   const last = new Map()
   const tabs = items.map((item) => {
     const tab = document.createElement('a')

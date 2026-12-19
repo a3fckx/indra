@@ -6,47 +6,90 @@ import {
   Check,
   Link2,
   UserPlus,
-  ChevronDown,
+  Folder,
   FolderOpen,
   Plus,
+  Settings2,
   Users,
 } from 'lucide-react'
 import { directory } from '../scope.mjs'
 
 export function openProject(id) {
-  location.assign('./?project=' + encodeURIComponent(id) + '#desk/chat/new')
+  location.assign('./?project=' + encodeURIComponent(id) + '#desk/project')
 }
-export function ProjectSwitch({ dialog, current, project, create }) {
-  if (!project) return null
+export function ProjectTree({ scope, dialog, create, children, activate }) {
+  if (!scope) return null
+  const spaces = scope.workspaces
+    .map((space) => ({
+      ...space,
+      projects: space.projects.filter((project) => !project.archived),
+    }))
+    .filter((space) => space.projects.length)
+    .sort((a, b) => Number(!!b.sponsor) - Number(!!a.sponsor))
   return (
-    <div className="dk-shortcuts dk-project-switch">
-      <button
-        className="dk-switch"
-        aria-label="Workspaces and projects"
-        onClick={() => dialog.current.showModal()}
-      >
-        <FolderOpen />
-        <span>
-          <small>{current.name}</small>
-          <b>
-            {project.name}
-            {project.archived ? ' · Archived' : ''}
-          </b>
+    <nav className="dk-tree" aria-label="Spaces and projects">
+      <div className="dk-tree-head">
+        <span>Spaces</span>
+        <span className="dk-tree-actions">
+          {create && (
+            <button
+              type="button"
+              className="dk-icon"
+              aria-label="New project"
+              title="New project"
+              onClick={create}
+            >
+              <Plus />
+            </button>
+          )}
+          <button
+            type="button"
+            className="dk-icon"
+            aria-label="Manage workspaces and projects"
+            title="Manage spaces, members and invites"
+            onClick={() => dialog.current?.showModal()}
+          >
+            <Settings2 />
+          </button>
         </span>
-        <ChevronDown />
-      </button>
-      {create && (
-        <button
-          type="button"
-          className="dk-icon"
-          aria-label="New project"
-          title="New project"
-          onClick={create}
+      </div>
+      {spaces.map((space) => (
+        <section
+          key={space.id}
+          className="dk-tree-space"
+          aria-label={space.name}
         >
-          <Plus />
-        </button>
-      )}
-    </div>
+          <div className="dk-tree-space-name">
+            {space.name}
+            {space.sponsor && <small>Personal</small>}
+          </div>
+          <ul className="dk-tree-projects">
+            {space.projects.map((project) => (
+              <li key={project.id}>
+                <button
+                  type="button"
+                  className="dk-tree-project"
+                  data-id={project.id}
+                  aria-current={
+                    scope.active === project.id ? 'page' : undefined
+                  }
+                  title={project.name}
+                  onClick={() =>
+                    scope.active === project.id
+                      ? activate?.()
+                      : openProject(project.id)
+                  }
+                >
+                  {scope.active === project.id ? <FolderOpen /> : <Folder />}
+                  <span>{project.name}</span>
+                </button>
+                {scope.active === project.id && children}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </nav>
   )
 }
 
@@ -67,9 +110,11 @@ export function Projects({ ctx, dialog }) {
         <button
           className="dk-project"
           aria-current={active === p.id ? 'page' : undefined}
-          onClick={() =>
-            p.id === active ? dialog.current.close() : openProject(p.id)
-          }
+          onClick={() => {
+            if (p.id !== active) return openProject(p.id)
+            dialog.current.close()
+            ctx.navigate('desk/project')
+          }}
         >
           <FolderOpen />
           <span>
@@ -106,7 +151,7 @@ export function Projects({ ctx, dialog }) {
       (space.browserOrigin || scope.shareOrigin) +
       '/?project=' +
       encodeURIComponent(id) +
-      '#desk/chat/new'
+      '#desk/project'
     try {
       await navigator.clipboard.writeText(url)
       setNotice({

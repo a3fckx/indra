@@ -1,4 +1,10 @@
 import {
+  reviewers,
+  reviewTasks,
+  reviewVersion,
+  reviewPacket,
+} from './python-review.mjs'
+import {
   forecastGrammar,
   forecastPacket,
   forecastInstructions,
@@ -28,6 +34,21 @@ import {
   roleRevision,
 } from './team.mjs'
 export { tasksFor }
+const pythonReviewers = new Map(
+  Object.entries(reviewers).map(([agent, task]) => [
+    agent,
+    filesForReview(agent, task),
+  ]),
+)
+function filesForReview(agent, task) {
+  return (
+    '---\ndescription: Review calculation as ' +
+    agent +
+    '.\nmode: subagent\npermissions:\n  - action: "*"\n    resource: "*"\n    effect: deny\n---\n' +
+    task +
+    '\n'
+  )
+}
 const rubric = readFileSync(
   new URL('../agents/study-review.md', import.meta.url),
   'utf8',
@@ -84,6 +105,7 @@ export const specialistVersion = hash([
   ...files,
 ])
 export function packet(task, search) {
+  if (search.pythonReview) return reviewPacket(task.agent, search)
   if (search.forecasting) return forecastPacket(task.agent, search)
   return {
     question: search.spatialSelection
@@ -153,9 +175,11 @@ function taskCall(task, search, index) {
       name: 'subagent',
       arguments: JSON.stringify({
         agent: 'indra-' + task.agent,
-        description: search.study
-          ? 'Review the experiment as ' + task.agent
-          : 'Rank ' + task.agent + ' evidence',
+        description: search.pythonReview
+          ? 'Check calculation as ' + task.agent
+          : search.study
+            ? 'Review the experiment as ' + task.agent
+            : 'Rank ' + task.agent + ' evidence',
         prompt,
       }),
     },
@@ -195,9 +219,11 @@ export async function delegate(
   const { digest, ...plan } = search
   if (hash(plan) !== digest)
     throw Error('Source review plan changed. Ask again.')
-  if (search.version !== specialistVersion)
+  if (
+    search.version !== (search.pythonReview ? reviewVersion : specialistVersion)
+  )
     throw Error('Specialists changed. Ask again.')
-  const tasks = tasksFor(search)
+  const tasks = search.pythonReview ? reviewTasks() : tasksFor(search)
   const checks = [...new Set(search.hits.map((h) => h.check).filter(Boolean))]
   const toolsRun = new Map()
   let sent = false
@@ -307,7 +333,11 @@ export async function delegate(
         ],
       },
     }
-    const definitions = search.forecasting ? forecasters : files
+    const definitions = search.pythonReview
+      ? pythonReviewers
+      : search.forecasting
+        ? forecasters
+        : files
     for (const { agent } of tasks) {
       const id = 'indra-' + agent
       writeFileSync(join(dir, 'agents', id + '.md'), definitions.get(agent))
@@ -412,9 +442,11 @@ export async function delegate(
           agent,
           session,
           revision: hash(definitions.get(agent)),
-          ...(search.study
-            ? { review: report.length <= 2400 ? report.trim() : '' }
-            : {}),
+          ...(search.pythonReview
+            ? { review: report.length <= 4200 ? report.trim() : '' }
+            : search.study
+              ? { review: report.length <= 2400 ? report.trim() : '' }
+              : {}),
           selected: ids.includes(label) ? label : null,
           abstained: label === 0,
         }

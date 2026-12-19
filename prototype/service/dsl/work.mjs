@@ -158,7 +158,7 @@ function runChecks(graph, spec, rows) {
   return { verdict, checks, jobs }
 }
 
-function shunya(root, batch, signal) {
+export function shunya(root, batch, signal) {
   return new Promise((resolve, reject) => {
     const child = execFile(
       join(root, '.venv/bin/python'),

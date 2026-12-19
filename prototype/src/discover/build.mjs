@@ -156,7 +156,15 @@ ${
   available
     ? `<p>Explore the ICON example, ask questions about past runs and save your own projects. You can make up to 10 research requests a day while shared capacity lasts.</p>
 <p>Other visitors cannot see your work. The host and their AI assistant can review chats and feedback. Model providers process requests. Keep sensitive data out of this demo.</p>
-<form method="post" action="/app/signup"><button type="submit" class="ix-primary" name="accept" value="demo">Create my demo →</button></form>`
+<form method="post" class="stack" action="/app/signup">
+<label>Research interest
+<select name="focus"><option value="auto">Explore the examples</option><option value="rain">Rainfall by latitude</option><option value="icon">ICON simulations</option><option value="map">ERA5 temperature maps</option><option value="gems">NextGEMS daily temperature</option></select></label>
+<label>First output
+<select name="purpose"><option value="plot">A figure</option><option value="paper">A figure and paper draft</option></select></label>
+<label>ORCID iD (optional)
+<input name="orcid" placeholder="0000-0000-0000-000X" maxlength="100" autocomplete="off"></label>
+<small>Enter an iD to fetch up to three public works from ORCID for review. Only confirmed papers are saved. You can link GEMS separately after signup.</small>
+<button type="submit" class="ix-primary" name="accept" value="demo">Create my demo →</button></form>`
     : '<p>New places may be full or your demo may be paused. Contact the host for access.</p>'
 }
 <a href="/">Explore public studies</a>

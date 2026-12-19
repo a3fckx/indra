@@ -34,30 +34,6 @@
 .dk-compose-row > form .dk-icon:hover {
   background: var(--fern-wash);
 }
-.dk-compose-row > form .dk-mic[aria-pressed='true'] {
-  color: var(--fern-text);
-  background: var(--fern-wash);
-  box-shadow: 0 0 0 var(--space-1) var(--glass);
-}
-.dk-compose-row > form .dk-mic[aria-pressed='true'] svg {
-  width: 14px;
-  height: 14px;
-}
-.dk-recording,
-.dk-commands {
-  font-size: 14px;
-  border: 1px solid var(--stroke);
-  background: var(--field);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-pop);
-  margin-bottom: var(--space-2);
-}
-.dk-recording {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-left: var(--space-4);
-}
 .dk-commands {
   position: absolute;
   inset: auto 0 100%;
@@ -66,6 +42,12 @@
   padding: var(--space-2);
   overflow: auto;
   overscroll-behavior: contain;
+  font-size: 14px;
+  border: 1px solid var(--stroke);
+  background: var(--field);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop);
+  margin-bottom: var(--space-2);
 }
 .dk-commands button {
   display: flex;
@@ -140,8 +122,7 @@
   margin-top: var(--space-2);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .dk-reviewers .lucide-loader-circle,
-  .dk-mic .lucide-loader-circle {
+  .dk-reviewers .lucide-loader-circle {
     animation: dk-working 1.6s linear infinite;
   }
 }

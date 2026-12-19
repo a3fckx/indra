@@ -66,6 +66,14 @@ def forecast(job):
 
 
 jobs = json.load(sys.stdin)
+if isinstance(jobs, dict) and jobs.get("kind") == "figure":
+    op = jobs["op"]
+    if op not in ("sub", "mul") or not 1 <= len(jobs["rows"]) <= 12288:
+        raise ValueError("Invalid figure operation")
+    program = kernel.parse_program(f"({op} x0 x1)", ["float", "float"])
+    print(json.dumps(dict(revision=revision, program=str(program),
+                          matches=evaluate(program, jobs["rows"]))))
+    sys.exit(0)
 if isinstance(jobs, dict):
     print(json.dumps(dict(revision=revision, predictions=forecast(jobs))))
     sys.exit(0)

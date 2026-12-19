@@ -96,7 +96,7 @@ test('Blank projects stay empty until a real chat. Pins belong to the researcher
   assert.equal(restored.root.turns()[0].topic, 'Shelf')
   assert.deepEqual(restored.root.myProfile({}, ctx).datasets, [id])
 })
-test('Demo reservations count accepted turns across projects and survive restart. Retries are free.', async (t) => {
+test('Demo turns have no daily limit, count across projects and survive restart. Retries are free.', async (t) => {
   const sessions = new Map(),
     path = store(t)
   const open = (id) => {
@@ -119,7 +119,7 @@ test('Demo reservations count accepted turns across projects and survive restart
     ctx = { user: friend }
   const ask = (db, key) =>
     db.root.askDesk({ home: true, text: 'Hello', key }, ctx)
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 12; i++) {
     const db = i % 2 ? a : b
     const key = String(i)
     assert.deepEqual(ask(db, key), ask(db, key))
@@ -127,11 +127,13 @@ test('Demo reservations count accepted turns across projects and survive restart
   }
   a.stop()
   const again = open('a')
-  assert.equal(demoLimit(sessions, friend).remaining, 0)
-  assert.equal(demoLimit(sessions, visitor).remaining, 10)
-  assert.equal(demoLimit(sessions, friend, '2040-07-12').remaining, 10)
-  assert.throws(() => ask(again, 'extra'), /limit/)
-  assert.equal(again.root.turns().length, 5)
+  assert.equal(demoLimit(sessions, friend).limit, null)
+  assert.equal(demoLimit(sessions, friend).remaining, null)
+  assert.equal(demoLimit(sessions, visitor).remaining, null)
+  assert.equal(demoLimit(sessions, friend, '2040-07-12').remaining, null)
+  ask(again, 'extra')
+  await again.pump()
+  assert.equal(again.root.turns().length, 7)
   assert.throws(
     () =>
       b.root.startGoal(
@@ -150,7 +152,7 @@ test('Demo reservations count accepted turns across projects and survive restart
   )
 })
 
-test('Personal ICON is a clean copy with local decisions and a metered chat', async (t) => {
+test('Personal ICON is a clean copy with local decisions and no request limit', async (t) => {
   const sessions = new Map()
   const db = workspace(
     store(t),
@@ -175,6 +177,6 @@ test('Personal ICON is a clean copy with local decisions and a metered chat', as
   assert.equal(db.run('R3').state, 'QUEUED')
   db.root.askDesk({ id: 'I1', text: 'Explain the results', key: 'm' }, ctx)
   await db.pump()
-  assert.equal(demoLimit(sessions, visitor).remaining, 9)
+  assert.equal(demoLimit(sessions, visitor).remaining, null)
   assert.equal(db.root.turns().length, 1)
 })

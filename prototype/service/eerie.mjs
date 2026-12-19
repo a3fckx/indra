@@ -1,3 +1,4 @@
+import { cmipAvailability, cmipDocs } from './cmip7.mjs'
 import { read, hash } from './science.mjs'
 import { compareEerie } from './research-tools.mjs'
 const source = JSON.parse(read('dkrz.json'))
@@ -16,6 +17,7 @@ export const cloud = {
 const fields = (s) =>
   s
     .toLowerCase()
+    .replace(/\berrie\b/g, 'eerie')
     .replace(/\batmosphere|\batmospheric/g, 'atmos')
     .replace(/\bmonthly\b/g, 'mon')
     .replace(/\bdaily\b/g, 'day')
@@ -27,11 +29,15 @@ const indexed = catalog.map((id) => ({
 }))
 const vocabulary = new Set(indexed.flatMap((d) => [...d.terms]))
 export const cloudQuestion = (q) =>
-  /\b(eerie|tas_gmean|ssp245|km-scale|dkrz cloud|cloud datasets?|datasets?|ifs-fesom2|icon-esm-er|cordex-cmip6|nextgems)\b/i.test(
+  /\b(cmip[ -]?7|eerie|errie|tas_gmean|ssp245|km-scale|dkrz cloud|cloud datasets?|datasets?|ifs-fesom2|icon-esm-er|cordex-cmip6|nextgems)\b/i.test(
     q,
   ) || q.includes('km-scale-cloud.dkrz.de')
 export function datasets(question, limit = 10) {
-  const q = question.toLowerCase().replace(/sea surface temperature/g, 'sst')
+  const q = question
+    .toLowerCase()
+    .replace(/\berrie\b/g, 'eerie')
+    .replace(/\bifs[- ]fesom\b/g, 'ifs-fesom2')
+    .replace(/sea surface temperature/g, 'sst')
   const terms = [
     ...new Set(
       fields(q).filter(
@@ -55,6 +61,7 @@ export function datasets(question, limit = 10) {
         .sort((a, b) => Number(lookup.has(b.id)) - Number(lookup.has(a.id)))
   return {
     ...cloud,
+    cmip7: cmipAvailability(q),
     total: matches.length,
     terms,
     items: matches.slice(0, limit).map(({ id }) => ({
@@ -66,6 +73,7 @@ export function datasets(question, limit = 10) {
 }
 export function cloudDocs(question) {
   if (!cloudQuestion(question)) return []
+  if (/\bcmip[ -]?7\b/i.test(question)) return cmipDocs(question)
   const { items, terms } = datasets(question, 5)
   const docs = []
   function add(id, title, quote, metadata = {}) {

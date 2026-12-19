@@ -14,7 +14,7 @@ See [Project Home](../docs/project-home.md) for the research timeline, study rep
 
 ## Start locally
 
-Keep the parent project's design, research and schema folders in place. Tested with Node 22.22.2 and OpenCode 2.4.5. Use Python 3 for the shared design checker. The initial install and verification of the research bundle require a local OpenCode v2 binary. Set `INDRA_OPENCODE` to its absolute path if it is outside the location below. From this folder, use `npm ci` on a clean install, then run the following commands.
+Keep the parent project's design, research and schema folders in place. Tested with Node 22.22.2 and OpenCode 2.5.1. On Apple silicon, run `../scripts/install-opencode-mac.sh` to install the pinned build in `.indra/`. Use Python 3 for the shared design checker. The initial install and verification of the research bundle require a local OpenCode v2 binary. Set `INDRA_OPENCODE` to its absolute path if it is outside the location below. From this folder, use `npm ci` on a clean install, then run the following commands.
 
 ```sh
 npm run compile
@@ -24,6 +24,36 @@ npm start
 ```
 
 Open [127.0.0.1:4317](http://127.0.0.1:4317). The service binds to loopback. The worker checks the queue every second while the server runs. Closing the browser leaves it running. While the computer sleeps or the server is stopped, work pauses. Run one process per state file. The default is `.indra/state.json`. Set both `INDRA_STORE` and `PORT` to use a separate workspace.
+
+## Plot in chat
+
+Start a chat in your project. Ask “Plot precipitation for India from 1990 to 2010”, then “1990 to 1995 global”. The first selection uses the labelled India box, including surrounding land and ocean. The second uses the full globe. Open **Code, data and methods** under a figure to download Python and check the result. The [figure guide](../docs/figures.md) describes the data and supported operations.
+
+The active project folder lists chats and **Saved work**. Each browser remembers the last chat by user and project. With recall enabled, “Show my last plot” uses your latest completed figure in an unarchived chat in this project. Shared projects remain visible to other members. Use a personal workspace for private sessions.
+
+### Optional Python sessions
+
+From `prototype/`, build the offline worker with Docker Desktop.
+
+```sh
+docker build -t indra-kernel:local -f service/kernel/Dockerfile ..
+INDRA_TEST_KERNEL=1 node --test tests/python.test.mjs
+INDRA_KERNEL=1 npm start
+```
+
+For the hosted Mac deployment, set `INDRA_KERNEL=1` in the repository root `.env`, reinstall the Mac worker and rebuild the app as described under **Inference on the Mac**. The authenticated bridge starts workers with the local Docker CLI. Keep the Docker socket out of the app and worker containers. Enable this feature only for trusted workspace members. Public demos without membership cannot run Python.
+
+Ask “Use Python to plot annual India precipitation for 1990–2020 with a five-year rolling mean.” Indra writes a cell and can retry once on a Python error. Open **View code** to inspect or edit it in Data. **New Python cell** accepts manual code. Select a project CSV there, or name the file in chat, to read it as a pandas DataFrame called `data`. The worker also provides `rain()`, `mpi()`, `ifs()`, `era5()`, `eerie()`, `nextgems()` and `coasts(ax)`. See the [model data and Python replay guide](../docs/figures.md#compare-reanalysis-and-a-climate-simulation). Rebuild the image when updating the worker or pinned inputs.
+
+Each user, project and chat has a separate temporary Python process with no network or project mount. A cell gets 20 seconds, 512 MiB and up to three Matplotlib figures. Variables expire on reset, cancellation, timeout, restart, 10 minutes of inactivity, eviction at five workers or one hour total. Run the setup cells again if needed. Saved records include code, inputs, attempts, text, PNGs and runtime digest in `<project store>.python/`. Back up this folder with the project. New runs stop once records reach 256 MiB per project. Project members can see these records. Avoid secrets in code or data. Agent requests can send prior code, column names and error messages to the selected model. Review generated calculations and assumptions before relying on them.
+
+### Research access and second calculations
+
+In a Python request, name up to five project CSVs. The first loads as `data`, and additional tables are available via `pd.read_csv("table2.csv")` through `table5.csv`. Name project text files or notebook entry IDs to include short excerpts. Ask about your own saved Python turn by its ID, such as “Explain the code from A7”. Cross-chat lookup respects personal recall and archived chats. Saved project artifacts are accessible to the project’s members.
+
+Ask “Use Python and subagents to compare the annual India rainfall means for 1990 and 2020.” Complex requests such as regression, correlation, trends and multi-panel plots also trigger a second calculation and critique. Say “skip review” to opt out. Simple manual cells run without model review. The scientist receives the question and input descriptions and can write a separate cell in a fresh worker. The skeptic sees the main cell and printed result. Both use the configured inference route, so a review can take longer and use additional model capacity. Inspect the review in Chat, Data or Notebook. A second calculation uses the same data, and review completion alone does not establish agreement. The primary output is retained if a reviewer fails.
+
+Enable optional catalogue search with `INDRA_PUBLIC_SEARCH=1` alongside the kernel configuration. In chat, try “Find papers and datasets on Indian monsoon precipitation”. The composer previews the topic sent to Crossref for journal articles and DataCite for datasets. Use public terms only. No chat transcript or project file is attached to the index requests. The librarian and commons specialists can rank the returned metadata. If ranking is unavailable, matching records are still shown. Select a citation number to open its DOI or **Save reference** to Project sources. Search retrieves metadata only. Separate foreground requests can [fetch public datasets](../docs/figures.md#fetch-a-public-dataset) from Open-Meteo, NOAA or supported CSV hosts. Python remains offline. Check the destination preview before sending. The project keeps a copy of the table and its source record.
 
 ## Private Mac hosting with Docker
 
@@ -173,25 +203,17 @@ restart it with `launchctl kill SIGTERM "gui/$(id -u)/work.attri.indra"`.
 To disable Tailscale access alone, run `tailscale serve --https=8443 off`.
 Restore it with `tailscale serve --bg --https=8443 http://127.0.0.1:4318`.
 
-## Chat controls and dictation
+## Chat controls
+
+The **Spaces** tree in the sidebar lists every active project under its workspace. Click a project folder to switch projects; **Manage spaces, members and invites** opens the administrative workspace dialog. Indra no longer includes microphone dictation.
 
 Tap **+** in Chat or type **/**. Filter by typing, then use the arrow keys and Enter. Try “Open my notebook”, “Search my chats for storms”, “Write a note: check July data”, “Save this answer to my notebook”, or “Watch project chats for new EERIE questions”. The last one opens a goal for review. The command menu includes projects, sources, settings, tasks, feedback, plugins and the terminal. Use `/new <question>` to start a separate conversation. Agent-generated navigation cards open a bounded list of views. They cannot submit forms or run commands.
+
+In an answer, `[1]` citation markers are clickable and open that source beside the reply. **Backlinks** in the source panel list the other replies in this project that cite the same source, like linked notes, and jump directly to them.
 
 Indra applies the current user's profile across chats within a project. **Profile → Use related chats in this project** lets Indra select up to three shared exchanges for the model, excluding the current chat and chats archived by that user. A reply shows links to the chats supplied. Selection uses word matches and recent history, not embeddings. Disabling recall stops new lookups. It does not remove earlier shared replies. Changing users, archives or recall settings starts a fresh OpenCode context on the next request.
 
 **Tasks → New goal → On new chat questions** starts a watch after you choose **Start goal**. It checks the latest six shared research questions initially, then groups new questions into at most one cycle per hour. A cycle can take up to three agent steps plus specialists and spends model credits. Watches persist while the browser is closed, pause if the owner loses access and ignore other scheduled turns. They run only while the Mac and services are online.
-
-The microphone captures up to 30 seconds on HTTPS or localhost. Stop to transcribe, review and send. Cancel to discard. The server accepts bounded 16 kHz mono PCM from a project member. The Mac pipes it into Whisper without writing an audio file. Only the edited message enters the normal chat or command path. Audio sent through the hosted address traverses the gateway. Dictation uses the Mac worker and does not require a realtime model.
-
-For a new Apple Silicon host, install Homebrew's whisper.cpp (tested with 1.9.6) and the pinned multilingual base model before starting the worker.
-
-```sh
-brew install whisper-cpp
-mkdir -p ~/.local/share/indra/flash
-cd ~/.local/share/indra/flash
-curl -fsSL https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.bin -o ggml-base.part
-echo "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe  ggml-base.part" | shasum -a 256 -c - && mv ggml-base.part ggml-base.bin
-```
 
 ## OpenCode and the personal library
 

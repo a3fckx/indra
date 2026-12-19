@@ -1,7 +1,7 @@
 import { registerStudy } from './dsl/study.mjs'
 import { examples } from './dsl/language.mjs'
 import { readProof } from './orx-receipt.mjs'
-// An isolated OpenCode MCP server for two bounded, reproducible computations.
+// An isolated OpenCode MCP server for bounded, reproducible computations.
 // No project paths, commands, model input or arbitrary URLs are accepted.
 import { serveTools } from './mcp-stdio.mjs'
 import { pathToFileURL } from 'node:url'
@@ -81,7 +81,27 @@ function readOnly(name, description, run, properties = {}) {
     },
   }
 }
-const definitions = [
+export const definitions = [
+  readOnly(
+    'climate_figure',
+    'Run a bounded local figure from a question. Supports zonal NCEP/NCAR precipitation for two periods within 1961–2020, annual ERA5 temperature map in 2023, monthly global ICON temperature for one year 2016–2030, and daily global ngc3028 temperature and area above 300 K in 2021–2024. Returns methods, caption, hashes and line data. Map cells are available in Indra chat.',
+    async ({ question }) => {
+      const { registerFigure, runFigure, figureData } =
+        await import('./graph.mjs')
+      const spec = registerFigure(question)
+      if (!spec || spec.issue)
+        return {
+          clarification: spec?.issue || 'Specify the plot, field and years.',
+          ...(spec?.excluded && { excludedImport: spec.excluded }),
+        }
+      const { receipt } = await runFigure(spec)
+      return {
+        ...receipt,
+        rows: receipt.plan.kind === 'map' ? undefined : figureData(receipt),
+      }
+    },
+    { question: { type: 'string', minLength: 1, maxLength: 450 } },
+  ),
   {
     ...readOnly(
       'study_check',
@@ -93,7 +113,7 @@ const definitions = [
   },
   readOnly(
     'datasets',
-    'Search the indexed DKRZ cloud by dataset ID, model, experiment, grid or frequency.',
+    'Search DKRZ by dataset ID, model, experiment, grid or frequency, or look up CMIP7 availability metadata.',
     async ({ question }) => (await import('./eerie.mjs')).datasets(question),
     { question: { type: 'string', maxLength: 300 } },
   ),
@@ -112,4 +132,9 @@ const definitions = [
   ),
 ]
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url)
-  await serveTools('indra', definitions)
+  // Finish module initialization before tools dynamically import the figure
+  // and catalogue modules. Both reuse compareEerie from this module.
+  serveTools('indra', definitions).catch((error) => {
+    console.error(error)
+    process.exitCode = 1
+  })

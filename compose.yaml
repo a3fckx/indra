@@ -68,6 +68,8 @@ services:
       INDRA_IMPORT: ${INDRA_IMPORT:-0}
       INDRA_OPENCODE: /opt/oc/opencode
       INDRA_DOCKER: "1"
+      INDRA_PUBLIC_SEARCH: ${INDRA_PUBLIC_SEARCH:-0}
+      INDRA_KERNEL: ${INDRA_KERNEL:-0}
       INDRA_MODEL: ${INDRA_MODEL:-opencode/deepseek-v4.1-flash}
       INDRA_PEERS: delta,cedar
     secrets: [delta, cedar, flash]

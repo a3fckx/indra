@@ -18,12 +18,27 @@ const cells = (line) =>
 const rule = (line) =>
   line?.includes('|') && cells(line).every((c) => /^:?-{3,}:?$/.test(c))
 const inlinePattern =
-  /(\[[^\]\n]{1,180}\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s<>()]+|\*\*[^*\n]+\*\*|\x60[^\x60\n]+\x60)/g
-export function Reply({ text }) {
+  /(\[[^\]\n]{1,180}\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s<>()]+|\*\*[^*\n]+\*\*|\x60[^\x60\n]+\x60|\[\d+\])/g
+export function Reply({ text, citations = 0, onCitation }) {
   const links = new Map()
   function inline(s) {
     return s.split(inlinePattern).map((part, i) => {
       if (i % 2 === 0) return part
+      const citation = part.match(/^\[(\d+)\]$/)
+      if (citation && onCitation && +citation[1] >= 1 && +citation[1] <= citations)
+        return (
+          <button
+            type='button'
+            key={i}
+            className='dk-cite'
+            aria-label={'Open citation ' + citation[1]}
+            title={'Citation ' + citation[1]}
+            onClick={() => onCitation(+citation[1] - 1)}
+          >
+            {part}
+          </button>
+        )
+      if (citation) return part
       if (part.startsWith('**'))
         return <strong key={i}>{part.slice(2, -2)}</strong>
       if (part.startsWith('\x60'))
@@ -188,7 +203,7 @@ export function LiveReply({ active, stream, paused, children }) {
       <div className="dk-progress">
         <LoaderCircle aria-hidden="true" />
         <span aria-live="polite">
-          {active.goalId && 'Step ' + active.step + ' of 3 · '}
+          {active.goalId && 'Step ' + active.step + ' · '}
           {phase}
         </span>
         {children}

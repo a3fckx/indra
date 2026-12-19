@@ -46,7 +46,7 @@ function ConsoleMembership({ space, act }) {
   return (
     <section className="dk-box">
       <div className="dk-line">
-        <h2>OpenCode Console</h2>
+        <h2>Model account</h2>
         <button
           type="button"
           className="dk-icon"
@@ -136,7 +136,7 @@ function ConsoleReport({ space }) {
   return (
     <section className="dk-box">
       <div className="dk-line">
-        <h2>OpenCode Console</h2>
+        <h2>Model account</h2>
         <button
           type="button"
           className="dk-icon"
@@ -157,7 +157,7 @@ function ConsoleReport({ space }) {
             </div>
           ))}
           <p>
-            Review membership in OpenCode Console before inviting anyone. Check
+            Review membership in the model account before inviting anyone. Check
             the plan and set limits before linking accounts.
           </p>
         </div>
@@ -180,7 +180,7 @@ function ConsoleReport({ space }) {
             </div>
           ))}
           <p>
-            Linked members use their own OpenCode budgets. Everyone on the host
+            Linked members use their own model budgets. Everyone on the host
             account shares its limits.
           </p>
         </details>
@@ -254,15 +254,8 @@ export function Usage({ data: { scope, turns, runtime }, act }) {
     <>
       <section className="dk-box">
         <h2>Agent usage</h2>
-        {scope.demo && (
-          <p>
-            Personal demo · {scope.demo.remaining} of {scope.demo.limit}{' '}
-            requests available across your projects today. Resets at midnight
-            UTC.
-          </p>
-        )}
         <p>
-          OpenCode turns in this project. Only turns that report a token count
+          Agent turns in this project. Only turns that report a token count
           contribute to the total. Suggestions are excluded.
         </p>
         {turns.length === 0 && <small>No agent turns yet.</small>}

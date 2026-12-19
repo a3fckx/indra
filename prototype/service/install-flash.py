@@ -22,6 +22,13 @@ for folder in ('schema','research/icon'):
     shutil.copytree(source.parent / folder, base / folder, dirs_exist_ok=True)
 for name in ('package.json','package-lock.json'):
     shutil.copyfile(source / name,target / name)
+pinned = source / '.indra/opencode-2.5.1'
+if not pinned.is_file():
+    raise SystemExit('Pinned OpenCode 2.5.1 missing; run scripts/install-opencode-mac.sh first')
+runtime = target / '.indra/opencode-2.5.1'
+runtime.parent.mkdir(parents=True, exist_ok=True)
+shutil.copy2(pinned, runtime)
+runtime.chmod(0o755)
 subprocess.run(['npm','ci','--omit=dev','--ignore-scripts','--no-audit','--no-fund'],cwd=target,check=True)
 proof = source / '.indra/orx/proof/orx.json'
 if proof.is_file():

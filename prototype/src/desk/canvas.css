@@ -1,6 +1,65 @@
-/* Project canvas and its two floating control groups */
+/* Keep the primary destinations visible, independent of the utility menu. */
 .dk-header {
+  position: relative;
   z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0;
+  padding: calc(var(--space-2) + env(safe-area-inset-top)) var(--space-6) var(--space-2);
+  border-bottom: 1px solid var(--stroke);
+}
+.dk-header :is(.dk-hamburger, .dk-restore) {
+  grid-area: 1 / 1;
+  justify-self: start;
+  position: relative;
+  background: transparent;
+}
+.dk-views {
+  grid-area: 1 / 2;
+  display: flex;
+  gap: var(--space-2);
+}
+.dk-header .dk-views button {
+  position: relative;
+  min-height: calc(var(--space-8) + var(--space-3));
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink-muted);
+  font: 500 14px/1.4 var(--font-sans);
+  cursor: pointer;
+}
+.dk-header .dk-views button[aria-current] {
+  color: var(--fern-text);
+  font-weight: 600;
+}
+.dk-views [aria-current]::after {
+  content: "";
+  position: absolute;
+  inset-inline: var(--space-2);
+  bottom: calc(-1 * var(--space-2));
+  height: 2px;
+  background: var(--fern);
+}
+.dk-header button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .dk-header .dk-views button:hover,
+  .dk-header .dk-icon:hover {
+    background: var(--fern-wash);
+    color: var(--fern-text);
+  }
+}
+.dk-header .dk-tools {
+  grid-area: 1 / 3;
+  position: relative;
+  justify-self: end;
+}
+.dk-header .dk-menu-chat {
+  display: none;
 }
 .dk-tool-options,
 .dk-tools,
@@ -17,9 +76,6 @@
   align-items: center;
   gap: var(--space-2);
 }
-.dk-tools,
-.dk-header .dk-hamburger,
-.dk-restore,
 .dk-brief-link {
   border-radius: var(--radius-full);
   background: var(--glass);
@@ -40,10 +96,6 @@
 .dk-tools .dk-small-only,
 .dk-tool-options span {
   display: none;
-}
-.dk-restore {
-  position: absolute;
-  left: var(--space-6);
 }
 .dk-rail .dk-collapse,
 .dk-rail .dk-shortcuts .dk-icon,
@@ -429,64 +481,28 @@
   .dk-tools .dk-tool-options .dk-icon:hover {
     background: var(--fern-wash);
   }
-  .dk-header .dk-hamburger {
-    left: var(--space-4);
+  .dk-tools .dk-tool-options .dk-menu-chat {
+    display: none;
   }
-
+}
+@media (max-width: 520px) {
+  .dk-header {
+    padding-inline: var(--space-2);
+  }
+  .dk-views {
+    gap: 0;
+  }
+  .dk-header .dk-views button {
+    padding-inline: var(--space-2);
+  }
+  .dk-header .dk-quick-chat {
+    display: none;
+  }
+  .dk-tools .dk-tool-options .dk-menu-chat {
+    display: flex;
+  }
 }
 @media (max-width: 720px) {
-  .desk .dk-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--space-2);
-    padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-4)
-      var(--space-2);
-  }
-  .desk .dk-header .dk-hamburger,
-  .desk .dk-header .dk-tools {
-    position: relative;
-    inset: auto;
-  }
-  .desk .dk-header .dk-masthead {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-1);
-    min-width: 0;
-    min-height: 44px;
-    flex: 1;
-    color: var(--ink);
-  }
-  .desk .dk-masthead span {
-    font: 500 16px/1.3 var(--font-sans);
-    border: 0;
-    padding: 0;
-    text-overflow: ellipsis;
-    overflow: hidden;
-    white-space: nowrap;
-  }
-  .dk-masthead svg {
-    width: 14px;
-    height: 14px;
-    color: var(--ink-muted);
-  }
-  .desk .dk-header .dk-segments {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: var(--space-4);
-    right: var(--space-4);
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    background: var(--field);
-    box-shadow: var(--shadow-pop);
-  }
-  .desk .dk-header.dk-show-views .dk-segments {
-    display: grid;
-  }
-  .desk .dk-header .dk-segments button {
-    padding-inline: 0;
-  }
   .dk-compose-row > form {
     gap: var(--space-1);
   }
@@ -513,8 +529,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .dk-companion[open],
   .dk-visible,
-  .dk-popover,
-  .dk-header.dk-show-views nav {
+  .dk-popover {
     animation: dk-arrive 0.16s ease-out;
   }
   .dk-rail .dk-chat-row,

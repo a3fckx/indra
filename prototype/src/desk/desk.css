@@ -80,7 +80,6 @@
   color: var(--fern-text);
 }
 .dk-line,
-.dk-header,
 .dk-tools,
 .dk-buttons,
 .dk-speaker,
@@ -282,20 +281,27 @@ button.dk-railcard:hover {
   min-height: 0;
   position: relative;
 }
-.dk-header {
-  position: relative;
-  justify-content: center;
-  padding: var(--space-6) var(--space-6) var(--space-4);
-}
-.dk-tools {
-  position: absolute;
-  right: var(--space-6);
-}
 .dk-scroll {
   overflow: auto;
   overscroll-behavior: contain;
   flex: 1;
   scrollbar-width: thin;
+}
+.dk-discover {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: min(78dvh, 900px);
+  padding: 0 var(--space-6) var(--space-4);
+}
+.dk-discover-frame {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-lg);
+  background: var(--ground-0);
 }
 .dk-chat,
 .dk-doc,
@@ -619,7 +625,6 @@ button.dk-railcard:hover {
   width: 70%;
   color: inherit;
 }
-.dk-masthead,
 .dk-mobile,
 .dk-shade {
   display: none;
@@ -651,10 +656,6 @@ button.dk-railcard:hover {
   }
   .dk-mobile {
     display: grid;
-  }
-  .dk-header > .dk-mobile {
-    position: absolute;
-    left: var(--space-4);
   }
 }
 .desk section {
@@ -891,6 +892,39 @@ button.dk-railcard:hover {
   color: var(--fern-ink);
   background: var(--fern);
 }
+.dk-cite {
+  display: inline;
+  padding: 0 3px;
+  margin: 0 1px;
+  border-radius: 4px;
+  background: var(--fern-wash);
+  color: var(--fern-text);
+  font: inherit;
+  font-size: 11px;
+  line-height: inherit;
+  vertical-align: baseline;
+  cursor: pointer;
+}
+.dk-cite:hover {
+  background: var(--fern);
+  color: var(--fern-ink);
+}
+.dk-backlinks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+  border-top: 1px solid var(--stroke);
+  padding-top: var(--space-2);
+}
+.dk-backlinks .dk-link {
+  justify-content: flex-start;
+  text-align: left;
+  min-height: 32px;
+}
+.dk-backlinks .dk-link span {
+  overflow-wrap: anywhere;
+}
 .dk-citations blockquote {
   margin: var(--space-2) 0;
   white-space: pre-wrap;
@@ -1027,9 +1061,6 @@ button.dk-railcard:hover {
     --touch: calc(var(--space-8) + var(--space-3));
     --round: calc(var(--radius-lg) + var(--space-2));
     padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
-  }
-  .dk-header {
-    padding-top: calc(var(--space-3) + env(safe-area-inset-top));
   }
   .dk-icon,
   .dk-send {
@@ -1178,50 +1209,6 @@ button.dk-railcard:hover {
   }
 }
 @media (max-width: 580px) {
-  .dk-header {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    padding: calc(var(--space-2) + env(safe-area-inset-top)) var(--space-4)
-      var(--space-2);
-    gap: var(--space-2) var(--space-3);
-  }
-  .dk-tools,
-  .dk-header > .dk-mobile {
-    position: static;
-  }
-  .dk-masthead {
-    white-space: nowrap;
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    font: 500 27px/1 var(--font-serif);
-    letter-spacing: -0.05em;
-  }
-  .dk-masthead span {
-    border-left: 1px solid var(--stroke);
-    padding-left: var(--space-3);
-    color: var(--ink-muted);
-    font: 500 13px/1.4 var(--font-sans);
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .dk-tools {
-    grid-column: 3;
-    grid-row: 1;
-    background: var(--glass);
-    border-radius: var(--radius-full);
-    gap: 0;
-  }
-  .dk-tools .dk-icon:not([aria-pressed='true']) {
-    background: none;
-  }
-  .dk-header nav {
-    grid-column: 1/-1;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
   .dk-chat,
   .dk-doc {
     padding-top: var(--space-4);
@@ -1286,18 +1273,6 @@ button.dk-railcard:hover {
     margin-top: 0;
   }
 }
-@media (max-width: 389px) {
-  .dk-masthead {
-    display: block;
-    font-size: 24px;
-  }
-  .dk-masthead span {
-    display: block;
-    border-left: 0;
-    padding-left: 0;
-    font-size: 12px;
-  }
-}
 @media (max-width: 374px) {
   .dk-comparison {
     gap: var(--space-1);
@@ -1318,12 +1293,6 @@ button.dk-railcard:hover {
     padding: var(--space-3);
   }
 }
-@media (max-height: 500px) and (max-width: 580px) {
-  .dk-header:has(~ .dk-compose:focus-within) nav {
-    display: none;
-  }
-}
-
 .dk-invite-toggle,
 .dk-usage {
   display: flex;
@@ -1496,10 +1465,6 @@ button.dk-railcard:hover {
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-control);
   font-size: 13px;
-}
-.dk-compose > .dk-model-trigger {
-  display: flex;
-  margin-inline: auto;
 }
 .desk .dk-model-trigger:hover {
   background: var(--fern-wash);

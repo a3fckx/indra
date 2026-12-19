@@ -83,12 +83,13 @@ def test_desk(base):
         expect(page.get_by_label('Repeat')).to_have_value('once')
         expect(button('Start goal')).to_be_disabled()
         button('Close panel').click()
-        button('Workspaces and projects').click()
+        button('Manage workspaces and projects').click()
         button('Archive project ICON pilot').click()
         page.get_by_text('Archived projects',exact=False).click()
         button('Restore project ICON pilot').click()
         page.locator('.dk-directory .dk-project').first.wait_for()
         button('Close workspaces').click()
+        expect(page.locator('.dk-tree-project[aria-current=page]')).to_be_visible()
         button('Toggle terminal').click()
         prompt = page.get_by_label('Indra command')
         prompt.fill('note Test the notebook link')
@@ -129,30 +130,21 @@ def test_desk(base):
         page.locator('.dk-comparison').first.wait_for()
         for width in [1440, 390, 320, 361, 375, 580, 581, 768, 1100]:
             page.set_viewport_size({"width": width, "height": 810})
-            for tab in ['Notebook', 'Datasets', 'Chat']:
-                if width<=720: button('Research views').click()
-                button(tab).click()
-                page.wait_for_url('**/#desk/' + tab.lower())
+            nav = page.get_by_role("navigation", name="Research views")
+            for tab in ['Notebook', 'Data', 'Chat']:
+                current = nav.get_by_role("button", name=tab, exact=True)
+                current.click()
+                expect(current).to_have_attribute('aria-current', 'page')
+                if tab == 'Notebook' and page.url.split('#')[-1] != 'desk/notebook':
+                    current.click()
                 assert page.locator('.dk-scroll').evaluate("e=>e.scrollWidth<=e.clientWidth+1"), (tab,width)
                 assert page.locator('.dk-header').evaluate("e=>e.scrollWidth<=e.clientWidth+1"), (tab,width)
-                expect(page.locator('.dk-header nav svg')).to_have_count(0)
+                expect(page.locator('.dk-header nav svg, .dk-masthead, .dk-return')).to_have_count(0)
+                assert nav.locator('button').evaluate_all("""buttons =>
+                    buttons.length === 3 && buttons.every(b => b.offsetHeight >= 44 &&
+                    !b.querySelector('svg') && b.textContent.trim().length &&
+                    b.scrollWidth <= b.clientWidth + 1)"""), (tab, width)
                 if width <= 940:
-                    if width<=720: button('Research views').click()
-                    expect(button(tab)).to_have_attribute('aria-current', 'page')
-                    assert page.locator('.dk-header nav button').evaluate_all("""buttons =>
-                        buttons.length === 3 && buttons.every(b => b.offsetHeight >= 44 &&
-                        !b.querySelector('svg') && b.textContent.trim().length &&
-                        b.scrollWidth <= b.clientWidth + 1)"""), (tab, width)
-                    if width<=720: button('Research views').click()
-                    if width <= 580 and tab == 'Chat':
-                        assert page.locator('.dk-masthead').evaluate('''e => {
-                            const label = e.querySelector('span')
-                            const original = label.textContent
-                            label.textContent = 'ICON investigation across several years'
-                            const fits = e.offsetHeight <= 44 && e.scrollWidth <= e.clientWidth
-                            label.textContent = original
-                            return fits
-                        }'''), width
                     if tab == 'Notebook':
                         page.locator('.dk-journal .dk-link').filter(has_text='R2 ·').click()
                         controls = page.get_by_role('group', name='View for R2')
@@ -194,9 +186,10 @@ def test_desk(base):
                         button('More options').click()
                         assert button('Toggle terminal').bounding_box()['height']>=44
                         page.keyboard.press('Escape')
-                        for name in ['Dictate message', 'Chat commands', 'Send', 'More options', 'Show sidebar']:
+                        for name in ['Chat commands', 'Send', 'More options', 'Show sidebar']:
                             box = button(name).bounding_box()
                             assert box['width'] >= 44 and box['height'] >= 44, (width, name, box)
+                        assert page.locator('.dk-mic').count() == 0
         button('Night theme').click()
         button('Paper theme').click()
         button('Notebook').click()
@@ -216,11 +209,16 @@ def test_desk(base):
         assert len(query()['panelReviews'])==1
         assert 'ORX' not in page.locator('body').inner_text()
         button('Plugins').click()
+        page.locator('.dk-plugin').filter(has_text='Climate figures').wait_for()
+        button('Settings').click()
+        page.get_by_role('button', name='Choose model', exact=False).click()
+        page.get_by_role('dialog', name='Choose a model').wait_for()
+        button('Close model settings').click()
+        button('Environment').click()
+        page.get_by_text('Computation',exact=True).wait_for()
+        expect(page.get_by_text('Model and computation',exact=True)).to_have_count(0)
         page.locator('summary').filter(has_text='ClimateClaw').click()
         page.get_by_text('The Freva client',exact=False).wait_for()
-        button('Settings').click()
-        button('Environment').click()
-        page.get_by_text('Model and computation',exact=True).wait_for()
         button('Toggle terminal').click()
         page.get_by_label('Indra command').fill('brief')
         page.get_by_label('Indra command').press('Enter')
@@ -302,7 +300,7 @@ def test_desk(base):
         page.get_by_role('button', name='New project', exact=True).click()
         page.get_by_label('Project name', exact=True).fill('Monsoon onset')
         page.locator('.dk-create button').click()
-        expect(page.locator('.dk-switch b')).to_have_text('Monsoon onset', timeout=20000)
+        expect(page.locator('.dk-tree-project[aria-current=page]')).to_have_text('Monsoon onset', timeout=20000)
         expect(page.locator('.dk-chat-row')).to_have_count(0)
         page.get_by_role('button', name='Datasets',exact=True).click()
         datasets=page.locator('details').filter(has_text='Pin for this project')
@@ -311,7 +309,8 @@ def test_desk(base):
         expect(page.locator('.dk-pin')).to_have_count(1)
         page.reload()
         expect(page.locator('.dk-pin')).to_have_count(1)
-        page.get_by_role('button', name='Daily brief', exact=True).click()
+        page.get_by_role('button', name='Settings', exact=True).click()
+        page.get_by_role('button', name='Open daily brief', exact=True).click()
         expect(page.locator('.dk-brief-page h1')).to_have_text('Daily brief')
         page.get_by_role('button', name='New chat', exact=True).click()
         expect(page.get_by_role('heading',name='What shall we investigate?')).to_be_visible()

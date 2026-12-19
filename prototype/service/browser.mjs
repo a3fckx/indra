@@ -15,6 +15,7 @@ export function browserListener({
   web,
   registry,
   syncProjects,
+  initializeProfile,
   serve,
   asset,
   seats,
@@ -27,7 +28,7 @@ export function browserListener({
         'X-Content-Type-Options': 'nosniff',
         'Referrer-Policy': 'same-origin',
         'Content-Security-Policy':
-          "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; frame-src https://huggingface.co/datasets/tdiggelm/climate_fever/embed/ https://major-tom-climate-globe.static.hf.space; base-uri 'none'; form-action 'self'",
+          "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; frame-src 'self' https://huggingface.co/datasets/tdiggelm/climate_fever/embed/ https://major-tom-climate-globe.static.hf.space; base-uri 'none'; form-action 'self'",
         'Cross-Origin-Resource-Policy': 'same-origin',
         ...headers,
       })
@@ -68,14 +69,37 @@ export function browserListener({
         let body = ''
         for await (const part of req) {
           body += part
-          if (body.length > 64) return reply(413, 'Form too large')
+          if (body.length > 256) return reply(413, 'Form too large')
         }
-        if (body !== 'accept=demo' || guest.expires <= Date.now() / 1000)
+        const form = new URLSearchParams(body)
+        const focus = form.get('focus') ?? 'auto',
+          purpose = form.get('purpose') ?? 'plot'
+        if (
+          form.get('accept') !== 'demo' ||
+          [...form.keys()].some(
+            (k) =>
+              !['accept', 'focus', 'purpose', 'orcid'].includes(k) ||
+              form.getAll(k).length !== 1,
+          ) ||
+          !['auto', 'rain', 'map', 'icon', 'gems'].includes(focus) ||
+          !['plot', 'paper'].includes(purpose) ||
+          guest.expires <= Date.now() / 1000
+        )
           return reply(403, 'Please sign in again.')
         if (!registry.view(guest.login, undefined, guest.workspace)) {
           if (!registry.registerDemo(guest.login, guest.workspace, seats))
             return page('unavailable.html', 403)
           syncProjects()
+          const project = registry.view(
+            guest.login,
+            undefined,
+            guest.workspace,
+          ).active
+          await initializeProfile?.(guest.login, project, {
+            focus,
+            purpose,
+            orcid: form.get('orcid')?.trim() || '',
+          })
         }
         return redirect('/app/')
       }

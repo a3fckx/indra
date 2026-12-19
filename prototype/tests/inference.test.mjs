@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto'
 
 test('Flash is the default and alternative models require an explicit supported choice', () => {
   assert.equal(inference().model, 'opencode/deepseek-v4.1-flash')
+  assert.equal(inference().label, 'DeepSeek V4.1 Flash 1214')
   assert.equal(inference().hosted, true)
   assert.throws(() => inference('other'), /Unsupported INDRA_MODEL/)
 })

@@ -1,10 +1,15 @@
+import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const install = join(homedir(), '.local/share/opencode-clean')
+const pinned = fileURLToPath(
+  new URL('../.indra/opencode-2.5.1', import.meta.url),
+)
 export const opencode =
-  process.env.INDRA_OPENCODE || join(install, 'bin/opencode')
+  process.env.INDRA_OPENCODE ||
+  (existsSync(pinned) ? pinned : join(install, 'bin/opencode'))
 
 // Only hosted inference shares OpenCode's login. Verification and MCP checks always get a private data directory.
 export function profileEnv(

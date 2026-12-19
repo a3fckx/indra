@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from 'react'
+import React, { useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   ChevronDown,
@@ -6,9 +6,9 @@ import {
   MessageCircle,
   NotebookPen,
   X,
-} from 'lucide-react'
-import { Signal } from './Inbox.jsx'
-import './home.css'
+} from "lucide-react";
+import { Signal } from "./Inbox.jsx";
+import "./home.css";
 
 // Store only a turn ID in this browser. Dismissing a prompt changes
 // neither the shared answer nor the research record.
@@ -41,27 +41,27 @@ export function NextQuestion({ card, draft, dismiss }) {
         <ArrowUpRight aria-hidden="true" />
       </button>
     </div>
-  )
+  );
 }
 
 // Card content comes from the project snapshot. Only local, typed references
 // are interactive. Suggestions enter the original chat as editable drafts.
 export function HomeStack({ cards, selectThread, navigate, draft, tasks }) {
-  const [expanded, expand] = useState(false)
-  const [limit, show] = useState(6)
-  const root = useRef(null)
-  const toggle = useRef(null)
-  const list = useRef(null)
+  const [expanded, expand] = useState(false);
+  const [limit, show] = useState(6);
+  const root = useRef(null);
+  const toggle = useRef(null);
+  const list = useRef(null);
   useLayoutEffect(() => {
     if (expanded) {
-      list.current.scrollTop = 0
-      root.current.scrollIntoView({ block: 'nearest' })
+      list.current.scrollTop = 0;
+      root.current.scrollIntoView({ block: "nearest" });
     }
-  }, [expanded])
+  }, [expanded]);
   function close() {
-    expand(false)
-    show(6)
-    toggle.current?.focus({ preventScroll: true })
+    expand(false);
+    show(6);
+    toggle.current?.focus({ preventScroll: true });
   }
   return (
     <section
@@ -70,9 +70,9 @@ export function HomeStack({ cards, selectThread, navigate, draft, tasks }) {
       aria-label="Continue research"
       data-expanded={expanded}
       onKeyDown={(e) => {
-        if (expanded && e.key === 'Escape') {
-          e.stopPropagation()
-          close()
+        if (expanded && e.key === "Escape") {
+          e.stopPropagation();
+          close();
         }
       }}
     >
@@ -99,85 +99,82 @@ export function HomeStack({ cards, selectThread, navigate, draft, tasks }) {
         aria-label="Research cards"
         tabIndex={expanded ? 0 : undefined}
       >
-        {cards.slice(0, expanded ? limit : 1).map((card) => (
-          <article key={card.turn} data-id={card.turn}>
-            <button
-              type="button"
-              className="dk-stack-entry"
-              onClick={() => {
-                close()
-                selectThread(card.thread + '/' + card.turn)
-              }}
-            >
-              <strong>
-                {card.decision && <Signal urgent label="Decision" />}{' '}
-                {card.title}
-              </strong>
-              <ArrowUpRight aria-hidden="true" />
-              <span>{card.detail}</span>
-            </button>
-            {card.question && (
+        {expanded &&
+          cards.slice(0, limit).map((card) => (
+            <article key={card.turn} data-id={card.turn}>
               <button
                 type="button"
-                className="dk-stack-question"
-                title="Draft in original chat"
+                className="dk-stack-entry"
                 onClick={() => {
-                  close()
-                  draft(card)
+                  close();
+                  selectThread(card.thread + "/" + card.turn);
                 }}
               >
-                <MessageCircle aria-hidden="true" />
-                {card.question}
+                <strong>
+                  {card.decision && <Signal urgent label="Decision" />}{" "}
+                  {card.title}
+                </strong>
+                <ArrowUpRight aria-hidden="true" />
+                <span>{card.detail}</span>
               </button>
-            )}
-            {expanded && (
-              <>
-                <div className="dk-stack-links">
-                  <time dateTime={card.at}>
-                    {new Date(card.at).toLocaleDateString(undefined, {
-                      day: 'numeric',
-                      month: 'short',
-                    })}
-                  </time>
-                  {(card.decision || card.task) && (
-                    <button type="button" className="dk-link" onClick={tasks}>
-                      {card.decision ? 'Review' : 'Follow-up'}
-                    </button>
-                  )}
-                  {card.links.map((link) => (
-                    <button
-                      type="button"
-                      className="dk-link"
-                      key={link.kind + link.id}
-                      onClick={() =>
-                        link.kind === 'chat'
-                          ? selectThread(link.id)
-                          : navigate('desk/notebook/' + link.id)
-                      }
-                    >
-                      {link.kind === 'chat' ? (
-                        <MessageCircle aria-hidden="true" />
-                      ) : (
-                        <NotebookPen aria-hidden="true" />
-                      )}
-                      {link.id}
-                    </button>
-                  ))}
+              {card.question && (
+                <button
+                  type="button"
+                  className="dk-stack-question"
+                  title="Draft in original chat"
+                  onClick={() => {
+                    close();
+                    draft(card);
+                  }}
+                >
+                  <MessageCircle aria-hidden="true" />
+                  {card.question}
+                </button>
+              )}
+              <div className="dk-stack-links">
+                <time dateTime={card.at}>
+                  {new Date(card.at).toLocaleDateString(undefined, {
+                    day: "numeric",
+                    month: "short",
+                  })}
+                </time>
+                {(card.decision || card.task) && (
+                  <button type="button" className="dk-link" onClick={tasks}>
+                    {card.decision ? "Review" : "Follow-up"}
+                  </button>
+                )}
+                {card.links.map((link) => (
                   <button
                     type="button"
                     className="dk-link"
-                    onClick={() => {
-                      close()
-                      selectThread(card.thread)
-                    }}
+                    key={link.kind + link.id}
+                    onClick={() =>
+                      link.kind === "chat"
+                        ? selectThread(link.id)
+                        : navigate("desk/notebook/" + link.id)
+                    }
                   >
-                    Open chat <ArrowUpRight aria-hidden="true" />
+                    {link.kind === "chat" ? (
+                      <MessageCircle aria-hidden="true" />
+                    ) : (
+                      <NotebookPen aria-hidden="true" />
+                    )}
+                    {link.id}
                   </button>
-                </div>
-              </>
-            )}
-          </article>
-        ))}
+                ))}
+                <button
+                  type="button"
+                  className="dk-link"
+                  onClick={() => {
+                    close();
+                    selectThread(card.thread);
+                  }}
+                >
+                  Open chat <ArrowUpRight aria-hidden="true" />
+                </button>
+              </div>
+            </article>
+          ))}
         {expanded && cards.length > limit && (
           <button
             type="button"
@@ -189,5 +186,5 @@ export function HomeStack({ cards, selectThread, navigate, draft, tasks }) {
         )}
       </div>
     </section>
-  )
+  );
 }

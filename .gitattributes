@@ -1,0 +1,7 @@
+# The offline kernel verifies the exact input bytes before running Python.
+prototype/service/*.f64 binary
+prototype/service/climate/*.f64 binary
+prototype/service/*.json -text
+prototype/service/climate/*.json -text
+prototype/src/desk/coast.json -text
+prototype/service/climate/ifs-2023.csv -text whitespace=cr-at-eol

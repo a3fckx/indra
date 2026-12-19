@@ -1,6 +1,6 @@
+import { executeCell, closeKernels } from './kernel-host.mjs'
 import { accounts, routeFor, resolveAccount } from './console-accounts.mjs'
 import { localVectors } from './encoder.mjs'
-import { readAudio, transcribe, pcmType } from './voice.mjs'
 // The Mac's OpenCode process owns provider login. The app only gets an
 // Indra-specific bridge key. No user-supplied paths, models or tools.
 import { createServer } from 'node:http'
@@ -46,9 +46,28 @@ const server = createServer(async (req, res) => {
     req.headers.authorization !== 'Bearer ' + key ||
     req.headers.origin ||
     req.method !== 'POST' ||
-    !['/turn', '/dictate', '/embed', '/account'].includes(req.url)
+    !['/turn', '/embed', '/account', '/python'].includes(req.url)
   )
     return reply(403, {})
+  if (req.url === '/python') {
+    const abort = new AbortController()
+    res.on('close', () => abort.abort())
+    try {
+      let body = ''
+      req.setEncoding('utf8')
+      for await (const chunk of req) {
+        body += chunk
+        if (body.length > 2600000) return reply(413, {})
+      }
+      return reply(200, await executeCell(JSON.parse(body), abort.signal))
+    } catch (e) {
+      return reply(503, {
+        error: /^Python (stopped|is busy|reached|cancelled)/.test(e.message)
+          ? e.message
+          : 'Python is unavailable. Check the kernel image.',
+      })
+    }
+  }
   if (req.url === '/account') {
     try {
       let body = ''
@@ -78,18 +97,6 @@ const server = createServer(async (req, res) => {
       }
       return reply(200, {
         data: await localVectors(JSON.parse(body).texts, abort.signal),
-      })
-    } catch {
-      return reply(503, {})
-    }
-  }
-  if (req.url === '/dictate') {
-    if (req.headers['content-type'] !== pcmType) return reply(415, {})
-    const abort = new AbortController()
-    res.on('close', () => abort.abort())
-    try {
-      return reply(200, {
-        text: await transcribe(await readAudio(req), abort.signal),
       })
     } catch {
       return reply(503, {})
@@ -161,5 +168,10 @@ const server = createServer(async (req, res) => {
   } finally {
     active.delete(project)
   }
+})
+process.once('SIGTERM', () => {
+  closeKernels()
+  server.close()
+  setTimeout(() => process.exit(0), 1500).unref()
 })
 server.listen(4336, '127.0.0.1')

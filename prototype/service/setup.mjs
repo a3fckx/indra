@@ -1,6 +1,6 @@
-import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { resolve, join } from 'node:path'
-import { profile, researchServer } from './opencode-profile.mjs'
+import { opencode, profile, researchServer } from './opencode-profile.mjs'
 import { example } from './workflow.mjs'
 import { flash } from './inference.mjs'
 import { hash } from './science.mjs'
@@ -15,6 +15,7 @@ const sources = [
   'agents/specialists/indra-scientist.md',
   'agents/specialists/indra-skeptic.md',
   'skills/route/SKILL.md',
+  'skills/climate-figure/SKILL.md',
 ]
 export function setupFiles() {
   return sources.map((file) => {
@@ -38,6 +39,11 @@ export function setup(folder) {
       { flag: 'wx', mode: 0o600 },
     )
   mkdirSync(join(configDir, 'agents'), { recursive: true })
+  mkdirSync(join(configDir, 'skills/climate-figure'), { recursive: true })
+  put(
+    'profile/skills/climate-figure/SKILL.md',
+    read('skills/climate-figure/SKILL.md'),
+  )
   put('profile/agents/indra.md', read('agents/standalone/indra.md'))
   put('profile/opencode.json', {
     ...profile(flash),
@@ -46,7 +52,7 @@ export function setup(folder) {
   const client = {
     agent_servers: {
       Indra: {
-        command: process.env.INDRA_OPENCODE || 'opencode',
+        command: existsSync(opencode) ? opencode : 'opencode',
         args: ['acp'],
         env: { OPENCODE_CONFIG_DIR: configDir },
       },

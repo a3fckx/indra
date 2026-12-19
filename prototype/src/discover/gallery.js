@@ -82,7 +82,7 @@ function save() {
   }
 }
 const link = (href, text, style = 'ix-ghost') =>
-  `<a class="${style}" href="${href}">${text}</a>`
+  `<a class="${style}" href="${href}"${href.includes('#desk/') ? ' target="_top"' : ''}>${text}</a>`
 const btn = (id, text, style = 'ix-ghost') =>
   `<button type="button" id="${id}" class="${style}">${text}</button>`
 const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length
@@ -160,7 +160,7 @@ function gallery(tab) {
   document.title = (local ? 'My forks' : 'Discover') + ' · Indra'
   const intro = local
     ? `<section class="stack"><h1 class="iv-h1">My forks</h1><p class="muted">Your local copies and test settings.</p></section>`
-    : `<section class="hero"><span class="kicker">${sessionInfo ? textOnly(sessionInfo.name) + ' · ' + (sessionInfo.remaining == null ? textOnly(sessionInfo.workspace) : 'Personal demo · ' + sessionInfo.remaining + ' requests left today') : 'Public examples · No sign-in needed'}</span><h1>Find your next question in past climate runs</h1>
+    : `<section class="hero"><span class="kicker">${sessionInfo ? textOnly(sessionInfo.name) + ' · ' + textOnly(sessionInfo.workspace) : 'Public examples · No sign-in needed'}</span><h1>Find your next question in past climate runs</h1>
  <p>Indra compares archived simulations, finds surprising patterns and helps you test competing explanations. Work from saved output without running a new simulation.</p>
  <div class="actions">${link('#mean', 'Explore hot area →', 'ix-primary')}${link('#data', 'Search ' + data.catalog.length + ' datasets', 'ix-plain')}</div>
  ${sessionInfo ? '' : `<div class="join-demo">${link(signInUrl(), 'Start a personal demo →', 'ix-tinted')}<small>Verify your email to save work. Invited? Sign in with the same email.</small></div>`}
@@ -478,10 +478,11 @@ function theme(value) {
   document.documentElement.dataset.theme = value === 'night' ? 'night' : 'paper'
   $('theme').textContent = value === 'night' ? 'Paper' : 'Night'
 }
+const requestedTheme = new URLSearchParams(location.search).get('theme')
 try {
-  theme(localStorage.indraTheme)
+  theme(requestedTheme || localStorage.indraTheme)
 } catch {
-  theme('paper')
+  theme(requestedTheme || 'paper')
 }
 $('theme').onclick = () => {
   theme(document.documentElement.dataset.theme === 'night' ? 'paper' : 'night')

@@ -1,12 +1,6 @@
-.dk-chat:has(.dk-stack[data-expanded='true']) .dk-welcome :is(.dk-mark, h1) {
-  display: none;
-}
-.dk-chat:has(.dk-stack[data-expanded='true']) .dk-brief-link {
-  margin-top: 0;
-}
 .dk-stack {
   align-self: center;
-  width: min(100%, 510px);
+  width: 100%;
   position: relative;
   margin-block: var(--space-3) var(--space-4);
   text-align: left;

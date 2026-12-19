@@ -1,7 +1,10 @@
+import { pythonBundle } from './climate/bundle.mjs'
+import { calculateGrid } from './grid.mjs'
+import { researchProfiles } from './research-profile.mjs'
+import { publicRuns } from './public-runs.mjs'
 import { browserListener } from './browser.mjs'
 import { modelAccounts } from './model-account.mjs'
 import { demoLimit, reserveTurn } from './demo.mjs'
-import { readAudio, dictate, pcmType } from './voice.mjs'
 import { browserAccess } from './guest.mjs'
 import { workspaceGallery } from './discover-view.mjs'
 import { directory } from './directory.mjs'
@@ -12,6 +15,7 @@ import { fileURLToPath } from 'node:url'
 import { resolve, extname } from 'node:path'
 import { readFileSync } from 'node:fs'
 import { portable } from './portable.mjs'
+import { hostedCell } from './python.mjs'
 import { workspace } from './workspace.mjs'
 import { read, hash } from './science.mjs'
 import { tailnetAccess } from './tailnet.mjs'
@@ -23,6 +27,7 @@ const owner = process.env.INDRA_OWNER || 'Local researcher'
 const registry = directory(store, owner, process.env.INDRA_IMPORT === '1')
 const web = browserAccess(process.env)
 const sessions = new Map()
+const publicCatalogue = publicRuns()
 function syncProjects() {
   for (const [id, path, options] of registry.paths()) {
     if (sessions.has(id)) continue
@@ -31,10 +36,35 @@ function syncProjects() {
       models,
       ...options,
       projectId: id,
+      publicFetch: process.env.INDRA_PUBLIC_SEARCH === '1' ? fetch : null,
+      kernel:
+        process.env.INDRA_KERNEL === '1'
+          ? process.env.INDRA_DOCKER === '1'
+            ? hostedCell
+            : async (...args) =>
+                (await import('./kernel-host.mjs')).executeCell(...args)
+          : null,
+      canPython: (login) => {
+        const view = registry.view(login, id)
+        const personal = view?.workspaces.find((w) =>
+          w.projects.some((p) => p.id === id),
+        )
+        return (
+          !!personal &&
+          (!personal.sponsor ||
+            view.workspaces.some((w) => w.id === personal.sponsor))
+        )
+      },
       workspaceId: options.demo ? undefined : options.workspaceId,
       consentFor: registry.consentFor,
       reserveTurn: (login) => reserveTurn(sessions, login),
       canRun: (user) => !!registry.view(user, id),
+      canApprovePlugin: (user) => {
+        const space = registry
+          .view(user, id)
+          ?.workspaces.find((w) => w.projects.some((p) => p.id === id))
+        return !!space && space.members[0] === user
+      },
     })
     const clients = new Map()
     let current = null
@@ -59,6 +89,7 @@ function syncProjects() {
       }
     }
     sessions.set(id, {
+      profiles: researchProfiles(path + '.researchers.json'),
       demo: options.demo,
       models,
       db,
@@ -113,7 +144,7 @@ const serve = async (req, res, remote = false, guest = null) => {
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
       'Content-Security-Policy':
-        "default-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; frame-src https://huggingface.co/datasets/tdiggelm/climate_fever/embed/ https://major-tom-climate-globe.static.hf.space; base-uri 'none'; form-action 'self'",
+        "default-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'self'; frame-src 'self' https://huggingface.co/datasets/tdiggelm/climate_fever/embed/ https://major-tom-climate-globe.static.hf.space; base-uri 'none'; form-action 'self'",
       'Cross-Origin-Resource-Policy': 'same-origin',
     })
     res.end(Buffer.isBuffer(data) ? data : JSON.stringify(data))
@@ -174,6 +205,102 @@ const serve = async (req, res, remote = false, guest = null) => {
     }
     const { db, replay, clients, inform, demo } = sessions.get(context.active)
     if (demo) context.demo = demoLimit(sessions, user)
+    const { profiles } = sessions.get(context.active)
+    if (
+      req.method === 'GET' &&
+      /^\/public-(?:projects|runs)(?:\/[a-zA-Z0-9_.-]{1,96})?$/.test(pathname)
+    ) {
+      try {
+        return send(
+          await publicCatalogue(
+            pathname.split('/')[2],
+            pathname.startsWith('/public-projects'),
+          ),
+        )
+      } catch {
+        return send(
+          { error: 'Public GEMS metadata unavailable. Try again later.' },
+          503,
+        )
+      }
+    }
+    if (req.method === 'GET' && /^\/python-bundle\/A\d+$/.test(pathname)) {
+      const id = pathname.split('/')[2]
+      try {
+        const zip = pythonBundle(db.root.pythonArtifact({ id }))
+        res.setHeader(
+          'Content-Disposition',
+          'attachment; filename="indra-' + id + '.zip"',
+        )
+        return send(Buffer.from(zip), 200, 'application/zip')
+      } catch {
+        return send(
+          'Python inputs unavailable for this project or version',
+          404,
+        )
+      }
+    }
+    if (req.method === 'GET' && /^\/grid-input\/[a-f0-9]{64}$/.test(pathname)) {
+      const output = pathname.split('/')[2]
+      const receipt = db.root
+        .turns()
+        .find(
+          (j) =>
+            j.state === 'COMPLETE' &&
+            j.figure?.plan.kind === 'grid' &&
+            j.figure.output === output,
+        )?.figure
+      if (!receipt) return send('Figure unavailable in this project', 404)
+      try {
+        const result = calculateGrid(receipt)
+        if (
+          result.fields.output !== output ||
+          result.fields.inputDigest !== receipt.inputDigest
+        )
+          throw Error()
+        return send(result.inputs, 200, 'application/octet-stream')
+      } catch {
+        return send('Grid input verification failed', 409)
+      }
+    }
+    if (pathname === '/research-profile') {
+      if (req.method === 'GET') return send(profiles.status(user))
+      if (
+        req.method !== 'POST' ||
+        req.headers.origin !== origin ||
+        !req.headers['content-type']?.startsWith('application/json')
+      )
+        return send({ error: 'Use your research profile in Indra.' }, 403)
+      let body = ''
+      for await (const chunk of req) {
+        body += chunk
+        if (body.length > 1024)
+          return send({ error: 'Request too large.' }, 413)
+      }
+      let input
+      try {
+        input = JSON.parse(body)
+      } catch {
+        return send({ error: 'Invalid profile request.' }, 400)
+      }
+      const allowed = () =>
+        (!guest || guest.expires > Date.now() / 1000) &&
+        !!registry.view(user, context.active, guest?.workspace)
+      try {
+        const result = await profiles.update(user, input, allowed)
+        if (!allowed()) return send({ error: 'Project access ended.' }, 403)
+        return send(result)
+      } catch (error) {
+        return send(
+          {
+            error: error.code
+              ? 'Could not update this profile.'
+              : error.message,
+          },
+          400,
+        )
+      }
+    }
     if (pathname === '/model-account') {
       const { models } = sessions.get(context.active)
       if (req.method === 'GET') return send(models.status(user))
@@ -199,7 +326,10 @@ const serve = async (req, res, remote = false, guest = null) => {
       if (!input || typeof input !== 'object')
         return send({ error: 'Invalid model settings.' }, 400)
       if (input.action === 'signout') {
-        for (const session of sessions.values()) session.models.forget(user)
+        for (const session of sessions.values()) {
+          session.models.forget(user)
+          session.profiles.forget(user)
+        }
         return send({ ok: true })
       }
       try {
@@ -215,6 +345,12 @@ const serve = async (req, res, remote = false, guest = null) => {
       }
     }
     if (pathname === '/directory' && req.method === 'GET') {
+      context.seed = profiles.seed(
+        user,
+        db.root.myProfile({}, { user }),
+        db.root.turns(),
+        db.root.archivedChats({}, { user }),
+      )
       if (guest) context.browserSession = true
       context.shareOrigin = guest
         ? web.origin + '/app'
@@ -264,30 +400,6 @@ const serve = async (req, res, remote = false, guest = null) => {
       )
         return send('Use the local approval control', 403)
       return send(replay.start(), 202)
-    }
-    if (pathname === '/dictate' && req.method === 'POST') {
-      if (
-        req.headers.origin !== origin ||
-        req.headers['content-type'] !== pcmType
-      )
-        return send('Use the microphone in chat.', 403)
-      const abort = new AbortController()
-      res.on('close', () => abort.abort())
-      const pcm = await readAudio(req)
-      if (!registry.view(user, context.active, guest?.workspace))
-        return send('Access revoked', 403)
-      try {
-        const text = await dictate(
-          pcm,
-          AbortSignal.any([abort.signal, AbortSignal.timeout(28000)]),
-        )
-        return send({ text })
-      } catch {
-        return send(
-          { error: 'Local dictation is unavailable. Try again shortly.' },
-          503,
-        )
-      }
     }
     if (
       ['/graphql', '/directory'].includes(pathname) &&
@@ -347,6 +459,7 @@ const serve = async (req, res, remote = false, guest = null) => {
         syncProjects()
         for (const [id, session] of sessions) {
           session.models.revokeMissing((login) => !!registry.view(login, id))
+          session.profiles.revokeMissing((login) => !!registry.view(login, id))
           session.inform()
         }
         return send(result)
@@ -355,7 +468,16 @@ const serve = async (req, res, remote = false, guest = null) => {
         return send('Access revoked', 403)
       const { query, variables } = JSON.parse(body)
       const result = await db.query(query, variables, { user })
-      if (/\bmutation\b/.test(query)) inform()
+      if (/\bmutation\b/.test(query)) {
+        inform()
+        // Let a foreground chart start without waiting for the next clock tick.
+        // The same workspace pump enforces queue order, pause and concurrency.
+        const next = db.root.turns().find((t) => t.state === 'QUEUED')
+        if (next?.conversation && !next.goalId)
+          setImmediate(() => {
+            void db.pump(inform).catch((e) => console.error('Chat queue', e))
+          })
+      }
       return send(result)
     }
     if (req.method !== 'GET') return send('Invalid method', 405)
@@ -434,6 +556,8 @@ if (process.env.INDRA_DOCKER === '1') {
         web,
         registry,
         syncProjects,
+        initializeProfile: (user, project, choices) =>
+          sessions.get(project).profiles.initialize(user, choices),
         serve,
         seats: Number(process.env.INDRA_PUBLIC_DEMOS || 0),
         asset(file) {

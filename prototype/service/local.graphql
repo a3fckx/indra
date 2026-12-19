@@ -101,7 +101,22 @@ type AgentRuntime {
   settings: String!
   roles: [AgentProfile!]!
 }
+extend type Query { figureRows(id: ID!): JSON! }
+extend type Query {
+  publicSearchEnabled: Boolean!
+  pythonEnabled: Boolean!
+  pythonArtifact(id: ID!): JSON!
+}
+extend type Mutation {
+  runPython(id: ID, reuse: ID, source: ID, file: ID, code: String!, reset: Boolean, key: ID!): JSON!
+}
 type AgentTurn {
+  python: JSON
+  pythonPlan: Boolean
+  inputTurn: ID
+  inputFile: ID
+  figure: JSON
+  figureRequest: JSON
   assignment: JSON
   briefDate: String
   topic: String
@@ -332,4 +347,17 @@ extend type Mutation {
   discussBrief(date:String!,key:ID!): JSON!
   readBrief(date:String!, key:ID!): Boolean!
   reviewIdea(id:ID!, digest:String!, pursue:Boolean!, key:ID!): JSON!
+}
+
+extend type Query {
+  plugins: JSON!
+}
+extend type Mutation {
+  addPlugin(name: String!, version: String!, description: String!, capabilities: [String!]!, permissions: [String!]!, key: ID!): JSON!
+  reviewPlugin(id: ID!, digest: String!, enabled: Boolean!, key: ID!): JSON!
+  removePlugin(id: ID!, key: ID!): Boolean!
+  sharePlugin(id: ID!, digest: String!, key: ID!): JSON!
+  reviewSharedPlugin(id: ID!, digest: String!, approve: Boolean!, key: ID!): JSON!
+  unsharePlugin(id: ID!, digest: String!, key: ID!): Boolean!
+  installSharedPlugin(id: ID!, digest: String!, key: ID!): JSON!
 }

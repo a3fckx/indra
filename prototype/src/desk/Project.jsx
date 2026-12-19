@@ -1,7 +1,7 @@
-import { useSubmit } from './useSubmit.mjs'
-import { chatTitle } from './tasks.mjs'
-import { Discover, SourceChat, StudyList, StudyPage } from './Discovery.jsx'
-import React, { useState, useRef, useEffect } from 'react'
+import { useSubmit } from "./useSubmit.mjs";
+import { chatTitle } from "./tasks.mjs";
+import { Discover, SourceChat, StudyList, StudyPage } from "./Discovery.jsx";
+import React, { useState, useRef, useEffect } from "react";
 import {
   Archive,
   ArchiveRestore,
@@ -16,30 +16,31 @@ import {
   Clock3,
   ListChecks,
   ChevronRight,
-} from 'lucide-react'
-import { mutate } from '../client.mjs'
-import { Notebook } from './Evidence.jsx'
-import { runTitle } from '../controls.jsx'
+} from "lucide-react";
+import { mutate } from "../client.mjs";
+import { Notebook } from "./Evidence.jsx";
+import { NotebookPlots } from "./PlotViews.jsx";
+import { runTitle } from "../controls.jsx";
 
 export function locationOf(data) {
-  const scope = data.scope
+  const scope = data.scope;
   const workspace = scope?.workspaces.find((w) =>
     w.projects.some((p) => p.id === scope.active),
-  )
-  const project = workspace?.projects.find((p) => p.id === scope.active)
+  );
+  const project = workspace?.projects.find((p) => p.id === scope.active);
   return {
     workspace,
     project,
-    label: workspace ? workspace.name + ' / ' + project.name : 'Public preview',
-  }
+    label: workspace ? workspace.name + " / " + project.name : "Public preview",
+  };
 }
 export const branchChat = (threadId, through) =>
   mutate(
-    'branchChat',
-    { threadId: 'ID!', through: 'Int!' },
+    "branchChat",
+    { threadId: "ID!", through: "Int!" },
     { threadId, through },
-    'id',
-  )
+    "id",
+  );
 export function History({
   ctx,
   selectThread,
@@ -48,42 +49,42 @@ export function History({
   running,
   newChat,
 }) {
-  const { data, act } = ctx
-  const [archive, toggle] = useState(false)
-  const archived = data.archivedChats || []
+  const { data, act } = ctx;
+  const [archive, toggle] = useState(false);
+  const archived = data.archivedChats || [];
   useEffect(() => {
-    if (current && !archived.includes(current)) toggle(false)
-  }, [current])
-  const active = history.filter((t) => archived.includes(t.id) === archive)
-  const visible = new Set(active.map((t) => t.id))
-  const children = new Map()
-  const top = []
+    if (current && !archived.includes(current)) toggle(false);
+  }, [current]);
+  const active = history.filter((t) => archived.includes(t.id) === archive);
+  const visible = new Set(active.map((t) => t.id));
+  const children = new Map();
+  const top = [];
   for (const t of active) {
-    const parent = t.branchOf?.threadId
-    if (!visible.has(parent)) top.push(t)
+    const parent = t.branchOf?.threadId;
+    if (!visible.has(parent)) top.push(t);
     else {
-      if (!children.has(parent)) children.set(parent, [])
-      children.get(parent).push(t)
+      if (!children.has(parent)) children.set(parent, []);
+      children.get(parent).push(t);
     }
   }
   function tree(t) {
-    const nested = children.get(t.id)
+    const nested = children.get(t.id);
     return (
       <React.Fragment key={t.id}>
         {row(t)}
         {nested && <div className="dk-subchats">{nested.map(tree)}</div>}
       </React.Fragment>
-    )
+    );
   }
   function row(t) {
-    const hidden = archived.includes(t.id)
-    const status = data.turns.some((j) => j.threadId === t.id && running(j))
-    const title = chatTitle(t, data)
+    const hidden = archived.includes(t.id);
+    const status = data.turns.some((j) => j.threadId === t.id && running(j));
+    const title = chatTitle(t, data);
     return (
       <div className="dk-chat-row" key={t.id} data-id={t.id}>
         <button
           title={title}
-          aria-current={current === t.id ? 'page' : undefined}
+          aria-current={current === t.id ? "page" : undefined}
           onClick={() => selectThread(t.id)}
         >
           {status ? <Clock3 /> : t.branchOf ? <GitBranch /> : null}
@@ -91,18 +92,18 @@ export function History({
         </button>
         <button
           className="dk-file"
-          title={hidden ? 'Restore chat' : 'Archive for me'}
-          aria-label={(hidden ? 'Restore ' : 'Archive ') + title}
+          title={hidden ? "Restore chat" : "Archive for me"}
+          aria-label={(hidden ? "Restore " : "Archive ") + title}
           onClick={() =>
             act(
               () =>
                 mutate(
-                  'archiveChat',
-                  { threadId: 'ID!', archived: 'Boolean!' },
+                  "archiveChat",
+                  { threadId: "ID!", archived: "Boolean!" },
                   { threadId: t.id, archived: !hidden },
                 ),
               () => {
-                if (!hidden && current === t.id) newChat()
+                if (!hidden && current === t.id) newChat();
               },
             )
           }
@@ -110,16 +111,16 @@ export function History({
           {hidden ? <ArchiveRestore /> : <Archive />}
         </button>
       </div>
-    )
+    );
   }
   return (
     <>
       <div className="dk-caption dk-line">
-        {archive ? 'Archived' : 'Chats'}
+        {archive ? "Archived" : "Chats"}
         <button
           className="dk-link"
-          aria-label={archive ? 'Show chats' : 'Archived chats'}
-          title={archive ? 'Show chats' : 'Archived chats'}
+          aria-label={archive ? "Show chats" : "Archived chats"}
+          title={archive ? "Show chats" : "Archived chats"}
           onClick={() => toggle(!archive)}
         >
           {archive ? <ArrowLeft /> : <Archive />}
@@ -139,47 +140,49 @@ export function History({
         {archive && !archived.length && <small>No archived chats.</small>}
       </div>
     </>
-  )
+  );
 }
 export function ReplyTools({ ctx, thread, turn, through, selectThread }) {
   const tracked =
     turn &&
     ctx.data.discussions?.find(
       (d) => d.turnId === turn.id && d.task && !d.resolved,
-    )
-  const saved = ctx.data.journal?.find((n) => n.turnId === turn?.id)
-  const [busy, submit] = useSubmit(ctx.act)
+    );
+  const saved = ctx.data.journal?.find((n) => n.turnId === turn?.id);
+  const [busy, submit] = useSubmit(ctx.act);
   return (
     <>
       {turn && (
         <button
           disabled={busy}
           className="dk-link dk-keep"
-          aria-label={saved ? 'Saved · ' + saved.id : 'Save to notebook'}
-          title={saved ? 'Open ' + saved.id : 'Save to notebook'}
+          aria-label={
+            saved
+              ? "Saved · " + saved.id
+              : turn.figure
+                ? "Save reply text"
+                : "Save to notebook"
+          }
+          title={
+            saved
+              ? "Open " + saved.id
+              : turn.figure
+                ? "Save reply text"
+                : "Save to notebook"
+          }
           onClick={() =>
             saved
-              ? ctx.navigate('desk/notebook/' + saved.id)
+              ? ctx.navigate("desk/notebook/" + saved.id)
               : submit(() =>
                   mutate(
-                    'saveEntry',
-                    { threadId: 'ID!', turnId: 'ID!' },
+                    "saveEntry",
+                    { threadId: "ID!", turnId: "ID!" },
                     { threadId: thread.id, turnId: turn.id },
                   ),
                 )
           }
         >
-          {saved ? (
-            <>
-              <Check />
-              <span>Saved · {saved.id}</span>
-            </>
-          ) : (
-            <>
-              <BookOpen />
-              <span>Save to notebook</span>
-            </>
-          )}
+          {saved ? <Check /> : <BookOpen />}
         </button>
       )}
       <button
@@ -195,24 +198,23 @@ export function ReplyTools({ ctx, thread, turn, through, selectThread }) {
         }
       >
         <GitBranch />
-        <span>Branch here</span>
       </button>
       {turn && (
         <button
           className="dk-link dk-file"
-          aria-label={tracked ? 'Finish task' : 'Add to tasks'}
-          title={tracked ? 'Finish task' : 'Add to tasks'}
+          aria-label={tracked ? "Finish task" : "Add to tasks"}
+          title={tracked ? "Finish task" : "Add to tasks"}
           aria-pressed={!!tracked}
           disabled={busy}
           onClick={() =>
             submit(() =>
               tracked
                 ? mutate(
-                    'respond',
-                    { id: 'ID!', action: 'String!' },
-                    { id: tracked.id, action: 'resolve' },
+                    "respond",
+                    { id: "ID!", action: "String!" },
+                    { id: tracked.id, action: "resolve" },
                   )
-                : mutate('trackReply', { turnId: 'ID!' }, { turnId: turn.id }),
+                : mutate("trackReply", { turnId: "ID!" }, { turnId: turn.id }),
             )
           }
         >
@@ -220,10 +222,11 @@ export function ReplyTools({ ctx, thread, turn, through, selectThread }) {
         </button>
       )}
     </>
-  )
+  );
 }
 export function ProjectNotebook({
-  timeline,
+  text,
+  write,
   ctx,
   thread,
   complete,
@@ -233,33 +236,33 @@ export function ProjectNotebook({
   selected,
   choose,
 }) {
-  const { data, preview, navigate, act } = ctx
-  const [text, write] = useState(''),
-    [picked, pick] = useState([])
-  const [busy, submit] = useSubmit(act)
-  const [filter, set] = useState('')
-  const journal = data.journal || []
-  const target = ctx.page.split('/')[2]
-  const { label } = locationOf(data)
-  const explicit = complete.find((r) => r.id === target)
-  const origin = data.threads.find((t) => t.id === explicit?.tid)
-  const noteRef = useRef(null)
+  const { data, preview, navigate, act } = ctx;
+  const [picked, pick] = useState([]);
+  const [busy, submit] = useSubmit(act);
+  const [filter, set] = useState("");
+  const journal = data.journal || [];
+  const target = ctx.page.split("/")[2];
+  const { label } = locationOf(data);
+  const explicit = complete.find((r) => r.id === target);
+  const origin = data.threads.find((t) => t.id === explicit?.tid);
+  const noteRef = useRef(null);
   useEffect(() => {
-    if (target?.startsWith('N')) {
-      set('')
+    if (target?.startsWith("N")) {
+      set("");
       requestAnimationFrame(() =>
-        noteRef.current?.scrollIntoView({ block: 'center' }),
-      )
+        noteRef.current?.scrollIntoView({ block: "center" }),
+      );
     }
-  }, [target])
-  if (preview) return <Notebook {...{ ctx, selected, choose, complete, ask }} />
-  if (target === 'discover')
-    return <Discover {...{ ctx, label, selectThread }} />
-  const study = data.studies?.find((s) => s.id === target)
+  }, [target]);
+  if (preview)
+    return <Notebook {...{ ctx, selected, choose, complete, ask }} />;
+  if (target === "discover")
+    return <Discover {...{ ctx, label, selectThread }} />;
+  const study = data.studies?.find((s) => s.id === target);
   if (study)
     return (
       <StudyPage key={target} s={study} {...{ ctx, label, selectThread }} />
-    )
+    );
   if (explicit)
     return (
       <>
@@ -275,42 +278,40 @@ export function ProjectNotebook({
           ask={(s) => ask(s, explicit.tid)}
         />
       </>
-    )
+    );
   const entries = journal.filter(
     (n) =>
       !filter ||
-      (n.text + ' ' + n.id + ' ' + n.author)
+      (n.text + " " + n.id + " " + n.author)
         .toLowerCase()
         .includes(filter.toLowerCase()),
-  )
+  );
   return (
     <section className="dk-doc dk-journal">
       <div>
         <small>{label}</small>
         <h1>Notebook</h1>
-        <button className="dk-link" onClick={timeline}>
-          <Clock3 /> Timeline
-        </button>
-        <p>Notes, saved replies and results from this project.</p>
+        <p>Plots, notes, saved replies and results from this project.</p>
       </div>
+      <NotebookPlots ctx={ctx} />
       <StudyList ctx={ctx} />
       <form
         className="dk-box"
         onSubmit={(e) => {
-          e.preventDefault()
+          e.preventDefault();
           submit(
             () =>
               mutate(
-                'saveEntry',
-                { text: 'String!', threadId: 'ID' },
+                "saveEntry",
+                { text: "String!", threadId: "ID" },
                 { text, threadId: thread.id },
               ),
             (n) => {
-              write('')
-              set('')
-              navigate('desk/notebook/' + n.id)
+              write("");
+              set("");
+              navigate("desk/notebook/" + n.id);
             },
-          )
+          );
         }}
       >
         <textarea
@@ -322,7 +323,7 @@ export function ProjectNotebook({
           onChange={(e) => write(e.target.value)}
         />
         <div className="dk-line">
-          <small>{thread.id ? 'Linked to ' + thread.id : 'Project note'}</small>
+          <small>{thread.id ? "Linked to " + thread.id : "Project note"}</small>
           <button disabled={busy || !text.trim()} className="dk-new">
             <NotebookPen />
             Save note
@@ -345,8 +346,8 @@ export function ProjectNotebook({
                 submit(
                   () =>
                     mutate(
-                      'discussEntries',
-                      { ids: '[ID!]!' },
+                      "discussEntries",
+                      { ids: "[ID!]!" },
                       { ids: picked },
                     ),
                   (j) => selectThread(j.threadId),
@@ -354,7 +355,7 @@ export function ProjectNotebook({
               }
             >
               <MessageCircle />
-              Discuss {picked.length || ''}
+              Discuss {picked.length || ""}
             </button>
           </div>
           <small>
@@ -365,14 +366,14 @@ export function ProjectNotebook({
             <article
               key={n.id}
               ref={n.id === target ? noteRef : null}
-              className={'dk-box' + (target === n.id ? ' dk-highlight' : '')}
+              className={"dk-box" + (target === n.id ? " dk-highlight" : "")}
               data-id={n.id}
             >
               <div className="dk-line">
                 <label>
                   <input
                     type="checkbox"
-                    aria-label={'Select ' + n.id}
+                    aria-label={"Select " + n.id}
                     checked={picked.includes(n.id)}
                     disabled={!picked.includes(n.id) && picked.length >= 5}
                     onChange={(e) =>
@@ -383,7 +384,7 @@ export function ProjectNotebook({
                       )
                     }
                   />
-                  {n.id} · {n.turnId ? 'Saved reply' : 'Note'}
+                  {n.id} · {n.turnId ? "Saved reply" : "Note"}
                 </label>
                 <small>{n.at.slice(0, 10)}</small>
               </div>
@@ -395,7 +396,7 @@ export function ProjectNotebook({
                     className="dk-link"
                     onClick={() =>
                       selectThread(
-                        n.threadId + (n.turnId ? '/' + n.turnId : ''),
+                        n.threadId + (n.turnId ? "/" + n.turnId : ""),
                       )
                     }
                   >
@@ -424,5 +425,5 @@ export function ProjectNotebook({
         </div>
       )}
     </section>
-  )
+  );
 }
