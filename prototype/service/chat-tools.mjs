@@ -1,11 +1,12 @@
 import { availableTables } from './tables.mjs'
-import { offerDomain } from './domain-plugins.mjs'
+import { earthGuide } from './earth/session.mjs'
+import { offerDomain, earthAccess } from './domain-plugins.mjs'
 import { workflowSource } from './project-workflow.mjs'
 // Compile possible inputs. Nothing in this module runs code, sends a
 // request, or writes to the project. Only a later agent choice can do so.
 import { modelRequest } from './climate/analysis.mjs'
 import { prepared } from './climate/recipes.mjs'
-import { datasetIntent } from './dataset-intent.mjs'
+import { datasetIntent, untrusted } from './dataset-intent.mjs'
 import { publicIntent } from './public-intent.mjs'
 import { declinePython } from './python.mjs'
 import { acceptsGrid, retryMap, gridDirective } from './grid-intent.mjs'
@@ -141,8 +142,15 @@ export function candidates({
     else tools.RUN_PYTHON = { dataset: download, acquire: true }
     return { tools, recipe, download }
   }
+  const earth =
+    canPython &&
+    online &&
+    !resume &&
+    !untrusted.test(question) &&
+    earthAccess(db, user)
   const search = canCompute && online && !resume && publicIntent(question)
-  if (search) return { tools: { RUN_SEARCH: search } }
+  if (search)
+    return { tools: { RUN_SEARCH: search, ...(earth ? { EARTH: earth } : {}) } }
   const previous = resume
     ? db.turns.slice(0, db.turns.indexOf(lastTurn) + 1)
     : db.turns
@@ -263,6 +271,7 @@ export function candidates({
     tools.RUN_PYTHON = data
     const tables = explicitData || resume ? [] : availableTables()
     if (tables.length) tools.RUN_TABLE = tables
+    if (earth && !explicitData) tools.EARTH = earth
   }
   if (canPython && !resume) {
     const source = workflowSource(previous, t.id, user, question)
@@ -332,6 +341,7 @@ export function toolPrompt(job) {
       'Use PREPARE_WORKFLOW when asked to turn the existing result ' +
         tools.PREPARE_WORKFLOW.id +
         ' into a reusable workflow or plugin, package reproducible artifacts or share the analysis in this project. It replays the saved cell in isolation and creates a project-only download and link. It cannot invite anyone, publish or message others. Never use for a question about capabilities, a new analysis or a private draft.',
+    tools.EARTH && earthGuide,
     tools.RUN_PLUGIN &&
       'Use RUN_PLUGIN for this explicit import and analysis when the exact selection matches. The result includes a saved table and editable Python. ' +
         tools.RUN_PLUGIN.operation +
@@ -372,7 +382,7 @@ export function toolPrompt(job) {
         : figureGuide(figure)),
   ]
   const names = Object.keys(tools).filter(
-    (n) => !['GRID', 'PANEL', 'RUN_TABLE'].includes(n),
+    (n) => !['GRID', 'PANEL', 'RUN_TABLE', 'EARTH'].includes(n),
   )
   if (names.length)
     parts.push(
@@ -384,6 +394,7 @@ export function toolPrompt(job) {
 }
 
 const commands = [
+  'EARTH',
   'RUN_TABLE',
   'PREPARE_WORKFLOW',
   'RUN_PLUGIN',
@@ -404,6 +415,7 @@ export function toolText(text, streaming = false) {
     (streaming && 'INSPECT_WORKSPACE'.startsWith(token)) ||
     /\bINSPECT_WORKSPACE\b/i.test(text) ||
     /\bPREPARE_WORKFLOW\b/i.test(text) ||
+    /^\s*EARTH(?:\s*\{|\s*$)/i.test(text) ||
     gridDirective(text) ||
     /^\s*PANEL\s+R\d+/i.test(text) ||
     /\b(?:RUN_(?:TABLE|PLUGIN|PYTHON|FILE|FIGURE|DATASET|STUDY|SEARCH)|PROPOSE_RUN)\b/i.test(
@@ -414,6 +426,13 @@ export function toolText(text, streaming = false) {
 
 export function chooseTool(job, text) {
   const name = text.trim()
+  if (job.tools.EARTH && /^EARTH\s*\{/.test(name) && name.length < 1000) {
+    try {
+      return { name: 'EARTH', input: JSON.parse(name.slice(5)) }
+    } catch {
+      return { issue: 'Invalid Earth Science selection.' }
+    }
+  }
   if (job.tools.RUN_TABLE && name.startsWith('RUN_TABLE ')) {
     const item = job.tools.RUN_TABLE.find((t) => name === 'RUN_TABLE ' + t.id)
     if (item)
@@ -437,7 +456,7 @@ export function chooseTool(job, text) {
   }
   if (
     commands.includes(name) &&
-    !['GRID', 'PANEL', 'RUN_TABLE'].includes(name) &&
+    !['GRID', 'PANEL', 'RUN_TABLE', 'EARTH'].includes(name) &&
     Object.hasOwn(job.tools, name)
   )
     return name === 'RUN_FILE'

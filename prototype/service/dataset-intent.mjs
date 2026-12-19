@@ -54,7 +54,7 @@ export const csvHosts = [
   'ourworldindata.org',
   'datahub.io',
 ]
-const untrusted =
+export const untrusted =
   /\b(?:don't|don’t|do not|never|without|no|offline|private|internal|secret|token|password|credential|example only|code only)\b|[`\n]/i
 const invalidCSV =
   'Use a direct public HTTPS CSV from raw.githubusercontent.com, Zenodo records, NOAA, data.nasa.gov, Our World in Data or DataHub, without credentials or query parameters. You can also add a local CSV under Project sources.'

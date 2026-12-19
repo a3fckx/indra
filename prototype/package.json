@@ -28,6 +28,7 @@
     "graphql": "^16.15.0",
     "jose": "6.3.1",
     "lucide-react": "^1.91.0",
+    "numcodecs": "0.3.2",
     "plotly.js-cartesian-dist-min": "4.3.1",
     "proj4": "2.19.10",
     "react": "^19.3.1",

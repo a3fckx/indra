@@ -213,7 +213,7 @@ export function pythonService({ state, path, kernel, rows, publicFetch }) {
   }
   async function run(
     job,
-    { signal, notify, model, delegate, check, register },
+    { signal, notify, model, delegate, check, register, earthInput },
   ) {
     if (!available || !job.requestedBy)
       throw Error('Python is unavailable in this project.')
@@ -229,7 +229,17 @@ export function pythonService({ state, path, kernel, rows, publicFetch }) {
     if (job.fileIssue)
       return { text: job.fileIssue, inputIssue: true, version: protocol }
     let imported
-    if (job.table) {
+    if (job.earth) {
+      check()
+      if (
+        !earthInput ||
+        earthInput.dataset.digest !== job.earth.digest ||
+        hash(Buffer.from(earthInput.body)) !== earthInput.dataset.sha256
+      )
+        throw Error('The public selection needs to be loaded again.')
+      imported = earthInput
+      register(imported.dataset.digest)
+    } else if (job.table) {
       check()
       imported = loadTable(job.table)
       register(imported.dataset.digest)
@@ -288,12 +298,17 @@ export function pythonService({ state, path, kernel, rows, publicFetch }) {
             JSON.stringify({
               source: dataset.spec.label,
               fields: dataset.columns,
+              categories: dataset.categories,
               unit: dataset.unit,
               attribution: dataset.attribution,
               rows: dataset.rows,
               start: dataset.start,
               end: dataset.end,
               notes: dataset.note,
+              ...(dataset.command?.evaluate && {
+                evaluation:
+                  'Compare only compatible inputs, identify the reference and scope, and report the computed difference or diagnostic with its limitations.',
+              }),
             }),
         }
       : input(job)

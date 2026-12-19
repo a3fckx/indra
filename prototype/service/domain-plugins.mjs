@@ -8,15 +8,19 @@ import { DataIssue } from './climate/acquire.mjs'
 const earth = {
   id: 'earth-science',
   name: 'Earth Science',
-  version: '1.0.0',
+  version: '2.0.0',
   description:
-    'Explore how a landscape changed between two years with Google DeepMind’s AlphaEarth satellite embeddings.',
+    'Explore climate catalogs, load public monthly fields, evaluate model results and map change with AlphaEarth.',
   capabilities: [
-    'Annual coverage from 2017 through 2025 where tiles exist',
+    'Inspect Copernicus CDS and ESGF records and live CMIP7 availability',
+    'Analyze supported DKRZ monthly fields and Climate REF diagnostics',
+    'Compare AlphaEarth tiles from 2017 through 2025 where available',
     'Compare two years in a window up to 15.36 km wide at 320 m resolution',
     'Inspect cells and download the vectors, map and editable Python',
   ],
   permissions: [
+    'Look up public catalog records and data on your research requests',
+    'Public identifiers and facets sent to CDS, DKRZ, ESGF, Climate Resource and Climate REF',
     'Public tile IDs sent to Source Cooperative',
     'Offline Python',
     'Results saved in this project',
@@ -29,6 +33,10 @@ const earth = {
     [
       'domain-intent.mjs',
       'domain-plugins.mjs',
+      'earth/catalogs.mjs',
+      'earth/transport.mjs',
+      'earth/zarr.mjs',
+      'earth/session.mjs',
       'earth/source.mjs',
       'earth/change.py',
       'earth/tiles.json.gz',
@@ -106,4 +114,8 @@ export async function runDomain(db, job, signal, fetcher, check) {
   if (hash(Buffer.from(imported.body)) !== imported.dataset.sha256)
     throw new DataIssue('The plugin input changed before analysis.')
   return { ...imported, code: provider.program(imported.dataset) }
+}
+
+export function earthAccess(db, user) {
+  return enabled(db, user, earth) ? earth.digest : undefined
 }
