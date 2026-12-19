@@ -15,6 +15,15 @@ const project = (t, options = {}) => {
     calls = [],
     requests = []
   const execute = async (job) => {
+    if (job.tools?.RUN_SEARCH && !job.search) return { text: 'RUN_SEARCH' }
+    if (
+      !job.pythonPlan &&
+      !job.search &&
+      !job.figureProposal &&
+      job.tools?.RUN_PYTHON &&
+      !job.request.startsWith('Explain')
+    )
+      return { text: 'RUN_PYTHON' }
     models.push(job)
     if (job.figureProposal?.plan) return { text: 'RUN_FIGURE' }
     if (job.search?.pythonReview) {

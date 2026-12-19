@@ -161,8 +161,11 @@ test('an open-ended India series, a map, and a confirmed end year use agent-sele
   }
 })
 test('a late end year needs confirmation and an unrelated chat cannot execute planner output', async () => {
-  const { ask, db } = project(async ({ figureProposal }) => ({
-    text: figureProposal?.issue || 'GRID {"field":"prate","view":"map","years":[1990,1990,2020,2020],"box":[68,97,8,37],"unit":"mm/day"}',
+  const { ask, db } = project(async ({ figureProposal, prompt }) => ({
+    text: prompt.includes('Tool declined')
+      ? 'Which selection do you mean?'
+      : figureProposal?.issue ||
+        'GRID {"field":"prate","view":"map","years":[1990,1990,2020,2020],"box":[68,97,8,37],"unit":"mm/day"}',
   }))
   const offer = await ask(
     'Map precipitation change over India from 1990 to 2026',

@@ -26,6 +26,7 @@ test('an agent receives evidence and selected text, not private or unrelated con
   })
   db.root.note({ subject: 'I1', author: 'test', text: 'canary', key: key() })
   db.root.create({ question: 'unrelated canary', key: key() })
+  await db.pump()
   const req = key()
   const first = ask(db, { key: req, sourceIndex: 3 })
   assert.equal(first.state, 'QUEUED')
@@ -36,13 +37,15 @@ test('an agent receives evidence and selected text, not private or unrelated con
   assert.match(input.prompt, /0 of 64/)
   assert.match(input.prompt, /82 of 768/)
   assert.doesNotMatch(input.prompt, /canary/)
-  assert.equal(db.root.turns()[0].state, 'COMPLETE')
+  assert.equal(db.root.turns().at(-1).state, 'COMPLETE')
   assert.equal(
     db.root.investigation({ id: 'I1' }).messages.at(-1).turn,
     first.id,
   )
   assert.equal(db.run('R3').state, 'NEEDS_APPROVAL')
-  assert.equal(ask(db).session, db.root.turns()[0].session)
+  const completed = db.root.turns().find((turn) => turn.id === first.id)
+  assert.ok(completed.session)
+  assert.equal(ask(db).session, completed.session)
   await db.pump()
   assert.equal(ask(db, { fresh: true }).session, null)
   await db.pump()

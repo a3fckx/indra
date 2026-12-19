@@ -4,6 +4,10 @@ Start with a question in chat. **Explore examples** uses the same tools as a typ
 
 Repeated plots can reuse a verified image in your own chat when the calculation, inputs and rendering code match. Interactive Python cells still run when requested. Public data imports fetch the source again.
 
+Ask in your own words. For example, “How variable was annual rainfall over India between 1980 and 1990? Give the standard deviation in mm/day.” Then try “Show those annual means as bars.” Indra can choose a checked calculation, write custom Python, answer directly or ask for a missing input. Custom Python requires an enabled worker.
+
+Connected chat asks the agent before a public search, import, calculation, study or experiment proposal. The server limits downloads to the public destination selected by your request and checks the data before analysis. A proposed experiment still needs your approval. Explicit study commands, manually run cells and scheduled measurements retain their own execution controls.
+
 ## Working with a grid
 
 1. Ask “Plot zonal mean precipitation for 1961–1990 and 1991–2020”.

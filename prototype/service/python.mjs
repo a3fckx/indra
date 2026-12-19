@@ -21,30 +21,6 @@ export function declinePython(q) {
   )
 }
 
-export function wantsPython(q, previous, hasFigure = false) {
-  if (
-    /^(?:\/|explain|why|how (?:do|can)|what (?:is|are)|don't|do not)/i.test(q)
-  )
-    return false
-  const compute =
-    /\b(run|plot|graph|chart|map|draw|show|visuali[zs]e|compute|calculate|analy[zs]e|fit|create|make|compare|render|summari[zs]e|replot|rerun)\b/i.test(
-      q,
-    )
-  return (
-    (needsReview(q) &&
-      (previous || hasFigure || compute || /\b(python|csv)\b/i.test(q))) ||
-    (compute &&
-      /\b(python|matplotlib|pandas|scipy|numpy|xarray|regression|rolling|scatter|histogram|subplots?|panels?|correlation|quantile|percentile|distribution|boxplot|contour|trend|standard deviation|moving average|anomalies|anomaly|csv)\b/i.test(
-        q,
-      )) ||
-    (previous &&
-      (compute ||
-        /^(?:now |add |change |instead |same |use |redo |keep |switch |also |remove |colour |color |from |for |repeat )/i.test(
-          q,
-        )))
-  )
-}
-
 export async function hostedCell(input, signal) {
   const key = readFileSync('/run/secrets/flash', 'utf8').trim()
   const res = await fetch('http://host.docker.internal:4336/python', {

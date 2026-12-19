@@ -21,7 +21,16 @@ function project(t, model, options = {}) {
       image: 'test',
     }
   }
-  const open = () => workspace(path, model, { kernel, ...options })
+  const open = () =>
+    workspace(
+      path,
+      model &&
+        (async (job) =>
+          job.tools?.RUN_PYTHON && !job.pythonPlan
+            ? { text: 'RUN_PYTHON' }
+            : model(job)),
+      { kernel, ...options },
+    )
   const db = open()
   const submit = (name, args, user = 'Ada') =>
     db.root[name]({ ...args, key: crypto.randomUUID() }, { user })

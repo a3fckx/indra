@@ -15,7 +15,7 @@ import {
 } from "../service/figure-intent.mjs";
 import { figureData, runFigure, registerFigure } from "../service/graph.mjs";
 import { publicRuns } from "../service/public-runs.mjs";
-import { draftPlan, workQueue } from "../src/desk/agent-work.mjs";
+import { workQueue } from "../src/desk/agent-work.mjs";
 import { plotSpec } from "../src/desk/plot-spec.mjs";
 import {
   plotBundle,
@@ -44,7 +44,6 @@ test("the Evidence agent checks registered inputs and separates catalogue record
   ];
   for (const [text, kind, pattern] of testInputs) {
     assert.equal(sourceIntent(text), kind);
-    assert.ok(draftPlan(text).evidence);
     const { turn: id, threadId } = db.root.askDesk(
       { text, key: crypto.randomUUID() },
       { user: "Ada" },
@@ -81,20 +80,7 @@ test("shared figure examples expose all four starting points from one list", () 
   assert.equal(new Set(figureExamples.map((item) => item.question)).size, 4);
 });
 
-test("agent previews let unsupported selections reach the agent", () => {
-  for (const q of new Set([...Object.values(examples), publicRun])) {
-    const plan = draftPlan(q);
-    assert.equal(plan.local, true);
-    assert.equal(plan.steps.length, 3);
-    assert.equal(
-      draftPlan(q + " and draft methods and results").steps.length,
-      4,
-    );
-  }
-  assert.match(
-    draftPlan("Find project sources for NextGEMS").steps[0],
-    /Search/,
-  );
+test("unsupported selections never produce an unchecked figure", () => {
   for (const q of [
     publicRun.replace("2023", "2020"),
     publicRun.replace("ngc3028", "ngc4008"),
@@ -109,8 +95,6 @@ test("agent previews let unsupported selections reach the agent", () => {
     "Map ngc3028 global temperature in 2023",
   ]) {
     assert.ok(registerFigure(q).issue, q);
-    assert.equal(draftPlan(q).issue, undefined);
-    assert.ok(draftPlan(q).steps.length);
   }
   const missing = registerFigure("Plot ngc3028 daily temperature in Celsius");
   assert.ok(missing.issue);

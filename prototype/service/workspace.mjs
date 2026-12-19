@@ -539,6 +539,7 @@ export function workspace(path, executor, options = {}) {
   // signed-in foreground request can opt into a personal model.
   let requester;
   const lab = research({
+    propose,
     publicFetch: options.publicFetch,
     kernel: options.kernel,
     canPython: options.canPython ?? (()=>!options.demo),
@@ -583,8 +584,6 @@ export function workspace(path, executor, options = {}) {
     event,
     run,
     lab,
-    propose,
-    reply,
     create,
     textOf,
     peerIds: db.blank || options.demo ? [] : options.peerIds,
@@ -826,11 +825,12 @@ export function workspace(path, executor, options = {}) {
     manageBundle: bundle.manage,
     create({ question, capability }) {
       const t = create(question, capability);
-      reply(t, question);
+      network.mutations.askDesk({ id: t.id, text: question });
       return t;
     },
     message({ id, text }) {
-      return reply(thread(id), textOf(text));
+      network.mutations.askDesk({ id, text: textOf(text) });
+      return thread(id).messages.at(-1);
     },
     branch({ id, parentId, claim, mode }) {
       const t = thread(id),
@@ -970,58 +970,6 @@ export function workspace(path, executor, options = {}) {
     );
     const run = plan(h.tests[0].id);
     return { run, h };
-  }
-  function reply(t, text) {
-    message(t, "Researcher", text);
-    const finished = t.hypotheses
-      .flatMap((h) => h.tests.flatMap((te) => te.runs))
-      .filter((r) => r.state === "SUCCEEDED");
-    const q = text.toLowerCase(),
-      r = finished.at(-1);
-    let answer =
-      "I can compare ICON grids on 64 daily records. Choose “New test” to set a temperature, resolution and tolerance. Other questions stay here as research notes.";
-    if (
-      /why|explain|fail/.test(q) ||
-      (/hot cell/.test(q) && !/\b(test|try|run|branch)\b/.test(q))
-    )
-      answer =
-        "Averaging preserves the global mean on an equal-area grid. A threshold is different. A warm cell can disappear inside a cooler average. Count cells above the threshold on the finer grid first, then average the indicator.";
-    else if (/source|data|paper|citation/.test(q))
-      answer =
-        "This local snapshot is from MPI-M’s ICON d3hp003 simulation, served by DKRZ. It covers two 32-day windows in 2020. The Hub links to the catalogue and study protocol.";
-    else if (
-      /run|test|branch|try|compare|threshold/.test(q) &&
-      /grid|temperature|hot|\d+\s*k|threshold|mean|icon/.test(q)
-    ) {
-      const { run, h } = propose(t, text);
-      answer = run.reusedFrom
-        ? "Open the prior run in Evidence, or select Plan replay to repeat it."
-        : "I drafted " +
-          h.id +
-          " for the ICON sample. Review the exact settings for " +
-          run.id +
-          " before running it. Only a local CPU calculation is available.";
-    } else if (r && /result|summar|check|latest|brief/.test(q))
-      answer =
-        r.id +
-        " passed " +
-        r.passed +
-        " of " +
-        r.total +
-        " daily checks. Open Evidence to inspect the differences by date.";
-    const skill = db.skills.find(
-      (s) => s.autoLoad && q.includes(s.trigger.toLowerCase()),
-    );
-    if (skill)
-      answer +=
-        " Reviewed procedure: " +
-        skill.description +
-        " (Project → Skills, " +
-        skill.id +
-        ").";
-    message(t, "Indra", answer);
-    event(t, "MESSAGE", t.id, text);
-    return t.messages.at(-1);
   }
   const root = {
     ...assistant.queries,

@@ -85,13 +85,18 @@ test('watch wakes once after approval and respects pause', async () => {
 })
 
 test('a precise desk request keeps the requested settings and still calls OpenCode', async () => {
-  const db = workspace(undefined, reply)
+  const db = workspace(undefined, async (job) =>
+    job.tools?.PROPOSE_RUN && !job.selectedTool
+      ? { text: 'PROPOSE_RUN' }
+      : reply(),
+  )
   const question = 'Test hot area above 298 K at zoom 2'
   const x = db.root.askDesk({ id: 'I1', text: question, key: key() })
+  assert.throws(() => db.run('R4'))
+  await db.pump()
   assert.equal(db.run('R4').parameters.threshold, 298)
   assert.equal(db.run('R4').parameters.zoom, 2)
   assert.equal(db.run('R4').state, 'NEEDS_APPROVAL')
-  await db.pump()
   const job = db.root.turns().find((j) => j.id === x.turn)
   assert.equal(job.state, 'COMPLETE')
   assert.equal(job.role, 'chat')
@@ -151,5 +156,26 @@ test('Desk saves model replies and resumes the correct conversation after search
     db.stop()
   } finally {
     rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('a chat panel needs an agent selection and the original run receipt', async () => {
+  const db = workspace(undefined, async (job) => {
+    assert.ok(job.tools.PANEL.R2)
+    return {
+      text: job.request.includes('R2')
+        ? 'PANEL R2 TABLE'
+        : 'Which data should I use?',
+    }
+  })
+  for (const text of ['Show a plot', 'Show a table for R2']) {
+    db.root.askDesk({ id: 'I1', text, key: key() }, { user: 'Ada' })
+    await db.pump()
+    const turn = db.root.turns().at(-1)
+    assert.equal(turn.state, 'COMPLETE', turn.error)
+    if (text.includes('R2')) {
+      assert.equal(turn.panel.layout, 'TABLE')
+      assert.equal(turn.panel.output, db.run('R2').receipt.outputs[0].sha256)
+    } else assert.equal(turn.panel, undefined)
   }
 })

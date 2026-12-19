@@ -5,8 +5,8 @@ import {
   requestsExcludedRain,
   figureExamples,
 } from './figure-intent.mjs'
-import { registerGrid, agentGrid } from './grid.mjs'
-import { gridDirective, gridIntent, boxName } from './grid-intent.mjs'
+import { registerGrid } from './grid.mjs'
+import { gridIntent, boxName } from './grid-intent.mjs'
 
 export function unavailableInput(question, prior) {
   const switching =
@@ -38,7 +38,9 @@ function selection({ kind, field, view, years, box, unit }) {
     kind,
     field,
     view,
-    years,
+    periods:
+      years?.length === 4 ? [years.slice(0, 2), years.slice(2)] : undefined,
+    years: years?.length === 4 ? undefined : years,
     box,
     area: box && boxName(box),
     unit,
@@ -47,9 +49,9 @@ function selection({ kind, field, view, years, box, unit }) {
 
 export function toolGuide(selection) {
   return [
-    'Choose a tool for this request. Return only RUN_FIGURE to compute the requested plot. No prose, Markdown or resume line with a tool call.',
+    'Preconfigured figure (read-only description):',
     JSON.stringify(selection),
-    'Use the tool when it supplies the requested values. Extra comparison panels and default units are fine unless explicitly excluded. If a requested data source, date, area or statistic would change, explain the gap briefly instead. No calculation has run yet.',
+    'Output only the single word RUN_FIGURE when it supplies the requested values. Never append JSON, arguments or a resume marker. Extra comparison panels and default units are fine unless explicitly excluded. If a requested data source, date, area or statistic would change, skip this tool. No calculation has run yet.',
   ].join('\n')
 }
 
@@ -111,16 +113,4 @@ export function offeredSelection(proposal, text) {
     return
   if (!registerGrid(alternative)?.plan) return
   return { alternative }
-}
-
-export function figureAction(job, text) {
-  const p = job.figureProposal
-  if (p?.plan && text.trim() === 'RUN_FIGURE') return p
-  if (!p && job.gridPlanner && /^GRID\b/i.test(text.trim())) {
-    const result = agentGrid(text, job.request, job.gridPrior)
-    if (result?.plan) return result
-    if (result?.issue) return result
-  }
-  if (gridDirective(text) || /\bRUN_FIGURE\b/i.test(text))
-    return { issue: 'No matching tool call was authorized for this selection.' }
 }

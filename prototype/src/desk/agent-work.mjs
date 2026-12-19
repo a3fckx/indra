@@ -1,44 +1,4 @@
-import { figureIntent, sourceIntent } from "../../service/figure-intent.mjs";
 import { taskRank } from "./tasks.mjs";
-
-export function draftPlan(question) {
-  if (sourceIntent(question))
-    return {
-      local: true,
-      evidence: true,
-      steps: [
-        "Check the registered data source",
-        "Identify available variables, coverage and limits",
-        "Report what can be plotted locally",
-      ],
-    };
-  const request = figureIntent(question);
-  if (request?.issue)
-    return {
-      steps: [
-        "Check the requested data and coverage",
-        "Identify what can run and explain any missing inputs",
-      ],
-    };
-  if (request)
-    return { local: true, steps: graphSteps(request, request.paper) };
-  const evidence =
-    /\b(?:cite|source[s]?|search|find|evidence|paper[s]?|library|freva)\b/i.test(
-      question,
-    );
-  return {
-    steps: evidence
-      ? [
-          "Search the project for relevant sources",
-          "Check what the evidence supports",
-          "Report findings and gaps in chat",
-        ]
-      : [
-          "Read the request and available context",
-          "Answer in chat and flag uncertainty",
-        ],
-  };
-}
 
 export function graphSteps(plan, paper) {
   const [a, b, c, d] = plan.years;

@@ -147,23 +147,32 @@ function project(t, model, opts = {}) {
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const inputs = [],
     queries = []
-  const db = workspace(dir + '/store', model, {
-    publicFetch: async (u) => {
-      queries.push(u.href)
-      return new Response(csv)
+  const db = workspace(
+    dir + '/store',
+    async (job) => {
+      if (job.tools?.RUN_DATASET) return { text: 'RUN_DATASET' }
+      if (job.tools?.RUN_PYTHON && !job.pythonPlan)
+        return { text: 'RUN_PYTHON' }
+      return model(job)
     },
-    kernel: async (cell) => {
-      inputs.push(cell)
-      return {
-        output: '10',
-        images: [],
-        error: '',
-        session: cell.key,
-        image: 'test',
-      }
+    {
+      publicFetch: async (u) => {
+        queries.push(u.href)
+        return new Response(csv)
+      },
+      kernel: async (cell) => {
+        inputs.push(cell)
+        return {
+          output: '10',
+          images: [],
+          error: '',
+          session: cell.key,
+          image: 'test',
+        }
+      },
+      ...opts,
     },
-    ...opts,
-  })
+  )
   const run = async (name, args, user = 'Ada') => {
     const r = db.root[name]({ ...args, key: crypto.randomUUID() }, { user })
     await db.pump()

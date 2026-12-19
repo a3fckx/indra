@@ -123,7 +123,7 @@ test("an accepted EERIE offer renders the 2026 figure instead of a chat-only pro
   const db = workspace(undefined, async (job) => {
     requests.push(job);
     return {
-      text: requests.length === 1 ? reply : "A plain chat answer.",
+      text: requests.length === 1 ? reply : job.tools?.RUN_FIGURE ? "RUN_FIGURE" : "A plain chat answer.",
       session: "offer-session",
       version: "fixture",
     };
@@ -147,8 +147,8 @@ test("an accepted EERIE offer renders the 2026 figure instead of a chat-only pro
   await db.pump();
   const last = db.root.turns().at(-1);
   assert.equal(last.state, "COMPLETE", last.error);
-  assert.equal(requests.length, 1);
-  assert.equal(last.model, "Indra figures");
+  assert.equal(requests.length, 2);
+  assert.equal(last.selectedTool, "RUN_FIGURE");
   assert.equal(last.figure.plan.kind, "icon");
   assert.deepEqual(last.figure.plan.years, [2026]);
   assert.equal(last.figure.plan.unit, "°C");
@@ -166,7 +166,7 @@ test("an accepted EERIE offer renders the 2026 figure instead of a chat-only pro
   await db.pump();
   act("askDesk", { id: other.threadId, text: "do that" });
   await db.pump();
-  assert.equal(requests.length, 3);
+  assert.equal(requests.length, 4);
   assert.equal(db.root.turns().at(-1).figure, undefined);
 
   // Alternatives, single members and negatives must not become a plot.

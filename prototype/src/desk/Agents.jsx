@@ -18,8 +18,7 @@ import {
   sourceQuestions,
 } from "../../service/figure-intent.mjs";
 import { mutate } from "../client.mjs";
-import { draftPlan, workQueue, graphSteps } from "./agent-work.mjs";
-import { shortcut } from "./intent.mjs";
+import { workQueue, graphSteps } from "./agent-work.mjs";
 import "./agents.css";
 
 const modes = [
@@ -158,8 +157,7 @@ export function Agents({
         ? example + " and draft the methods and results section"
         : sourceQuestions[kind];
   const writing = !!text.trim();
-  const plan = draftPlan(writing ? text : query);
-  const ready = plan.local || data.runtime.ready;
+  const ready = data.runtime.ready;
   const canRun = !disabled && !busy && ready && !data.paused;
   const profile = () => show({ kind: "researchProfile" });
   return (
@@ -185,102 +183,78 @@ export function Agents({
           open={selectThread}
           all={() => show({ kind: "goals" })}
         />
-        {(!writing || !shortcut(text)) && (
+        {!writing && (
           <section className="dk-agent-sheet">
-            {!writing ? (
-              <>
-                <div
-                  className="dk-agent-modes"
-                  role="group"
-                  aria-label="Choose how to start"
-                >
-                  {modes.map(([key, title, Icon]) => (
-                    <button
-                      type="button"
-                      key={key}
-                      aria-pressed={key === mode}
-                      onClick={() => select(key)}
-                    >
-                      <Icon />
-                      {title}
-                    </button>
-                  ))}
-                </div>
-                <div
-                  className="dk-example-grid"
-                  role="group"
-                  aria-label="Choose a shared dataset"
-                >
-                  {figureExamples.map((item) => (
-                    <button
-                      type="button"
-                      key={item.kind}
-                      className="dk-example-option"
-                      aria-pressed={item.kind === kind}
-                      onClick={() => pick(item.kind)}
-                    >
-                      <strong>{item.label}</strong>
-                      <span>{item.detail}</span>
-                    </button>
-                  ))}
-                </div>
-                {seed && !chosen && (
-                  <div className="dk-agent-pick">
-                    <small>{seed.reason}</small>
-                  </div>
-                )}
+            <div
+              className="dk-agent-modes"
+              role="group"
+              aria-label="Choose how to start"
+            >
+              {modes.map(([key, title, Icon]) => (
                 <button
-                  className="dk-agent-question"
                   type="button"
-                  title="Edit in composer"
-                  onClick={() => {
-                    type(query);
-                    field.current.focus();
-                  }}
+                  key={key}
+                  aria-pressed={key === mode}
+                  onClick={() => select(key)}
                 >
-                  {query}
-                  <FilePenLine />
+                  <Icon />
+                  {title}
                 </button>
-              </>
-            ) : (
-              <strong>
-                {plan.evidence
-                  ? "Evidence · Local data"
-                  : plan.local
-                    ? "Graph · Local analysis"
-                    : "Indra · Draft plan"}
-              </strong>
-            )}
-            <ol aria-label="Planned steps">
-              {plan.steps.map((s, i) => (
-                <li key={s}>
-                  <span>{i + 1}</span>
-                  {s}
-                </li>
               ))}
-            </ol>
-            {!writing && (
-              <div className="dk-line">
-                <small>
-                  {data.paused
-                    ? "Queue paused"
-                    : !ready
-                      ? "Agent setup needed"
-                      : data.runtime.ready
-                        ? "Agent · Uses model credits"
-                        : "Local data · No model credits"}
-                </small>
+            </div>
+            <div
+              className="dk-example-grid"
+              role="group"
+              aria-label="Choose a shared dataset"
+            >
+              {figureExamples.map((item) => (
                 <button
-                  className="dk-new"
                   type="button"
-                  disabled={!canRun}
-                  onClick={() => ask(query)}
+                  key={item.kind}
+                  className="dk-example-option"
+                  aria-pressed={item.kind === kind}
+                  onClick={() => pick(item.kind)}
                 >
-                  <Play />
-                  Run once
+                  <strong>{item.label}</strong>
+                  <span>{item.detail}</span>
                 </button>
+              ))}
+            </div>
+            {seed && !chosen && (
+              <div className="dk-agent-pick">
+                <small>{seed.reason}</small>
               </div>
             )}
+            <button
+              className="dk-agent-question"
+              type="button"
+              title="Edit in composer"
+              onClick={() => {
+                type(query);
+                field.current.focus();
+              }}
+            >
+              {query}
+              <FilePenLine />
+            </button>
+            <div className="dk-line">
+              <small>
+                {data.paused
+                  ? "Queue paused"
+                  : !ready
+                    ? "Agent setup needed"
+                    : "Agent · Uses model credits"}
+              </small>
+              <button
+                className="dk-new"
+                type="button"
+                disabled={!canRun}
+                onClick={() => ask(query)}
+              >
+                <Play />
+                Run once
+              </button>
+            </div>
           </section>
         )}
         {seed?.recent && !writing && (

@@ -71,10 +71,6 @@ export function sourceIntent(input) {
     .toLowerCase()
     .trim()
     .replace(/\berrie\b/g, "eerie");
-  const preset = Object.keys(sourceQuestions).find(
-    (k) => sourceQuestions[k].toLowerCase() === q,
-  );
-  if (preset) return preset;
   if (
     !/^(?:what|which|do (?:you|we) have|is there)\b/.test(q) ||
     /\b(?:papers?|references?|studies|cite|compare|plot|wind|ocean|salinity|ice|cmip\d*|\d{4})\b/.test(

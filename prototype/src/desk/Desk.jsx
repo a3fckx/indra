@@ -2,20 +2,10 @@ import { datasetIntent } from "../../service/dataset-intent.mjs";
 import { publicIntent } from "../../service/public-intent.mjs";
 import { PythonResult } from "./PythonCell.jsx";
 import { ProjectHome } from "./ProjectHome.jsx";
-import {
-  acceptsGrid,
-  gridDirective,
-  gridIntent,
-  retryMap,
-} from "../../service/grid-intent.mjs";
+import { gridDirective, retryMap } from "../../service/grid-intent.mjs";
 import { Agents } from "./Agents.jsx";
 import { ClimateFigure } from "./ClimateFigure.jsx";
 import { PlotData } from "./PlotViews.jsx";
-import {
-  confirmationIntent,
-  figureIntent,
-  sourceIntent,
-} from "../../service/figure-intent.mjs";
 import { useSubmit } from "./useSubmit.mjs";
 import {
   Compass,
@@ -284,36 +274,6 @@ export function Desk({ ctx, dark, toggleTheme }) {
     )
       end.current?.scrollIntoView({ block: "end" });
   }, [ctx.stream, active, tab, target]);
-  function localFigure(q, reply = target) {
-    const prior = jobs.findLast(
-      (j) => j.state === "COMPLETE" && (!reply || j.id === reply),
-    );
-    const offered =
-      prior?.card?.question ??
-      t.messages.findLast((m) => m.actor === "Indra" && m.turn === prior?.id)
-        ?.text;
-    return (
-      !ctx.offline &&
-      (sourceIntent(q) ||
-        (acceptsGrid(q) &&
-          (prior?.figureRequest?.alternative ||
-            retryMap(
-              offered || "",
-              jobs.findLast((j) => j.figure)?.figure.plan,
-            ))) ||
-        gridIntent(
-          q,
-          prior?.figure?.plan ?? jobs.findLast((j) => j.figure)?.figure.plan,
-        ) ||
-        figureIntent(
-          q,
-          prior?.figure?.plan.kind === "grid"
-            ? undefined
-            : (prior?.figure?.plan ?? prior?.figureRequest?.pending),
-        ) ||
-        confirmationIntent(q, offered))
-    );
-  }
   const ready = data.runtime.ready && !ctx.offline;
   const queue = ctx.runs.filter(
     (r) => r.tid === t.id && (r.state === "NEEDS_APPROVAL" || running(r)),
@@ -651,42 +611,19 @@ export function Desk({ ctx, dark, toggleTheme }) {
       type("");
       return;
     }
-    const figure = localFigure(q, reply);
-    if (!q || busy || active || (!ready && !figure)) return;
-    const id = q.match(/\bR\d+\b/i)?.[0]?.toUpperCase() || results[0]?.id;
-    const panel =
-      !figure &&
-      !/\b(?:precipitation|rainfall|temperature|rain|india|ncep|era5|hovmoller|heatmap)\b/i.test(
-        q,
-      ) &&
-      results.some((r) => r.id === id) &&
-      /^(?:(?:can|could|would) you |please )?(?:show|build|make|create|plot|graph|draw|display|visuali[sz]e|chart|render|give)\b/i.test(
-        q,
-      ) &&
-      !/\b(orx|climateclaw|eerie|tas_gmean|dkrz|ssp245|datasets?|source|sources|search|find|cite)\b/i.test(
-        q,
-      ) &&
-      /\b(panel|plot|table|chart|visuali[sz]e|graph)\b/i.test(q);
+    if (!q || busy || active || !ready) return;
     return submit(
       () =>
-        panel
-          ? mutate(
-              "askPanel",
-              { threadId: "ID!", runId: "ID!", text: "String!" },
-              { threadId: t.id, runId: id, text: q },
-              "id",
-            )
-          : mutate(
-              "askDesk",
-              { text: "String!", id: "ID", resume: "ID" },
-              {
-                text: q,
-                id: t.id,
-                resume: jobs.find(
-                  (j) => j.id === reply && j.state === "COMPLETE",
-                )?.id,
-              },
-            ),
+        mutate(
+          "askDesk",
+          { text: "String!", id: "ID", resume: "ID" },
+          {
+            text: q,
+            id: t.id,
+            resume: jobs.find((j) => j.id === reply && j.state === "COMPLETE")
+              ?.id,
+          },
+        ),
       (job) => {
         if (!t.id) selectThread(job.threadId);
         else if (target) selectThread(t.id);
@@ -831,9 +768,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
             className="dk-send"
             aria-label="Send"
             disabled={
-              !text.trim() ||
-              (!shortcut(text) &&
-                ((!ready && !localFigure(text)) || busy || !!active))
+              !text.trim() || (!shortcut(text) && (!ready || busy || !!active))
             }
           >
             <ArrowUp />

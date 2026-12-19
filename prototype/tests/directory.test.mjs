@@ -56,12 +56,13 @@ test('only workspace members can see their projects and only the host can add or
 
 test('chat authors and retry keys are scoped to the authenticated researcher', async () => {
   const { workspace } = await import('../service/workspace.mjs')
-  const db = workspace()
+  const db = workspace(undefined, async () => ({text:'Model reply'}))
   const source =
     'mutation { message(id:"I1", text:"Test 298 K", key:"shared") { text } }'
   const before = db.root.threads()[0].messages.length
   for (const user of [owner, owner, member]) {
     const result = await db.query(source, {}, { user })
+    await db.pump()
     assert.equal(result.errors, undefined)
   }
   const authors = db.root

@@ -125,7 +125,11 @@ fig.text(.03, .02, "A long source note " * 18)
 plt.show()`
     const db = workspace(
       dir + '/store.json',
-      async () => ({ text: '\x60\x60\x60python\n' + code + '\n\x60\x60\x60' }),
+      async (job) => ({
+        text: job.tools?.RUN_PYTHON
+          ? 'RUN_PYTHON'
+          : '\x60\x60\x60python\n' + code + '\n\x60\x60\x60',
+      }),
       { kernel: executeCell },
     )
     const j = db.root.askDesk(

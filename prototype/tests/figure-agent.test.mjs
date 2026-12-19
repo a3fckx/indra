@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { workspace } from '../service/workspace.mjs'
-import { draftPlan } from '../src/desk/agent-work.mjs'
 import { figureData } from '../service/figures.mjs'
 import { unavailableInput, offeredSelection } from '../service/figure-agent.mjs'
 
@@ -40,7 +39,7 @@ function project(model, options = {}, path) {
     assert.equal(turn.state, 'COMPLETE', turn.error)
     assert.doesNotMatch(
       [...frames, message.text].join(' '),
-      /RUN_FIGURE|GRID\s*\{/,
+      /RUN_(FIGURE|DATASET|SEARCH|STUDY|PYTHON)|PROPOSE_RUN|GRID\s*\{/,
     )
     return { ...turn, reply: message.text }
   }
@@ -54,8 +53,9 @@ function fixturePath(t) {
 }
 
 test('the original ERA5 question reaches the agent with audit evidence, then consent runs the original periods', async () => {
-  const { ask, calls } = project(() => offer)
-  assert.equal(draftPlan(question).issue, undefined)
+  const { ask, calls } = project((job) =>
+    job.tools?.RUN_FIGURE ? 'RUN_FIGURE' : offer,
+  )
   const first = await ask(question)
   assert.equal(first.reply, offer)
   assert.equal(first.figure, undefined)
@@ -67,7 +67,8 @@ test('the original ERA5 question reaches the agent with audit evidence, then con
   assert.match(calls[0].prompt, /Copernicus/)
   assert.equal(calls[0].measureOnly, undefined)
   const next = await ask('yes', first.threadId)
-  assert.equal(calls.length, 1)
+  assert.equal(calls.length, 2)
+  assert.equal(next.selectedTool, 'RUN_FIGURE')
   assert.deepEqual(next.figure.plan.years, [1961, 1990, 1991, 2020])
   assert.equal(next.figure.plan.field, 'prate')
   assert.equal(next.figure.plan.view, 'profile')
@@ -163,15 +164,22 @@ test('a self-contained plot after a Python cell is independent of example wordin
     },
     fixturePath(t),
   )
-  const first = await ask('Plot IFS-FESOM2-SR monthly global temperature in 2023')
+  const first = await ask(
+    'Plot IFS-FESOM2-SR monthly global temperature in 2023',
+  )
   assert.ok(first.python.digest)
-  const next = await ask('Chart global ICON temperature in 2021', first.threadId)
+  const next = await ask(
+    'Chart global ICON temperature in 2021',
+    first.threadId,
+  )
   assert.equal(next.figure.plan.kind, 'icon')
   assert.deepEqual(next.figure.plan.years, [2021])
 })
 
 test('an explicit source change can recover the periods from a legacy blocked chat', async () => {
-  const { db, ask } = project(() => offer)
+  const { db, ask } = project((job) =>
+    job.tools?.RUN_FIGURE ? 'RUN_FIGURE' : offer,
+  )
   const first = await ask(question)
   const prior = db.root.turns().at(-1)
   delete prior.figureProposal
@@ -184,6 +192,12 @@ test('dataset gaps reach the agent without retries, executing code or sending a 
   let downloads = 0
   const { ask, calls } = project(
     (job) => {
+      if (
+        job.tools?.RUN_PYTHON &&
+        !job.pythonPlan &&
+        !job.prompt.includes('Dataset validation stopped')
+      )
+        return 'RUN_PYTHON'
       assert.match(job.prompt, /Dataset validation stopped/)
       return 'I need a complete table before comparing those years.'
     },
@@ -209,7 +223,7 @@ test('dataset gaps reach the agent without retries, executing code or sending a 
     'Plot weather from https://raw.githubusercontent.com/example/main/weather.csv',
   )
   assert.equal(downloads, 1)
-  assert.equal(calls.length, 2)
+  assert.equal(calls.length, 3)
 })
 
 test('only a matching verified render in this chat can skip the disposable worker', async (t) => {
@@ -262,4 +276,94 @@ test('consent is scoped to the same researcher and immediate turn, with no dates
   ]) {
     assert.equal(unavailableInput(q).alternative, undefined)
   }
+})
+
+test('the agent can compute a question with no plot keyword and revise it in the same session', async (t) => {
+  const cells = []
+  const { ask, calls } = project(
+    (job) => (job.pythonPlan ? '```python\nprint(42)\n```' : 'RUN_PYTHON'),
+    {
+      kernel: async (cell) => {
+        cells.push(cell)
+        return {
+          output: '42',
+          images: [],
+          error: '',
+          session: cell.key,
+          image: 'test',
+        }
+      },
+    },
+    fixturePath(t),
+  )
+  const first = await ask(
+    'How variable was annual rainfall across India between 1980 and 1990?',
+  )
+  const revised = await ask(
+    'Only the first five years, please.',
+    first.threadId,
+  )
+  assert.equal(first.selectedTool, 'RUN_PYTHON')
+  assert.equal(revised.selectedTool, 'RUN_PYTHON')
+  assert.equal(cells.length, 2)
+  assert.equal(cells[0].key, cells[1].key)
+  assert.match(calls.at(-1).prompt, /1980 and 1990/)
+  assert.equal(revised.reply, '42')
+})
+
+test('a direct answer can decline any proposed operation before it has side effects', async (t) => {
+  let operations = 0
+  const refused = async () => {
+    operations++
+    throw Error('unexpected execution')
+  }
+  const { ask, db, calls } = project(
+    () => 'Which measurement do you mean?',
+    { kernel: refused, publicFetch: refused },
+    fixturePath(t),
+  )
+  for (const [q, command] of [
+    [
+      'Import https://raw.githubusercontent.com/example/main/weather.csv',
+      'RUN_DATASET',
+    ],
+    ['Plot the NOAA Oceanic Niño Index from 1990 to 2020', 'RUN_DATASET'],
+    ['Find datasets on rainfall', 'RUN_SEARCH'],
+    ['Investigate ICON anomalies', 'RUN_STUDY'],
+    ['Test hot area above 298 K at zoom 2', 'PROPOSE_RUN'],
+  ]) {
+    const job = await ask(q)
+    assert.ok(calls.at(-1).tools[command], q)
+    assert.equal(job.selectedTool, undefined)
+    assert.equal(job.study, undefined)
+    assert.equal(job.python, undefined)
+    assert.equal(job.figure, undefined)
+    assert.equal(job.reply, 'Which measurement do you mean?')
+  }
+  assert.equal(operations, 0)
+  assert.throws(() => db.run('R4'))
+})
+
+test('invalid tool calls cannot add network access, change inputs, or override a refusal to execute', async (t) => {
+  let calls = 0
+  const forbidden = async () => {
+    calls++
+    throw Error('unexpected operation')
+  }
+  const { ask } = project(
+    (job) => {
+      if (job.prompt.includes('Tool declined'))
+        return 'I need an approved source.'
+      return job.request.includes('without') ? 'RUN_PYTHON' : 'RUN_DATASET'
+    },
+    { kernel: forbidden, publicFetch: forbidden },
+    fixturePath(t),
+  )
+  for (const q of [
+    'Explain the calculation without running Python',
+    'Tell me about a weather station',
+  ]) {
+    assert.equal((await ask(q)).reply, 'I need an approved source.')
+  }
+  assert.equal(calls, 0)
 })
