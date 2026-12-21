@@ -1,6 +1,5 @@
 .desk .dk-agent-home {
-  padding-top: clamp(var(--space-4), 6vh, var(--space-16));
-  min-height: 100%;
+  padding-top: clamp(var(--space-4), 4vh, var(--space-12));
   gap: var(--space-2);
 }
 .dk-agents,
@@ -15,6 +14,7 @@
 .desk .dk-agents h1 {
   font: 400 36px/1.15 var(--font-serif);
   letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 .dk-agents .dk-line,
 .dk-agent-pick,
@@ -35,12 +35,34 @@
   font: 13px/1.5 var(--font-sans);
 }
 .dk-agents .dk-link {
-  min-height: var(--space-8);
+  min-height: var(--touch, var(--space-8));
   color: var(--fern-text);
 }
 .dk-agents small,
 .dk-work-receipt {
   color: var(--ink-muted);
+}
+.dk-starters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.dk-starters > button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch, 36px);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-control);
+  font: 500 14px/1.5 var(--font-sans);
+  color: var(--fern-text);
+}
+.dk-starters > button:is(:hover, [aria-expanded="true"]) {
+  background: var(--fern-wash);
+}
+.dk-starters [aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
 }
 .dk-agent-sheet {
   padding: var(--space-4) var(--space-6);
@@ -60,7 +82,7 @@
   gap: var(--space-2);
   border-bottom: 2px solid transparent;
   font: 500 14px/1.5 var(--font-sans);
-  padding: 0 var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-1) var(--space-3);
   color: var(--ink-muted);
 }
 .desk .dk-agent-modes [aria-pressed="true"] {
@@ -78,7 +100,13 @@
   text-align: left;
   gap: var(--space-3);
   color: var(--ink);
-  font: 540 18px/1.4 var(--font-sans);
+  font: 500 16px/1.5 var(--font-sans);
+  border-radius: var(--radius-control);
+  padding: var(--space-3);
+  background: var(--ground-0);
+}
+.desk .dk-agent-question:hover {
+  background: var(--fern-wash);
 }
 .dk-agent-question svg,
 .dk-work svg,
@@ -115,7 +143,8 @@
 }
 .desk .dk-agent-sheet .dk-new {
   padding: var(--space-2) var(--space-4);
-  min-height: 36px;
+  min-height: var(--touch, 36px);
+  border-radius: var(--radius-control);
   background: var(--fern);
   color: var(--fern-ink);
 }
@@ -149,32 +178,53 @@
   font: 12px/1.45 var(--font-sans);
   color: var(--ink-muted);
 }
-.dk-work {
+.dk-agents .dk-work {
   gap: 0;
+  margin-top: var(--space-2);
 }
 .dk-work-item {
-  border-top: 1px solid var(--stroke);
-  padding-block: var(--space-2);
+  border-top: 1px solid var(--line);
+  padding-block: var(--space-3);
+}
+.dk-work-item .dk-link {
+  flex: none;
+  justify-content: center;
+  width: var(--touch, 36px);
+  min-height: var(--touch, 36px);
+  border-radius: var(--radius-control);
+}
+.dk-work-item .dk-link:hover {
+  background: var(--fern-wash);
 }
 .dk-work-open {
   flex: 1;
-  text-align: left;
   min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  font: 500 15px/1.5 var(--font-sans);
 }
-.dk-work-open > span,
+.dk-work-open > span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.dk-work-open > small {
+  grid-column: 1;
+}
+.dk-work-open > svg {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+.dk-work > .dk-link {
+  justify-self: end;
+}
 .dk-agent-recent span {
-  display: block;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.dk-work-open small {
-  display: block;
-  color: var(--ai);
-  overflow-wrap: anywhere;
-}
-.dk-work-open:hover {
-  color: var(--fern-text);
 }
 .dk-agents .dk-agent-recent {
   min-width: 0;
@@ -215,8 +265,13 @@
     gap: var(--space-1);
     min-height: 36px;
   }
-  .desk .dk-agent-question {
-    font-size: 16px;
+  .dk-starters > button {
+    font-size: 13px;
+    gap: var(--space-1);
+    padding-inline: var(--space-2);
+  }
+  .dk-agent-sheet .dk-new {
+    margin-left: auto;
   }
   .dk-example-grid {
     grid-template-columns: 1fr;

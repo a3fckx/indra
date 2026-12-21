@@ -1,7 +1,5 @@
 .dk-shortcuts,
 .dk-goals,
-.dk-starters,
-.dk-starters button,
 .dk-bookmark,
 .dk-check,
 .dk-reply-actions,
@@ -51,21 +49,6 @@
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-full);
 }
-.dk-starters {
-  justify-content: center;
-  margin: var(--space-6) 0 var(--space-4);
-  flex-wrap: wrap;
-}
-.dk-starters button {
-  background: var(--glass);
-  border: 1px solid var(--edge);
-  border-radius: var(--radius-full);
-  padding: 0 var(--space-4);
-  min-height: 44px;
-  font-size: 14px;
-  font-weight: 500;
-}
-.dk-starters svg,
 .dk-identity svg,
 .dk-check svg {
   color: var(--fern-text);
@@ -253,10 +236,6 @@
   overflow: hidden;
 }
 @media (max-width: 580px) {
-  .dk-starters button {
-    padding: 0 var(--space-3);
-    font-size: 13px;
-  }
   .dk-reply-actions {
     column-gap: var(--space-3);
   }

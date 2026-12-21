@@ -733,7 +733,7 @@ export function Desk({ ctx, dark, toggleTheme }) {
                 ? "New chat in " + space.name + "…"
                 : t.id
                   ? "Ask a follow-up…"
-                  : "Ask Indra about your data…"
+                  : "Ask about your data…"
             }
             aria-description="Type / for commands and @ for a project study or chat"
             title="Type / for commands"

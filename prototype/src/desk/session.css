@@ -12,16 +12,26 @@
   .dk-session .dk-compose {
     width: min(100% - var(--space-12), 760px);
   }
-  .dk-session
-    .dk-main:has(.dk-agent-home):not(:has(.dk-starters[open]))
-    .dk-scroll {
-    flex: 0 1 auto;
-    margin-top: auto;
+}
+.dk-session .dk-main:has(.dk-agent-home) .dk-scroll {
+  flex: 0 1 auto;
+  margin-top: auto;
+}
+.dk-session .dk-main:has(.dk-agent-home) .dk-compose {
+  margin-bottom: auto;
+}
+@media (max-width: 940px) {
+  .dk-session .dk-main:has(.dk-agent-home) .dk-compose-row {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    border: 0;
   }
-  .dk-session
-    .dk-main:has(.dk-agent-home):not(:has(.dk-starters[open]))
-    .dk-compose {
-    margin-bottom: auto;
+  .dk-session .dk-main:has(.dk-agent-home) .dk-compose-row > form {
+    padding: var(--space-1);
+  }
+  .dk-session .dk-main:has(.dk-agent-home) .dk-compose-row > form:focus-within {
+    border-color: var(--focus);
   }
 }
 .dk-session .dk-folder {
@@ -65,7 +75,6 @@
   display: block;
 }
 .dk-session .dk-sections summary,
-.dk-starters > summary,
 .dk-actions-more > summary {
   cursor: pointer;
   color: var(--ink-muted);
@@ -77,25 +86,12 @@
   display: inline-block;
   letter-spacing: 0.15em;
 }
-.dk-actions-more > summary:hover,
-.dk-starters > summary:hover {
+.dk-actions-more > summary:hover {
   color: var(--fern-text);
 }
-.dk-session .dk-agent-home {
-  min-height: 0;
+.dk-session .dk-agents > .dk-line:first-child {
   justify-content: center;
 }
-.dk-starters > summary {
-  padding: var(--space-1) 0;
-  color: var(--fern-text);
-}
-.dk-starters[open] .dk-agent-sheet {
-  margin-top: var(--space-3);
-}
-.dk-session .dk-agents .dk-line:first-child {
-  justify-content: center;
-}
-.dk-session .dk-starters:not([open]),
 .dk-session .dk-sharing:not([open]) {
   justify-self: center;
 }
@@ -161,8 +157,7 @@
 .dk-session .dk-agents {
   gap: var(--space-2);
 }
-.dk-session .dk-agent-home .dk-sharing summary,
-.dk-session .dk-starters > summary {
+.dk-session .dk-agent-home .dk-sharing summary {
   min-height: 0;
   padding: var(--space-1) 0;
 }
@@ -174,7 +169,4 @@
 }
 .dk-session .dk-figure .dk-code-foot:empty {
   display: none;
-}
-.dk-session .dk-agent-home .dk-line:first-child {
-  margin-bottom: var(--space-2);
 }

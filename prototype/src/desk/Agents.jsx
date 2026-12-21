@@ -11,6 +11,9 @@ import {
   Pause,
   SlidersHorizontal,
   ChevronRight,
+  ChevronDown,
+  ListChecks,
+  Telescope,
 } from "lucide-react";
 import {
   examples,
@@ -32,14 +35,15 @@ function Work({ ctx, tasks, open, review, all, busy, submit }) {
   if (!queue.length) return null;
   return (
     <section className="dk-work" aria-label="Project to-do list">
-      <div className="dk-line">
-        <strong>To do · {queue.length}</strong>
-        <button className="dk-link" type="button" onClick={all}>
-          All tasks <ChevronRight />
-        </button>
-      </div>
       {queue.slice(0, 3).map((i) => {
         const canPause = i.goal && i.owner === ctx.data.scope.user;
+        const detail = [
+          !i.status?.startsWith(i.label) && i.label,
+          !i.manual && i.status,
+          ...i.agents.map((a) => a.id + (a.done ? " done" : " working")),
+        ]
+          .filter(Boolean)
+          .join(" · ");
         return (
           <div key={i.id} data-id={i.id} className="dk-work-item">
             {i.manual && (
@@ -72,18 +76,11 @@ function Work({ ctx, tasks, open, review, all, busy, submit }) {
                     : open(i.thread)
               }
             >
-              <span>{i.title || i.id}</span>
-              <small>
-                {i.label} · {i.status}
-                {i.agents.map((a) => (
-                  <span key={a.id}>
-                    {" "}
-                    · {a.id} {a.done ? "done" : "working"}
-                  </span>
-                ))}
-              </small>
+              <span title={i.title}>{i.title || i.id}</span>
+              <small>{detail}</small>
+              {!canPause && <ArrowUpRight aria-hidden="true" />}
             </button>
-            {canPause ? (
+            {canPause && (
               <button
                 className="dk-link"
                 type="button"
@@ -101,12 +98,13 @@ function Work({ ctx, tasks, open, review, all, busy, submit }) {
               >
                 <Pause />
               </button>
-            ) : (
-              <ArrowUpRight aria-hidden="true" />
             )}
           </div>
         );
       })}
+      <button className="dk-link" type="button" onClick={all}>
+        All tasks <ChevronRight />
+      </button>
     </section>
   );
 }
@@ -156,7 +154,10 @@ export function Agents({
       : mode === "paper"
         ? example + " and draft the methods and results section"
         : sourceQuestions[kind];
+  const [panel, setPanel] = useState(null);
   const writing = !!text.trim();
+  const examplesOpen = !writing && panel === "examples";
+  const tasksOpen = tasks.length > 0 && panel === "tasks";
   const ready = data.runtime.ready;
   const canRun = !disabled && !busy && ready && !data.paused;
   const profile = () => show({ kind: "researchProfile" });
@@ -176,14 +177,37 @@ export function Agents({
         )}
       </div>
       {children}
-      <details className="dk-starters">
-        <summary>Explore examples</summary>
+      {(!writing || tasks.length > 0) && (
+        <div className="dk-starters">
+          {!writing && (
+            <button
+              type="button"
+              aria-expanded={examplesOpen}
+              onClick={() => setPanel(examplesOpen ? null : "examples")}
+            >
+              <Telescope /> Explore examples <ChevronDown />
+            </button>
+          )}
+          {tasks.length > 0 && (
+            <button
+              type="button"
+              aria-expanded={tasksOpen}
+              onClick={() => setPanel(tasksOpen ? null : "tasks")}
+            >
+              <ListChecks /> To do · {tasks.length} <ChevronDown />
+            </button>
+          )}
+        </div>
+      )}
+      {tasksOpen && (
         <Work
           {...{ ctx, tasks, review, busy, submit }}
           open={selectThread}
           all={() => show({ kind: "goals" })}
         />
-        {!writing && (
+      )}
+      {examplesOpen && (
+        <>
           <section className="dk-agent-sheet">
             <div
               className="dk-agent-modes"
@@ -256,21 +280,21 @@ export function Agents({
               </button>
             </div>
           </section>
-        )}
-        {seed?.recent && !writing && (
-          <button
-            type="button"
-            className="dk-link dk-agent-recent"
-            onClick={() =>
-              ctx.navigate("desk/notebook/plots/" + seed.recent.id)
-            }
-          >
-            <SquareCheck />
-            <span>Latest plot · {seed.recent.title}</span>
-            <ArrowUpRight />
-          </button>
-        )}
-      </details>
+          {seed?.recent && (
+            <button
+              type="button"
+              className="dk-link dk-agent-recent"
+              onClick={() =>
+                ctx.navigate("desk/notebook/plots/" + seed.recent.id)
+              }
+            >
+              <SquareCheck />
+              <span>Latest plot · {seed.recent.title}</span>
+              <ArrowUpRight />
+            </button>
+          )}
+        </>
+      )}
     </div>
   );
 }
