@@ -114,7 +114,9 @@ function catalogue() {
       )
       .join('')
   document.title = 'Climate datasets · Indra'
-  app.innerHTML = `<div class="stack"><span class="kicker">Data in the examples</span><h1 class="iv-h1">Climate datasets</h1>
+  app.innerHTML = `<div class="stack"><h1 class="iv-h1">Climate datasets</h1>
+ ${frevaFeature()}
+ <span class="kicker">Data in the examples</span>
  <div class="community-grid">${['icon', 'eerie']
    .map(
      (

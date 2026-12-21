@@ -154,6 +154,25 @@ function workedExample() {
   ${rows.map((r) => `<div class="comparison-row" data-plan="${r.plan}"><span>${r.k} K</span><span class="comparison-bar"><i style="width:${(100 * r.selected) / r.records}%"></i></span><strong>${r.selected}</strong></div>`).join('')}</figure>
   </section>`
 }
+function frevaFeature() {
+  const workspace = mode === 'workspace'
+  const open = (path, label) =>
+    link(workspace ? deskUrl(path) : signInUrl() + '#desk/' + path,
+      (workspace ? '' : 'Sign in to ') + label + ' →', 'ix-tinted')
+  return `<section class="freva-feature" aria-labelledby="freva-heading">
+  <div class="pair"><div>
+  <span class="kicker">Live data · DKRZ Freva</span>
+  <h2 id="freva-heading">How did global temperature change month by month?</h2>
+  </div>${open('datasets/freva/era5', workspace ? 'Try ERA5' : 'try ERA5')}</div>
+  <p>Start with ERA5 air temperature at 2 m for 2023. Review the filters in Data, then ask Indra to plot the monthly global means.</p>
+  <details><summary>What’s new in Indra</summary>
+  <div class="stack">
+  <p>Browse eight public Freva projects. Indra can read supported monthly Waterpark grids and show where other archive files are stored.</p>
+  <p>For live requests in Chat, enable Earth Science under Plugins → Installed. Your project also needs Python and public imports. Ask “Which plugin do I need for Freva?” to check your setup.</p>
+  <p>Prefer to work locally? Download the Copernicus CDS example in Data to inspect GRIB with Earthkit. Retrieval requires your own CDS account and acceptance of the dataset terms.</p>
+  <div class="row">${open('plugins', workspace ? 'Review plugins' : 'review plugins')}${open('datasets/copernicus', workspace ? 'CDS and Earthkit' : 'explore CDS and Earthkit')}</div>
+  </div></details></section>`
+}
 function gallery(tab) {
   if (tab === 'data') return catalogue()
   const local = tab === 'forks'
@@ -167,7 +186,7 @@ function gallery(tab) {
  </section>`
   app.innerHTML =
     intro +
-    (local ? '' : workedExample() + projectSearch()) +
+    (local ? '' : frevaFeature() + workedExample() + projectSearch()) +
     `<div class="grid" id="projects"></div>
  <footer class="pair"><span>${local ? (persistent ? 'Forks live in this browser. Export a copy before moving the file.' : 'Storage unavailable. Export your fork before leaving.') : 'Worked examples · Forks stay in this browser'}</span>
  ${link(['offline','public'].includes(mode) ? 'https://a3fckx.github.io/indra/#desk/notebook' : deskUrl('notebook'), mode === 'workspace' ? 'Project notebook →' : 'Preview notebook →', 'ix-plain')}</footer>`

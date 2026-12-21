@@ -294,3 +294,56 @@
 :is(.dk-public-projects, .dk-public-runs) a {
   display: block;
 }
+.dk-freva-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.dk-doc .dk-freva-fields label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  color: var(--ink-muted);
+  font: 500 13px/1.5 var(--font-sans);
+}
+.dk-freva-fields select {
+  color: var(--ink);
+}
+
+.dk-public-projects label:has(select) {
+  position: relative;
+}
+.dk-doc .dk-public-projects > label:has(select) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+}
+.dk-doc .dk-public-projects select {
+  appearance: none;
+  min-height: var(--touch, 36px);
+  padding-right: var(--space-8);
+}
+.dk-public-projects label:has(select)::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  right: var(--space-4);
+  bottom: calc(var(--touch, 36px) / 2);
+  width: var(--space-2);
+  height: var(--space-2);
+  border: solid var(--ink-muted);
+  border-width: 0 1px 1px 0;
+  transform: translateY(25%) rotate(45deg);
+}
+.desk .dk-public-projects .dk-new {
+  display: flex;
+  min-height: var(--touch, 36px);
+  padding: var(--space-2) var(--space-4);
+  background: var(--fern);
+  border-radius: var(--radius-control);
+}
+.dk-doc .dk-public-projects > a {
+  display: block;
+  width: fit-content;
+  padding-block: var(--space-2);
+}

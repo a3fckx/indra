@@ -1,6 +1,6 @@
 import { earthSession, earthGuide } from './earth/session.mjs'
 import { DataIssue } from './climate/acquire.mjs'
-import { checkDomain, earthAccess } from './domain-plugins.mjs'
+import { checkDomain, earthAccess, earthPluginHelp } from './domain-plugins.mjs'
 import { prepareWorkflow } from './project-workflow.mjs'
 import { publicSearch, publicResults } from './public-search.mjs'
 import { pythonService, declinePython } from './python.mjs'
@@ -580,7 +580,19 @@ export function research({
         )
           throw Error('Earth Science access ended.')
       }
-      if (job.tools) {
+      if (job.tools && job.conversation && job.requestedBy) {
+        result = earthPluginHelp(
+          state(),
+          job,
+          pythonEnabled(job.requestedBy),
+          publicEnabled(job.requestedBy),
+        )
+        if (result) {
+          delete job.search
+          delete request.search
+        }
+      }
+      if (job.tools && !result) {
         if (request.search?.hits?.length)
           request.search = planTeam(state(), job, request.search)
         const user = job.requestedBy

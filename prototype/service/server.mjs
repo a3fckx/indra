@@ -222,7 +222,7 @@ const serve = async (req, res, remote = false, guest = null) => {
         )
       } catch {
         return send(
-          { error: 'Public GEMS metadata unavailable. Try again later.' },
+          { error: 'Public catalogue unavailable. Try again later.' },
           503,
         )
       }

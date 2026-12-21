@@ -4,12 +4,12 @@ import { catalogs } from './catalogs.mjs'
 import { requireData, transport } from './transport.mjs'
 
 export const earthGuide = [
-  'For a requested public Earth Science lookup, import or evaluation, reply only EARTH followed by one JSON object. Use an exact local measurement when it already covers the question unless the researcher requests live data. No calls for private, offline, hypothetical or explanatory requests.',
-  'Exact first command syntax EARTH {"search":"<provider ID>"}. Optional additional keys: terms (space-separated string of dataset ID or title words matched locally, omit to list), collection (only ESGF or REF), filters (only ESGF, object of published facet names to string values). Use only the listed keys. Choose dates and fields AFTER search. Never include private data, code or URLs.',
+  'For a requested public Earth Science lookup, import or evaluation, reply only EARTH followed by one JSON object. Use Freva for explicit Freva requests. Otherwise use an exact local measurement when available unless the researcher requests live data. No calls for private, offline, hypothetical or explanatory requests.',
+  'Exact first command syntax EARTH {"search":"<provider ID>"}. Optional additional keys: terms (space-separated string of dataset ID or title words matched locally, omit to list), collection (only ESGF or REF), filters (only ESGF or Freva, object of published facet names to string values). Use only the listed keys. Choose dates and fields AFTER search. Never include private data, code or URLs.',
   ...Object.entries(catalogs).map(([id, c]) => id + ' — ' + c.description),
 ].join('\n')
 
-function actions(catalog, item) {
+function actions(catalog, item, metadataOnly = item?.loadable === false) {
   const commands = []
   if (!item && !catalog.inventory)
     commands.push('Inspect a result by number with EARTH {"inspect":<number>}.')
@@ -17,7 +17,11 @@ function actions(catalog, item) {
     commands.push(
       'To analyze the matched index rows use EARTH {"load":"inventory"}.',
     )
-  if (catalog.load) {
+  if (metadataOnly) {
+    commands.push(
+      'Metadata only. Refine with another search if needed. Do not load this selection.',
+    )
+  } else if (catalog.load) {
     commands.push(
       'For a requested calculation now use EARTH {"load":<number>,"field":"<field>"} or replace load with evaluate for comparisons. You may supply an array of up to three compatible result numbers.',
     )
@@ -104,6 +108,9 @@ export function earthSession({ fetcher, signal, check, provider }) {
   async function step(command) {
     check()
     if (!catalog || Object.hasOwn(command, 'search')) {
+      // A failed replacement search must not leave old numbered results usable.
+      choices = []
+      results = []
       props(command, ['search', 'terms', 'collection', 'filters'])
       const { search: id, terms = '', collection, filters } = command
       requireData(
@@ -155,7 +162,13 @@ export function earthSession({ fetcher, signal, check, provider }) {
             number: i + 1,
             ...r,
           })),
-          actions: results.length ? actions(catalog) : earthGuide,
+          actions: results.length
+            ? actions(
+                catalog,
+                undefined,
+                choices.every((x) => x.loadable === false),
+              )
+            : earthGuide,
         },
       }
     }
@@ -279,7 +292,11 @@ export function earthSession({ fetcher, signal, check, provider }) {
         url: (picks[0] ?? results[0]).url,
         unit: first.unit,
         note: first.note,
-        attribution: catalog.attribution,
+        attribution:
+          search.search === 'freva' &&
+          picks.some((x) => x.url.includes('/reanalysis/healpix/era5/'))
+            ? catalogs.era5.attribution
+            : catalog.attribution,
         fetchedAt: new Date().toISOString(),
         sources: io.sources,
         columns,

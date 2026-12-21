@@ -3,7 +3,7 @@ import { PlotSources } from './ProjectHome.jsx'
 import { useQuery } from './useQuery.mjs'
 import { Plugins, Connections, LocalFiles } from './Plugins.jsx'
 import { Device } from './Device.jsx'
-import { PublicRuns } from './PublicRuns.jsx'
+import { Copernicus, PublicRuns } from './PublicRuns.jsx'
 import { portals } from '../../service/figure-intent.mjs'
 import { CloseButton } from './Widgets.jsx'
 import { locationOf, branchChat } from './Project.jsx'
@@ -27,7 +27,12 @@ export function SpacePanel({ ctx, tab, actions, show, draftPlot }) {
   const { data, preview } = ctx
   const { federation, commons, sourceLibrary } = data
   const requested = tab === 'datasets' ? ctx.page.split('/')[2] : ''
-  const initial = /^[a-z0-9_.-]{1,300}$/i.test(requested || '') ? requested : ''
+  const era5 = ctx.page === 'desk/datasets/freva/era5'
+  const cds = ctx.page === 'desk/datasets/copernicus'
+  const initial =
+    !era5 && !cds && /^[a-z0-9_.-]{1,300}$/i.test(requested || '')
+      ? requested
+      : ''
   const [filter, type] = useState(initial)
   const { data: catalog, error } = useQuery(
     tab === 'datasets' && !preview
@@ -175,6 +180,10 @@ export function SpacePanel({ ctx, tab, actions, show, draftPlot }) {
           </button>
         )}
       <section className="dk-box">
+        {!preview && era5 && (
+          <PublicRuns projects ctx={ctx} draft={draftPlot} era5 />
+        )}
+        {!preview && cds && <Copernicus expanded />}
         {pins.length > 0 && (
           <>
             <h2>Your datasets</h2>
@@ -237,8 +246,9 @@ export function SpacePanel({ ctx, tab, actions, show, draftPlot }) {
         )}
         {!preview && (
           <>
+            {!era5 && <PublicRuns projects ctx={ctx} draft={draftPlot} />}
             <PublicRuns draft={draftPlot} />
-            <PublicRuns projects />
+            {!cds && <Copernicus />}
           </>
         )}
         <details>

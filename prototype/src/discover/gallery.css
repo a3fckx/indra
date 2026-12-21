@@ -625,6 +625,31 @@ html {
   max-width: 23ch;
   text-wrap: balance;
 }
+.freva-feature {
+  display: grid;
+  gap: var(--space-2);
+  background: var(--field);
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-md);
+}
+.freva-feature .pair {
+  justify-content: space-between;
+}
+.freva-feature h2 {
+  margin-top: var(--space-1);
+  text-wrap: balance;
+}
+.freva-feature p {
+  color: var(--ink-muted);
+  max-width: 78ch;
+}
+.freva-feature summary {
+  color: var(--fern-text);
+  cursor: pointer;
+}
+.freva-feature .stack {
+  margin-top: var(--space-3);
+}
 .comparison {
   padding-block: var(--space-5);
   border-block: 1px solid var(--line);

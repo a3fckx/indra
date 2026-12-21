@@ -44,6 +44,16 @@ with ExitStack() as stack:
     import json
     info=json.loads(page.text_content('#session'))
     assert info['project']=='pilot' and info['name'] in page.text_content('.hero')
+    feature=page.locator('.freva-feature')
+    assert 'Try ERA5' in feature.inner_text()
+    def project_link(path):
+        return feature.locator(f'a[href$="#desk/{path}"]').get_attribute('href')
+    assert 'project=pilot' in project_link('datasets/freva/era5')
+    click('.freva-feature summary')
+    assert 'Earth Science' in feature.inner_text()
+    assert 'project=pilot' in project_link('plugins')
+    assert 'project=pilot' in project_link('datasets/copernicus')
+    click('.freva-feature summary')
     assert page.locator('.comparison-row strong').all_text_contents()==['15','19','4']
     click('.comparison summary')
     assert 'test changed > 1% where gap <= 1pp' in page.inner_text('.comparison pre')
@@ -91,6 +101,7 @@ with ExitStack() as stack:
     shared.close()
     click('#close')
     click('#data')
+    assert 'Try ERA5' in feature.inner_text()
     page.select_option('#catalog-family','icon-esm-er')
     page.select_option('#catalog-scenario','SSP245')
     page.select_option('#catalog-component','atmos')

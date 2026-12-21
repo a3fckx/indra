@@ -116,6 +116,14 @@ export function workspaceDiscovery({ db, job, view, python, online, roles }) {
       'Plugins → Shared lists verified workflows in this project. A researcher can ask to package their saved Python result or rendered figure in this chat. Only a successful clean replay creates a project link and offline ZIP. No external delivery or membership changes.',
     python,
     publicSearch: online,
+    climateAccess: {
+      freva:
+        'Data → Freva · Public projects lets anyone in the project browse public metadata. Live Freva chat requests require Earth Science, Python and public imports. Only supported monthly Waterpark grids can be loaded. Other locations are metadata only.',
+      setup:
+        'Use the current domainPlugins status for this researcher. If access is missing, name the missing settings. Direct them to Plugins → Installed → Enable Earth Science and offer [[open:plugins]] on its own final line. Never claim to enable a plugin.',
+      local:
+        'Data → Copernicus CDS and Earthkit → Download Python is a standalone example. No plugin is needed to run it locally. CDS retrieval needs personal account setup and accepted dataset terms. Never request keys in chat.',
+    },
     domainPlugins: providers.map((p) => ({
       name: p.name,
       status: p.status,

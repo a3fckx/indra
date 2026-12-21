@@ -1,19 +1,11 @@
 import { gemsMetadata } from './gems.mjs'
-
-const publicProjects = new Set([
-  'cmip6',
-  'cordex',
-  'cordex-cmip6',
-  'icdc',
-  'nukleus',
-  'observations',
-  'reanalysis',
-  'waterpark',
-])
+import { projectMetadata, publicProjects } from './earth/freva.mjs'
 
 // Only public project and Waterpark queries. No account credentials or free-form
 // user text can enter an upstream URL. Share concurrent calls and expire them.
-export function publicRuns(load = gemsMetadata, now = Date.now) {
+export function publicRuns(load, now = Date.now) {
+  const projectsApi = load ?? projectMetadata
+  const simulationsApi = load ?? gemsMetadata
   const cache = new Map()
   function cached(key, query) {
     const prev = cache.get(key)
@@ -38,12 +30,12 @@ export function publicRuns(load = gemsMetadata, now = Date.now) {
   return async (run = '', projects = false) => {
     if (projects) {
       const index = await cached('projects/', async () => {
-        const { facets: f } = await load(
+        const { facets: f } = await projectsApi(
           {},
           { flavour: 'freva', signal: AbortSignal.timeout(12000) },
         )
         const runs = facets(f.project).filter((p) =>
-          publicProjects.has(p.value),
+          publicProjects.includes(p.value),
         )
         if (!runs.length) throw Error('Invalid public project catalogue')
         return {
@@ -56,7 +48,7 @@ export function publicRuns(load = gemsMetadata, now = Date.now) {
       if (!index.runs.some((p) => p.value === run))
         throw Error('Unknown public project')
       return cached('projects/' + run, async () => {
-        const { facets: f, total } = await load(
+        const { facets: f, total } = await projectsApi(
           { project: run },
           { flavour: 'freva', signal: AbortSignal.timeout(12000) },
         )
@@ -74,7 +66,7 @@ export function publicRuns(load = gemsMetadata, now = Date.now) {
       })
     }
     const index = await cached('', async () => {
-      const { facets: f, total } = await load(
+      const { facets: f, total } = await simulationsApi(
         { project: 'waterpark' },
         { signal: AbortSignal.timeout(12000) },
       )
@@ -94,7 +86,7 @@ export function publicRuns(load = gemsMetadata, now = Date.now) {
     if (!index.runs.some((e) => e.value === run))
       throw Error('Unknown public simulation')
     return cached(run, async () => {
-      const { facets: f, total } = await load(
+      const { facets: f, total } = await simulationsApi(
         { project: 'waterpark', simulation_id: run },
         { signal: AbortSignal.timeout(12000) },
       )

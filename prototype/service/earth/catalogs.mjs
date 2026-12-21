@@ -1,3 +1,4 @@
+import { freva } from './freva.mjs'
 import { identifier, requireData } from './transport.mjs'
 import { inspectGrid, loadGrid } from './zarr.mjs'
 
@@ -246,6 +247,7 @@ async function metrics(io, source, { field }) {
 }
 
 export const catalogs = {
+  freva,
   cds: {
     description:
       'Copernicus CDS collections, date coverage, license and request schema. Metadata only. Retrieval requires a CDS account.',
